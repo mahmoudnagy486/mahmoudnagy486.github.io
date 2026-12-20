@@ -1,0 +1,80 @@
+{
+ "updated": "2026-12-20",
+ "apps": [
+  {
+   "id": "hadith",
+   "name": "المكتبة الشاملة",
+   "sub": "سيدنا النبي",
+   "desc": "٤٩٬٥٥٢ حديث من ١٥ كتابًا، وقاموس غريب الحديث، وشبهات العقيدة، وأذكار وتفسير وفقه وسيرة.",
+   "version": "14.184",
+   "size": 33686697,
+   "apk": "https://sirat-packs.surge.sh/hadith/al-maktaba-14.184.apk",
+   "web": "https://sirat-packs.surge.sh/",
+   "icon": "center/assets/sidna-icon-192.png",
+   "kind": "دين",
+   "updated": "2026-12-19"
+  },
+  {
+   "id": "homecare",
+   "name": "خدمات المنزل",
+   "sub": "",
+   "desc": "٦٤٥ موضوع صيانة وإصلاح للبيت والأجهزة (٣٤٥ كمبيوتر) + «عندك إيه في البيت» و٦٤٠ وصفة.",
+   "version": "1.9.3",
+   "size": 5737820,
+   "apk": "https://mahmoudnagy486.github.io/homecare/homecare-1.9.3.apk",
+   "web": "homecare/",
+   "icon": "center/assets/homecare-icon-192.png",
+   "kind": "صيانة"
+  },
+  {
+   "id": "shaghly",
+   "name": "شغلى",
+   "sub": "",
+   "desc": "وظايف المخازن والمشتريات في الخليج ومصر، عربية بالكامل، ومن تقديمك بيتسجل.",
+   "version": "1.4.18",
+   "size": 1686143,
+   "apk": "https://shaghly-data2.surge.sh/app/shaghly.apk",
+   "web": "https://shaghly-data2.surge.sh/app/",
+   "icon": "center/assets/shaghly-icon-192.png",
+   "kind": "وظايف",
+   "updated": "2026-12-19"
+  },
+  {
+   "id": "shafa",
+   "name": "شفاء",
+   "sub": "",
+   "desc": "٢٩٤ مرضًا و١٦٥ دواءً و٣٢ عشبة، استشارة تفاعلية، وفاحص تداخلات — يشتغل أوفلاين.",
+   "version": "0.4.71",
+   "size": 5114205,
+   "apk": "https://mahmoudnagy486.github.io/apps/shafa/shafa-0.4.71.apk",
+   "web": "apps/shafa/",
+   "icon": "center/assets/shafa-icon-192.png",
+   "kind": "صحة"
+  },
+  {
+   "id": "routermate",
+   "name": "راوتر البيت",
+   "sub": "",
+   "desc": "للتحكم في شبكة البيت وإعدادات الراوتر من الموبايل.",
+   "version": "1.8.0",
+   "size": 944972,
+   "apk": "https://mahmoudnagy486.github.io/apps/routermate/RouterMate-1.8.0.apk",
+   "web": "",
+   "icon": "center/assets/routermate-icon-192.png",
+   "kind": "شبكة"
+  },
+  {
+   "id": "makhazen",
+   "name": "مخازن",
+   "sub": "",
+   "desc": "١١ قسم و٣٤١ موضوعًا: الأساسيات والدورة المستندية، ١٨ نوع مخزن (منها الزجاج والألومنيوم والأدوية والأغذية والكيماويات والتجارة الإلكترونية)، الحسابات والمؤشرات، الجرد، الأنظمة، السلامة، المصطلحات، وقسمين منفصلين لأمين المخزن ومراقب المخزون. في كل نوع مخزن: شغل الدورين منفصلين. وفي آخر كل فصل اختبار يشرح الغلط ويرجعك للجزء اللي فيه الإجابة.",
+   "version": "3.9",
+   "size": 2128703,
+   "apk": "https://mahmoudnagy486.github.io/makhazen/makhazen.apk",
+   "web": "makhazen/",
+   "icon": "center/assets/makhazen-icon-192.png",
+   "kind": "مرجع المخازن والمقابلات",
+   "updated": "2026-12-20"
+  }
+ ]
+}

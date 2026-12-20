@@ -1,0 +1,471 @@
+{
+ "version": 2,
+ "updated": "2026-12-19",
+ "families": [
+  {
+   "id": "tplink",
+   "label": "TP-Link",
+   "tier": 1,
+   "login": {
+    "path": "/cgi-bin/luci/",
+    "body": "username={u}&password={p}"
+   },
+   "success": [
+    "\"success\":true",
+    "sysauth",
+    "\"stok\""
+   ],
+   "devices": [
+    "/cgi-bin/luci/;stok=/admin/status?form=all",
+    "/cgi-bin/luci/;stok=/admin/device?form=device_list",
+    "/cgi-bin/luci/;stok=/admin/wireless?form=statics"
+   ],
+   "macKeys": [
+    "mac",
+    "macaddr",
+    "mac_addr",
+    "MACAddress",
+    "macAddress",
+    "hwaddr",
+    "macAddr"
+   ],
+   "nameKeys": [
+    "name",
+    "hostname",
+    "host_name",
+    "devname",
+    "HostName",
+    "deviceName",
+    "nickname"
+   ],
+   "ipKeys": [
+    "ip",
+    "ipaddr",
+    "ip_addr",
+    "IPAddress",
+    "ipAddress",
+    "ipv4",
+    "lanip"
+   ],
+   "note": "صفحة الأجهزة بتختلف بين Archer وTL-WR؛ الملف بيحمل الاحتمالين."
+  },
+  {
+   "id": "huawei",
+   "label": "Huawei HG",
+   "tier": 1,
+   "login": {
+    "path": "/login.cgi",
+    "body": "UserName={u}&PassWord={b64p}&Language=english&Frm_Logintoken={tok}"
+   },
+   "success": [
+    "\"success\"",
+    "SUCC",
+    "sysauth"
+   ],
+   "devices": [
+    "/html/ssmp/hostinfo/hostinfo.asp",
+    "/html/ssmp/device/deviceinfo.asp",
+    "/html/ssmp/device/hostinfo.asp"
+   ],
+   "macKeys": [
+    "mac",
+    "macaddr",
+    "mac_addr",
+    "MACAddress",
+    "macAddress",
+    "hwaddr",
+    "macAddr"
+   ],
+   "nameKeys": [
+    "name",
+    "hostname",
+    "host_name",
+    "devname",
+    "HostName",
+    "deviceName",
+    "nickname"
+   ],
+   "ipKeys": [
+    "ip",
+    "ipaddr",
+    "ip_addr",
+    "IPAddress",
+    "ipAddress",
+    "ipv4",
+    "lanip"
+   ],
+   "note": "الفيرموير بيطلب GetRandCount.asp الأول، والكود بيجيبه لوحده."
+  },
+  {
+   "id": "dlink",
+   "label": "D-Link",
+   "tier": 1,
+   "login": {
+    "path": "/login.cgi",
+    "body": "username={u}&password={b64p}"
+   },
+   "success": [
+    "\"success\"",
+    "sysauth",
+    "loginok"
+   ],
+   "devices": [
+    "/devices.php",
+    "/status.php",
+    "/cgi-bin/webproc"
+   ],
+   "macKeys": [
+    "mac",
+    "macaddr",
+    "mac_addr",
+    "MACAddress",
+    "macAddress",
+    "hwaddr",
+    "macAddr"
+   ],
+   "nameKeys": [
+    "name",
+    "hostname",
+    "host_name",
+    "devname",
+    "HostName",
+    "deviceName",
+    "nickname"
+   ],
+   "ipKeys": [
+    "ip",
+    "ipaddr",
+    "ip_addr",
+    "IPAddress",
+    "ipAddress",
+    "ipv4",
+    "lanip"
+   ]
+  },
+  {
+   "id": "netgear",
+   "label": "Netgear",
+   "tier": 1,
+   "login": {
+    "path": "/cgi-bin/luci/;stok=/login?form=login",
+    "body": "username={u}&password={p}"
+   },
+   "success": [
+    "\"success\":true",
+    "stok"
+   ],
+   "devices": [
+    "/cgi-bin/luci/;stok=/admin/deviceinfo",
+    "/cgi-bin/luci/;stok=/admin/status?form=all"
+   ],
+   "macKeys": [
+    "mac",
+    "macaddr",
+    "mac_addr",
+    "MACAddress",
+    "macAddress",
+    "hwaddr",
+    "macAddr"
+   ],
+   "nameKeys": [
+    "name",
+    "hostname",
+    "host_name",
+    "devname",
+    "HostName",
+    "deviceName",
+    "nickname"
+   ],
+   "ipKeys": [
+    "ip",
+    "ipaddr",
+    "ip_addr",
+    "IPAddress",
+    "ipAddress",
+    "ipv4",
+    "lanip"
+   ]
+  },
+  {
+   "id": "tenda",
+   "label": "Tenda",
+   "tier": 1,
+   "login": {
+    "path": "/goform/login",
+    "body": "username={u}&password={b64p}"
+   },
+   "success": [
+    "\"errCode\":0",
+    "errCode=0"
+   ],
+   "devices": [
+    "/goform/getOnlineList",
+    "/goform/getQosList"
+   ],
+   "macKeys": [
+    "mac",
+    "macaddr",
+    "mac_addr",
+    "MACAddress",
+    "macAddress",
+    "hwaddr",
+    "macAddr"
+   ],
+   "nameKeys": [
+    "name",
+    "hostname",
+    "host_name",
+    "devname",
+    "HostName",
+    "deviceName",
+    "nickname"
+   ],
+   "ipKeys": [
+    "ip",
+    "ipaddr",
+    "ip_addr",
+    "IPAddress",
+    "ipAddress",
+    "ipv4",
+    "lanip"
+   ]
+  },
+  {
+   "id": "xiaomi",
+   "label": "Xiaomi",
+   "tier": 1,
+   "login": {
+    "path": "/cgi-bin/luci/api/xqsystem/login",
+    "body": "username={u}&password={p}&logtype=2"
+   },
+   "success": [
+    "\"code\":0",
+    "\"token\""
+   ],
+   "devices": [
+    "/cgi-bin/luci/;stok=/api/misystem/devicelist"
+   ],
+   "macKeys": [
+    "mac",
+    "macaddr",
+    "mac_addr",
+    "MACAddress",
+    "macAddress",
+    "hwaddr",
+    "macAddr"
+   ],
+   "nameKeys": [
+    "name",
+    "hostname",
+    "host_name",
+    "devname",
+    "HostName",
+    "deviceName",
+    "nickname"
+   ],
+   "ipKeys": [
+    "ip",
+    "ipaddr",
+    "ip_addr",
+    "IPAddress",
+    "ipAddress",
+    "ipv4",
+    "lanip"
+   ]
+  },
+  {
+   "id": "mikrotik",
+   "label": "MikroTik",
+   "tier": 1,
+   "login": {
+    "path": "/login",
+    "body": "username={u}&password={p}"
+   },
+   "success": [
+    "\"ret\"",
+    "logged",
+    "MikroTik"
+   ],
+   "devices": [
+    "/rest/interface/wireless/registration-table",
+    "/interface/wireless/registration-table/print"
+   ],
+   "macKeys": [
+    "mac",
+    "macaddr",
+    "mac_addr",
+    "MACAddress",
+    "macAddress",
+    "hwaddr",
+    "macAddr"
+   ],
+   "nameKeys": [
+    "name",
+    "hostname",
+    "host_name",
+    "devname",
+    "HostName",
+    "deviceName",
+    "nickname"
+   ],
+   "ipKeys": [
+    "ip",
+    "ipaddr",
+    "ip_addr",
+    "IPAddress",
+    "ipAddress",
+    "ipv4",
+    "lanip"
+   ]
+  },
+  {
+   "id": "ispbox",
+   "label": "راوتر الشركة",
+   "tier": 2,
+   "login": {
+    "path": "",
+    "body": ""
+   },
+   "success": [],
+   "devices": [],
+   "note": "بصمة بس: نوكيا/ألكاتيل/تكنيكولور/ساجيم. محتاج تسجيل طلب واحد من المتصفح."
+  }
+ ],
+ "blocklists": [
+  {
+   "id": "social",
+   "name": "سوشيال ميديا",
+   "note": "بتتنسخ في قايمة الحظر عند NextDNS أو في فلتر الراوتر.",
+   "domains": [
+    "facebook.com",
+    "fb.com",
+    "fbcdn.net",
+    "instagram.com",
+    "cdninstagram.com",
+    "tiktok.com",
+    "snapchat.com",
+    "twitter.com",
+    "x.com",
+    "t.co",
+    "reddit.com",
+    "pinterest.com",
+    "threads.net",
+    "tumblr.com",
+    "discord.com",
+    "discordapp.com"
+   ]
+  },
+  {
+   "id": "video",
+   "name": "فيديو ومشاهدة",
+   "note": "يوتيوب ونتفليكس وشاهد. لو عايز تسيب يوتيوب للأطفال، امسح أول سطر.",
+   "domains": [
+    "youtube.com",
+    "youtu.be",
+    "ytimg.com",
+    "googlevideo.com",
+    "netflix.com",
+    "nflxvideo.net",
+    "twitch.tv",
+    "shahid.net",
+    "dailymotion.com",
+    "vimeo.com",
+    "primevideo.com",
+    "disneyplus.com"
+   ]
+  },
+  {
+   "id": "ads",
+   "name": "إعلانات وتتبع",
+   "note": "بتقلل الإعلانات على كل الأجهزة من غير ما تقطع حاجة.",
+   "domains": [
+    "doubleclick.net",
+    "googlesyndication.com",
+    "googleadservices.com",
+    "adservice.google.com",
+    "ads.yahoo.com",
+    "adnxs.com",
+    "criteo.com",
+    "taboola.com",
+    "outbrain.com",
+    "scorecardresearch.com",
+    "quantserve.com",
+    "adcolony.com",
+    "applovin.com",
+    "adroll.com",
+    "rubiconproject.com",
+    "pubmatic.com",
+    "smartadserver.com",
+    "moatads.com",
+    "amazon-adsystem.com"
+   ]
+  },
+  {
+   "id": "adult",
+   "name": "محتويات للكبار",
+   "note": "الحجب على مستوى DNS، فبيشتغل على كل جهاز على الشبكة.",
+   "domains": [
+    "pornhub.com",
+    "xvideos.com",
+    "xnxx.com",
+    "xhamster.com",
+    "redtube.com",
+    "youporn.com",
+    "onlyfans.com",
+    "chaturbate.com",
+    "livejasmin.com"
+   ]
+  },
+  {
+   "id": "games",
+   "name": "ألعاب وأونلاين",
+   "note": "قفل الألعاب اللي بتسحب نت كتير.",
+   "domains": [
+    "roblox.com",
+    "epicgames.com",
+    "steampowered.com",
+    "ea.com",
+    "ubisoft.com",
+    "minecraft.net",
+    "supercell.com",
+    "riotgames.com"
+   ]
+  },
+  {
+   "id": "bet",
+   "name": "مقامرة",
+   "note": "",
+   "domains": [
+    "bet365.com",
+    "1xbet.com",
+    "betway.com",
+    "pokerstars.com",
+    "888casino.com",
+    "williamhill.com",
+    "melbet.com"
+   ]
+  },
+  {
+   "id": "vpn",
+   "name": "VPN وبروكسي",
+   "note": "الحجب اللي على مستوى DNS بيتخطاه أي VPN. القايمة دي بتقفل أشهر تطبيقات الـVPN على أجهزة البيت.",
+   "domains": [
+    "protonvpn.com",
+    "nordvpn.com",
+    "expressvpn.com",
+    "surfshark.com",
+    "windscribe.com",
+    "privateinternetaccess.com",
+    "cyberghostvpn.com",
+    "hotspotshield.com",
+    "hide.me",
+    "tunnelbear.com",
+    "psiphon.ca",
+    "1.1.1.1",
+    "dns.google",
+    "cloudflare-dns.com",
+    "dns.quad9.net"
+   ]
+  }
+ ]
+}

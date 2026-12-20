@@ -1,0 +1,580 @@
+/* مركز التطبيقات — تنسيق الصفحة */
+
+:root {
+  --bg: #f5f2ea;
+  --bg-2: #efeade;
+  --surface: #fffdf8;
+  --ink: #1d2724;
+  --ink-soft: #43514c;
+  --muted: #77827c;
+  --line: #e4ded1;
+  --accent: #1f5f52;
+  --accent-dark: #17463d;
+  --accent-soft: #e7efec;
+  --gold: #a3823d;
+  --radius: 18px;
+  --shadow: 0 1px 2px rgba(29, 39, 36, .04), 0 8px 24px -14px rgba(29, 39, 36, .22);
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  background-image:
+    radial-gradient(1200px 420px at 50% -180px, #fbf8f0 0%, rgba(251, 248, 240, 0) 70%);
+  color: var(--ink);
+  font-family: "Tajawal", "Segoe UI", "Noto Naskh Arabic", Tahoma, sans-serif;
+  font-size: 17px;
+  line-height: 1.75;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 22px;
+}
+
+/* ---------- شاشة الباسورد ---------- */
+
+.gate {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.gate-card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+  padding: 30px 26px 24px;
+  text-align: center;
+}
+
+.gate-mark {
+  width: 52px; height: 52px;
+  margin: 0 auto 14px;
+  display: grid; place-items: center;
+  border-radius: 16px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.gate-title {
+  font-family: "Amiri", "Noto Naskh Arabic", serif;
+  font-size: 27px;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+
+.gate-note {
+  margin: 0 0 20px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.gate-input {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  text-align: center;
+  letter-spacing: .04em;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.gate-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(31, 95, 82, .12);
+}
+
+.gate-field { position: relative; }
+.gate-field .gate-input { padding-left: 74px; }
+.gate-reveal {
+  position: absolute; top: 50%; left: 8px; transform: translateY(-50%);
+  border: 0; background: transparent; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 600;
+  color: var(--accent-dark); padding: 6px 8px; border-radius: 8px;
+}
+.gate-reveal:hover { background: var(--accent-soft); }
+
+.gate-btn { width: 100%; margin-top: 14px; }
+
+.gate-error {
+  min-height: 22px;
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: #9c3b2e;
+}
+
+/* ---------- الهيدر ---------- */
+
+.site-header {
+  padding: 62px 0 30px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, #faf7ef 0%, rgba(250, 247, 239, 0) 100%);
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  font-size: 13px;
+  letter-spacing: .16em;
+  color: var(--gold);
+}
+
+.site-title {
+  font-family: "Amiri", "Noto Naskh Arabic", serif;
+  font-size: 44px;
+  line-height: 1.25;
+  font-weight: 700;
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+
+.site-sub {
+  margin: 0 auto;
+  max-width: 620px;
+  color: var(--ink-soft);
+  font-size: 17px;
+}
+
+/* زر «ملفات التطبيقات» في الهيدر — مكان ظاهر مش مدفون */
+.header-cta {
+  margin: 20px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-cta .btn {
+  font-size: 15.5px;
+  padding: 11px 20px;
+}
+
+.header-cta .btn svg { flex: 0 0 auto; }
+
+.header-cta-note {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+/* ---------- الأقسام ---------- */
+
+.section { padding: 40px 0 4px; }
+
+.load-error[hidden] { display: none !important; }
+
+.load-error {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid #e2cfc6;
+  background: #fbf3f0;
+  border-radius: 12px;
+  color: #8a3f2c;
+  font-size: 15px;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.section-title {
+  font-family: "Amiri", "Noto Naskh Arabic", serif;
+  font-size: 25px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.section-title::after {
+  content: "";
+  display: block;
+  width: 34px;
+  height: 2px;
+  margin-top: 7px;
+  background: var(--gold);
+  opacity: .55;
+  border-radius: 2px;
+}
+
+.section-count {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 460px));
+  justify-content: center;
+  gap: 20px;
+}
+
+/* ---------- البطاقة ---------- */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 22px;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  border-color: #d8d1c1;
+  box-shadow: 0 2px 3px rgba(29, 39, 36, .04), 0 16px 34px -18px rgba(29, 39, 36, .3);
+}
+
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  margin-bottom: 12px;
+}
+
+.card-mark {
+  flex: 0 0 auto;
+  width: 46px; height: 46px;
+  border-radius: 13px;
+  display: grid; place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: "Amiri", serif;
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1;
+  overflow: hidden;
+}
+
+/* أيقونة التطبيق بدل الحرف: الصورة مربعة وحوافها شفافة، فمش محتاجة خلفية */
+.card-mark.has-icon { background: transparent; }
+
+.card-mark img {
+  width: 100%; height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.card-heading { min-width: 0; }
+
+.card-name {
+  font-family: "Amiri", "Noto Naskh Arabic", serif;
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.card-kind {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.card-desc {
+  margin: 0 0 16px;
+  color: var(--ink-soft);
+  font-size: 15.5px;
+  line-height: 1.8;
+}
+
+/* بلوك التنبيهات جوه البطاقة (notes) — العنوان ظاهر دايمًا والسطور بتتفتح بالضغط */
+.card-notes {
+  margin: 0 0 16px;
+  background: var(--bg-2);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.card-notes-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.card-notes-title::marker { color: var(--accent); }
+
+.card-notes[open] .card-notes-title { margin-bottom: 6px; }
+
+.card-notes-list {
+  margin: 0;
+  padding-inline-start: 18px;
+}
+
+.card-notes-list li {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.card-notes-list li + li { margin-top: 6px; }
+
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  font-size: 13px;
+  color: var(--ink-soft);
+  background: var(--bg-2);
+  border-radius: 999px;
+  padding: 3px 11px;
+  white-space: nowrap;
+}
+
+.chip-strong {
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  font-weight: 500;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  padding: 11px 18px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fdfcf8;
+}
+
+.btn-primary:hover { background: var(--accent-dark); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--accent-dark);
+  border-color: #cfd9d5;
+}
+
+.btn-ghost:hover {
+  background: var(--accent-soft);
+  border-color: #bccdc7;
+}
+
+.btn svg { width: 16px; height: 16px; }
+
+/* ---------- حالات فاضية / الفوتر ---------- */
+
+.empty {
+  margin: 0;
+  padding: 26px 22px;
+  border: 1px dashed #d7d0c1;
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: 15px;
+  text-align: center;
+  background: rgba(255, 253, 248, .5);
+}
+
+.site-footer {
+  margin-top: 56px;
+  padding: 24px 0 34px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13.5px;
+  text-align: center;
+}
+
+.site-footer p { margin: 0; }
+
+/* ---------- الموبايل ---------- */
+
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  .wrap { padding: 0 16px; }
+  .site-header { padding: 42px 0 24px; }
+  .site-title { font-size: 33px; }
+  .site-sub { font-size: 15.5px; }
+  .grid { grid-template-columns: 1fr; gap: 16px; }
+  .card { padding: 19px; }
+  /* صف الشيبس على الموبايل: بيتوسّط، ولو بقى فيه أربع شيبس بينزل عمودين متوازنين
+     بدل ما واحدة تفضل لوحدها على جنب. */
+  .card-meta { justify-content: center; }
+  .chip { font-size: 12.5px; padding: 3px 9px; }
+  .card-meta:has(.chip:nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    justify-content: center;
+    justify-items: center;
+  }
+  .card-meta:has(.chip:nth-child(4)) .chip:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .section { padding: 32px 0 2px; }
+  .card-actions .btn { flex: 1 1 auto; }
+}
+
+/* ---------- سهم فتح الكلام جوه الكارت ---------- */
+.card-toggle {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  width: 34px; height: 34px;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.card-toggle:hover { color: var(--accent-dark); border-color: #cfc7b4; background: var(--bg-2); }
+.card-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.card-toggle svg { width: 18px; height: 18px; transition: transform .18s ease; }
+.card.is-expanded .card-toggle svg { transform: rotate(180deg); }
+
+/* التاريخ والحجم جزء من الكلام اللي بيتفتح، فمش ظاهرين والكارت مقفول */
+.card .chip-extra { display: none; }
+.card.is-expanded .chip-extra { display: block; }
+.card-more { margin-bottom: 4px; }
+
+/* ---------- أدوات الكارت: السهم + منيو صغيرة ---------- */
+.card-tools {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+}
+.card-tools .card-toggle { margin-inline-start: 0; }
+
+.card-menu-btn {
+  flex: 0 0 auto;
+  width: 34px; height: 34px;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.card-menu-btn:hover { color: var(--accent-dark); border-color: #cfc7b4; background: var(--bg-2); }
+.card-menu-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.card-menu-btn svg { width: 18px; height: 18px; }
+
+.card-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline-end: 0;
+  z-index: 20;
+  min-width: 150px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 12px 28px -14px rgba(29, 39, 36, .45);
+  padding: 6px;
+}
+.card-menu-item {
+  display: block;
+  width: 100%;
+  text-align: start;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 10px;
+  cursor: pointer;
+}
+.card-menu-item:hover { background: var(--bg-2); color: var(--accent-dark); }
+
+/* ---------- شريط «المخفي» تحت التطبيقات ---------- */
+.hidden-bar {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.hidden-btn { font-size: 14px; padding: 7px 16px; }
+.hidden-list {
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+  width: 100%;
+  max-width: 420px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 12px 28px -16px rgba(29, 39, 36, .35);
+}
+.hidden-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 8px;
+}
+.hidden-item + .hidden-item { border-top: 1px solid var(--line); }
+.hidden-name { font-size: 15px; color: var(--ink); }
+.hidden-back { font-size: 13px; padding: 5px 14px; }
+
+/* الكارت البسيط (طلب محمود 20 ديسمبر): أيقونة + اسم + زرارين، من غير كلام */
+.card-simple { padding: 18px; }
+.card-simple .card-top { align-items: center; margin-bottom: 14px; }
+.card-simple .card-name { font-size: 1.02rem; }
+.card-simple .card-actions { gap: 8px; }
+.card-simple .card-actions .btn { flex: 1 1 auto; }
+
+/* رقم النسخة تحت اسم التطبيق */
+.card-simple .card-version {
+  margin: 3px 0 0;
+  font-size: .88rem;
+  line-height: 1.25;
+  color: #5c6b64;
+  letter-spacing: .01em;
+  font-variant-numeric: tabular-nums;
+}

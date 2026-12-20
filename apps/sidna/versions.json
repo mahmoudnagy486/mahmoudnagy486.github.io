@@ -1,0 +1,31 @@
+{
+ "app": "المكتبة الشاملة",
+ "current": "14.178",
+ "updated": "2026-12-19",
+ "prev": {
+  "version": "14.155",
+  "url": "https://mahmoudnagy486.github.io/apps/sidna/prev/sidna-al-nabi-14.155.apk",
+  "bytes": 21166478,
+  "sha256": "15b8d4dfd3c2938229b6d21da6579d33254504842f77144225ec5d3ef63e7e1c"
+ },
+ "versions": [
+  {
+   "v": "14.178",
+   "code": 308,
+   "size": 27081770,
+   "sha256": "bd50295d9a99c47aac04bf0bf5652dbaf96a5527193bfae5329a91c42d666ac2",
+   "url": "https://sirat-packs.surge.sh/hadith/al-maktaba-14.178.apk",
+   "web": "https://sirat-packs.surge.sh/",
+   "date": "2026-12-19"
+  },
+  {
+   "v": "14.152",
+   "code": 281,
+   "size": 20998475,
+   "sha256": "3e548b0ce0d0eebffafe1137bba32512c83b8361ec7937070374e3703c787295",
+   "url": "https://mahmoudnagy486.github.io/apps/sidna/prev/sidna-al-nabi-14.152.apk",
+   "web": null,
+   "date": "2026-12-18"
+  }
+ ]
+}

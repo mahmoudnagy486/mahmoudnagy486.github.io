@@ -1,0 +1,58 @@
+{
+ "app": "مخازن",
+ "current": "3.9",
+ "updated": "2026-12-20",
+ "prev": {
+  "version": "3.7",
+  "url": "https://mahmoudnagy486.github.io/makhazen/prev/makhazen-3.7.apk",
+  "bytes": 2103794,
+  "sha256": "72c10c806d7398071143ac89fd5b11a1fd395932bcc22fe927783de5a3264fea"
+ },
+ "versions": [
+  {
+   "v": "3.9",
+   "code": 49,
+   "size": 2128703,
+   "sha256": "ff487374d96041b01e833d8199aeeaa56f6095a59aedd0f561cbfa3baf069675",
+   "url": "https://mahmoudnagy486.github.io/makhazen/makhazen.apk",
+   "web": "https://mahmoudnagy486.github.io/makhazen/",
+   "date": "2026-12-20"
+  },
+  {
+   "v": "3.7",
+   "code": 47,
+   "size": 2103794,
+   "sha256": "72c10c806d7398071143ac89fd5b11a1fd395932bcc22fe927783de5a3264fea",
+   "url": "https://mahmoudnagy486.github.io/makhazen/makhazen.apk",
+   "web": "https://mahmoudnagy486.github.io/makhazen/",
+   "date": "2026-12-20"
+  },
+  {
+   "v": "2.0",
+   "code": 11,
+   "size": 731464,
+   "sha256": "737350f810e325db0ea0ee63d037b16cfb7212d682800c4970978a5f51fcc96a",
+   "url": "https://mahmoudnagy486.github.io/makhazen/prev/makhazen-2.0.apk",
+   "web": "https://mahmoudnagy486.github.io/makhazen/",
+   "date": "2026-12-20"
+  },
+  {
+   "v": "1.8",
+   "code": 9,
+   "size": 723272,
+   "sha256": "4d9acb217e59fc0f667e3d1025ff714aa596403c93451d28c3cdfdf660a1d07f",
+   "url": "https://mahmoudnagy486.github.io/makhazen/prev/makhazen-1.8.apk",
+   "web": "https://mahmoudnagy486.github.io/makhazen/",
+   "date": "2026-12-20"
+  },
+  {
+   "v": "1.7",
+   "code": 8,
+   "size": 723272,
+   "sha256": "5afc54cccfa45c596910f6bb1dfd5a59bcf0d9de8a843259d7cfa78b862a038f",
+   "url": "https://mahmoudnagy486.github.io/makhazen/prev/makhazen-1.7.apk",
+   "web": "https://mahmoudnagy486.github.io/makhazen/",
+   "date": "2026-12-20"
+  }
+ ]
+}

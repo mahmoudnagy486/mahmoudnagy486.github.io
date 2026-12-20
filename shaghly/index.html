@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-mode="dark" data-theme="gold" data-font="amiri" data-fs="m">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1526">
+<title>شغلى</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 100 100" width="34" height="34">
+        <rect x="6" y="6" width="88" height="88" rx="22" fill="#0d1830" stroke="#D8AC4E" stroke-width="5"/>
+        <rect x="33" y="28" width="34" height="21" rx="5" fill="#E8C067"/>
+        <path d="M42 28v-4a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v4" fill="none" stroke="#E8C067" stroke-width="4" stroke-linecap="round"/>
+        <text x="50" y="76" text-anchor="middle" font-family="Amiri,serif" font-weight="700" font-size="26" fill="#E8C067">شغلى</text>
+      </svg>
+    </div>
+    <div class="brandtext">
+      <h1>شغلى</h1>
+      <p id="subtitle">وظايف الدول العربية والخليج · مصر والمنصورة</p>
+    </div>
+  </div>
+  <div class="topbtns">
+    <button id="btnSaved" class="iconbtn" aria-label="المحفوظة">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    </button>
+    <button id="btnSettings" class="iconbtn" aria-label="الإعدادات">
+      <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l1.7-1.3-1.8-3.1-2 .8a7.6 7.6 0 0 0-2.6-1.5L14.3 3h-3.6l-.4 2.4A7.6 7.6 0 0 0 7.7 6.9l-2-.8-1.8 3.1 1.7 1.3a7.7 7.7 0 0 0 0 3l-1.7 1.3 1.8 3.1 2-.8a7.6 7.6 0 0 0 2.6 1.5l.4 2.4h3.6l.4-2.4a7.6 7.6 0 0 0 2.6-1.5l2 .8 1.8-3.1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+    </button>
+    <button id="btnMode" class="iconbtn" aria-label="الوضع الليلي والنهاري">
+      <svg id="modeIcon" viewBox="0 0 24 24" width="20" height="20"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab" data-tab="local">مصر والمنصورة</button>
+  <button class="tab active" data-tab="arab">الدول العربية والخليج</button>
+</nav>
+
+<div class="searchwrap">
+  <svg viewBox="0 0 24 24" width="18" height="18" class="sicon"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+  <input id="q" type="search" inputmode="search" placeholder="ابحث: وظيفة، شركة، مكان" autocomplete="off">
+</div>
+
+<div class="chips" id="chips"></div>
+
+<div id="updnotice" class="updnotice" hidden></div>
+
+<div id="newbanner" class="newbanner" hidden><span id="newbannerText">فيه إعلانات جديدة ظهرت</span></div>
+<main id="list" class="list" aria-live="polite"></main>
+
+<div id="empty" class="empty" hidden>
+  <p id="emptyTitle">مفيش نتايج</p>
+  <p id="emptyNote" class="muted"></p>
+</div>
+
+<div class="statusline"><span id="updated">…</span></div>
+
+<div class="sheetwrap" id="detail" hidden>
+  <div class="sheetbackdrop" data-close></div>
+  <section class="sheet" role="dialog" aria-modal="true">
+    <div class="sheetgrab"></div>
+    <div id="detailBody"></div>
+  </section>
+</div>
+
+<div class="sheetwrap" id="settings" hidden>
+  <div class="sheetbackdrop" data-close></div>
+  <section class="sheet" role="dialog" aria-modal="true">
+    <div class="sheetgrab"></div>
+    <h2 class="sheettitle">الإعدادات</h2>
+
+    <div class="setting">
+      <label>الوضع</label>
+      <div class="seg" data-setting="mode">
+        <button data-v="light">نهاري</button>
+        <button data-v="dark">ليلي</button>
+        <button data-v="auto">تلقائي</button>
+      </div>
+    </div>
+
+    <div class="setting">
+      <label>الثيم</label>
+      <div class="swatches" data-setting="theme">
+        <button data-v="gold" style="--s:#C9962B"><span class="sw-prev"><i></i></span>ذهبي</button>
+        <button data-v="green" style="--s:#12855F"><span class="sw-prev"><i></i></span>زمردي</button>
+        <button data-v="blue" style="--s:#2563C9"><span class="sw-prev"><i></i></span>أزرق ليلي</button>
+        <button data-v="plum" style="--s:#8E3F9C"><span class="sw-prev"><i></i></span>بنفسجي</button>
+      </div>
+    </div>
+
+    <div class="setting">
+      <label>الخط</label>
+      <div class="seg" data-setting="font">
+        <button data-v="amiri">أميري</button>
+        <button data-v="tajawal">تجوال</button>
+        <button data-v="system">خط النظام</button>
+      </div>
+    </div>
+
+    <div class="setting">
+      <label>حجم الخط</label>
+      <div class="seg" data-setting="fs">
+        <button data-v="s">صغير</button>
+        <button data-v="m">عادي</button>
+        <button data-v="l">كبير</button>
+        <button data-v="xl">أكبر</button>
+      </div>
+    </div>
+
+    <div class="setting col">
+      <label>بياناتك في رسالة التقديم</label>
+      <input id="yourName" class="txtinp" type="text" placeholder="اسمك" autocomplete="name">
+      <input id="yourPhone" class="txtinp" type="tel" placeholder="رقم الموبايل" autocomplete="tel" inputmode="tel">
+    </div>
+
+    <div class="setting col">
+      <label>السيرة الذاتية</label>
+      <p class="muted small" id="cvInfo">مفيش سيرة محفوظة</p>
+      <button class="btn ghost" id="btnPickCv">اختَر ملف السيرة الذاتية</button>
+      <p class="muted small">بتتحفظ جوه التطبيق مرة واحدة، وبتترفق تلقائي مع أي تقديم بالإيميل.</p>
+    </div>
+
+    <div class="setting col">
+      <label>البيانات</label>
+      <p class="muted small" id="dataInfo">…</p>
+      <button class="btn ghost" id="btnRefresh2">تحديث الإعلانات الآن</button>
+    </div>
+
+    <div class="setting col">
+      <label>التطبيق</label>
+      <p class="muted small" id="appInfo">…</p>
+      <p class="muted small" id="updState">…</p>
+      <button class="btn ghost" id="btnCheckUpdate">تحقق من التحديث</button>
+    </div>
+
+    <div class="setting col">
+      <p class="muted small">«شغلى» بيجمع إعلانات الوظايف من مواقع وتطبيقات التوظيف، وكل إعلان فيه لينك مصدره ووسيلة التواصل. الإعلانات بتتحدّث من غير ما تحمّل نسخة جديدة.</p>
+    </div>
+  </section>
+</div>
+
+<div id="updprog" class="updprog" hidden>
+  <div class="updprogT" id="updprogT">بنزّل التحديث…</div>
+  <div class="updbar"><i id="updbarI"></i></div>
+  <div class="updprogM" id="updprogM"></div>
+  <div class="updprogB" id="updprogB" hidden>
+    <button class="btn" id="updRetry">كمّل التنزيل</button>
+    <button class="btn ghost" id="updBrowser">نزّل من المتصفح</button>
+  </div>
+</div>
+
+<div id="upddlg" class="updovl" hidden></div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
