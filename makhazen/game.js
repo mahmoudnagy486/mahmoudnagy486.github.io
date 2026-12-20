@@ -82,7 +82,21 @@
     if (G.gday !== t) { G.gday = t; G.gcount = 0; }
     G.gcount = (G.gcount || 0) + 1;
   }
-  function grant(coins, xp) { G.coins = (G.coins || 0) + coins; G.xp = (G.xp || 0) + xp; }
+  function grant(coins, xp) {
+    var before = userLevel();
+    G.coins = (G.coins || 0) + coins; G.xp = (G.xp || 0) + xp;
+    var after = userLevel();
+    if (after > before) lvlUpToast(after);
+  }
+  function lvlUpToast(lv) {
+    var old = document.getElementById('lvup'); if (old && old.parentNode) old.parentNode.removeChild(old);
+    var d = document.createElement('div'); d.id = 'lvup'; d.className = 'lvup';
+    d.innerHTML = '<div class="lu-t">\u2b50 وصلت للمستوى ' + digits(lv) + '</div>' +
+      '<div class="lu-s">كل ' + digits(120) + ' نقطة خبرة = مستوى جديد</div>';
+    document.body.appendChild(d);
+    setTimeout(function () { d.classList.add('in'); }, 30);
+    setTimeout(function () { d.classList.remove('in'); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 420); }, 2800);
+  }
   function onLessonOpen(id) {
     var fresh = !G.lessons[id];
     if (fresh) { G.lessons[id] = 1; grant(4, 8); activity(); save(); paintBar(); }

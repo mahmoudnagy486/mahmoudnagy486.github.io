@@ -153,3 +153,9 @@
 .sheet[hidden]{display:none !important}
 [hidden]{display:none !important}
 .tabpane[hidden]{display:none !important}
+
+/* إشعار زيادة المستوى */
+.lvup{position:fixed;left:12px;right:12px;bottom:18px;z-index:950;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;background:var(--surface);color:var(--ink);border:1.5px solid var(--accent);border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.22);opacity:0;transform:translateY(22px);transition:opacity .3s ease,transform .3s ease;pointer-events:none}
+.lvup.in{opacity:1;transform:none}
+.lvup .lu-t{font-family:var(--font-head);font-weight:700;color:var(--accent);font-size:1.05rem}
+.lvup .lu-s{font-size:.82rem;opacity:.8;margin-top:2px}
