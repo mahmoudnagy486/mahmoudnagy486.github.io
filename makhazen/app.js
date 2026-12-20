@@ -382,7 +382,7 @@
           for (var fi = 0; fi < b.imgs.length; fi++) {
             var im = b.imgs[fi];
             figs += '<figure class="fig"><img loading="lazy" data-zoom="1" src="' + im.f + '" alt=""><figcaption><span class="z-hint">⤢ اضغط الصورة للتكبير</span> ' + rich(im.cap) +
-              ' <a class="src" href="' + im.src + '">المصدر</a></figcaption></figure>';
+              '</figcaption></figure>';
           }
         }
         h += '<div class="pth">' +
@@ -395,12 +395,10 @@
         h += '<figure class="fig dia" style="color:var(--accent)">' + d +
           '<figcaption>' + rich(b.cap || '') + '</figcaption></figure>';
       } else if (b.t === 'img') {        h += '<figure class="fig"><img loading="lazy" data-zoom="1" src="' + b.f + '" alt=""><figcaption><span class="z-hint">⤢ اضغط الصورة للتكبير</span> ' + rich(b.cap) +
-          ' <a class="src" href="' + b.src + '">المصدر</a></figcaption></figure>';
+          '</figcaption></figure>';
       } else if (b.t === 'photo') {
         h += '<figure class="fig ph"><img loading="lazy" decoding="async" data-zoom="1" src="' + b.f + '" alt="' + esc(b.alt || '') + '">' +
-          '<figcaption><div class="ph-cap">' + rich(b.cap) + '</div>' +
-          '<div class="ph-cr">صورة حقيقية: <a href="' + b.src + '" target="_blank" rel="noopener">Wikimedia Commons</a>' +
-          ' · رخصة ' + esc(b.lic || '') + (b.by ? ' · ' + esc(b.by) : '') + '</div></figcaption></figure>';
+          '<figcaption><div class="ph-cap">' + rich(b.cap) + '</div></figcaption></figure>';
       } else if (b.t === 'ref') {
         h += '<div class="refb"><button class="btn ghost" data-open="' + b.to + '">↪ ' + rich(b.x) + '</button></div>';
       } else if (b.t === 'box') {
@@ -511,6 +509,7 @@
     if (cur.v === 'home') { $('#title').textContent = 'مخازن'; view.innerHTML = viewHome(); }
     else if (cur.v === 'section') { $('#title').textContent = cur.sec.t; view.innerHTML = viewSection(cur.sec); }
     else if (cur.v === 'lessons') { $('#title').textContent = cur.sec.t; view.innerHTML = viewSectionLessons(cur.sec); }
+    else if (cur.v === 'sources') { $('#title').textContent = 'المصادر'; view.innerHTML = (window.GAME && window.GAME.sourcesHtml) ? window.GAME.sourcesHtml() : ''; }
     else if (cur.v === 'mycerts') { $('#title').textContent = 'شهاداتى'; view.innerHTML = (window.GAME && window.GAME.myCertsHtml) ? window.GAME.myCertsHtml() : ''; }
     else if (cur.v === 'stageDone') { $('#title').textContent = 'خلصت الدروس'; view.innerHTML = (window.GAME && window.GAME.stageDoneHtml) ? window.GAME.stageDoneHtml(cur.sec) : ''; }
     else if (cur.v === 'unit') { $('#title').textContent = cur.unit.t; view.innerHTML = unitView(cur.unit, cur.sec); }
@@ -842,7 +841,6 @@
       h += '<div class="card" id="note-' + n.id + '" style="margin-bottom:12px">' +
         '<div class="b-t" style="margin-bottom:6px">' + rich(n.t) + '</div>' +
         '<div style="color:var(--ink);line-height:1.9;white-space:pre-line">' + rich(n.b) + '</div>' +
-        '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:.76rem;color:var(--soft)">المصدر: ' + esc(n.s) + '</div>' +
         '</div>';
     }
     return h;
@@ -945,6 +943,7 @@
       '<button class="btn" id="nt-save">حفظ الإشعارات</button></div>';
     h += '<div id="nt-res" class="note"></div></div>';
 
+    h += '<div class="set-group"><h3>المصادر</h3><button class="btn ghost" data-sources-row="1">المصادر والاعتمادات</button><p class="note">كل صور الدروس ومصادرها فى صفحة واحدة، عشان حقوق الرخصة محفوظة من غير ما تتكرر تحت كل صورة.</p></div>';
     h += '<div class="set-group"><h3>شهاداتى</h3><button class="btn" data-mycerts-row="1">شهاداتى' + (window.GAME && window.GAME.state && window.GAME.state().certs ? ' (' + digits(String(window.GAME.state().certs.length)) + ')' : '') + '</button><p class="note">كل شهادة بتطلع من الامتحان النهائى بتتسجل هنا، وتقدر تعرضها أو تنزّلها تانى فى أى وقت.</p></div>';
     h += '<div class="set-group"><h3>التحديث</h3><button class="btn" id="upbtn">افتح شاشة التحديث</button><div class="note">انت على النسخة ' + verTxt() + (bundleVer() ? ' · محتوى ' + verTxt(bundleVer()) : '') + '</div></div>';
     h += '<div class="set-group"><h3>عن التطبيق</h3><div class="row"><div><div class="r-l">مرجع المخازن</div><div class="r-s">' + digits(String(LEAVES.length)) + ' موضوع · ' + digits(String(SECTIONS.length)) + ' أقسام · شغال من غير نت</div></div></div><p class="note">كل حاجة جوه التطبيق مكتوبة ببساطة وبمصطلحاتها الإنجليزية جنب العربي عشان تبقى جاهز للمقابلات والاختبارات.</p></div>';
@@ -1260,6 +1259,7 @@
       return;
     }
     if ((el = t.closest('[data-mycerts-row]'))) { go({ v: 'mycerts' }); return; }
+    if ((el = t.closest('[data-sources-row]'))) { go({ v: 'sources' }); return; }
     if ((el = t.closest('[data-quiz]'))) { startQuiz(el.getAttribute('data-quiz')); return; }
     if ((el = t.closest('[data-opt]'))) { pickOpt(+el.getAttribute('data-opt')); return; }
     if (t.id === 'cert-share' || t.id === 'cert-save') {

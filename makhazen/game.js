@@ -367,6 +367,54 @@
       issuer: window.CERT ? window.CERT.issuerOf({}) : '', signer: window.CERT ? window.CERT.signerOf({}) : '',
       signerTitle: window.CERT ? window.CERT.signerTitleOf({}) : '' };
   }
+  /* ---- صفحة المصادر ---- */
+  function allSources() {
+    var out = [], seen = {};
+    function add(o) {
+      var key = (o.src || '') + '|' + (o.cap || '').slice(0, 30);
+      if (!o.src || seen[key]) return;
+      seen[key] = 1; out.push(o);
+    }
+    sections().forEach(function (sec) {
+      var ls = [];
+      if (sec.units && sec.units.length) sec.units.forEach(function (u) { (u.lessons || []).forEach(function (l) { ls.push(l); }); });
+      else (function w(a) { (a || []).forEach(function (x) { if (x.children && x.children.length) w(x.children); else ls.push(x); }); })(sec.nodes);
+      ls.forEach(function (l) {
+        var blocks = l.blocks || [];
+        blocks.forEach(function (b) {
+          if (b.t === 'photo') add({ sec: sec.t, lesson: l.t, cap: b.cap, src: b.src, lic: b.lic, by: b.by, kind: 'صورة' });
+          else if (b.t === 'img') add({ sec: sec.t, lesson: l.t, cap: b.cap, src: b.src, lic: b.lic || 'حقوق الجهة المالكة', by: b.by || '', kind: 'لقطة شاشة' });
+          else if (b.imgs) b.imgs.forEach(function (im) { add({ sec: sec.t, lesson: l.t, cap: im.cap, src: im.src, lic: im.lic || 'حقوق الجهة المالكة', by: im.by || '', kind: 'لقطة شاشة' }); });
+        });
+      });
+    });
+    return out;
+  }
+  function sourcesHtml() {
+    var list = allSources();
+    var nNotes = (window.NOTES || []).filter(function (x) { return x.s; }).length;
+    var h = '<div class="src-head"><div class="sh-t">المصادر والاعتمادات</div><div class="sh-n num">' + digits(list.length + nNotes) + '</div></div>' +
+      '<p class="note">الصور ولقطات الشاشة المستخدمة فى التطبيق، ومصدر كل واحدة ورخصتها. اضغط الرابط تفتح الصفحة الأصلية.</p>';
+    var cur = '';
+    for (var i = 0; i < list.length; i++) {
+      var o = list[i];
+      if (o.sec !== cur) { cur = o.sec; h += '<div class="src-sec">' + window.__MK.rich(cur) + '</div>'; }
+      h += '<div class="src-row"><div class="sr-t">' + window.__MK.rich(o.cap || o.lesson) + '</div>' +
+        '<div class="sr-m">' + (o.by ? esc2(o.by) + ' · ' : '') + esc2(o.lic || '') + ' · <a href="' + esc2(o.src) + '" target="_blank" rel="noopener">المصدر</a></div></div>';
+    }
+    var N = window.NOTES || [];
+    if (N.length) {
+      h += '<div class="src-sec">ملاحظات نوتس يومى</div>';
+      for (var n = 0; n < N.length; n++) {
+        if (!N[n].s) continue;
+        h += '<div class="src-row"><div class="sr-t">' + window.__MK.rich(N[n].t) + '</div>' +
+          '<div class="sr-m">' + esc2(N[n].s) + '</div></div>';
+      }
+    }
+    if (!list.length) h += '<p class="note">مفيش مصادر مسجلة.</p>';
+    return h;
+  }
+  function esc2(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function myCertsHtml() {
     var h = '<div class="certs-head"><div class="ch-t">شهاداتى</div><div class="ch-n num">' + digits(G.certs.length) + ' شهادة</div></div>';
     if (!G.certs.length) return h + '<p class="note">لسه مفيش شهادات. خلّص الامتحان النهائى لأى نظام بنتيجة ٩٠٪ أو أكتر والشهادة هتظهر هنا تلقائى.</p>';
@@ -496,6 +544,6 @@
   window.GAME = {
     homeHtml: homeHtml, stageHtml: stageHtml, resultHtml: resultHtml, paintBar: paintBar,
     afterPaint: afterPaint, onLessonOpen: onLessonOpen, lessonNav: lessonNav, stageDoneHtml: stageDoneHtml, startLessonQuiz: startLessonQuiz, startLevel: startLevel, startFinal: startFinal,
-    state: function () { return G; }, save: save, myCertsHtml: myCertsHtml, downloadCert: downloadCert, showCert: showCert
+    state: function () { return G; }, save: save, myCertsHtml: myCertsHtml, downloadCert: downloadCert, showCert: showCert, sourcesHtml: sourcesHtml
   };
 })();
