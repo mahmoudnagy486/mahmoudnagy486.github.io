@@ -1524,6 +1524,11 @@
     if ((el = t.closest('[data-home]'))) { go({ v: 'home' }); return; }
     if ((el = t.closest('[data-resume]'))) { resumeLast(); return; }
     if ((el = t.closest('[data-nextstage]'))) { nextStage(); return; }
+    if ((el = t.closest('[data-savepos]'))) {
+      savePos();
+      try { if (window.GAME && window.GAME.toast) window.GAME.toast('اتحفظ مكانك — ارجع له من «وقفت هنا» فى الرئيسية.'); } catch (e) { }
+      return;
+    }
     if (t && t.tagName === 'IMG' && t.getAttribute('data-zoom')) { toggleZoom(t); return; }
     if ((el = t.closest('[data-unit]'))) {
       var up = String(el.getAttribute('data-unit')).split(':'), us = null, si;

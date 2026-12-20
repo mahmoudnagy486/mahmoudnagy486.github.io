@@ -271,7 +271,8 @@
     var hdr = document.createElement('div');
     hdr.className = 'lnav-top';
     hdr.innerHTML = '<div class="lnav-t">الدرس <span class="num">' + digits(m.i + 1) + '</span> من <span class="num">' + digits(ls.length) + '</span> · ' + window.__MK.rich(m.sec.t) + '</div>' +
-      '<div class="lnav-bar"><i style="width:' + Math.round((m.i + 1) / ls.length * 100) + '%"></i></div>';
+      '<div class="lnav-bar"><i style="width:' + Math.round((m.i + 1) / ls.length * 100) + '%"></i></div>' +
+      '<button class="btn ghost lnav-save" data-savepos="1">وقفت هنا — احفظ مكانى</button>';
     view.insertBefore(hdr, view.firstChild);
     var prev = m.i > 0 ? ls[m.i - 1] : null;
     var next = m.i + 1 < ls.length ? ls[m.i + 1] : null;
@@ -284,14 +285,14 @@
     var passed = lqRec(leaf.id).passed;
     if (prev) h += '<button class="btn ghost lnav-prev" data-open="' + prev.id + '">‹ الدرس اللى قبله</button>';
     if (!passed) {
+      /* قبل الاجتياز: مفيش أى زرار تخطى — بس اختبار الدرس */
       h += '<button class="btn lnav-next" data-lessonquiz="' + leaf.id + '">اختبر الدرس · لازم ٧٠٪ عشان تكمّل ‹</button>';
-    } else if (next) {
-      h += '<button class="btn lnav-next" data-open="' + next.id + '">الدرس اللى بعده: ' + window.__MK.rich(window.__MK.lessonTitle(next.t)) + ' ‹</button>';
     } else {
-      h += '<button class="btn lnav-next" data-stagedone="1">خلصت دروس المرحلة · اختبر نفسك ‹</button>';
+      if (next) h += '<button class="btn lnav-next" data-open="' + next.id + '">الدرس اللى بعده: ' + window.__MK.rich(window.__MK.lessonTitle(next.t)) + ' ‹</button>';
+      else h += '<button class="btn lnav-next" data-stagedone="1">خلصت دروس المرحلة · اختبر نفسك ‹</button>';
+      h += '<button class="btn ghost" data-home="1">الرئيسية</button>';
+      h += '<button class="btn ghost" data-lessonquiz="' + leaf.id + '">أعد اختبار الدرس</button>';
     }
-    if (passed) h += '<button class="btn ghost" data-lessonquiz="' + leaf.id + '">أعد اختبار الدرس</button>';
-    h += '<button class="btn ghost" data-home="1">الرئيسية</button>';
     ftr.innerHTML = h;
     view.appendChild(ftr);
   }
