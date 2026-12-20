@@ -506,7 +506,7 @@
     var filesEntry = window.FILES_ENTRY || null;
     if (filesEntry) {
       document.getElementById("files-grid").appendChild(buildFilesCard(filesEntry));
-      document.getElementById("files-count").textContent = apps.length + " تطبيق";
+      document.getElementById("files-count").textContent = arabicNumber(apps.length) + " تطبيق";
     } else {
       document.getElementById("files-section").hidden = true;
     }
