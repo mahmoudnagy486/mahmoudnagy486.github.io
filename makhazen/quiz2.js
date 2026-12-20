@@ -387,6 +387,10 @@
     if (title) title.textContent = 'اختبار: ' + STATE.sec.t;
     view.innerHTML = STATE.i >= STATE.list.length ? viewResult() : viewQ();
     window.scrollTo(0, 0);
+    if (STATE.i >= STATE.list.length) {
+      /* شاشة النتيجة: نجوم وكونفيتى وشريط النتيجة لازم يتشغلوا بعد الرسم */
+      if (window.GAME && window.GAME.afterPaint) { try { window.GAME.afterPaint(); } catch (e) { } }
+    }
     if (STATE.i >= STATE.list.length && STATE.ok >= Math.ceil(0.9 * STATE.list.length)) paintCert();
   }
 
