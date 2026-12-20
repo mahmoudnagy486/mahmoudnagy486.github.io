@@ -16,14 +16,14 @@
 
   var S = {
     theme: 'grid', night: 'auto', font: 'Cairo', size: 2, digits: 'ar', last: null,
-    notify: { on: false, times: ['08:00'] }, name: '', ph: {}
+    notify: { on: false, times: ['08:00'] }, done: [], fsBody: 18, fsHead: 24, notes: { on: false, times: ['09:00'] }, name: '', ph: {}
   };
 
   /* fallback for the web preview (no Android bridge) */
   var NATIVE = (typeof Native !== 'undefined') ? Native : null;
   if (!NATIVE) {
     window.Native = {
-      version: function () { return '1.0'; },
+      version: function () { return window.MK_VERSION || '4.6'; },
       fetchText: function () { return ''; },
       openUrl: function (u) { try { window.open(u, '_blank'); } catch (e) { } },
       goBack: function () { },
@@ -36,11 +36,39 @@
     NATIVE = window.Native;
   }
   function appVersion() {
-    try { return NATIVE.version() || '1.0'; } catch (e) { return '1.0'; }
+    try { return String(NATIVE.version() || window.MK_VERSION || '4.6'); } catch (e) { return String(window.MK_VERSION || '4.6'); }
   }
+  /* رقم النسخة بيتعرض بأرقام لاتينى لأنه معرّف تقنى */
+  function verTxt(v) { return String(v == null ? appVersion() : v); }
 
-  var UP_URL = 'https://sirat-apps.surge.sh/makhazen/version.json';
-  var APK_URL = 'https://sirat-apps.surge.sh/makhazen/makhazen.apk';
+  var UPDATE_HOSTS = [
+    'https://mahmoudnagy486.github.io/makhazen/',
+    'https://sirat-apps.surge.sh/makhazen/'
+  ];
+  var UP_URL = UPDATE_HOSTS[1] + 'version.json';
+  var APK_URL = UPDATE_HOSTS[1] + 'makhazen.apk';
+  var UPD = { busy: false, xhr: null, msg: '', host: '' };
+
+  function upFetch(path, cb, onErr) {
+    var i = 0;
+    function next() {
+      if (i >= UPDATE_HOSTS.length) { if (onErr) onErr(); return; }
+      var url = UPDATE_HOSTS[i++] + path + (path.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+      var xhr = new XMLHttpRequest();
+      UPD.xhr = xhr;
+      xhr.open('GET', url, true);
+      xhr.timeout = 20000;
+      xhr.onload = function () {
+        UPD.xhr = null;
+        if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText) { UPD.host = url.split('/makhazen/')[0]; cb(xhr.responseText); }
+        else next();
+      };
+      xhr.onerror = function () { UPD.xhr = null; next(); };
+      xhr.ontimeout = function () { UPD.xhr = null; next(); };
+      xhr.send();
+    }
+    next();
+  }
 
   function loadSettings() {
     try {
@@ -175,6 +203,20 @@
   }
 
   /* ---------- index ---------- */
+  /* ترتيب الأقسام فى مكان واحد — بيتحكم فى الرئيسية وفى تسلسل الإشعارات */
+  var SEC_ORDER = ['storekeeper', 'controller', 'basics', 'terms', 'calc', 'cycle', 'count', 'types', 'systems', 'safety', 'interview'];
+  function applyOrder() {
+    try {
+      var map = {}, i;
+      for (i = 0; i < SECTIONS.length; i++) map[SECTIONS[i].id] = SECTIONS[i];
+      var out = [];
+      for (i = 0; i < SEC_ORDER.length; i++) if (map[SEC_ORDER[i]]) { out.push(map[SEC_ORDER[i]]); delete map[SEC_ORDER[i]]; }
+      for (i = 0; i < SECTIONS.length; i++) if (map[SECTIONS[i].id]) { out.push(SECTIONS[i]); delete map[SECTIONS[i].id]; }
+      SECTIONS.length = 0;
+      for (i = 0; i < out.length; i++) SECTIONS.push(out[i]);
+    } catch (e) { }
+  }
+
   var LEAVES = [];
   function walk(nodes, sec, trail) {
     for (var i = 0; i < nodes.length; i++) {
@@ -187,6 +229,7 @@
     }
   }
   function buildIndex() {
+    applyOrder();
     LEAVES = [];
     for (var i = 0; i < SECTIONS.length; i++) walk(SECTIONS[i].nodes, SECTIONS[i], []);
   }
@@ -218,19 +261,37 @@
     }
     return '';
   }
+  function isDone(id) { return (S.done || []).indexOf(id) >= 0; }
+
   function pushTopics() {
     try {
       if (!NATIVE.saveTopics) return;
-      var out = [];
+      var all = [], firstUndone = -1;
       for (var i = 0; i < LEAVES.length; i++) {
         var lf = LEAVES[i];
         var sn = topicSnippet(lf.node);
         if (!sn) continue;
-        out.push({ id: lf.id, t: plainText(lf.t), s: lf.sec ? plainText(lf.sec.t) : '', x: sn });
+        if (firstUndone < 0 && !isDone(lf.id)) firstUndone = all.length;
+        all.push({ id: lf.id, t: plainText(lf.t), s: lf.sec ? plainText(lf.sec.t) : '', x: sn });
       }
+      if (!all.length) return;
+      if (firstUndone < 0) firstUndone = 0;
+      /* الترتيب بيبدأ من أول درس مش متعلّم عليه، وبيلف على الأول لو خلص كله */
+      var out = all.slice(firstUndone).concat(all.slice(0, firstUndone));
       NATIVE.saveTopics(JSON.stringify(out));
+      if (NATIVE.setNotify && S.notify) {
+        NATIVE.setNotify(JSON.stringify({ enabled: !!S.notify.on, times: S.notify.times || ['08:00'], pos: 0 }));
+      }
     } catch (e) { }
   }
+  window.__openNote = function (id) {
+    stack = [{ v: 'home' }, { v: 'notes' }];
+    render();
+    try {
+      var el = document.getElementById('note-' + id);
+      if (el) el.scrollIntoView({ block: 'start' });
+    } catch (e) { }
+  };
   window.__open = function (id) {
     var lf = findLeaf(id);
     if (!lf) return;
@@ -320,7 +381,7 @@
         if (b.imgs) {
           for (var fi = 0; fi < b.imgs.length; fi++) {
             var im = b.imgs[fi];
-            figs += '<figure class="fig"><img loading="lazy" src="' + im.f + '" alt=""><figcaption>' + rich(im.cap) +
+            figs += '<figure class="fig"><img loading="lazy" data-zoom="1" src="' + im.f + '" alt=""><figcaption><span class="z-hint">⤢ اضغط الصورة للتكبير</span> ' + rich(im.cap) +
               ' <a class="src" href="' + im.src + '">المصدر</a></figcaption></figure>';
           }
         }
@@ -333,10 +394,10 @@
         var d = DIA[b.d] || '';
         h += '<figure class="fig dia" style="color:var(--accent)">' + d +
           '<figcaption>' + rich(b.cap || '') + '</figcaption></figure>';
-      } else if (b.t === 'img') {        h += '<figure class="fig"><img loading="lazy" src="' + b.f + '" alt=""><figcaption>' + rich(b.cap) +
+      } else if (b.t === 'img') {        h += '<figure class="fig"><img loading="lazy" data-zoom="1" src="' + b.f + '" alt=""><figcaption><span class="z-hint">⤢ اضغط الصورة للتكبير</span> ' + rich(b.cap) +
           ' <a class="src" href="' + b.src + '">المصدر</a></figcaption></figure>';
       } else if (b.t === 'photo') {
-        h += '<figure class="fig ph"><img loading="lazy" decoding="async" src="' + b.f + '" alt="' + esc(b.alt || '') + '">' +
+        h += '<figure class="fig ph"><img loading="lazy" decoding="async" data-zoom="1" src="' + b.f + '" alt="' + esc(b.alt || '') + '">' +
           '<figcaption><div class="ph-cap">' + rich(b.cap) + '</div>' +
           '<div class="ph-cr">صورة حقيقية: <a href="' + b.src + '" target="_blank" rel="noopener">Wikimedia Commons</a>' +
           ' · رخصة ' + esc(b.lic || '') + (b.by ? ' · ' + esc(b.by) : '') + '</div></figcaption></figure>';
@@ -372,11 +433,16 @@
     document.body.setAttribute('data-theme', S.theme);
     var night = S.night === 'night' || (S.night === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     document.body.classList.toggle('night', !!night);
-    var fonts = { 'Amiri': 'Amiri', 'Cairo': 'Cairo', 'Reem Kufi': 'Reem Kufi', 'Almarai': 'Almarai', 'Tajawal': 'Tajawal', 'Naskh': 'Naskh' };
+    var fonts = { 'Amiri': 'Amiri', 'Cairo': 'Cairo', 'Reem Kufi': 'Reem Kufi', 'Almarai': 'Almarai', 'Tajawal': 'Tajawal', 'Noto Naskh': 'Noto Naskh', 'Scheherazade New': 'Scheherazade New', 'Lateef': 'Lateef', 'Aref Ruqaa': 'Aref Ruqaa', 'Noto Kufi Arabic': 'Noto Kufi Arabic', 'El Messiri': 'El Messiri', 'Lemonada': 'Lemonada', 'Noto Sans Arabic': 'Noto Sans Arabic', 'IBM Plex Sans Arabic': 'IBM Plex Sans Arabic', 'Alexandria': 'Alexandria', 'Changa': 'Changa', 'Mada': 'Mada', 'Markazi Text': 'Markazi Text' };
     var f = fonts[S.font] || 'Cairo';
     document.documentElement.style.setProperty('--font-body', "'" + f + "',serif");
     document.documentElement.style.setProperty('--font-head', "'" + f + "',serif");
-    document.documentElement.style.fontSize = [16.5, 18, 20][S.size - 1] + 'px';
+    var fb = +(S.fsBody || 18), fh = +(S.fsHead || 24);
+    if (fb < 14) fb = 14; if (fb > 26) fb = 26;
+    if (fh < 16) fh = 16; if (fh > 32) fh = 32;
+    document.documentElement.style.fontSize = fb + 'px';
+    document.documentElement.style.setProperty('--fs-body', fb + 'px');
+    document.documentElement.style.setProperty('--fs-head', fh + 'px');
   }
 
   var MOTIV_MS = 5 * 60 * 1000;
@@ -444,14 +510,24 @@
     $('#back').hidden = stack.length <= 1;
     if (cur.v === 'home') { $('#title').textContent = 'مخازن'; view.innerHTML = viewHome(); }
     else if (cur.v === 'section') { $('#title').textContent = cur.sec.t; view.innerHTML = viewSection(cur.sec); }
+    else if (cur.v === 'lessons') { $('#title').textContent = cur.sec.t; view.innerHTML = viewSectionLessons(cur.sec); }
+    else if (cur.v === 'mycerts') { $('#title').textContent = 'شهاداتى'; view.innerHTML = (window.GAME && window.GAME.myCertsHtml) ? window.GAME.myCertsHtml() : ''; }
+    else if (cur.v === 'stageDone') { $('#title').textContent = 'خلصت الدروس'; view.innerHTML = (window.GAME && window.GAME.stageDoneHtml) ? window.GAME.stageDoneHtml(cur.sec) : ''; }
     else if (cur.v === 'unit') { $('#title').textContent = cur.unit.t; view.innerHTML = unitView(cur.unit, cur.sec); }
     else if (cur.v === 'page') { var lt = (window.COURSE && window.COURSE.lessons[cur.leaf.id]) ? lessonShort(cur.leaf.t) : shortTitle(cur.leaf.t); $('#title').textContent = lt; view.innerHTML = viewPage(cur.leaf); }
     else if (cur.v === 'search') { $('#title').textContent = 'بحث'; view.innerHTML = viewSearch(); }
     else if (cur.v === 'settings') { $('#title').textContent = 'الإعدادات'; view.innerHTML = viewSettings(); }
+    else if (cur.v === 'update') { $('#title').textContent = 'التحديث'; view.innerHTML = viewUpdate(); updRefresh(); }
+    else if (cur.v === 'notes') { $('#title').textContent = 'نوتس يومى'; view.innerHTML = viewNotes(); }
     else if (cur.v === 'quiz') { $('#title').textContent = 'اختبار: ' + cur.sec.t; view.innerHTML = viewQuiz(); }
-    else if (cur.v === 'q2') { if (window.Q2) window.Q2.render(); return; }
+    else if (cur.v === 'q2') { if (window.Q2) window.Q2.render(); if (window.GAME) { window.GAME.paintBar(); window.GAME.afterPaint(); } return; }
     window.scrollTo(0, 0);
     paintCertIfAny();
+    if (window.GAME) {
+      window.GAME.paintBar();
+      if (cur.v === 'page' && cur.leaf) { window.GAME.onLessonOpen(cur.leaf.id); if (window.GAME.lessonNav) window.GAME.lessonNav(cur.leaf); }
+      if (cur.v === 'q2' && window.GAME.afterPaint) window.GAME.afterPaint();
+    }
   }
 
   function go(v) { stack.push(v); render(); }
@@ -459,6 +535,17 @@
     if (stack.length > 1) { stack.pop(); render(); return true; }
     return false;
   }
+  window.__MK = {
+    go: function (v) { go(v); },
+    back: function () { back(); },
+    render: function () { render(); },
+    current: function () { return stack[stack.length - 1]; },
+    sections: function () { return SECTIONS; },
+    digits: digits, rich: rich, esc: esc, secImg: secImg,
+    name: function () { return firstWord(S.name || S.full || ''); },
+    findLeaf: findLeaf, lessonTitle: lessonTitle,
+    openLeaf: function (id) { var lf = findLeaf(id); if (lf) { go({ v: 'page', leaf: lf }); return true; } return false; }
+  };
   window.__openLeaf = function (id) {
     var lf = findLeaf(id);
     if (lf) { go({ v: 'page', leaf: lf }); return true; }
@@ -469,19 +556,60 @@
   };
 
   /* ---------- home ---------- */
+  var SEC_IMG = { basics: 'shots/sec_basics.webp', calc: 'shots/sec_calc.webp', cycle: 'shots/sec_cycle.webp', count: 'shots/sec_count.webp', storekeeper: 'shots/sec_storekeeper.webp', types: 'shots/sec_types.webp', systems: 'shots/sec_systems.webp', safety: 'shots/sec_safety.webp', terms: 'shots/sec_terms.webp', interview: 'shots/sec_interview.webp' };
+  function secImg(id) { return SEC_IMG[id] || ''; }
+
+  var GROUPS = [
+    { id: 'g-roles', t: 'أمين المخزن ومراقب المخزون', sub: 'المهام، الحدود، والمؤشرات', ico: 'user', secs: ['storekeeper', 'controller'] },
+    { id: 'g-basics', t: 'الأساسيات والمصطلحات', sub: 'المفاهيم، المستندات، والمصطلحات', ico: 'book', secs: ['basics', 'terms'] },
+    { id: 'g-calc', t: 'الحسابات والمؤشرات', sub: 'الرصيد، حد الطلب، الدوران، والتقييم', ico: 'grid', secs: ['calc'] },
+    { id: 'g-cycle', t: 'الدورة المستندية', sub: 'من طلب الشراء للقيد فى الدفاتر', ico: 'list', secs: ['cycle'] },
+    { id: 'g-count', t: 'الجرد', sub: 'أنواعه، خطواته، وفروقاته', ico: 'check', secs: ['count'] },
+    { id: 'g-types', t: 'أنواع المخازن', sub: '١٨ نوع مخزن بكل تفاصيله', ico: 'layers', secs: ['types'] },
+    { id: 'g-systems', t: 'الأنظمة', sub: 'Odoo · SAP · Dynamics · Oracle · Zoho', ico: 'grid', secs: ['systems'] },
+    { id: 'g-extra', t: 'السلامة والمقابلات', sub: 'الجودة والسلامة، وأسئلة المقابلة', ico: 'shield', secs: ['safety', 'interview'] }
+  ];
+
+  function secIndex(id) { for (var i = 0; i < SECTIONS.length; i++) if (SECTIONS[i].id === id) return i; return -1; }
+
   function viewHome() {
+    if (window.GAME && window.GAME.homeHtml) return window.GAME.homeHtml();
     resetAbbr();
-    var h = '<div class="hero"><h1>مرجع المخازن</h1><p>أساسيات، أنواع المخازن، حسابات، جرد، أنظمة، سلامة، ومقابلات</p></div>';
+    var h = '<div class="hero home-hero"><h1>مرجع المخازن</h1><p>كل حاجة عن المخزن: المستندات، الحسابات، الجرد، الأنظمة، والسلامة</p></div>';
     h += '<div class="searchbox" id="homeSearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="homeQ" placeholder="دوّر على أي حاجة… (مثال: حد الطلب)" readonly></div>';
     if (S.last) {
       var lf = findLeaf(S.last);
       if (lf) h += '<div class="lastread"><div class="lr-t">آخر ما قرأت</div><div class="node" data-open="' + lf.id + '"><div class="n-ico">↺</div><div class="n-body"><div class="n-title">' + rich(lf.t) + '</div><div class="n-sub">' + rich(lf.sec.t) + '</div></div><div class="n-arrow">‹</div></div></div>';
     }
-    h += '<div class="section-list">';
-    for (var i = 0; i < SECTIONS.length; i++) {
-      var s = SECTIONS[i];
-      h += '<div class="node" data-sec="' + i + '"><div class="n-ico">' + digits(String(i + 1)) + '</div><div class="n-body"><div class="n-title">' + rich(s.t) + '</div><div class="n-sub">' + rich(s.sub || '') + '</div></div><div class="n-arrow">‹</div></div>';
+    var used = {}, gi, si;
+    h += '<div class="grp-list">';
+    for (gi = 0; gi < GROUPS.length; gi++) {
+      var g = GROUPS[gi], rows = '', n = 0;
+      for (si = 0; si < g.secs.length; si++) {
+        var idx = secIndex(g.secs[si]);
+        if (idx < 0) continue;
+        used[g.secs[si]] = 1; n++;
+        var s = SECTIONS[idx];
+        rows += '<div class="grp-sec" data-sec="' + idx + '">' + (secImg(s.id) ? '<img class="gs-img" loading="lazy" src="' + secImg(s.id) + '" alt="">' : '<span class="gs-no">' + digits(String(idx + 1)) + '</span>') +
+          '<span class="gs-t">' + rich(s.t) + '</span><span class="gs-arrow">‹</span></div>';
+      }
+      if (!n) continue;
+      var open = (S.openGrp === g.id);
+      h += '<div class="grp' + (open ? ' open' : '') + '" data-grp="' + g.id + '">' +
+        '<div class="grp-head" data-grp-toggle="' + g.id + '">' +
+        '<div class="grp-ico">' + (secImg(g.secs[0]) ? '<img loading="lazy" src="' + secImg(g.secs[0]) + '" alt="">' : ico(g.ico || 'book')) + '</div>' +
+        '<div class="grp-b"><div class="grp-t">' + rich(g.t) + '</div><div class="grp-s">' + rich(g.sub) + '</div></div>' +
+        '<div class="grp-n">' + digits(String(n)) + '<span class="chev">' + (open ? '−' : '+') + '</span></div>' +
+        '</div>' +
+        '<div class="grp-body"' + (open ? '' : ' hidden') + '>' + rows + '</div></div>';
     }
+    /* أى قسم مش داخل مجموعة يظهر لوحده — مفيش قسم بيختفى */
+    var rest = '';
+    for (si = 0; si < SECTIONS.length; si++) {
+      if (used[SECTIONS[si].id]) continue;
+      rest += '<div class="grp-sec" data-sec="' + si + '"><span class="gs-no">' + digits(String(si + 1)) + '</span><span class="gs-t">' + rich(SECTIONS[si].t) + '</span><span class="gs-arrow">‹</span></div>';
+    }
+    if (rest) h += '<div class="grp"><div class="grp-body" style="padding-top:6px">' + rest + '</div></div>';
     h += '</div>';
     return h;
   }
@@ -519,8 +647,8 @@
     h += '<div class="cd"><div class="cd-t">' + ico('list') + 'دروس الوحدة</div>';
     for (i = 0; i < lessons.length; i++) {
       var n = lessons[i], c = n.course || {};
-      h += '<div class="lsn" data-open="' + n.id + '">' +
-        '<div class="lsn-no">' + digits(String(i + 1)) + '</div>' +
+      h += '<div class="lsn' + (isDone(n.id) ? ' done' : '') + '" data-open="' + n.id + '">' +
+        '<div class="lsn-no">' + (isDone(n.id) ? '✓' : digits(String(i + 1))) + '</div>' +
         '<div class="lsn-ico">' + ico(c.icon || 'doc') + '</div>' +
         '<div class="lsn-b"><div class="lsn-t">' + rich(lessonShort(n.t)) + '</div>' +
         '<div class="lsn-s">' + rich(c.steps ? digits(String(c.steps.length)) + ' خطوات · مثال عملي · ' + digits(String((c.keys || []).length)) + ' نقاط تفتكرها' : ((c.keys && c.keys.length) ? 'نقاط ومفاتيح سريعة' : 'مرجع سريع')) + '</div></div>' +
@@ -571,10 +699,12 @@
     return h;
   }
 
-  function viewSection(sec) {
+  function viewSectionLessons(sec) {
+    var _si = secImg(sec.id);
     if (sec.units && sec.units.length === 1) return unitView(sec.units[0], sec);
     if (sec.units && sec.units.length > 1) return unitsView(sec);
     var h = '<div class="crumb">' + rich(sec.t) + '</div>';
+    var _img = secImg(sec.id) ? '<div class="sec-hero"><img loading="lazy" src="' + secImg(sec.id) + '" alt=""></div>' : '';
     h += treeNodes(sec.nodes, 0);
     var bn = (window.QBANK && window.QBANK[sec.id]) ? window.QBANK[sec.id].length : 0;
     if (bn) {
@@ -582,7 +712,12 @@
     } else if (sec.quiz && sec.quiz.length) {
       h += '<div style="margin:18px 0 0"><button class="btn" data-quiz="' + sec.id + '">اختبر نفسك في الفصل (' + digits(String(sec.quiz.length)) + ' أسئلة)</button><p class="note">الأسئلة اللي تغلط فيها تفضل تتكرر عليك لحد ما تجاوبها صح، وكل سؤال بيوديك للجزء اللي فيه الإجابة.</p></div>';
     }
-    return h;
+    return _img + h;
+  }
+
+  function viewSection(sec) {
+    if (window.GAME && window.GAME.stageHtml) return window.GAME.stageHtml(sec);
+    return viewSectionLessons(sec);
   }
 
   /* ---------- page ---------- */
@@ -601,9 +736,23 @@
       var un = leaf.node.unitRef || (leaf.sec.units && leaf.sec.units[0]) || null;
       var total = un ? un.lessons.length : (leaf.sec.nodes || []).length;
       crumb = 'الوحدة ' + digits(String((un && un.no) || 1)) + ' · الدرس ' + digits(String(leaf.node.no || 1)) + ' من ' + digits(String(total));
-      lh = '<div class="l-head"><div class="l-ico">' + ico(c.icon || 'doc') + '</div><div>' +
-        '<div class="l-kick">الدرس ' + digits(String(leaf.node.no || 1)) + ' · ' + digits(String(c.minutes || 4)) + ' دقايق</div>' +
-        '<h2 class="p-title">' + rich(lessonTitle(ttl)) + '</h2></div></div>';
+      var kick = 'الدرس ' + digits(String(leaf.node.no || 1)) + ' · ' + digits(String(c.minutes || 4)) + ' دقايق';
+      var tt = rich(lessonTitle(ttl));
+      var v = Math.abs(idx) % 5;
+      if (v === 0) lh = '<div class="lh lh-1"><div class="lh-kicker">' + kick + '</div><div class="lh-t">' + tt + '</div></div>';
+      else if (v === 1) lh = '<div class="lh lh-2"><div class="lh-kicker">' + kick + '</div><div class="lh-t">' + tt + '</div></div>';
+      else if (v === 2) lh = '<div class="lh lh-3"><div class="lh-kicker">' + kick + '</div><div class="lh-t">' + tt + '</div></div>';
+      else if (v === 3) lh = '<div class="lh lh-4"><div class="lh-t">' + tt + '</div></div>';
+      else lh = '<div class="lh lh-5"><div class="lh-kicker">' + kick + '</div><div class="lh-t">' + tt + '</div></div>';
+    } else {
+      var kick2 = rich(leaf.sec.t);
+      var tt2 = rich(lessonTitle(ttl));
+      var v2 = Math.abs(idx) % 5;
+      if (v2 === 0) lh = '<div class="lh lh-1"><div class="lh-kicker">' + kick2 + '</div><div class="lh-t">' + tt2 + '</div></div>';
+      else if (v2 === 1) lh = '<div class="lh lh-2"><div class="lh-kicker">' + kick2 + '</div><div class="lh-t">' + tt2 + '</div></div>';
+      else if (v2 === 2) lh = '<div class="lh lh-3"><div class="lh-kicker">' + kick2 + '</div><div class="lh-t">' + tt2 + '</div></div>';
+      else if (v2 === 3) lh = '<div class="lh lh-4"><div class="lh-t">' + tt2 + '</div></div>';
+      else lh = '<div class="lh lh-5"><div class="lh-kicker">' + kick2 + '</div><div class="lh-t">' + tt2 + '</div></div>';
     }
     var arr = (leaf.node.blocks || []).slice(), lead = [];
     if (c) { while (arr.length && arr[0].t === 'p') lead.push(arr.shift()); }
@@ -634,7 +783,8 @@
     if (leaf.sec.quiz && leaf.sec.quiz.length) {
       h += '<div style="margin:14px 0 0"><button class="btn ghost" data-quiz="' + leaf.sec.id + '">' + ((leaf.sec.units && leaf.sec.units.length ? (leaf.sec.units.length > 1 ? 'اختبر نفسك في القسم' : 'اختبر نفسك في الوحدة') : 'اختبر نفسك في الفصل')) + '</button></div>';
     }
-    return h;
+    h += '<div class="done-bar"><button class="btn ' + (isDone(leaf.id) ? '' : 'ghost') + '" id="done-btn" data-done="' + leaf.id + '">' + (isDone(leaf.id) ? '✓ خلصت الدرس ده' : 'وقفت هنا · خلصت الدرس') + '</button></div>';
+  return h;
   }
 
   /* ---------- search ---------- */
@@ -680,9 +830,71 @@
     box.innerHTML = out;
   }
 
+  /* ---------- نوتس يومى ---------- */
+  function notesList() { return window.NOTES || []; }
+
+  function viewNotes() {
+    var N = notesList(), h = '';
+    h += '<div class="hero" style="padding:6px 2px 10px"><h1 style="font-size:1.2rem">نوتس يومى</h1>' +
+      '<p>' + digits(String(N.length)) + ' ملاحظة إدارية نظرية، كل واحدة قصيرة ومعاها مصدرها.</p></div>';
+    for (var i = 0; i < N.length; i++) {
+      var n = N[i];
+      h += '<div class="card" id="note-' + n.id + '" style="margin-bottom:12px">' +
+        '<div class="b-t" style="margin-bottom:6px">' + rich(n.t) + '</div>' +
+        '<div style="color:var(--ink);line-height:1.9;white-space:pre-line">' + rich(n.b) + '</div>' +
+        '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:.76rem;color:var(--soft)">المصدر: ' + esc(n.s) + '</div>' +
+        '</div>';
+    }
+    return h;
+  }
+
+  function notesCfg() { if (!S.notes) S.notes = { on: false, times: ['09:00'] }; if (!S.notes.times || !S.notes.times.length) S.notes.times = ['09:00']; return S.notes; }
+
+  function doneSections() {
+    var out = {}, d = S.done || [];
+    for (var i = 0; i < LEAVES.length; i++) {
+      var lf = LEAVES[i];
+      if (d.indexOf(lf.id) >= 0 && lf.sec) out[lf.sec.id] = 1;
+    }
+    return out;
+  }
+
+  /* النوتس بتتبعت من الأجزاء اللى خلّصها بس */
+  function eligibleNotes() {
+    var all = notesList(), ds = doneSections(), out = [];
+    for (var i = 0; i < all.length; i++) if (!all[i].sec || ds[all[i].sec]) out.push(all[i]);
+    if (!out.length) return all;   /* لسه مخلصش حاجة: يبعت من الكل لحد أول درس */
+    return out;
+  }
+
+  function applyNotes() {
+    var c = notesCfg();
+    try {
+      if (NATIVE.saveNotes) NATIVE.saveNotes(JSON.stringify(eligibleNotes()));
+      if (NATIVE.setNotesNotify) NATIVE.setNotesNotify(JSON.stringify({ enabled: !!c.on, times: c.times }));
+    } catch (e) { }
+  }
+
+  function notesGroupHtml() {
+    var c = notesCfg(), h = '';
+    h += '<div class="set-group"><h3>نوتس يومى</h3>' +
+      '<div class="row"><div><div class="r-l">إشعار نوتس يومى</div><div class="r-s">ملاحظة إدارية نظرية قصيرة كل يوم — نوع إشعار منفصل عن إشعارات المواد</div></div>' +
+      '<div class="seg"><button data-notes-on="1" class="' + (c.on ? 'on' : '') + '">مفعّل</button><button data-notes-on="0" class="' + (!c.on ? 'on' : '') + '">متوقف</button></div></div>';
+    h += '<div class="row"><div><div class="r-l">مواعيد النوتس</div><div class="r-s">لحد ٥ مواعيد في اليوم</div></div><button class="btn ghost" id="notes-add">+ ضيف ميعاد</button></div>';
+    for (var i = 0; i < c.times.length; i++) {
+      h += '<div class="row"><div class="r-l">إشعار ' + digits(String(i + 1)) + '</div><div style="display:flex;gap:8px;align-items:center">' +
+        '<input type="time" class="tm-in" data-notes-time="' + i + '" value="' + esc(c.times[i]) + '">' +
+        (c.times.length > 1 ? '<button class="nt-del" data-notes-del="' + i + '">×</button>' : '') + '</div></div>';
+    }
+    h += '<div class="row"><button class="btn" id="notes-open">افتح النوتس (' + digits(String(notesList().length)) + ')</button></div>';
+    h += '<div class="r-s" id="notes-res"></div></div>';
+    return h;
+  }
+
   /* ---------- settings ---------- */
   var THEMES = [['grid', 'شبكة'], ['edit', 'تحريري'], ['rail', 'سكة'], ['index', 'فهرس']];
-  var FONTS = ['Cairo', 'Tajawal', 'Amiri', 'Naskh', 'Reem Kufi', 'Almarai'];
+  var FONT_AR = {'Cairo':'كايرو','Tajawal':'تجوال','Almarai':'المراعى','Noto Naskh':'نوتو نسخ','Amiri':'أميرى','Scheherazade New':'شهرزاد','Reem Kufi':'ريم كوفى','Lateef':'لطيف','Aref Ruqaa':'عارف رقعة','Noto Kufi Arabic':'نوتو كوفى','El Messiri':'المسيرى','Lemonada':'ليموندا','Rakkas':'رقّاص','IBM Plex Sans Arabic':'IBM بلكس','Noto Sans Arabic':'نوتو سانس','Alexandria':'ألكسندريا','Changa':'تشانجا','Mada':'مادا','Markazi Text':'مركزى'};
+  var FONTS = ['Cairo', 'Tajawal', 'Almarai', 'Noto Naskh', 'Noto Kufi Arabic', 'Noto Sans Arabic', 'IBM Plex Sans Arabic', 'Amiri', 'El Messiri', 'Alexandria', 'Changa', 'Mada', 'Markazi Text', 'Scheherazade New', 'Reem Kufi', 'Lateef', 'Lemonada', 'Aref Ruqaa'];
   function viewSettings() {
     var h = '';
     h += '<div class="set-group"><h3>الثيم</h3><div class="themes">';
@@ -700,9 +912,11 @@
 
     h += '<div class="set-group"><h3>الخط</h3><div class="fonts">';
     for (var f = 0; f < FONTS.length; f++) {
-      h += '<div class="fn ' + (S.font === FONTS[f] ? 'on' : '') + '" data-font="' + FONTS[f] + '"><span class="fn-name" style="font-family:\'' + FONTS[f] + '\'">' + FONTS[f] + ' — إذن استلام وصرف</span>' + (S.font === FONTS[f] ? '<span style="color:var(--accent)">✓</span>' : '') + '</div>';
+      h += '<div class="fn ' + (S.font === FONTS[f] ? 'on' : '') + '" data-font="' + FONTS[f] + '"><span class="fn-name" style="font-family:\'' + FONTS[f] + '\';font-weight:700">' + FONTS[f] + ' — إذن استلام وصرف</span>' + (S.font === FONTS[f] ? '<span style="color:var(--accent)">✓</span>' : '') + '</div>';
     }
     h += '</div></div>';
+
+    h += notesGroupHtml();
 
     /* ---- الاسم ---- */
     h += '<div class="set-group"><h3>اسمك</h3>' +
@@ -731,7 +945,8 @@
       '<button class="btn" id="nt-save">حفظ الإشعارات</button></div>';
     h += '<div id="nt-res" class="note"></div></div>';
 
-    h += '<div class="set-group"><h3>التحديث</h3><button class="btn" id="upbtn">اتأكد من التحديث</button><div id="upres" class="note">انت على النسخة ' + digits(appVersion()) + '</div></div>';
+    h += '<div class="set-group"><h3>شهاداتى</h3><button class="btn" data-mycerts-row="1">شهاداتى' + (window.GAME && window.GAME.state && window.GAME.state().certs ? ' (' + digits(String(window.GAME.state().certs.length)) + ')' : '') + '</button><p class="note">كل شهادة بتطلع من الامتحان النهائى بتتسجل هنا، وتقدر تعرضها أو تنزّلها تانى فى أى وقت.</p></div>';
+    h += '<div class="set-group"><h3>التحديث</h3><button class="btn" id="upbtn">افتح شاشة التحديث</button><div class="note">انت على النسخة ' + verTxt() + (bundleVer() ? ' · محتوى ' + verTxt(bundleVer()) : '') + '</div></div>';
     h += '<div class="set-group"><h3>عن التطبيق</h3><div class="row"><div><div class="r-l">مرجع المخازن</div><div class="r-s">' + digits(String(LEAVES.length)) + ' موضوع · ' + digits(String(SECTIONS.length)) + ' أقسام · شغال من غير نت</div></div></div><p class="note">كل حاجة جوه التطبيق مكتوبة ببساطة وبمصطلحاتها الإنجليزية جنب العربي عشان تبقى جاهز للمقابلات والاختبارات.</p></div>';
     return h;
   }
@@ -863,44 +1078,164 @@
     }
     return 0;
   }
-  function checkUpdate() {
-    var box = $('#upres');
-    if (box) box.innerHTML = 'بيفحص…';
-    setTimeout(function () {
-      var raw = '';
-      try { raw = NATIVE.fetchText(UP_URL + '?t=' + Date.now()); } catch (e) { raw = ''; }
-      var cur = appVersion();
-      if (!raw) {
-        if (box) box.innerHTML = 'معرفتش أوصل للسيرفر. اتأكد من النت وجرب تاني. (انت على النسخة ' + digits(cur) + ')';
-        return;
-      }
+  function bundleVer() { try { return localStorage.getItem('mk_bundle_ver') || ''; } catch (e) { return ''; } }
+  function setStatus(t) { UPD.msg = t; var el = $('#upres2'); if (el) el.innerHTML = t; }
+  function updRefresh() { var el = $('#upstate'); if (el) el.innerHTML = UPD.msg || ('انت على النسخة ' + verTxt() + (bundleVer() ? ' · محتوى ' + verTxt(bundleVer()) : '')); }
+
+  function checkUpdate(silent) {
+    if (UPD.busy) return;
+    UPD.busy = true;
+    setStatus('بيفحص التحديث…');
+    upFetch('version.json', function (raw) {
+      UPD.busy = false;
       var info = null;
       try { info = JSON.parse(raw); } catch (e) { info = null; }
-      if (!info || !info.version) {
-        if (box) box.innerHTML = 'ملف التحديث مش مفهوم. (انت على النسخة ' + digits(cur) + ')';
-        return;
-      }
-      if (cmpVer(info.version, cur) > 0) {
-        if (box) box.innerHTML = '<b style="color:var(--accent)">فيه نسخة جديدة ' + digits(info.version) + '</b><br>' +
-          (info.notes ? rich(info.notes) + '<br>' : '') +
-          '<span style="display:inline-block;margin-top:8px"><button class="btn" id="dl" style="padding:10px 18px">نزّل التحديث (' + digits((info.size / 1048576).toFixed(1)) + ' ميجا)</button></span>';
-        var dl = $('#dl');
-        if (dl) dl.onclick = function () { try { NATIVE.openUrl(info.apk || APK_URL); } catch (e) { } };
+      if (!info || !info.version) { setStatus('ملف التحديث مش مفهوم. (انت على النسخة ' + verTxt() + ')'); return; }
+      UPD.info = info;
+      var newer = cmpVer(info.version, appVersion()) > 0;
+      var newContent = info.content && cmpVer(String(info.content), bundleVer() || '0') > 0;
+      if (newer) {
+        setStatus('<b style="color:var(--accent)">فيه تحديث متاح: نسخة ' + verTxt(info.version) + '</b>' +
+          (info.notes ? '<br>' + rich(info.notes) : '') +
+          '<br><span class="r-s">السيرفر: ' + esc(UPD.host || '') + '</span>');
+      } else if (newContent) {
+        setStatus('<b style="color:var(--accent)">فيه تحديث محتوى جديد (' + verTxt(String(info.content)) + ')</b>' +
+          '<br><span class="r-s">مش محتاج تثبيت — بيتنزّل جوه التطبيق</span>');
       } else {
-        if (box) box.innerHTML = 'انت على آخر نسخة (' + digits(cur) + ').';
+        setStatus('انت على آخر نسخة (' + verTxt() + ') ومحتوى محدّث.');
       }
-    }, 60);
+    }, function () { UPD.busy = false; setStatus('معرفتش أوصل للسيرفر. اتأكد من النت وجرب تاني. (انت على النسخة ' + verTxt() + ')'); });
+  }
+
+  function contentUpdate() {
+    if (UPD.busy) return;
+    var info = UPD.info;
+    if (!info) { setStatus('اعمل فحص الأول.'); return; }
+    if (!info.bundle) { setStatus('مفيش حزمة محتوى على السيرفر.'); return; }
+    UPD.busy = true;
+    setStatus('بينزّل تحديث المحتوى…');
+    upFetch(String(info.bundle), function (txt) {
+      UPD.busy = false;
+      if (!txt || txt.length < 500) { setStatus('حزمة المحتوى مش مكتملة.'); return; }
+      try {
+        localStorage.setItem('mk_bundle_prev', localStorage.getItem('mk_bundle') || '');
+        localStorage.setItem('mk_bundle_prev_ver', bundleVer());
+        localStorage.setItem('mk_bundle', txt);
+        localStorage.setItem('mk_bundle_ver', String(info.content || info.version || ''));
+      } catch (e) { setStatus('مساحة التخزين مش كافية.'); return; }
+      setStatus('اتحدّث المحتوى. بيعيد التحميل…');
+      setTimeout(function () { try { location.reload(); } catch (e) { } }, 700);
+    }, function () { UPD.busy = false; setStatus('فشل تنزيل المحتوى. جرب تاني.'); });
+  }
+
+  function fullUpdate() {
+    var info = UPD.info;
+    var url = (info && info.apk) || APK_URL;
+    setStatus('بيفتح رابط النسخة الجديدة (' + digits((((info && info.size) || 0) / 1048576).toFixed(1)) + ' ميجا)…');
+    try { NATIVE.openUrl(url); } catch (e) { }
+  }
+
+  function stopUpdate() {
+    try { if (UPD.xhr) { UPD.xhr.abort(); UPD.xhr = null; } } catch (e) { }
+    UPD.busy = false;
+    setStatus('اتوقف التحديث. انت لسه على النسخة ' + verTxt() + '.');
+  }
+
+  function rollback() {
+    var prev = null, pv = '';
+    try { prev = localStorage.getItem('mk_bundle_prev'); pv = localStorage.getItem('mk_bundle_prev_ver') || ''; } catch (e) { }
+    if (!prev) { setStatus('مفيش نسخة محتوى سابقة محفوظة.'); return; }
+    try {
+      var cur = localStorage.getItem('mk_bundle'), cv = bundleVer();
+      localStorage.setItem('mk_bundle', prev);
+      localStorage.setItem('mk_bundle_ver', pv);
+      localStorage.setItem('mk_bundle_prev', cur || '');
+      localStorage.setItem('mk_bundle_prev_ver', cv);
+    } catch (e) { setStatus('الرجوع فشل.'); return; }
+    setStatus('رجعت للنسخة السابقة. بيعيد التحميل…');
+    setTimeout(function () { try { location.reload(); } catch (e) { } }, 600);
+  }
+
+  function viewUpdate() {
+    var h = '';
+    h += '<div class="hero" style="padding:4px 2px 10px"><h1 style="font-size:1.2rem">التحديث</h1>' +
+      '<p>نسخة التطبيق ' + verTxt() + (bundleVer() ? ' · محتوى ' + verTxt(bundleVer()) : '') + '</p></div>';
+    h += '<div class="card"><div id="upstate" style="line-height:1.9">' + (UPD.msg || 'اعمل فحص عشان تعرف فيه تحديث ولا لأ.') + '</div>' +
+      '<div id="upres2" style="margin-top:10px;line-height:1.9"></div></div>';
+    h += '<div class="set-group"><h3>إيه اللي عايز تعمله</h3>' +
+      '<div style="display:flex;flex-direction:column;gap:10px">' +
+      '<button class="btn" id="up-check">اتأكد من التحديث</button>' +
+      '<button class="btn ghost" id="up-content">تحديث المحتوى (بدون تثبيت)</button>' +
+      '<button class="btn ghost" id="up-full">تحديث كامل (نسخة جديدة من التطبيق)</button>' +
+      '<button class="btn ghost" id="up-stop">إيقاف التحديث</button>' +
+      '<button class="btn ghost" id="up-back">الرجوع للنسخة السابقة</button>' +
+      '</div></div>';
+    h += '<div class="r-s" style="margin:10px 2px">السيرفرات: جيت هوب (mahmoudnagy486.github.io) وسيرات (sirat-apps.surge.sh). بيجرّب الأول ولو مش متاح بينتقل للتانى.</div>';
+    return h;
+  }
+
+  /* ---------- حجم الخط: ورقة سفلية ---------- */
+  function sheetOpen() {
+    var sh = document.getElementById('sheet');
+    if (!sh) return;
+    var b = +(S.fsBody || 18), hh = +(S.fsHead || 24);
+    var inner = document.querySelector('.sheet-in');
+    inner.innerHTML =
+      '<div class="sh-t">حجم الخط</div>' +
+      '<div class="sh-row"><div><div class="sh-l">العنوان</div><div class="sh-v">' + hh + 'px</div></div>' +
+      '<div class="sh-btns"><button class="sh-b" data-fs="head" data-d="-2">A−</button><button class="sh-b" data-fs="head" data-d="2">A+</button></div></div>' +
+      '<div class="sh-row"><div><div class="sh-l">الشرح</div><div class="sh-v">' + b + 'px</div></div>' +
+      '<div class="sh-btns"><button class="sh-b" data-fs="body" data-d="-1">A−</button><button class="sh-b" data-fs="body" data-d="1">A+</button></div></div>' +
+      '<button class="btn ghost sh-close" id="sh-close">قفل</button>';
+    sh.hidden = false;
+    sh.classList.add('on');
+  }
+  function sheetClose() {
+    var sh = document.getElementById('sheet');
+    if (sh) { sh.hidden = true; sh.classList.remove('on'); }
+  }
+  function fontStep(kind, d) {
+    if (kind === 'head') {
+      S.fsHead = Math.min(32, Math.max(16, (+(S.fsHead || 24)) + d));
+    } else {
+      S.fsBody = Math.min(26, Math.max(14, (+(S.fsBody || 18)) + d));
+    }
+    saveSettings(); applyLook(); sheetOpen();
+  }
+
+  /* ---------- zoom ---------- */
+  function toggleZoom(img) {
+    var fig = img.closest('.fig');
+    if (!fig) return;
+    fig.classList.toggle('zoomed');
+    var hint = fig.querySelector('.z-hint');
+    if (hint) hint.textContent = fig.classList.contains('zoomed') ? '⤢ اضغط الصورة للتصغير' : '⤢ اضغط الصورة للتكبير';
+    if (fig.classList.contains('zoomed')) fig.scrollLeft = 0;
   }
 
   /* ---------- events ---------- */
   document.addEventListener('click', function (ev) {
     var t = ev.target;
     var el;
+    if (t && t.tagName === 'IMG' && t.getAttribute('data-zoom')) { toggleZoom(t); return; }
     if ((el = t.closest('[data-unit]'))) {
       var up = String(el.getAttribute('data-unit')).split(':'), us = null, si;
       for (si = 0; si < SECTIONS.length; si++) if (SECTIONS[si].id === up[0]) { us = SECTIONS[si]; break; }
       if (us && us.units) { for (si = 0; si < us.units.length; si++) if (String(us.units[si].no) === up[1]) { go({ v: 'unit', sec: us, unit: us.units[si] }); return; } }
       return;
+    }
+    if (t.id === 'fontbtn') { sheetOpen(); return; }
+    if (t.id === 'sh-close' || t.id === 'sheet') { sheetClose(); return; }
+    if ((el = t.closest('[data-fs]'))) { fontStep(el.getAttribute('data-fs'), +el.getAttribute('data-d')); return; }
+    if (t.id === 'nightbtn') {
+      var isNight = document.body.classList.contains('night');
+      S.night = isNight ? 'day' : 'night';
+      saveSettings(); applyLook(); render(); return;
+    }
+    if ((el = t.closest('[data-grp-toggle]'))) {
+      var gid = el.getAttribute('data-grp-toggle');
+      S.openGrp = (S.openGrp === gid) ? '' : gid;
+      saveSettings(); render(); return;
     }
     if ((el = t.closest('[data-sec]'))) { go({ v: 'section', sec: SECTIONS[+el.getAttribute('data-sec')] }); return; }
     if ((el = t.closest('[data-open]'))) {
@@ -924,6 +1259,7 @@
       }
       return;
     }
+    if ((el = t.closest('[data-mycerts-row]'))) { go({ v: 'mycerts' }); return; }
     if ((el = t.closest('[data-quiz]'))) { startQuiz(el.getAttribute('data-quiz')); return; }
     if ((el = t.closest('[data-opt]'))) { pickOpt(+el.getAttribute('data-opt')); return; }
     if (t.id === 'cert-share' || t.id === 'cert-save') {
@@ -949,7 +1285,23 @@
     if ((el = t.closest('[data-digits]'))) { S.digits = el.getAttribute('data-digits'); saveSettings(); applyLook(); render(); return; }
     if ((el = t.closest('[data-font]'))) { S.font = el.getAttribute('data-font'); saveSettings(); applyLook(); render(); return; }
     if (t.closest('.qa')) { var qa = t.closest('.qa'); qa.classList.toggle('open'); return; }
-    if (t.id === 'upbtn') { checkUpdate(); return; }
+
+    if ((el = t.closest('[data-done]'))) {
+      var did = el.getAttribute('data-done');
+      S.done = S.done || [];
+      var ix = S.done.indexOf(did);
+      if (ix >= 0) S.done.splice(ix, 1); else S.done.push(did);
+      saveSettings(); pushTopics(); render(); return;
+    }
+    if ((el = t.closest('[data-notes-on]'))) { notesCfg().on = el.getAttribute('data-notes-on') === '1'; saveSettings(); applyNotes(); render(); return; }
+    if (t.id === 'notes-add') { var nc = notesCfg(); if (nc.times.length < 5) { nc.times.push('20:00'); saveSettings(); render(); } return; }
+    if ((el = t.closest('[data-notes-del]'))) { var nd = +el.getAttribute('data-notes-del'); notesCfg().times.splice(nd, 1); if (!notesCfg().times.length) notesCfg().times = ['09:00']; saveSettings(); applyNotes(); render(); return; }
+    if (t.id === 'notes-open') { go({ v: 'notes' }); return; }
+    if (t.id === 'upbtn' || t.id === 'up-check') { if (t.id === 'upbtn') go({ v: 'update' }); else checkUpdate(); return; }
+    if (t.id === 'up-content') { contentUpdate(); return; }
+    if (t.id === 'up-full') { fullUpdate(); return; }
+    if (t.id === 'up-stop') { stopUpdate(); return; }
+    if (t.id === 'up-back') { rollback(); return; }
     if ((el = t.closest('[data-nt-on]'))) { S.notify = S.notify || {}; S.notify.on = el.getAttribute('data-nt-on') === '1'; saveSettings(); applyNotify(); render(); return; }
     if (t.id === 'nt-add') { S.notify = S.notify || {}; if (!S.notify.times) S.notify.times = []; if (S.notify.times.length < 5) { S.notify.times.push('20:00'); saveSettings(); render(); } return; }
     if ((el = t.closest('[data-nt-del]'))) { var di = +el.getAttribute('data-nt-del'); S.notify.times.splice(di, 1); if (!S.notify.times.length) S.notify.times = ['08:00']; saveSettings(); applyNotify(); render(); return; }
@@ -978,6 +1330,8 @@
   });
 
   document.addEventListener('change', function (ev) {
+    var tn = ev.target.closest ? ev.target.closest('[data-notes-time]') : null;
+    if (tn) { notesCfg().times[+tn.getAttribute('data-notes-time')] = tn.value; saveSettings(); applyNotes(); return; }
     var el = ev.target;
     if (el && el.classList && el.classList.contains('nt-in')) {
       var i = +el.getAttribute('data-nt-i');

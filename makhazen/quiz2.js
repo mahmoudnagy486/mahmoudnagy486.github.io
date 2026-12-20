@@ -133,14 +133,28 @@
     return shuffle(out).slice(0, n);
   }
 
-  function start(sec) {
+  function start(sec, opts) {
+    opts = opts || {};
     var bank = bankOf(sec.id) || [];
+    if (opts.lesson) {
+      var _l = bank.filter(function (q) { return q.link === opts.lesson; });
+      if (_l.length < 3) {
+        var _t = bank.filter(function (q) { return q.link === opts.lesson || q.topic === opts.lesson; });
+        if (_t.length > _l.length) _l = _t;
+      }
+      if (_l.length) bank = _l;
+    }
+    if (opts.diff) {
+      var _d = bank.filter(function (q) { return diffOf(q) === opts.diff; });
+      if (_d.length >= (opts.count || 8)) bank = _d;
+    }
+    var PICKN = opts.count || PICK;
     var seen = lsGet(seenKey(sec.id), []);
     var seenMap = {};
     seen.forEach(function (x) { seenMap[x] = 1; });
     var pool = bank.filter(function (q) { return !seenMap[qid(q)]; });
     var wrapped = false;
-    if (pool.length < PICK) {
+    if (pool.length < PICKN) {
       /* خلص البنك كله — لفة جديدة */
       wrapped = seen.length > 0;
       seen = [];
@@ -157,7 +171,7 @@
       bank.forEach(function (q) { byId[qid(q)] = q; });
       pool = order.map(function (id) { return byId[id]; }).filter(Boolean);
     }
-    var picked = wrapped ? pickInOrder(pool, Math.min(PICK, pool.length)) : pickBalanced(pool, Math.min(PICK, pool.length));
+    var picked = wrapped ? pickInOrder(pool, Math.min(PICKN, pool.length)) : pickBalanced(pool, Math.min(PICKN, pool.length));
     /* منع تكرار نفس المجموعة */
     var sets = lsGet(setsKey(sec.id), []);
     var h = hashOf(picked);
@@ -169,7 +183,7 @@
         var byId2 = {};
         bank.forEach(function (q) { byId2[qid(q)] = q; });
         pool = order.map(function (id) { return byId2[id]; }).filter(Boolean);
-        picked = pickInOrder(pool, Math.min(PICK, pool.length));
+        picked = pickInOrder(pool, Math.min(PICKN, pool.length));
       } else {
         picked = pickBalanced(shuffle(pool), Math.min(PICK, pool.length));
       }
@@ -190,7 +204,7 @@
       return c;
     });
     STATE = { sec: sec, list: list, i: 0, ok: 0, shown: false, picked: null, typed: '', order: null, matchIdx: 0, matchPick: [], log: [],
-      atts: atts, wrapped: wrapped, seenCount: seen.length, bankSize: bank.length };
+      atts: atts, wrapped: wrapped, seenCount: seen.length, bankSize: bank.length, opts: opts };
     return STATE;
   }
 
@@ -276,6 +290,7 @@
 
   /* ---------- النتيجة ---------- */
   function viewResult() {
+    if (STATE.opts && STATE.opts.level && window.GAME) return window.GAME.resultHtml(STATE);
     var total = STATE.list.length;
     var ok = STATE.ok;
     var pct = total ? Math.round(ok / total * 100) : 0;
@@ -408,7 +423,7 @@
   }, true);
 
   window.Q2 = {
-    start: function (sec) { start(sec); return STATE; },
+    start: function (sec, opts) { start(sec, opts); return STATE; },
     render: render,
     hasBank: function (id) { return !!bankOf(id); },
     state: function () { return STATE; }

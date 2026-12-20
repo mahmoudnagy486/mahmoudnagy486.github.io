@@ -78,6 +78,7 @@ SECTIONS.push({
         ['لو اتأخر أو المستند ناقص', 'بضاعة موجودة ومش معروف مكانها، فالصرف بيبقى بالدوران، والتشغيلة الأقدم بتفضل في الرف وبتنتهي صلاحيتها (ده اللي بيكسر FEFO).']
       ] },
       { t: 'note', label: 'قاعدة', x: 'لو مكان الصنف مش معروف من النظام، يبقى الصنف مش موجود. الكود مش رفاهية، هو عنوان الصنف.' },
+      { t: 'photo', f: 'shots/ph-putaway.webp', alt: 'مخزن بأرفف بالِتات مرتفعة والطرق بينها', cap: 'ده شكل التخزين بعد وضع الصنف: أرفف (Pallet Racking) مرتفعة، كل خانة ليها كود، والبضاعة على بالِتات والطرق بين الأرفف واسعة للرافعة. لو الصنف مش في خانته المكتوبة، يبقى ضايع.', src: 'https://commons.wikimedia.org/wiki/File:Modern_warehouse_with_pallet_rack_storage_system.jpg', lic: 'CC BY-SA 3.0', by: 'Axis105' },
       { t: 'ref', to: 'cyc-issue', x: 'الخطوة اللي بعدها: الصرف أو التحويل' }
     ] },
 
@@ -1979,7 +1980,9 @@ SECTIONS.push({
           'اضغط New، واختار المورد أو أمر الشراء (PO).',
           'اكتب الكمية المستلمة في سطر المنتج.',
           'اضغط Validate لتأكيد الاستلام، وبكده الرصيد بيزيد.'
-        ], when: 'لما بوصلك شحنة من مورد، أو بترجع بضاعة من عميل للمخزن.' },
+        ], when: 'لما بوصلك شحنة من مورد، أو بترجع بضاعة من عميل للمخزن.', imgs: [
+          { f: 'shots/odoo-receipt-done.webp', cap: 'إذن استلام في Odoo بعد الضغط على Validate: رقم الإذن فوق، والمورد (Receive From)، ومكان التخزين (Destination Location)، والصنف والكمية المستلمة — والمرحلة بقت Done يعني الرصيد زاد.', src: 'https://www.odoo.com/documentation/17.0/applications/inventory_and_mrp/inventory/shipping_receiving/daily_operations/receipts_delivery_one_step.html' }
+        ] },
         { t: 'note', x: 'لو الصنف بيتتبع بتشغيلة أو صلاحية، هتلاقي خانة Lot/Serial وExpiration Date في نفس السطر — املاها قبل Validate.' }
       ] },
       { id: 'odoo-issue', t: 'التسليم والصرف (Delivery Orders)', blocks: [
@@ -1989,7 +1992,9 @@ SECTIONS.push({
           'اكتب الكمية المطلوبة، والنظام بيحجزها من المتاح.',
           'لو الصرف داخلي لقسم، استخدم Internal Transfer بدل أمر البيع.',
           'اضغط Validate، وبكده الكمية بتخرج من الرصيد.'
-        ], when: 'لما تصرف بضاعة لعميل، أو قسم داخلي بياخد أصناف من المخزن.' }
+        ], when: 'لما تصرف بضاعة لعميل، أو قسم داخلي بياخد أصناف من المخزن.', imgs: [
+          { f: 'shots/odoo-delivery-done.webp', cap: 'أمر تسليم (Delivery Order) في Odoo بعد Validate: العميل، والكمية المطلوبة (Demand)، والكمية اللي خرجت فعلاً — والمرحلة Done يعني الكمية اتخصمت من الرصيد.', src: 'https://www.odoo.com/documentation/17.0/applications/inventory_and_mrp/inventory/shipping_receiving/daily_operations/receipts_delivery_one_step.html' }
+        ] }
       ] },
       { id: 'odoo-transfer', t: 'التحويل بين المخازن (Internal Transfers)', blocks: [
         { t: 'path', to: '[[Inventory]] ← [[Operations]] ← [[Internal Transfers]]', steps: [
@@ -1997,7 +2002,9 @@ SECTIONS.push({
           'حدد المخزن المصدر (Source Location) والمخزن المستلم (Destination Location).',
           'اكتب الصنف والكمية.',
           'اضغط Validate، وبكده الكمية بتتنقل بين المكانين.'
-        ], when: 'لما تنقل رصيد من مخزن لمخزن، أو من منطقة استلام لمنطقة تخزين.' },
+        ], when: 'لما تنقل رصيد من مخزن لمخزن، أو من منطقة استلام لمنطقة تخزين.', imgs: [
+          { f: 'shots/odoo-internal-transfer.webp', cap: 'تحويل داخلي (Internal Transfer) في Odoo: المكان اللي بننقل منه (Source Location) والمكان اللي بننقل له (Destination Location) — الرصيد الكلي ثابت، اللي بيتغير هو المكان.', src: 'https://www.odoo.com/documentation/17.0/applications/inventory_and_mrp/inventory/shipping_receiving/daily_operations/receipts_three_steps.html' }
+        ] },
         { t: 'note', x: 'التحويل مش صرف: إجمالي رصيد الشركة ثابت، اللي بيتغير هو مكان الصنف.' }
       ] },
       { id: 'odoo-adjust', t: 'تسوية المخزون (Inventory Adjustments)', blocks: [
@@ -2055,7 +2062,9 @@ SECTIONS.push({
           'اختار المستودع اللي هتستلم فيه.',
           'سجّل الدفعة أو السيريال لو الصنف بيتتبع.',
           'احفظ، وبكده الكمية بتزيد في المخزون.'
-        ], when: 'لما بوصلك شحنة على أمر شراء، أو استلام جزئي لبقية طلب.' }
+        ], when: 'لما بوصلك شحنة على أمر شراء، أو استلام جزئي لبقية طلب.', imgs: [
+          { f: 'shots/zoho-receive.webp', cap: 'شاشة New Purchase Receive في Zoho: رقم أمر الشراء، والأصناف المطلوبة (Ordered)، وخانة الكمية اللي بترحّلها للمخزن (Quantity to Receive) — دي اللى بتتحول بعد الحفظ لرصيد فعلي.', src: 'https://www.zoho.com/inventory/help/purchase-orders/purchase-receive.html' }
+        ] }
       ] },
       { id: 'zoho-adjust', t: 'تسوية المخزون (Inventory Adjustments)', blocks: [
         { t: 'path', to: '[[Items]] ← [[Inventory Adjustments]] ← [[+ New Adjustment]]', steps: [
@@ -2077,7 +2086,9 @@ SECTIONS.push({
           'اختار المستودع المصدر.',
           'احفظ واطبع بوليصة الشحن.',
           'راجع الرصيد بعد الخروج من تقرير Inventory Summary.'
-        ], when: 'لما بتصرف بضاعة لعميل أو تطلع شحنة من المخزن.' }
+        ], when: 'لما بتصرف بضاعة لعميل أو تطلع شحنة من المخزن.', imgs: [
+          { f: 'shots/zoho-package.webp', cap: 'شاشة New Package في Zoho: الباكدج والرقم، والأصناف بالكمية المطلوبة (Ordered) والكمية اللي بتتحرك (Quantity to Pack) — ولما تتأكد، الكمية بتخرج من المتاح وتبقى في الشحنة.', src: 'https://www.zoho.com/inventory/help/sales-orders/packages.html' }
+        ] }
       ] }
     ] },
     { id: 'sys-sap', t: 'SAP', children: [
@@ -2246,7 +2257,9 @@ SECTIONS.push({
           'حدد المخزن الفرعي (Subinventory) والموقع (Locator).',
           'اكتب الكمية المستلمة.',
           'احفظ الاستلام، وبكده الرصيد بيتحدث في On-hand.'
-        ], when: 'لما بوصلك شحنة من مورد، أو بترجع مواد من الإنتاج.' }
+        ], when: 'لما بوصلك شحنة من مورد، أو بترجع مواد من الإنتاج.', imgs: [
+          { f: 'shots/oracle-receipt.webp', cap: 'نافذة Receipt Details في Oracle: المخزن الفرعي (Subinventory) والموقع (Locator)، والصنف والكمية المستلمة (Quantity) — وبعد Apply الكمية بتتحول لرصيد في On-hand.', src: 'https://docs.oracle.com/cd/E26401_01/doc.122/e48820/T291651T292013.htm' }
+        ] }
       ] },
       { id: 'ora-issue', t: 'الصرف (Miscellaneous Issue)', blocks: [
         { t: 'path', to: '[[Inventory Management]] ← [[Transactions]] ← [[Miscellaneous Transactions]] ← [[Issue]]', steps: [
@@ -2254,7 +2267,9 @@ SECTIONS.push({
           'حدد الصنف والمخزن الفرعي والموقع.',
           'اكتب الكمية والحساب أو مركز التكلفة.',
           'راجع واضغط Done لتأكيد الصرف.'
-        ], when: 'لما قسم أو مشروع بيطلب مواد، أو صرف لأمر إنتاج.' }
+        ], when: 'لما قسم أو مشروع بيطلب مواد، أو صرف لأمر إنتاج.', imgs: [
+          { f: 'shots/oracle-misc-issue.webp', cap: 'شاشة Miscellaneous Transaction (Misc Issue) في Oracle: كل سطر فيه الصنف والمخزن الفرعي والكمية (Quantity) والسبب (Reason) — ولما تعمل Done، الكمية بتتخصم من الرصيد.', src: 'https://docs.oracle.com/cd/E26401_01/doc.122/e48820/T291651T292013.htm' }
+        ] }
       ] },
       { id: 'ora-transfer', t: 'التحويل (Subinventory Transfer / Move Order)', blocks: [
         { t: 'path', to: '[[Inventory Management]] ← [[Transactions]] ← [[Transfer (بين مخازن فرعية) · Move Orders (داخل نفس المخزن)]]', steps: [
@@ -2262,7 +2277,9 @@ SECTIONS.push({
           'حدد الموقع المصدر والموقع المستلم.',
           'اكتب الكمية، وأكد الحركة.',
           'داخل نفس المخزن استخدم Move Order بدل التحويل.'
-        ], when: 'لما تنقل رصيد بين مخازن فرعية، أو من منطقة استلام للتخزين.' }
+        ], when: 'لما تنقل رصيد بين مخازن فرعية، أو من منطقة استلام للتخزين.', imgs: [
+          { f: 'shots/oracle-subtransfer.webp', cap: 'نافذة Subinventory Transfer في Oracle: التاريخ ونوع الحركة (Subinventory Transfer)، وبعدها بتحدد المخزن المصدر والمستلم — الرصيد الكلي ثابت، اللي بيتغير هو المخزن الفرعي.', src: 'https://docs.oracle.com/cd/E26401_01/doc.122/e48820/T291651T292013.htm' }
+        ] }
       ] },
       { id: 'ora-count', t: 'الجرد الدوري (Cycle Count)', blocks: [
         { t: 'path', to: '[[Inventory Management]] ← [[Counting]] ← [[Cycle Counts]]', steps: [
@@ -2270,7 +2287,9 @@ SECTIONS.push({
           'اطبع ورقة العد، وسجل الكمية الفعلية.',
           'راجع الفرق بين النظام والعد.',
           'اعمل التسوية (Approve Adjustments) بعد المراجعة.'
-        ], when: 'في الجرد الدوري الأسبوعي أو الشهري للأصناف الحساسة.' }
+        ], when: 'في الجرد الدوري الأسبوعي أو الشهري للأصناف الحساسة.', imgs: [
+          { f: 'shots/oracle-cycle-count.webp', cap: 'شاشة Cycle Count Entries في Oracle: اسم الجرد، ومين عدّ (Counted By)، وكل سطر فيه الصنف والرقم التسلسلي والكمية اللي اتعدت — والفرق بيتحسب لوحده قبل ما تعمل Approve Adjustments.', src: 'https://docs.oracle.com/cd/E26401_01/doc.122/e48820/T291651T292438.htm' }
+        ] }
       ] }
     ] },
 
