@@ -49,6 +49,84 @@
   var APK_URL = UPDATE_HOSTS[1] + 'makhazen.apk';
   var UPD = { busy: false, xhr: null, msg: '', host: '' };
 
+  /* ===== تحديث المحتوى: إشعار جوه التطبيق + تنزيل الملفات المتغيرة بس ===== */
+  function updOff() { try { return localStorage.getItem('mk_upd_off') === '1'; } catch (e) { return false; } }
+  function updSeen() { try { return localStorage.getItem('mk_upd_seen') || ''; } catch (e) { return ''; } }
+  function fmtSize(b) {
+    b = +b || 0;
+    if (b >= 1048576) return digits(String((b / 1048576).toFixed(1))) + ' ميجا';
+    return digits(String(Math.max(1, Math.round(b / 1024)))) + ' كيلو';
+  }
+  function imgCache() { try { return JSON.parse(localStorage.getItem('mk_imgc') || '{}'); } catch (e) { return {}; } }
+  function imgManLocal() {
+    var m = {};
+    var ship = window.__IMG_MAN || {};
+    for (var k in ship) m[k] = (ship[k] && ship[k].h) ? ship[k].h : ship[k];
+    try {
+      var add = JSON.parse(localStorage.getItem('mk_img_man') || '{}');
+      for (var k2 in add) m[k2] = add[k2];
+    } catch (e) { }
+    return m;
+  }
+  function patchImgs(root) {
+    var c = imgCache(), n = 0;
+    (root || document).querySelectorAll('img[src]').forEach(function (im) {
+      var src = im.getAttribute('src');
+      if (!src || src.indexOf('data:') === 0) return;
+      if (c[src]) { im.setAttribute('src', c[src]); n++; }
+    });
+    return n;
+  }
+  function bootContentVer() {
+    try {
+      if (!localStorage.getItem('mk_bundle_ver')) localStorage.setItem('mk_bundle_ver', String(window.__APP_CONTENT || '1'));
+    } catch (e) { }
+  }
+
+  function showUpdCard(info) {
+    var old = document.getElementById('upcard');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var cv = String(info.content || '');
+    try { localStorage.setItem('mk_upd_seen', cv); } catch (e) { }
+    var d = document.createElement('div');
+    d.id = 'upcard'; d.className = 'upcard';
+    var sz = info.bundleSize ? fmtSize(info.bundleSize) : '';
+    d.innerHTML = '<div class="uc-h"><span class="uc-i">\u2b06</span><div class="uc-t">فيه تحديث محتوى جديد</div></div>' +
+      '<div class="uc-s">' + (sz ? 'حجمه ' + sz + ' — ' : '') + 'مش محتاج تثبيت، بيتنزّل جوه التطبيق</div>' +
+      '<div class="uc-a"><button class="btn sm" id="upc-go">تنزيل التحديث</button><button class="btn ghost sm" id="upc-later">بعدين</button></div>';
+    document.body.appendChild(d);
+    setTimeout(function () { d.classList.add('in'); }, 30);
+    var g = document.getElementById('upc-go'), l = document.getElementById('upc-later');
+    if (g) g.addEventListener('click', function () { UPD.info = info; contentUpdate(); });
+    if (l) l.addEventListener('click', function () { d.classList.remove('in'); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 300); });
+    // حجم الصور الجديدة (لو فيه مانيفست) — بيحدّث السطر بعد ما يجيب الفرق
+    upFetch('imgs.json', function (raw) {
+      var man = null; try { man = JSON.parse(raw); } catch (e) { man = null; }
+      if (!man) return;
+      var loc = imgManLocal(), add = 0, cnt = 0;
+      for (var k in man) { if (!loc[k] || loc[k] !== (man[k] && man[k].h)) { add += (+(man[k] && man[k].s) || 0); cnt++; } }
+      if (cnt) {
+        var total = (+info.bundleSize || 0) + add;
+        var el = d.querySelector('.uc-s');
+        if (el) el.innerHTML = 'حجمه ' + fmtSize(total) + ' (' + digits(String(cnt)) + ' صورة جديدة) — مش محتاج تثبيت';
+        info.imgDelta = cnt; info.imgBytes = add;
+      }
+    }, function () { });
+  }
+
+  function bootCheck() {
+    if (updOff()) return;
+    upFetch('version.json', function (raw) {
+      var info = null;
+      try { info = JSON.parse(raw); } catch (e) { return; }
+      if (!info || !info.content) return;
+      UPD.info = info;
+      var cv = String(info.content);
+      if (cmpVer(cv, bundleVer() || '0') > 0 && updSeen() !== cv) showUpdCard(info);
+    }, function () { });
+  }
+
+
   function upFetch(path, cb, onErr) {
     var i = 0;
     function next() {
@@ -60,7 +138,7 @@
       xhr.timeout = 20000;
       xhr.onload = function () {
         UPD.xhr = null;
-        if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText) { UPD.host = url.split('/makhazen/')[0]; cb(xhr.responseText); }
+        if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText) { UPD.host = url.split('/makhazen/')[0] + '/makhazen/'; cb(xhr.responseText); }
         else next();
       };
       xhr.onerror = function () { UPD.xhr = null; next(); };
@@ -427,10 +505,14 @@
   var stack = [{ v: 'home' }];
   var view = $('#view');
 
+  var ICON_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7z"/></svg>';
+  var ICON_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></svg>';
   function applyLook() {
     document.body.setAttribute('data-theme', S.theme);
     var night = S.night === 'night' || (S.night === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     document.body.classList.toggle('night', !!night);
+    var nb = document.getElementById('nightbtn');
+    if (nb) nb.innerHTML = night ? ICON_SUN : ICON_MOON;
     var fonts = { 'Amiri': 'Amiri', 'Cairo': 'Cairo', 'Reem Kufi': 'Reem Kufi', 'Almarai': 'Almarai', 'Tajawal': 'Tajawal', 'Noto Naskh': 'Noto Naskh', 'Scheherazade New': 'Scheherazade New', 'Lateef': 'Lateef', 'Aref Ruqaa': 'Aref Ruqaa', 'Noto Kufi Arabic': 'Noto Kufi Arabic', 'El Messiri': 'El Messiri', 'Lemonada': 'Lemonada', 'Noto Sans Arabic': 'Noto Sans Arabic', 'IBM Plex Sans Arabic': 'IBM Plex Sans Arabic', 'Alexandria': 'Alexandria', 'Changa': 'Changa', 'Mada': 'Mada', 'Markazi Text': 'Markazi Text' };
     var f = fonts[S.font] || 'Cairo';
     document.documentElement.style.setProperty('--font-body', "'" + f + "',serif");
@@ -515,11 +597,12 @@
     else if (cur.v === 'unit') { $('#title').textContent = cur.unit.t; view.innerHTML = unitView(cur.unit, cur.sec); }
     else if (cur.v === 'page') { var lt = (window.COURSE && window.COURSE.lessons[cur.leaf.id]) ? lessonShort(cur.leaf.t) : shortTitle(cur.leaf.t); $('#title').textContent = lt; view.innerHTML = viewPage(cur.leaf); }
     else if (cur.v === 'search') { $('#title').textContent = 'بحث'; view.innerHTML = viewSearch(); }
-    else if (cur.v === 'settings') { $('#title').textContent = 'الإعدادات'; view.innerHTML = viewSettings(); }
+    else if (cur.v === 'settings') { $('#title').textContent = 'الإعدادات'; view.innerHTML = viewSettings(); foldSettings(view); }
     else if (cur.v === 'update') { $('#title').textContent = 'التحديث'; view.innerHTML = viewUpdate(); updRefresh(); }
     else if (cur.v === 'notes') { $('#title').textContent = 'نوتس يومى'; view.innerHTML = viewNotes(); }
     else if (cur.v === 'quiz') { $('#title').textContent = 'اختبار: ' + cur.sec.t; view.innerHTML = viewQuiz(); }
     else if (cur.v === 'q2') { if (window.Q2) window.Q2.render(); if (window.GAME) { window.GAME.paintBar(); window.GAME.afterPaint(); } return; }
+    patchImgs(view);
     window.scrollTo(0, 0);
     paintCertIfAny();
     if (window.GAME) {
@@ -893,6 +976,32 @@
   var THEMES = [['grid', 'شبكة'], ['edit', 'تحريري'], ['rail', 'سكة'], ['index', 'فهرس']];
   var FONT_AR = {'Cairo':'كايرو','Tajawal':'تجوال','Almarai':'المراعى','Noto Naskh':'نوتو نسخ','Amiri':'أميرى','Scheherazade New':'شهرزاد','Reem Kufi':'ريم كوفى','Lateef':'لطيف','Aref Ruqaa':'عارف رقعة','Noto Kufi Arabic':'نوتو كوفى','El Messiri':'المسيرى','Lemonada':'ليموندا','Rakkas':'رقّاص','IBM Plex Sans Arabic':'IBM بلكس','Noto Sans Arabic':'نوتو سانس','Alexandria':'ألكسندريا','Changa':'تشانجا','Mada':'مادا','Markazi Text':'مركزى'};
   var FONTS = ['Cairo', 'Tajawal', 'Almarai', 'Noto Naskh', 'Noto Kufi Arabic', 'Noto Sans Arabic', 'IBM Plex Sans Arabic', 'Amiri', 'El Messiri', 'Alexandria', 'Changa', 'Mada', 'Markazi Text', 'Scheherazade New', 'Reem Kufi', 'Lateef', 'Lemonada', 'Aref Ruqaa'];
+  function foldSettings(view) {
+    var groups = view.querySelectorAll('.set-group');
+    for (var i = 0; i < groups.length; i++) {
+      var g = groups[i];
+      if (g.classList.contains('acc')) continue;
+      var h3 = g.querySelector('h3');
+      if (!h3) continue;
+      var id = String(h3.textContent || '').trim();
+      var open = (S.acc === id);
+      var body = document.createElement('div');
+      body.className = 'acc-b';
+      var kids = [];
+      for (var k = 0; k < g.childNodes.length; k++) if (g.childNodes[k] !== h3) kids.push(g.childNodes[k]);
+      for (var j = 0; j < kids.length; j++) body.appendChild(kids[j]);
+      var btn = document.createElement('button');
+      btn.className = 'acc-h' + (open ? ' on' : '');
+      btn.setAttribute('data-acc', id);
+      btn.innerHTML = '<span class="acc-t">' + esc(id) + '</span><span class="chev">' + (open ? '\u2212' : '+') + '</span>';
+      g.innerHTML = '';
+      g.appendChild(btn);
+      g.appendChild(body);
+      g.classList.add('acc');
+      body.hidden = !open;
+    }
+  }
+
   function viewSettings() {
     var h = '';
     h += '<div class="set-group"><h3>الثيم</h3><div class="themes">';
@@ -945,7 +1054,16 @@
 
     h += '<div class="set-group"><h3>المصادر</h3><button class="btn ghost" data-sources-row="1">المصادر والاعتمادات</button><p class="note">كل صور الدروس ومصادرها فى صفحة واحدة، عشان حقوق الرخصة محفوظة من غير ما تتكرر تحت كل صورة.</p></div>';
     h += '<div class="set-group"><h3>شهاداتى</h3><button class="btn" data-mycerts-row="1">شهاداتى' + (window.GAME && window.GAME.state && window.GAME.state().certs ? ' (' + digits(String(window.GAME.state().certs.length)) + ')' : '') + '</button><p class="note">كل شهادة بتطلع من الامتحان النهائى بتتسجل هنا، وتقدر تعرضها أو تنزّلها تانى فى أى وقت.</p></div>';
-    h += '<div class="set-group"><h3>التحديث</h3><button class="btn" id="upbtn">افتح شاشة التحديث</button><div class="note">انت على النسخة ' + verTxt() + (bundleVer() ? ' · محتوى ' + verTxt(bundleVer()) : '') + '</div></div>';
+    h += '<div class="set-group"><h3>تحديث المحتوى</h3>' +
+      '<div class="note" id="upset">' + (UPD.msg || ('انت على أحدث نسخة (' + verTxt() + ')' + (bundleVer() ? ' · محتوى ' + verTxt(bundleVer()) : ''))) + '</div>' +
+      '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">' +
+      '<button class="btn" id="up-check">افحص التحديث</button>' +
+      '<button class="btn ghost" id="up-content">تحديث المحتوى بس</button>' +
+      '<button class="btn ghost" id="up-full">تحديث كامل (APK)</button>' +
+      '<button class="btn ghost" id="up-stop">' + (updOff() ? 'تشغيل التحديثات التلقائية' : 'إيقاف التحديث') + '</button>' +
+      '<button class="btn ghost" id="up-back">رجوع للنسخة السابقة (prev)</button>' +
+      '</div>' +
+      '<div class="r-s" style="margin-top:8px">التحديث بينزّل الملفات اللى اتغيرت بس (المحتوى والصور الجديدة)، من غير تثبيت.</div></div>';
     h += '<div class="set-group"><h3>عن التطبيق</h3><div class="row"><div><div class="r-l">مرجع المخازن</div><div class="r-s">' + digits(String(LEAVES.length)) + ' موضوع · ' + digits(String(SECTIONS.length)) + ' أقسام · شغال من غير نت</div></div></div><p class="note">كل حاجة جوه التطبيق مكتوبة ببساطة وبمصطلحاتها الإنجليزية جنب العربي عشان تبقى جاهز للمقابلات والاختبارات.</p></div>';
     return h;
   }
@@ -1078,7 +1196,7 @@
     return 0;
   }
   function bundleVer() { try { return localStorage.getItem('mk_bundle_ver') || ''; } catch (e) { return ''; } }
-  function setStatus(t) { UPD.msg = t; var el = $('#upres2'); if (el) el.innerHTML = t; }
+  function setStatus(t) { UPD.msg = t; var el = $('#upres2'); if (el) el.innerHTML = t; var e2 = document.getElementById('upset'); if (e2) e2.innerHTML = t; }
   function updRefresh() { var el = $('#upstate'); if (el) el.innerHTML = UPD.msg || ('انت على النسخة ' + verTxt() + (bundleVer() ? ' · محتوى ' + verTxt(bundleVer()) : '')); }
 
   function checkUpdate(silent) {
@@ -1106,6 +1224,56 @@
     }, function () { UPD.busy = false; setStatus('معرفتش أوصل للسيرفر. اتأكد من النت وجرب تاني. (انت على النسخة ' + verTxt() + ')'); });
   }
 
+  function fetchNewImgs(info, done) {
+    upFetch('imgs.json', function (raw) {
+      var man = null;
+      try { man = JSON.parse(raw); } catch (e) { man = null; }
+      if (!man) { done(0); return; }
+      var loc = imgManLocal(), cache = imgCache(), add = {}, need = [], bytes = 0, i;
+
+      for (var k in man) { if (!loc[k] || loc[k] !== (man[k] && man[k].h)) { need.push(k); bytes += (+(man[k] && man[k].s) || 0); } }
+      if (!need.length) { done(0); return; }
+      if (bytes > 3 * 1048576) { setStatus('الصور الجديدة كبيرة (' + fmtSize(bytes) + '). هنزّل المحتوى بس دلوقتى.'); }
+      var got = 0, idx = 0;
+      function step() {
+        if (idx >= need.length) { finish(); return; }
+        var p = need[idx++];
+        if (bytes > 3 * 1048576) { step(); return; }
+        var xhr = new XMLHttpRequest();
+        UPD.xhr = xhr;
+        var url = (UPD.host || UPDATE_HOSTS[1]) + p + '?t=' + Date.now();
+        xhr.open('GET', url, true);
+        xhr.responseType = 'arraybuffer';
+        xhr.timeout = 25000;
+        xhr.onload = function () {
+          if (xhr.status >= 200 && xhr.status < 300 && xhr.response && xhr.response.byteLength) {
+            try {
+              var u8 = new Uint8Array(xhr.response), bin = '';
+              for (var j = 0; j < u8.length; j += 4096) bin += String.fromCharCode.apply(null, u8.subarray(j, j + 4096));
+              cache[p] = 'data:image/webp;base64,' + btoa(bin);
+              add[p] = man[p].h;
+              got++;
+            } catch (e) { }
+          }
+          step();
+        };
+        xhr.onerror = xhr.ontimeout = function () { step(); };
+        xhr.send();
+      }
+      function finish() {
+        try {
+          localStorage.setItem('mk_imgc', JSON.stringify(cache));
+          var prev = {};
+          try { prev = JSON.parse(localStorage.getItem('mk_img_man') || '{}'); } catch (e) { }
+          for (var kk in add) prev[kk] = add[kk];
+          localStorage.setItem('mk_img_man', JSON.stringify(prev));
+        } catch (e) { }
+        done(got);
+      }
+      step();
+    }, function () { done(0); });
+  }
+
   function contentUpdate() {
     if (UPD.busy) return;
     var info = UPD.info;
@@ -1122,8 +1290,11 @@
         localStorage.setItem('mk_bundle', txt);
         localStorage.setItem('mk_bundle_ver', String(info.content || info.version || ''));
       } catch (e) { setStatus('مساحة التخزين مش كافية.'); return; }
-      setStatus('اتحدّث المحتوى. بيعيد التحميل…');
-      setTimeout(function () { try { location.reload(); } catch (e) { } }, 700);
+      setStatus('اتحدّث المحتوى. بيجيب الصور الجديدة…');
+      fetchNewImgs(info, function (n) {
+        setStatus('اتحدّث المحتوى' + (n ? ' و' + digits(String(n)) + ' صورة جديدة' : '') + '. بيعيد التحميل…');
+        setTimeout(function () { try { location.reload(); } catch (e) { } }, 800);
+      });
     }, function () { UPD.busy = false; setStatus('فشل تنزيل المحتوى. جرب تاني.'); });
   }
 
@@ -1227,7 +1398,7 @@
     if (t.id === 'fontbtn' || (t.closest && t.closest('#fontbtn'))) { sheetOpen(); return; }
     if (t.id === 'sh-close' || t.id === 'sheet' || (t.closest && t.closest('#sh-close'))) { sheetClose(); return; }
     if ((el = t.closest('[data-fs]'))) { fontStep(el.getAttribute('data-fs'), +el.getAttribute('data-d')); return; }
-    if (t.id === 'nightbtn') {
+    if (t.id === 'nightbtn' || (t.closest && t.closest('#nightbtn'))) {
       var isNight = document.body.classList.contains('night');
       S.night = isNight ? 'day' : 'night';
       saveSettings(); applyLook(); render(); return;
@@ -1281,6 +1452,13 @@
     if (t.id === 'qz-next') { quizNext(); return; }
     if (t.id === 'qz-back') { back(); return; }
     if ((el = t.closest('[data-theme-pick]'))) { S.theme = el.getAttribute('data-theme-pick'); saveSettings(); applyLook(); render(); return; }
+    if ((el = t.closest('[data-acc]'))) {
+      var aid = el.getAttribute('data-acc');
+      S.acc = (S.acc === aid) ? '' : aid;
+      saveSettings(); render();
+      var ab = document.querySelector('.set-group.acc .acc-b');
+      return;
+    }
     if ((el = t.closest('[data-night]'))) { S.night = el.getAttribute('data-night'); saveSettings(); applyLook(); render(); return; }
     if ((el = t.closest('[data-size]'))) { S.size = +el.getAttribute('data-size'); saveSettings(); applyLook(); render(); return; }
     if ((el = t.closest('[data-digits]'))) { S.digits = el.getAttribute('data-digits'); saveSettings(); applyLook(); render(); return; }
@@ -1350,6 +1528,7 @@
 
   /* ---------- boot ---------- */
   loadSettings();
+  bootContentVer();
   applyLook();
   buildIndex();
   pushTopics();
@@ -1365,4 +1544,6 @@
   } catch (e) { }
   applyNotify();
   render();
+  /* فحص التحديث فى الخلفية — مش بيعطّل الفتح */
+  setTimeout(function () { try { bootCheck(); } catch (e) { } }, 1800);
 })();

@@ -349,6 +349,15 @@ body[data-theme="rail"] .node.child .n-title::before{border-radius:2px;height:12
 .nt-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .nt-actions .btn{margin:0}
 
+/* كارت تحديث المحتوى */
+.upcard{position:fixed;left:12px;right:12px;bottom:16px;z-index:940;background:var(--surface);color:var(--ink);border:1.5px solid var(--accent);border-radius:16px;padding:13px 14px;box-shadow:0 12px 34px rgba(0,0,0,.22);opacity:0;transform:translateY(24px);transition:opacity .3s ease,transform .3s ease}
+.upcard.in{opacity:1;transform:none}
+.upcard .uc-h{display:flex;align-items:center;gap:8px}
+.upcard .uc-i{width:26px;height:26px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem}
+.upcard .uc-t{font-family:var(--font-head);font-weight:700;font-size:1rem;color:var(--accent)}
+.upcard .uc-s{font-size:.82rem;color:var(--muted);margin:6px 0 10px;line-height:1.7}
+.upcard .uc-a{display:flex;gap:8px;flex-wrap:wrap}
+
 /* كارت تحفيز عائم — مش بيقفل الشاشة ومش بيمنع الاسكرول */
 .motiv{position:fixed;right:12px;left:12px;bottom:16px;z-index:60;display:flex;gap:9px;align-items:flex-start;
   background:var(--surface);border:1px solid var(--accent);border-radius:14px;padding:11px 13px;
@@ -544,3 +553,10 @@ body.night .motiv{box-shadow:0 6px 22px rgba(0,0,0,.5)}
 body{font-size:var(--fs-body)}
 
 #hdr .ibtn svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+
+/* إعدادات مطوية */
+.set-group.acc{padding-top:0;padding-bottom:0}
+.set-group.acc .acc-h{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;border:0;padding:14px 2px;font:inherit;font-family:var(--font-head);font-weight:700;font-size:1rem;color:var(--ink);cursor:pointer;text-align:right}
+.set-group.acc .acc-h .acc-t{flex:1}
+.set-group.acc .acc-h .chev{color:var(--accent);font-weight:800;font-size:1.15rem;line-height:1;width:22px;text-align:center}
+.set-group.acc .acc-b{padding:0 0 14px}

@@ -3018,6 +3018,10 @@ function ptTimesFor(day, c, tz, method) {
   PT_TIMES_CACHE[k] = v;
   return v;
 }
+/* اللحظة الصح لوقت مكتوب بتوقيت الإعداد (tz) مش بتوقيت ساعة الهاتف */
+function ptEpoch(day, mins, tz) {
+  return Date.UTC(day.getFullYear(), day.getMonth(), day.getDate(), 0, 0, 0) + mins * 60000 - tz * 3600000;
+}
 function ptPushNow(d) {
   if (!window.Android || !window.Android.setPrayerSchedule) return;
   var c = ptCoords(d), now = new Date(), tz = ptTz(d), out = [];
@@ -3033,7 +3037,7 @@ function ptPushNow(d) {
       var iqMin = (d.iqamaMin && d.iqamaMin[p] !== undefined) ? d.iqamaMin[p] : (typeof d.iqamaDelay === 'number' ? d.iqamaDelay : 15);
       var m = ptMinutes(t[p]);
       if (m === null) return;
-      var at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, m, 0).getTime();
+      var at = ptEpoch(day, m, tz);
       if (at <= Date.now()) return;
       /* ١) «اقتربت صلاة …»: لكل صلاة تفعيلها ومدتها ومستواها */
       if (preOn && preMin > 0) {
@@ -3061,7 +3065,7 @@ function ptPushNow(d) {
        إشعارين في دقيقة واحدة كانوا بيتصادموا في التطبيق. سبب التصادم اتصلّح في
        14.154 (أرقام إشعارات فريدة + الخدمة الأمامية ما بتلغي الإشعار اللي قبله)،
        فالسطر بقى بيضيّع إشعار من غير داعي. بيفضل شغّال للنسخ الأقدم بس. */
-    var dayAdh = adhEntries(day, t, key, d.sound !== false);
+    var dayAdh = adhEntries(day, t, key, d.sound !== false, tz);
     var oldApp = (function () { var i = updInfoRead(); return !i || +i.versionCode < 283; })();
     if (oldApp) dayAdh = dayAdh.filter(function (e) {
       for (var q = 0; q < out.length; q++) if (out[q].at === e.at && out[q].chapter === '25') return false;
@@ -3071,12 +3075,12 @@ function ptPushNow(d) {
     /* إشعارا السور: الملك كل يوم، والكهف كل جمعة — بنفس جدول التنبيهات ونفس الفتح */
     var mk = mushafRem('mulk'), kf = mushafRem('kahf');
     if (mk.on) {
-      var am = new Date(day.getFullYear(), day.getMonth(), day.getDate(), mk.h, mk.m, 0).getTime();
+      var am = ptEpoch(day, mk.h * 60 + mk.m, tz);
       if (am > Date.now()) out.push({ id: 'sm-' + key, at: am, title: 'سورة الملك', body: surahFirstAyah(67) || 'سورة الملك — وِردُك من القرآن',
         sound: d.sound !== false, surah: 67, ayah: 1, vibrate: 0, allowSilent: d.silent ? 1 : 0, vol: 0 });
     }
     if (kf.on && day.getDay() === 5) {
-      var ak = new Date(day.getFullYear(), day.getMonth(), day.getDate(), kf.h, kf.m, 0).getTime();
+      var ak = ptEpoch(day, kf.h * 60 + kf.m, tz);
       if (ak > Date.now()) out.push({ id: 'sk-' + key, at: ak, title: 'سورة الكهف', body: surahFirstAyah(18) || 'سورة الكهف — وِرد يوم الجمعة',
         sound: d.sound !== false, surah: 18, ayah: 1, vibrate: 0, allowSilent: d.silent ? 1 : 0, vol: 0 });
     }
@@ -3089,7 +3093,7 @@ function ptPushNow(d) {
         var loD = su + DUHA_LEAD, hiD = dh - DUHA_TAIL;
         if (atD < loD) atD = loD;
         if (atD > hiD) atD = hiD;
-        var whenD = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, atD, 0).getTime();
+        var whenD = ptEpoch(day, atD, tz);
         if (whenD > Date.now()) out.push({ id: 'duha-' + key, at: whenD, title: 'صلاة الضحى',
           body: 'حان وقت صلاة الضحى', sound: d.sound !== false, vibrate: 0, allowSilent: d.silent ? 1 : 0, vol: 0 });
       }
@@ -3312,7 +3316,7 @@ function adhTextAt(id, pos, max) {
   return t;
 }
 /* one entry per enabled slot per day, for the same fourteen days as the prayer table */
-function adhEntries(day, t, key, sound) {
+function adhEntries(day, t, key, sound, tz) {
   var out = [];
   adhOrdered().forEach(function (ent) {
     var cfg = adhRemGet(ent.id);
@@ -3321,8 +3325,8 @@ function adhEntries(day, t, key, sound) {
     if (!ch) return;
     cfg.slots.forEach(function (s, si) {
       var at, title = ent.title || ch.title || '';
-      if (s.k === 'clock') at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), s.h, s.m, 0).getTime();
-      else { var m = ptMinutes(t[s.p]); if (m === null) return; at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, m, 0).getTime() + (s.d || 0) * 60000; }
+      if (s.k === 'clock') at = ptEpoch(day, s.h * 60 + s.m, tz);
+      else { var m = ptMinutes(t[s.p]); if (m === null) return; at = ptEpoch(day, m, tz) + (s.d || 0) * 60000; }
       if (at <= Date.now()) return;
       var firstPair = adhChapterItems(ent.id)[0];
       var e = { id: 'a-' + ent.id + '-' + si + '-' + key, at: at, title: title,
@@ -8417,31 +8421,31 @@ function settingsView(sec) {
   /* الزرار بيتحرك في نفس اللحظة. التحقق والكتابة والجدولة بعد الرسم:
      قبل كده كان التحقق بيحسب مواقيت اليوم وبيقرا ويكتب التخزين قبل ما
      الشاشة ترسم، فالمفتاح كان بيتأخر على الموبايل البطيء. */
+  /* الزرار بيتحرك في نفس اللحظة، والحالة بتتحفظ فورًا بعدها (كتابة صغيرة)،
+     والجدولة بس هي اللي بتتأجل — before كده كانت الحفظ نفسه مستني
+     requestIdleCallback، ولو المتصفح ما ادّاهوش المفتاح بيتحرك وما بيتحفظش. */
   if (duS) duS.onclick = function () {
     var now = !duhaState().on;
     duS.classList.toggle('on', now);
     duS.setAttribute('aria-checked', String(now));
     if (duM) duM.textContent = '';
-    afterPaint(function () {
-      var st = duhaState();
-      if (!now) {
-        duhaSet({ on: 0 });
-        if (duM) duM.textContent = 'اتقفل — مش هيوصلك تنبيه ضحى.';
-      } else {
-        var res = duhaCheck(duT ? duT.value : duhaHHMM(st));
-        if (!res.ok) {
-          /* الوقت المخزَّن بره نافذة الضحى: الزرار يرجع مكانه والسبب يتقال */
-          if (duM) duM.textContent = res.msg;
-          duhaSet({ on: 0 });
-          duS.classList.remove('on');
-          duS.setAttribute('aria-checked', 'false');
-          return;
-        }
-        duhaSet({ on: 1 });
+    if (!now) {
+      duhaSet({ on: 0 });
+      if (duM) duM.textContent = 'اتقفل — مش هيوصلك تنبيه ضحى.';
+    } else {
+      var res = duhaCheck(duT ? duT.value : duhaHHMM(duhaState()));
+      if (!res.ok) {
+        /* الوقت المخزَّن بره نافذة الضحى: الزرار يرجع مكانه والسبب يتقال */
         if (duM) duM.textContent = res.msg;
+        duhaSet({ on: 0 });
+        duS.classList.remove('on');
+        duS.setAttribute('aria-checked', 'false');
+        return;
       }
-      try { ptPush(); } catch (e) { }
-    });
+      duhaSet({ on: 1 });
+      if (duM) duM.textContent = res.msg;
+    }
+    try { ptPush(); } catch (e) { }
   };
   $id('tRemind').onclick = function () {
     var now = !reminderOn();
