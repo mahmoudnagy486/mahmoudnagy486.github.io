@@ -417,7 +417,11 @@
     if (act === 'back') { if (window.__back) window.__back(); return; }
     if (act === 'open') {
       var id = el.getAttribute('data-link');
-      var lf = window.__openLeaf ? window.__openLeaf(id) : null;
+      var qq = cur();
+      var terms = window.__reviewTerms ? window.__reviewTerms(qq) : [];
+      var lbl = qq ? (qq.topic || qq.label || '') : '';
+      if (window.__reviewPart && window.__reviewPart(id, terms, lbl)) return;
+      if (window.__openLeaf) window.__openLeaf(id);
       return;
     }
     if (act === 'share' || act === 'save') {
@@ -432,6 +436,18 @@
       return;
     }
   }, true);
+
+  function reviewTerms(q) {
+    var out = [];
+    if (!q) return out;
+    var t = q.type || 'mcq';
+    if (t === 'match' && q.pairs) q.pairs.forEach(function (p) { if (p && p[1]) out.push(p[1]); });
+    else if (t === 'order' && q.items) q.items.forEach(function (x) { out.push(x); });
+    else if (q.opts) { for (var i = 0; i < q.opts.length; i++) if (q.opts[i].ok) out.push(q.opts[i].x); }
+    if (!out.length && q.why) out.push(q.why);
+    return out.filter(Boolean);
+  }
+  window.__reviewTerms = function (q) { return reviewTerms(q); };
 
   window.Q2 = {
     start: function (sec, opts) { start(sec, opts); return STATE; },

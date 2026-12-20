@@ -584,3 +584,14 @@ body.night .q2-chip.ok{border-color:#7FB3FF;background:#2A4B7C;color:#DCEBFF}
 body.night .q2-chip.no{border-color:#FF8A80;background:rgba(255,138,128,.16);color:#FFC9C4}
 
 svg[role="img"]{height:auto;display:block;max-width:100%}
+
+/* راجع الجزء */
+.mk-rev{margin:16px 0 10px;background:linear-gradient(90deg,rgba(255,196,0,.22),rgba(255,196,0,.06));border:1.5px solid #E0A800;border-radius:12px;padding:11px 13px;scroll-margin-top:90px}
+.mk-rev .mr-t{font-family:var(--font-head);font-weight:700;color:#8A6A00;font-size:.98rem}
+.mk-rev .mr-s{font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.7}
+.mk-hl{background:rgba(255,214,10,.35)!important;border-radius:8px;box-shadow:0 0 0 3px rgba(255,214,10,.22);scroll-margin-top:110px;transition:background .3s}
+body.night .mk-rev{background:linear-gradient(90deg,rgba(255,196,0,.18),rgba(255,196,0,.05));border-color:#C9A227}
+body.night .mk-rev .mr-t{color:#FFD966}
+body.night .mk-hl{background:rgba(255,214,10,.18)!important;box-shadow:0 0 0 3px rgba(255,214,10,.14)}
+.mk-revfoot{position:sticky;bottom:10px;margin:18px 0 10px;z-index:5}
+.mk-revfoot .btn{width:100%}

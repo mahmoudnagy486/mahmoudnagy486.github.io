@@ -615,6 +615,8 @@
   }, true);
 
   window.GAME = {
+    isUnlocked: function (id) { return lessonUnlockedById(id); },
+    toast: function (t) { toastMsg(t); },
     homeHtml: homeHtml, stageHtml: stageHtml, resultHtml: resultHtml, paintBar: paintBar,
     afterPaint: afterPaint, onLessonOpen: onLessonOpen, lessonNav: lessonNav, stageDoneHtml: stageDoneHtml, startLessonQuiz: startLessonQuiz, startLevel: startLevel, startFinal: startFinal,
     state: function () { return G; }, save: save, myCertsHtml: myCertsHtml, downloadCert: downloadCert, showCert: showCert, sourcesHtml: sourcesHtml

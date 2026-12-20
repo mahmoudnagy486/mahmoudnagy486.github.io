@@ -620,7 +620,8 @@
     paintCertIfAny();
     if (window.GAME) {
       window.GAME.paintBar();
-      if (cur.v === 'page' && cur.leaf) { window.GAME.onLessonOpen(cur.leaf.id); if (window.GAME.lessonNav) window.GAME.lessonNav(cur.leaf); }
+      if (cur.v === 'page' && cur.leaf && !cur.review) { window.GAME.onLessonOpen(cur.leaf.id); if (window.GAME.lessonNav) window.GAME.lessonNav(cur.leaf); }
+      if (cur.v === 'page' && cur.leaf && cur.review) { try { applyReview(cur); } catch (e) { } }
       if (cur.v === 'q2' && window.GAME.afterPaint) window.GAME.afterPaint();
     }
   }
@@ -641,6 +642,74 @@
     findLeaf: findLeaf, lessonTitle: lessonTitle,
     openLeaf: function (id) { var lf = findLeaf(id); if (lf) { go({ v: 'page', leaf: lf }); return true; } return false; }
   };
+  /* ---------- راجع الجزء: يفتح الدرس، يظلل الجزء الصح، ويكتب «راجع دى» ---------- */
+  function normAr(t) {
+    return String(t || '').replace(/[\u064B-\u065F\u0670]/g, '').replace(/[إأآا]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
+  }
+  function reviewTerms(q) {
+    var out = [];
+    if (!q) return out;
+    var t = q.type || 'mcq';
+    if (t === 'match' && q.pairs) q.pairs.forEach(function (p) { if (p && p[1]) out.push(p[1]); });
+    else if (t === 'order' && q.items) q.items.forEach(function (x) { out.push(x); });
+    else if (q.opts) { for (var i = 0; i < q.opts.length; i++) if (q.opts[i].ok) out.push(q.opts[i].x); }
+    if (!out.length && q.why) out.push(q.why);
+    return out.filter(Boolean);
+  }
+  function applyReview(cur) {
+    var view = document.getElementById('view');
+    if (!view) return;
+    var terms = (cur.terms || []).map(normAr);
+    var cands = view.querySelectorAll('p, li, .cd, .card, h2, h3, .step');
+    var best = null, bestScore = 0;
+    for (var i = 0; i < cands.length; i++) {
+      var el = cands[i];
+      if (el.closest('.mk-rev')) continue;
+      var txt = normAr(el.textContent || '');
+      if (txt.length < 20) continue;
+      var sc = 0;
+      for (var k = 0; k < terms.length; k++) {
+        var toks = terms[k].split(' ').filter(function (w) { return w.length >= 4; });
+        for (var j = 0; j < toks.length; j++) if (txt.indexOf(toks[j]) >= 0) sc++;
+      }
+      if (sc > bestScore) { bestScore = sc; best = el; }
+    }
+    if (!best) best = view.querySelector('p') || view.firstElementChild;
+    var lessonName = window.__MK && window.__MK.lessonTitle ? window.__MK.lessonTitle(cur.leaf.t) : cur.leaf.t;
+    var snippet = best ? (best.innerText || best.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 70) : '';
+    var bar = document.createElement('div');
+    bar.className = 'mk-rev';
+    bar.innerHTML = '<div class="mr-t">راجع دى: ' + esc(lessonName) + '</div>' +
+      (snippet ? '<div class="mr-s">' + esc(snippet) + (snippet.length >= 70 ? '…' : '') + '</div>' : '');
+    if (best && best.parentNode) best.parentNode.insertBefore(bar, best);
+    else view.insertBefore(bar, view.firstChild);
+    if (best) { best.classList.add('mk-hl'); }
+    view.querySelectorAll('.pager,.done-bar').forEach(function (n) { n.style.display = 'none'; });
+    view.querySelectorAll('[data-quiz]').forEach(function (n) { var w = n.closest('div'); if (w) w.style.display = 'none'; });
+    var foot = document.createElement('div');
+    foot.className = 'mk-revfoot';
+    foot.innerHTML = '<button class="btn" id="mk-revback">رجوع للسؤال ‹</button>';
+    view.appendChild(foot);
+    var rb = document.getElementById('mk-revback');
+    if (rb) rb.addEventListener('click', function (e) { e.preventDefault(); if (window.__back) window.__back(); });
+    setTimeout(function () {
+      try { (best || bar).scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { }
+    }, 80);
+  }
+  window.__reviewPart = function (id, terms, label) {
+    var lf = findLeaf(id);
+    if (!lf) return false;
+    var unlocked = true;
+    try { if (window.GAME && window.GAME.isUnlocked) unlocked = window.GAME.isUnlocked(id); } catch (e) { }
+    if (!unlocked) {
+      try { if (window.GAME && window.GAME.toast) window.GAME.toast('الدرس ده مقفول — خلّص اختبار الدرس اللى قبله الأول.'); } catch (e) { }
+      return true;
+    }
+    stack.push({ v: 'page', leaf: lf, review: 1, terms: terms || [], label: label || '' });
+    render();
+    return true;
+  };
+
   window.__openLeaf = function (id) {
     var lf = findLeaf(id);
     if (lf) { go({ v: 'page', leaf: lf }); return true; }
