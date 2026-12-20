@@ -205,6 +205,7 @@
     });
     STATE = { sec: sec, list: list, i: 0, ok: 0, shown: false, picked: null, typed: '', order: null, matchIdx: 0, matchPick: [], log: [],
       atts: atts, wrapped: wrapped, seenCount: seen.length, bankSize: bank.length, opts: opts };
+    saveResume();
     return STATE;
   }
 
@@ -380,6 +381,41 @@
 
   window.__certRepaint = function () { try { paintCert(); } catch (e) { } };
 
+  function saveResume() {
+    if (!STATE || !STATE.list) return;
+    try {
+      localStorage.setItem('makhazen.resume', JSON.stringify({
+        secId: STATE.sec.id, opts: STATE.opts || {},
+        ids: STATE.list.map(function (q) { return qid(q); }),
+        i: STATE.i, ok: STATE.ok, ts: Date.now()
+      }));
+    } catch (e) { }
+  }
+  function resume() {
+    var r = lsGet('makhazen.resume', null);
+    if (!r || !r.ids || !r.ids.length) return false;
+    var S = window.SECTIONS || [], sec = null;
+    for (var i = 0; i < S.length; i++) if (S[i].id === r.secId) sec = S[i];
+    if (!sec) return false;
+    var bank = bankOf(sec.id) || [], byId = {};
+    bank.forEach(function (q) { byId[qid(q)] = q; });
+    var list = [];
+    r.ids.forEach(function (id) { if (byId[id]) list.push(byId[id]); });
+    if (!list.length) return false;
+    var idx = Math.min(r.i || 0, list.length);
+    if (idx >= list.length) return false;
+    var list2 = list.map(function (q) {
+      var c = {};
+      for (var k in q) if (q.hasOwnProperty(k)) c[k] = q[k];
+      if (c.opts) c.opts = shuffle(c.opts);
+      return c;
+    });
+    STATE = { sec: sec, list: list2, i: idx, ok: r.ok || 0, shown: false, picked: null, typed: '', order: null,
+      matchIdx: 0, matchPick: [], log: [], opts: r.opts || {} };
+    if (window.__MK) window.__MK.go({ v: 'q2', sec: sec });
+    else render();
+    return true;
+  }
   function render() {
     var view = document.getElementById('view');
     var title = document.getElementById('title');
@@ -387,6 +423,8 @@
     if (title) title.textContent = 'اختبار: ' + STATE.sec.t;
     view.innerHTML = STATE.i >= STATE.list.length ? viewResult() : viewQ();
     window.scrollTo(0, 0);
+    if (STATE.i >= STATE.list.length) { try { localStorage.removeItem('makhazen.resume'); } catch (e) { } }
+    else saveResume();
     if (STATE.i >= STATE.list.length) {
       /* شاشة النتيجة: نجوم وكونفيتى وشريط النتيجة لازم يتشغلوا بعد الرسم */
       if (window.GAME && window.GAME.afterPaint) { try { window.GAME.afterPaint(); } catch (e) { } }
@@ -472,6 +510,8 @@
 
   window.Q2 = {
     start: function (sec, opts) { start(sec, opts); return STATE; },
+    resume: resume,
+    hasResume: function () { var r = lsGet('makhazen.resume', null); return !!(r && r.ids && r.ids.length && (r.i || 0) < r.ids.length); },
     render: render,
     hasBank: function (id) { return !!bankOf(id); },
     state: function () { return STATE; }

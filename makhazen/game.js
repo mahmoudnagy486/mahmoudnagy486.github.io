@@ -153,6 +153,9 @@
     h += '<div class="home-top"><div class="ht-l"><div class="ht-hi">أهلاً' + (window.__MK && window.__MK.name() ? ' ' + window.__MK.name() : '') + '</div>' +
       '<div class="ht-sub">خريطة المخازن — ١١ مرحلة، كل مرحلة ٣ مستويات</div></div>' +
       '<div class="lvlchip">⚡ المستوى ' + digits(userLevel()) + '</div></div>';
+    if (window.__MK && window.__MK.hasResume && window.__MK.hasResume()) {
+      h += '<button class="btn resume-btn" data-resume="1">وقفت هنا — كمّل من مكانك ‹</button>';
+    }
     h += '<div class="map">';
     var nextIdx = -1;
     for (var i = 0; i < S.length; i++) { if (stageState(i) === 'open') { nextIdx = i; break; } }
@@ -202,6 +205,9 @@
     var openL = firstOpenLesson(sec);
     if (openL && !lqRec(openL.id).passed) {
       h += '<button class="btn start-read" data-open="' + openL.id + '">' + (readN ? 'كمّل من' : 'اقرأ') + ' · ' + window.__MK.rich(window.__MK.lessonTitle(openL.t)) + '</button>';
+    }
+    if (window.__MK && window.__MK.hasResume && window.__MK.hasResume()) {
+      h += '<button class="btn ghost resume-btn" data-resume="1">وقفت هنا — كمّل من مكانك ‹</button>';
     }
     h += '<div class="read-prog"><span>خلصت ' + digits(readN) + ' من ' + digits(lessons.length) + ' درس</span><span class="rp"><i style="width:' + Math.round(readN / Math.max(1, lessons.length) * 100) + '%"></i></span></div>';
     h += '<div class="lrow-list">';
@@ -285,6 +291,7 @@
       h += '<button class="btn lnav-next" data-stagedone="1">خلصت دروس المرحلة · اختبر نفسك ‹</button>';
     }
     if (passed) h += '<button class="btn ghost" data-lessonquiz="' + leaf.id + '">أعد اختبار الدرس</button>';
+    h += '<button class="btn ghost" data-home="1">الرئيسية</button>';
     ftr.innerHTML = h;
     view.appendChild(ftr);
   }
@@ -362,9 +369,16 @@
     var nx = nextLevel(level);
     h += '<div class="bar"><i id="resbar"></i></div><div class="res-sub">المستوى العام ' + digits(userLevel()) + ' · ' + digits(G.xp) + ' XP</div>';
     h += '<div class="res-actions">';
-    if (passed && nx) h += '<button class="btn" data-golevel="' + nx + '">كمّل: ' + (nx === 'final' ? 'الامتحان النهائى' : 'مستوى ' + lvlDef(nx).t) + '</button>';
-    if (passed && isFinal) h += '<button class="btn" data-gostage="1">ارجع للمرحلة</button>';
+    if (passed && nx) h += '<button class="btn" data-golevel="' + nx + '">اللى بعده: ' + (nx === 'final' ? 'الامتحان النهائى' : 'مستوى ' + lvlDef(nx).t) + ' ‹</button>';
+    if (passed && isFinal) {
+      var SX = sections(), ix = -1, qx;
+      for (qx = 0; qx < SX.length; qx++) if (SX[qx].id === sec.id) ix = qx;
+      var nsec = (ix >= 0 && ix + 1 < SX.length) ? SX[ix + 1] : null;
+      h += '<button class="btn" data-nextstage="1">' + (nsec ? 'اللى بعده: ' + window.__MK.rich(nsec.t) + ' ‹' : 'خلصت كل المراحل ‹') + '</button>';
+      h += '<button class="btn ghost" data-gostage="1">ارجع للمرحلة</button>';
+    }
     h += '<button class="btn ghost" data-goretry="1">أعد المستوى بأسئلة جديدة</button>' +
+      '<button class="btn ghost" data-home="1">الرئيسية</button>' +
       '<button class="btn ghost" data-goback="1">رجوع</button></div>';
     if (isFinal) {
       h += '<div class="certwrap"><div class="lr-t">شهادة إتمام النظام</div><canvas id="q2cert" class="certcv"></canvas>' +
@@ -392,6 +406,7 @@
     if (passed && next) h += '<button class="btn" data-open="' + next.id + '">الدرس اللى بعده: ' + window.__MK.rich(window.__MK.lessonTitle(next.t)) + ' ‹</button>';
     if (passed && !next) h += '<button class="btn" data-stagedone="1">خلصت دروس المرحلة · اختبر نفسك ‹</button>';
     h += '<button class="btn ghost" data-lessonquiz="' + lid + '">أعد اختبار الدرس</button>';
+    h += '<button class="btn ghost" data-home="1">الرئيسية</button>';
     h += '<button class="btn ghost" data-goback="1">ارجع للدرس</button></div></div>';
     RES = { sec: m.sec, level: 'lesson', pct: pct, stars: stars };
     return h;

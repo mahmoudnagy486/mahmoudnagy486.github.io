@@ -631,6 +631,47 @@
     if (stack.length > 1) { stack.pop(); render(); return true; }
     return false;
   }
+  /* ---------- وقفت هنا: يرجّع لنفس مكان المذاكرة (آخر سؤال أو آخر درس) ---------- */
+  function readJSON(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function savePos() {
+    var cur = stack[stack.length - 1];
+    if (!cur || cur.v !== 'page' || !cur.leaf) return;
+    try {
+      localStorage.setItem('makhazen.pos', JSON.stringify({ leaf: cur.leaf.id, y: window.scrollY || 0, ts: Date.now() }));
+    } catch (e) { }
+  }
+  function resumeLast() {
+    var r = readJSON('makhazen.resume'), p = readJSON('makhazen.pos');
+    var quizNewer = r && r.ids && r.ids.length && (r.i || 0) < r.ids.length && (!p || (r.ts || 0) >= (p.ts || 0));
+    if (quizNewer && window.Q2 && window.Q2.resume && window.Q2.resume()) return true;
+    if (p && p.leaf) {
+      var lf = findLeaf(p.leaf);
+      if (lf) {
+        S.last = lf.id; saveSettings();
+        go({ v: 'page', leaf: lf });
+        var yy = p.y || 0;
+        setTimeout(function () { window.scrollTo(0, yy); }, 150);
+        return true;
+      }
+    }
+    if (r && r.ids && window.Q2 && window.Q2.resume && window.Q2.resume()) return true;
+    if (S.last) { var l2 = findLeaf(S.last); if (l2) { go({ v: 'page', leaf: l2 }); return true; } }
+    go({ v: 'home' });
+    return false;
+  }
+  function nextStage() {
+    var cur = stack[stack.length - 1] || {};
+    var sec = cur.sec || null;
+    if (!sec && cur.leaf) { var lf = findLeaf(cur.leaf.id); sec = lf ? lf.sec : null; }
+    var idx = -1;
+    for (var i = 0; i < SECTIONS.length; i++) if (SECTIONS[i] === sec || (sec && SECTIONS[i].id === sec.id)) { idx = i; break; }
+    if (idx >= 0 && idx + 1 < SECTIONS.length) { go({ v: 'section', sec: SECTIONS[idx + 1] }); return; }
+    go({ v: 'home' });
+  }
+  window.addEventListener('scroll', function () {
+    if (window.__mkPosT) return;
+    window.__mkPosT = setTimeout(function () { window.__mkPosT = 0; savePos(); }, 400);
+  }, { passive: true });
   window.__MK = {
     go: function (v) { go(v); },
     back: function () { back(); },
@@ -640,7 +681,14 @@
     digits: digits, rich: rich, esc: esc, secImg: secImg,
     name: function () { return firstWord(S.name || S.full || ''); },
     findLeaf: findLeaf, lessonTitle: lessonTitle,
-    openLeaf: function (id) { var lf = findLeaf(id); if (lf) { go({ v: 'page', leaf: lf }); return true; } return false; }
+    openLeaf: function (id) { var lf = findLeaf(id); if (lf) { go({ v: 'page', leaf: lf }); return true; } return false; },
+    resumeLast: resumeLast,
+    nextStage: nextStage,
+    hasResume: function () {
+      var r = readJSON('makhazen.resume'), p = readJSON('makhazen.pos');
+      return !!((r && r.ids && r.ids.length && (r.i || 0) < r.ids.length) || (p && p.leaf) || S.last);
+    },
+    savePos: savePos
   };
   /* ---------- راجع الجزء: يفتح الدرس، يظلل الجزء الصح، ويكتب «راجع دى» ---------- */
   function normAr(t) {
@@ -1473,6 +1521,9 @@
   document.addEventListener('click', function (ev) {
     var t = ev.target;
     var el;
+    if ((el = t.closest('[data-home]'))) { go({ v: 'home' }); return; }
+    if ((el = t.closest('[data-resume]'))) { resumeLast(); return; }
+    if ((el = t.closest('[data-nextstage]'))) { nextStage(); return; }
     if (t && t.tagName === 'IMG' && t.getAttribute('data-zoom')) { toggleZoom(t); return; }
     if ((el = t.closest('[data-unit]'))) {
       var up = String(el.getAttribute('data-unit')).split(':'), us = null, si;
