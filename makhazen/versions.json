@@ -1,14 +1,23 @@
 {
  "app": "مخازن",
- "current": "5.11",
+ "current": "5.12",
  "updated": "2026-12-20",
  "prev": {
-  "version": "5.10",
-  "url": "https://mahmoudnagy486.github.io/makhazen/prev/makhazen-5.10.apk",
+  "version": "5.11",
+  "url": "https://mahmoudnagy486.github.io/makhazen/prev/makhazen-5.11.apk",
   "bytes": 7356353,
-  "sha256": "2e23432a4f8c8e308db32ac4fb86bee17213f879141172f632e5b29088311bea"
+  "sha256": "ec4d1731679f4df72f304ebd796ac8ac364ebd7910496c59437e1b8774139c42"
  },
  "versions": [
+  {
+   "v": "5.12",
+   "code": 72,
+   "size": 7356353,
+   "sha256": "5139646ab9becf630fe61a3bb88ed2681a7bcdc9d44e7c7c574308cf7cdf8397",
+   "url": "https://mahmoudnagy486.github.io/makhazen/makhazen.apk",
+   "web": "https://mahmoudnagy486.github.io/makhazen/",
+   "date": "2026-12-20"
+  },
   {
    "v": "5.11",
    "code": 71,

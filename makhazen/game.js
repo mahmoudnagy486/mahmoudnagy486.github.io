@@ -37,7 +37,23 @@
     { id: 'hard', t: 'صعب', q: 12, diff: 'hard', coins: 26, xp: 48, n: '٣' }
   ];
   function lqRec(id) { G.lq = G.lq || {}; G.lq[id] = G.lq[id] || { stars: 0, pct: 0, passed: 0 }; return G.lq[id]; }
-  function lessonUnlocked(sec, i, ls) { if (i <= 0) return true; return !!lqRec(ls[i - 1].id).passed; }
+  var FLAT = null;
+  function flatLessons() {
+    if (FLAT) return FLAT;
+    FLAT = [];
+    sections().forEach(function (sec) {
+      lessonList(sec).forEach(function (l, i) { FLAT.push({ id: l.id, t: l.t, min: l.min, sec: sec, i: i }); });
+    });
+    return FLAT;
+  }
+  function flatIdx(id) { var f = flatLessons(); for (var i = 0; i < f.length; i++) if (f[i].id === id) return i; return -1; }
+  function lessonUnlockedById(id) {
+    var i = flatIdx(id);
+    if (i < 0) return true;
+    if (i === 0) return true;
+    return !!lqRec(flatLessons()[i - 1].id).passed;
+  }
+  function lessonUnlocked(sec, i, ls) { return lessonUnlockedById(ls[i].id); }
   function firstOpenLesson(sec) {
     var ls = lessonList(sec);
     for (var i = 0; i < ls.length; i++) if (!lqRec(ls[i].id).passed && lessonUnlocked(sec, i, ls)) return ls[i];
@@ -65,23 +81,19 @@
 
   /* ---- فتح المراحل ---- */
   function stageState(i) {
-    var S = sections();
-    var self = S[i], mine0 = (self && G.lv[self.id]) || {};
-    var allDone = LEVELS.every(function (L) { return (mine0[L.id] || {}).stars >= 1; });
-    if (allDone) return 'done';
-    if (i <= 0) return 'open';
-    var prev = S[i - 1];
-    if (!prev) return 'open';
-    var r = G.lv[prev.id] || {};
-    var okAll = LEVELS.every(function (L) { return (r[L.id] || {}).stars >= 1; });
-    if (!okAll) return 'locked';
-    var cur = S[i];
-    var mine = G.lv[cur.id] || {};
-    var done = LEVELS.every(function (L) { return (mine[L.id] || {}).stars >= 1; });
-    return done ? 'done' : 'open';
+    var S = sections(), sec = S[i];
+    if (!sec) return 'open';
+    var ls = lessonList(sec);
+    if (!ls.length) return 'open';
+    if (!lessonUnlockedById(ls[0].id)) return 'locked';
+    if (allLessonsPassed(sec)) return 'done';
+    return 'open';
   }
   function stageStars(secId) { var r = G.lv[secId] || {}, n = 0; LEVELS.forEach(function (L) { if ((r[L.id] || {}).stars >= 1) n++; }); return n; }
+  function secById(id) { var S = sections(); for (var i = 0; i < S.length; i++) if (S[i].id === id) return S[i]; return null; }
   function levelState(secId, idx) {
+    var sec = secById(secId);
+    if (sec && !allLessonsPassed(sec)) return 'locked';
     var r = G.lv[secId] || {};
     if (idx === 0) return 'open';
     var prev = LEVELS[idx - 1];
@@ -520,6 +532,7 @@
     if ((el = t.closest('[data-stage]'))) {
       var S = sections(), i = +el.getAttribute('data-stage');
       var sec = S[i];
+      if (stageState(i) === 'locked') { toastMsg('المرحلة دى مقفولة — خلّص دروس المرحلة اللى قبلها الأول.'); return; }
       if (window.__MK) {
         if (secReadAll(sec)) window.__MK.go({ v: 'section', sec: sec });
         else { var l0 = firstUnread(sec); if (window.__MK.openLeaf(l0.id)) return; window.__MK.go({ v: 'section', sec: sec }); }
