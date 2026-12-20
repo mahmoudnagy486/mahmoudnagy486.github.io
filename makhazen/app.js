@@ -1181,9 +1181,9 @@
     var inner = document.querySelector('.sheet-in');
     inner.innerHTML =
       '<div class="sh-t">حجم الخط</div>' +
-      '<div class="sh-row"><div><div class="sh-l">العنوان</div><div class="sh-v">' + hh + 'px</div></div>' +
+      '<div class="sh-row"><div><div class="sh-l">العنوان</div><div class="sh-v">' + digits(String(hh)) + '</div></div>' +
       '<div class="sh-btns"><button class="sh-b" data-fs="head" data-d="-2">A−</button><button class="sh-b" data-fs="head" data-d="2">A+</button></div></div>' +
-      '<div class="sh-row"><div><div class="sh-l">الشرح</div><div class="sh-v">' + b + 'px</div></div>' +
+      '<div class="sh-row"><div><div class="sh-l">الشرح</div><div class="sh-v">' + digits(String(b)) + '</div></div>' +
       '<div class="sh-btns"><button class="sh-b" data-fs="body" data-d="-1">A−</button><button class="sh-b" data-fs="body" data-d="1">A+</button></div></div>' +
       '<button class="btn ghost sh-close" id="sh-close">قفل</button>';
     sh.hidden = false;
