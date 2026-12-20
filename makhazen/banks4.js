@@ -11,14 +11,40 @@
     flow: ['تحويل', 'صرف', 'مرتجع', 'جرد', 'قيد'],
     kpi: ['دقة المخزون', 'معدل الدوران', 'أيام التغطية', 'نسبة النفاد', 'قيمة الفاقد', 'نسبة الركود', 'تغطية الجرد الدوري'],
     analysis: ['مخزون الأمان', 'حد الطلب', 'EOQ', 'ABC', 'التغطية', 'الدوران'],
-    daily: ['Handover', '5S', 'GRN', 'SIV'],
-    handover: ['Handover', 'Shift Handover', 'تسليم وردية', 'تسليم شهري'],
+    daily: ['تسجيل الحركة في نفس اليوم', 'ترتيب الرفوف', 'مراجعة النواقص', 'تسليم الوردية'],
+    handover: ['تسليم شهري', 'إقرار استلام', 'محضر جرد', 'تقرير نواقص'],
     storage: ['FIFO', 'FEFO', 'LIFO', '5S'],
+    put: ['ورقة جرد', 'إذن إدخال', 'ملصق الرف', 'سجل الوردية'],
     safety: ['5S', 'PPE', 'HACCP', 'ISO'],
     role: ['مراقب المخزون', 'أمين المخزن', 'المشتريات', 'الجودة', 'الحسابات'],
     limits: ['مراقب المخزون', 'المدير', 'أمين المخزن', 'المشتريات']
   };
-  var GENERIC = ['GRN', 'SIV', 'STN', 'RTV', 'دقة المخزون', 'مخزون الأمان', 'Handover', '5S', 'مراقب المخزون', 'أمين المخزن'];
+  var ROLE = ['أمين المخزن', 'مراقب المخزون', 'المشتريات', 'الجودة', 'الحسابات', 'الإدارة', 'المورد', 'فريق الجرد المستقل'];
+  var DOCS = ['أمر شراء (PO)', 'إذن استلام (GRN)', 'إذن صرف (SIV)', 'إذن تحويل (STN)', 'إذن مرتجع (RTV)', 'ورقة جرد', 'فاتورة المورد', 'بطاقة الصنف', 'محضر فروقات', 'تقرير فحص'];
+  var CONCEPT = ['مخزون الأمان', 'حد الطلب', 'الكمية الاقتصادية (EOQ)', 'تحليل ABC', 'الرصيد المتاح', 'الفاقد', 'الجرد الدوري', 'التسوية', 'مركز التكلفة', 'التشغيلة', 'الصلاحية', 'معدل الدوران'];
+
+  function norm(s) {
+    return String(s).replace(/\([^)]*\)/g, '').replace(/[\u064B-\u0652]/g, '')
+      .replace(/(^|\s)ال(?=[\u0600-\u06FF])/g, '$1').replace(/\s+/g, '').toLowerCase();
+  }
+  function hasAr(s) { return /[\u0600-\u06FF]/.test(String(s)); }
+  /* اختصار جوه القوسين — عشان «إذن استلام (GRN)» و«GRN» يبقوا نفس الاختيار */
+  function parens(s) {
+    var m = String(s).match(/\(([^)]+)\)/g) || [];
+    return m.map(function (x) { return norm(x.replace(/[()]/g, '')); });
+  }
+  /* اختيار مكرر أو جزء من التاني = مش اختيار حقيقي */
+  function clash(a, b) {
+    var x = norm(a), y = norm(b);
+    if (!x || !y) return true;
+    if (x === y) return true;
+    if (x.length >= 4 && y.indexOf(x) >= 0) return true;
+    if (y.length >= 4 && x.indexOf(y) >= 0) return true;
+    var pa = parens(a), pb = parens(b);
+    if (pa.indexOf(y) >= 0 || pb.indexOf(x) >= 0) return true;
+    for (var i = 0; i < pa.length; i++) if (pb.indexOf(pa[i]) >= 0) return true;
+    return false;
+  }
 
   function seed(str) {
     var h = 5381;
@@ -31,23 +57,38 @@
     if (POOL[k]) return k;
     return q.topic || '';
   }
-  function pickDistractors(q, answer, n) {
-    var pool = (POOL[topicOf(q)] || GENERIC).filter(function (x) {
-      return String(x).trim() !== String(answer).trim();
+  /* بدائل من نفس نوع السؤال، ومافيش اختصار لاتينى وسط سؤال إجابته عربية */
+  function candidates(q, answer) {
+    var t = topicOf(q), base;
+    if (q.type === 'who') base = ROLE;
+    else if (q.type === 'doc') base = DOCS;
+    else base = (POOL[t] || []).slice();
+    var ansAr = hasAr(answer), same = [], other = [];
+    base.forEach(function (x) {
+      if (clash(x, answer)) return;
+      if (hasAr(x) === ansAr) { if (same.indexOf(x) < 0) same.push(x); }
+      else if (other.indexOf(x) < 0) other.push(x);
     });
-    var out = [];
+    var concept = [];
+    if (ansAr && q.type !== 'who' && q.type !== 'doc') {
+      CONCEPT.forEach(function (x) {
+        if (!clash(x, answer) && same.indexOf(x) < 0 && other.indexOf(x) < 0) concept.push(x);
+      });
+    }
     var s = seed(q.q || '');
-    for (var i = 0; i < pool.length && out.length < n; i++) {
-      var idx = (s + i * 7) % pool.length;
-      var cand = pool[idx];
-      if (out.indexOf(cand) < 0) out.push(cand);
+    function rot(arr) {
+      var o = [];
+      for (var i = 0; i < arr.length; i++) o.push(arr[(s + i * 7) % arr.length]);
+      return o;
     }
-    for (var j = 0; GENERIC.length && out.length < n; j++) {
-      var g = GENERIC[(s + j * 5) % GENERIC.length];
-      if (out.indexOf(g) < 0 && g !== answer) out.push(g);
-      if (j > 40) break;
-    }
-    return out.slice(0, n);
+    return rot(same).concat(rot(concept), rot(other));
+  }
+  function pickDistractors(q, answer, n) {
+    var out = [];
+    candidates(q, answer).forEach(function (c) {
+      if (out.length < n && out.indexOf(c) < 0) out.push(c);
+    });
+    return out;
   }
   function numDistractors(ans, n) {
     var cands = [];
@@ -92,18 +133,38 @@
   Object.keys(window.QBANK || {}).forEach(function (sec) {
     window.QBANK[sec] = window.QBANK[sec].map(function (q) {
       if (q.type === 'fill' || q.type === 'calc') { n++; q = convert(q); }
-      if ((q.type === 'mcq' || q.type === 'who' || q.type === 'doc' || q.type === 'scenario' || q.type === 'error' || q.type === 'tf') && q.opts) {
-        if (q.type === 'tf') return q;
+      if (q.type === 'tf' && q.opts) {
+        /* صح/غلط لازم يبقى فيها الاختيارين — مش زر واحد */
+        var hasT = false, hasF = false;
+        q.opts.forEach(function (o) {
+          if (norm(o.x) === 'صح' || norm(o.x) === 'صحيح') hasT = true;
+          if (norm(o.x) === 'غلط' || norm(o.x) === 'خطأ') hasF = true;
+        });
+        if (!hasT) q.opts.push({ x: 'صح', ok: false, why: '' });
+        if (!hasF) q.opts.push({ x: 'غلط', ok: false, why: '' });
+        return q;
+      }
+      if ((q.type === 'mcq' || q.type === 'who' || q.type === 'doc' || q.type === 'scenario' || q.type === 'error') && q.opts) {
         var right = '';
         q.opts.forEach(function (o) { if (o.ok) right = o.x; });
-        var have = q.opts.map(function (o) { return String(o.x).trim(); });
+        /* شيل الاختيارات المكررة أو اللي جوه بعض */
+        var kept = [];
+        q.opts.forEach(function (o) {
+          var bad = false;
+          kept.forEach(function (k) { if (!bad && clash(o.x, k.x)) bad = true; });
+          if (!bad) kept.push(o);
+        });
+        q.opts = kept;
+        var have = q.opts.map(function (o) { return String(o.x); });
         var need = 4 - q.opts.length;
         if (need > 0) {
-          pickDistractors(q, right, 6).forEach(function (w) {
+          candidates(q, right).forEach(function (w) {
             if (need <= 0) return;
-            if (have.indexOf(String(w).trim()) >= 0) return;
+            var dup = false;
+            have.forEach(function (h) { if (!dup && clash(h, w)) dup = true; });
+            if (dup) return;
             q.opts.push({ x: w, ok: false, why: '' });
-            have.push(String(w).trim());
+            have.push(w);
             need--;
           });
         }
