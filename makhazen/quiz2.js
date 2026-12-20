@@ -224,6 +224,16 @@
   };
 
   /* ---------- عرض السؤال ---------- */
+  var PRAISE = ['تمام يا بطل', 'صح كده', 'مظبوط', 'برافو عليك', 'إجابة صح، كمّل كده', 'حلو أوى', 'شغل نضيف', 'ده بالظبط الصح'];
+  function correctText(q) {
+    if (!q) return '';
+    var t = q.type || 'mcq';
+    if (t === 'match' && q.pairs) return q.pairs.map(function (p) { return p[0] + ' \u2190 ' + p[1]; }).join(' \u00b7 ');
+    if (t === 'order' && q.items) return q.items.map(function (x, i) { return (i + 1) + '. ' + x; }).join(' \u2190 ');
+    if (q.opts) for (var i = 0; i < q.opts.length; i++) if (q.opts[i].ok) return q.opts[i].x;
+    return '';
+  }
+
   function viewQ() {
     var q = cur();
     if (!q) return viewResult();
@@ -274,8 +284,15 @@
     }
 
     if (STATE.shown) {
-      h += '<div class="qz-fb ' + (STATE.wasOk ? 'ok' : 'no') + '">' + (STATE.wasOk ? 'إجابة صح' : 'الإجابة الصح اتوضحت فوق') + '</div>';
-      if (q.why) h += '<div class="qz-msg">' + esc(q.why) + '</div>';
+      if (STATE.wasOk) {
+        var pr = PRAISE[(STATE.i || 0) % PRAISE.length];
+        var whyTxt = q.why || correctText(q);
+        h += '<div class="qz-praise"><div class="qp-t">' + esc(pr) + '</div>' +
+          (whyTxt ? '<div class="qp-s"><b>ليه صح:</b> ' + esc(whyTxt) + '</div>' : '') + '</div>';
+      } else {
+        h += '<div class="qz-fb no">الإجابة الصح اتوضحت فوق</div>';
+        if (q.why) h += '<div class="qz-msg">' + esc(q.why) + '</div>';
+      }
       if (q.type === 'order') h += '<div class="qz-msg">الترتيب الصح: ' + esc(q.items.map(function (t, k) { return ar(k + 1) + '. ' + t; }).join(' ← ')) + '</div>';
       if (q.type === 'match') h += '<div class="qz-msg">' + esc(q.pairs.map(function (p) { return p[0] + ' ← ' + p[1]; }).join(' · ')) + '</div>';
 

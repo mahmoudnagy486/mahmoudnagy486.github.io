@@ -679,7 +679,10 @@
     var snippet = best ? (best.innerText || best.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 70) : '';
     var bar = document.createElement('div');
     bar.className = 'mk-rev';
-    bar.innerHTML = '<div class="mr-t">راجع دى: ' + esc(lessonName) + '</div>' +
+    var who = 'محمود';
+    try { if (window.__MK && window.__MK.name && window.__MK.name()) who = window.__MK.name(); } catch (e) { }
+    bar.innerHTML = '<div class="mr-t">راجع الحتة دى يا ' + esc(who) + '</div>' +
+      '<div class="mr-l">' + esc(lessonName) + '</div>' +
       (snippet ? '<div class="mr-s">' + esc(snippet) + (snippet.length >= 70 ? '…' : '') + '</div>' : '');
     if (best && best.parentNode) best.parentNode.insertBefore(bar, best);
     else view.insertBefore(bar, view.firstChild);
