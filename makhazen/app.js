@@ -1187,11 +1187,12 @@
       '<div class="sh-btns"><button class="sh-b" data-fs="body" data-d="-1">A−</button><button class="sh-b" data-fs="body" data-d="1">A+</button></div></div>' +
       '<button class="btn ghost sh-close" id="sh-close">قفل</button>';
     sh.hidden = false;
+    sh.style.display = 'flex';
     sh.classList.add('on');
   }
   function sheetClose() {
     var sh = document.getElementById('sheet');
-    if (sh) { sh.hidden = true; sh.classList.remove('on'); }
+    if (sh) { sh.hidden = true; sh.style.display = 'none'; sh.classList.remove('on'); }
   }
   function fontStep(kind, d) {
     if (kind === 'head') {
@@ -1223,8 +1224,8 @@
       if (us && us.units) { for (si = 0; si < us.units.length; si++) if (String(us.units[si].no) === up[1]) { go({ v: 'unit', sec: us, unit: us.units[si] }); return; } }
       return;
     }
-    if (t.id === 'fontbtn') { sheetOpen(); return; }
-    if (t.id === 'sh-close' || t.id === 'sheet') { sheetClose(); return; }
+    if (t.id === 'fontbtn' || (t.closest && t.closest('#fontbtn'))) { sheetOpen(); return; }
+    if (t.id === 'sh-close' || t.id === 'sheet' || (t.closest && t.closest('#sh-close'))) { sheetClose(); return; }
     if ((el = t.closest('[data-fs]'))) { fontStep(el.getAttribute('data-fs'), +el.getAttribute('data-d')); return; }
     if (t.id === 'nightbtn') {
       var isNight = document.body.classList.contains('night');

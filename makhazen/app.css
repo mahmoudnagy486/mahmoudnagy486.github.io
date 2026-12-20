@@ -112,7 +112,7 @@ header#hdr{
   padding:calc(env(safe-area-inset-top,0px) + 10px) 10px 10px 10px;
   background:var(--bg);border-bottom:1px solid var(--line);
 }
-#hdr .h-title{flex:1;font-family:var(--font-head);font-weight:700;font-size:1.02rem;line-height:1.3;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;padding:0 4px}
+#hdr .h-title{flex:1;min-width:0;font-family:var(--font-head);font-weight:700;font-size:1.02rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;padding:0 4px}
 .ibtn{
   appearance:none;border:0;background:transparent;color:var(--ink);font:inherit;
   min-width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;
@@ -519,7 +519,8 @@ body.night .motiv{box-shadow:0 6px 22px rgba(0,0,0,.5)}
 #hdr .ibtn{width:34px;height:34px;flex:0 0 auto}
 #hdr .fsz{width:38px;display:flex;align-items:center;justify-content:center;gap:0;font-weight:800;font-size:.82rem;letter-spacing:-.5px}
 #hdr .fsz .a-p{color:var(--accent);font-size:.72rem;margin-top:-6px}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:900;background:rgba(0,0,0,.35);top:0;display:flex;align-items:flex-end}
+.sheet{position:fixed;left:0;right:0;bottom:0;top:0;z-index:900;background:rgba(0,0,0,.35);display:none;align-items:flex-end}
+.sheet.on{display:flex}
 .sheet-in{background:var(--surface);width:100%;border-radius:18px 18px 0 0;padding:16px 16px 18px;box-shadow:0 -6px 24px rgba(0,0,0,.18)}
 .sh-t{font-family:var(--font-head);font-weight:700;font-size:calc(var(--fs-head) * .7);margin-bottom:10px}
 .sh-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}

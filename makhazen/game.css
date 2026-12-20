@@ -149,3 +149,7 @@
 .sr-t{font-size:.8rem;color:var(--ink);line-height:1.5}
 .sr-m{font-size:.66rem;color:var(--soft);margin-top:3px}
 .sr-m a{color:#0e7a4f}
+/* إصلاح: العناصر اللى عليها hidden لازم تختفى حتى لو الكلاس بيحدد display */
+.sheet[hidden]{display:none !important}
+[hidden]{display:none !important}
+.tabpane[hidden]{display:none !important}
