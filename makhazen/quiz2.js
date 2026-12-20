@@ -267,7 +267,7 @@
           if (o.ok) cl += ' ok';
           else if (STATE.picked === i) cl += ' no';
           else cl += ' dim';
-        }
+        } else if (STATE.picked === i) cl += ' sel';
         h += '<div class="' + cl + '" data-q2="pick" data-i="' + i + '"><span class="onum">' + ar(i + 1) + '</span><span>' + esc(o.x) + '</span></div>';
       }
       h += '</div>';
@@ -281,8 +281,19 @@
 
       h += '<div class="qz-actions"><button class="btn qz-next" data-q2="next">' + (STATE.i + 1 >= STATE.list.length ? 'النتيجة' : 'التالي') + '</button>' +
         '<button class="btn ghost" data-q2="open" data-link="' + esc(q.link || '') + '">راجع الجزء</button></div>';
-    } else if (q.type !== 'match') {
-      h += '<div class="qz-actions"><button class="btn" data-q2="check">تحقق من الإجابة</button></div>';
+    } else {
+      var ready = true, hint = '';
+      if (q.type === 'match') {
+        ready = q.pairs.every(function (p, pi) { return !!STATE.matchPick[pi]; });
+        hint = ready ? '' : 'اختار لكل بند الأول.';
+      } else if (q.type === 'order') {
+        ready = true;
+      } else {
+        ready = STATE.picked != null;
+        hint = ready ? '' : 'اختار إجابة الأول.';
+      }
+      h += '<div class="qz-actions"><button class="btn qz-check" data-q2="check"' + (ready ? '' : ' disabled') + '>تحقق من الإجابة</button></div>';
+      if (!ready) h += '<div class="qz-hint">' + hint + '</div>';
     }
     h += '</div>';
     return h;

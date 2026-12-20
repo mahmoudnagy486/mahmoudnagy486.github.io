@@ -7,7 +7,7 @@ SECTIONS.push({
   nodes: [
     { id: 'cyc-map', t: 'الدورة كاملة في رسمة واحدة', blocks: [
       { t: 'p', x: 'الدورة المستندية (Document Cycle) هي الطريق اللي بيمشيه أي صنف من لحظة ما حد طلبه لحد ما قيمته تتقيد في الدفاتر. تسع خطوات، لكل خطوة **مستند** و**مسؤول**، ولو خطوة اتخطت الرصيد بيتلخبط ومحدش يعرف السبب.' },
-      { t: 'svg', svgRaw: '<svg viewBox="0 0 340 226" width="100%" height="auto" role="img"><defs><marker id="cah" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0l6 3-6 3z" fill="currentColor"/></marker></defs><g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="6" y="14" width="96" height="44" rx="9"/><rect x="122" y="14" width="96" height="44" rx="9"/><rect x="238" y="14" width="96" height="44" rx="9"/><rect x="238" y="86" width="96" height="44" rx="9"/><rect x="122" y="86" width="96" height="44" rx="9"/><rect x="6" y="86" width="96" height="44" rx="9"/><rect x="6" y="158" width="96" height="44" rx="9"/><rect x="122" y="158" width="96" height="44" rx="9"/><rect x="238" y="158" width="96" height="44" rx="9"/><path d="M102 36h16" marker-end="url(#cah)"/><path d="M218 36h16" marker-end="url(#cah)"/><path d="M286 58v24" marker-end="url(#cah)"/><path d="M238 108h-16" marker-end="url(#cah)"/><path d="M122 108h-16" marker-end="url(#cah)"/><path d="M54 130v24" marker-end="url(#cah)"/><path d="M102 180h16" marker-end="url(#cah)"/><path d="M218 180h16" marker-end="url(#cah)"/></g><g font-size="9.5" fill="currentColor" text-anchor="middle"><text x="54" y="34">١ · طلب شراء</text><text x="54" y="47" font-size="7">PR</text><text x="170" y="34">٢ · أمر شراء</text><text x="170" y="47" font-size="7">PO</text><text x="286" y="34">٣ · استلام</text><text x="286" y="47" font-size="7">GRN</text><text x="286" y="106">٤ · فحص وقبول</text><text x="286" y="119" font-size="7">IQC</text><text x="170" y="106">٥ · تخزين</text><text x="170" y="119" font-size="7">Put-away</text><text x="54" y="106">٦ · صرف أو تحويل</text><text x="54" y="119" font-size="7">SIV / STN</text><text x="54" y="178">٧ · مرتجع</text><text x="54" y="191" font-size="7">RTV</text><text x="170" y="178">٨ · جرد</text><text x="170" y="191" font-size="7">Count</text><text x="286" y="178">٩ · قيد الدفاتر</text><text x="286" y="191" font-size="7">Journal</text></g></svg>', cap: 'الدورة كاملة: طلب شراء ← أمر شراء ← استلام ← فحص ← تخزين ← صرف/تحويل ← مرتجع ← جرد ← قيد. كل رقم له موضوع بشرحه.' },
+      { t: 'svg', svgRaw: '<svg viewBox="0 0 340 226" width="100%" role="img"><defs><marker id="cah" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0l6 3-6 3z" fill="currentColor"/></marker></defs><g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="6" y="14" width="96" height="44" rx="9"/><rect x="122" y="14" width="96" height="44" rx="9"/><rect x="238" y="14" width="96" height="44" rx="9"/><rect x="238" y="86" width="96" height="44" rx="9"/><rect x="122" y="86" width="96" height="44" rx="9"/><rect x="6" y="86" width="96" height="44" rx="9"/><rect x="6" y="158" width="96" height="44" rx="9"/><rect x="122" y="158" width="96" height="44" rx="9"/><rect x="238" y="158" width="96" height="44" rx="9"/><path d="M102 36h16" marker-end="url(#cah)"/><path d="M218 36h16" marker-end="url(#cah)"/><path d="M286 58v24" marker-end="url(#cah)"/><path d="M238 108h-16" marker-end="url(#cah)"/><path d="M122 108h-16" marker-end="url(#cah)"/><path d="M54 130v24" marker-end="url(#cah)"/><path d="M102 180h16" marker-end="url(#cah)"/><path d="M218 180h16" marker-end="url(#cah)"/></g><g font-size="9.5" fill="currentColor" text-anchor="middle"><text x="54" y="34">١ · طلب شراء</text><text x="54" y="47" font-size="7">PR</text><text x="170" y="34">٢ · أمر شراء</text><text x="170" y="47" font-size="7">PO</text><text x="286" y="34">٣ · استلام</text><text x="286" y="47" font-size="7">GRN</text><text x="286" y="106">٤ · فحص وقبول</text><text x="286" y="119" font-size="7">IQC</text><text x="170" y="106">٥ · تخزين</text><text x="170" y="119" font-size="7">Put-away</text><text x="54" y="106">٦ · صرف أو تحويل</text><text x="54" y="119" font-size="7">SIV / STN</text><text x="54" y="178">٧ · مرتجع</text><text x="54" y="191" font-size="7">RTV</text><text x="170" y="178">٨ · جرد</text><text x="170" y="191" font-size="7">Count</text><text x="286" y="178">٩ · قيد الدفاتر</text><text x="286" y="191" font-size="7">Journal</text></g></svg>', cap: 'الدورة كاملة: طلب شراء ← أمر شراء ← استلام ← فحص ← تخزين ← صرف/تحويل ← مرتجع ← جرد ← قيد. كل رقم له موضوع بشرحه.' },
       { t: 'ol', items: [
         'طلب شراء (Purchase Requisition – PR): القسم بيطلب.',
         'أمر شراء (Purchase Order – PO): المشتريات بتلتزم بمورد وسعر.',
@@ -3943,7 +3943,7 @@ var NEW_TYPES = [
     return '<path d="M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2 + '" ' + A + ' marker-end="url(#ar)"/>';
   }
   function wrap(w, h, inner) {
-    return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" height="auto" role="img">' +
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" role="img">' +
       '<defs><marker id="ar" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0l6 3-6 3z" fill="currentColor"/></marker></defs>' +
       inner + '</svg>';
   }
@@ -4149,7 +4149,7 @@ var NEW_TYPES = [
   var TITLE = 'font-size="9.5" fill="currentColor" opacity=".75" text-anchor="middle"';
 
   function svg(inner, h) {
-    return '<svg viewBox="0 0 330 ' + h + '" width="100%" height="auto" role="img">' +
+    return '<svg viewBox="0 0 330 ' + h + '" width="100%" role="img">' +
       '<defs><marker id="m1" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0l6 3-6 3z" fill="currentColor"/></marker></defs>' +
       inner + '</svg>';
   }
@@ -4399,7 +4399,7 @@ var NEW_TYPES = [
       x += w + 8;
     }
     if (note) inner += '<text x="165" y="74" ' + TX + '>' + note + '</text>';
-    return '<svg viewBox="0 0 330 ' + (note ? 86 : 64) + '" width="100%" height="auto" role="img">' +
+    return '<svg viewBox="0 0 330 ' + (note ? 86 : 64) + '" width="100%" role="img">' +
       '<defs><marker id="m2" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0l6 3-6 3z" fill="currentColor"/></marker></defs>' +
       inner + '</svg>';
   }

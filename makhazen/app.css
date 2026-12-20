@@ -560,3 +560,27 @@ body{font-size:var(--fs-body)}
 .set-group.acc .acc-h .acc-t{flex:1}
 .set-group.acc .acc-h .chev{color:var(--accent);font-weight:800;font-size:1.15rem;line-height:1;width:22px;text-align:center}
 .set-group.acc .acc-b{padding:0 0 14px}
+
+/* ألوان اختيار/صح/غلط — مختلفة عن ألوان التطبيق */
+.opt,.q2-chip,.q2-oi,.btn,button{-webkit-user-select:none;user-select:none}
+::selection{background:#6A3DE8;color:#fff}
+.opt.sel{border-color:#6A3DE8;background:rgba(106,61,232,.13);box-shadow:0 0 0 1.5px rgba(106,61,232,.35) inset}
+.opt.sel .onum{background:#6A3DE8;color:#fff}
+.opt.ok{border-color:#1565D8;background:rgba(21,101,216,.10)}
+.opt.ok .onum{background:#1565D8;color:#fff}
+.opt.no{border-color:#D32F2F;background:rgba(211,47,47,.10)}
+.opt.no .onum{background:#D32F2F;color:#fff}
+.q2-chip.on{border-color:#6A3DE8;background:rgba(106,61,232,.14);color:#4B28B8;font-weight:700}
+.q2-chip.ok{border-color:#1565D8;background:#1565D8;color:#fff}
+.q2-chip.no{border-color:#D32F2F;background:rgba(211,47,47,.12);color:#B71C1C}
+.qz-check{width:100%}
+.qz-check[disabled]{opacity:.45}
+.qz-hint{font-size:.82rem;color:var(--muted);text-align:center;margin:8px 0 0}
+body.night .opt.sel{border-color:#A98BFF;background:rgba(169,139,255,.18)}
+body.night .opt.ok{border-color:#7FB3FF;background:rgba(127,179,255,.14)}
+body.night .opt.no{border-color:#FF8A80;background:rgba(255,138,128,.14)}
+body.night .q2-chip.on{border-color:#A98BFF;background:rgba(169,139,255,.2);color:#CDBBFF}
+body.night .q2-chip.ok{border-color:#7FB3FF;background:#2A4B7C;color:#DCEBFF}
+body.night .q2-chip.no{border-color:#FF8A80;background:rgba(255,138,128,.16);color:#FFC9C4}
+
+svg[role="img"]{height:auto;display:block;max-width:100%}
