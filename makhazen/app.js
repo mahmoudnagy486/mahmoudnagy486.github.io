@@ -579,6 +579,18 @@
     } catch (e) { return ''; }
   }
 
+  function toggleNight() {
+    var isNight = document.body.classList.contains('night');
+    S.night = isNight ? 'day' : 'night';
+    saveSettings(); applyLook(); render();
+  }
+  function bindNight() {
+    var nb = document.getElementById('nightbtn');
+    if (!nb || nb.__mkbound) return;
+    nb.__mkbound = 1;
+    nb.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); toggleNight(); }, false);
+  }
+
   function render() {
     var cur = stack[stack.length - 1];
     if (cur && cur.v === 'quiz') {
@@ -603,6 +615,7 @@
     else if (cur.v === 'quiz') { $('#title').textContent = 'اختبار: ' + cur.sec.t; view.innerHTML = viewQuiz(); }
     else if (cur.v === 'q2') { if (window.Q2) window.Q2.render(); if (window.GAME) { window.GAME.paintBar(); window.GAME.afterPaint(); } return; }
     patchImgs(view);
+    bindNight();
     window.scrollTo(0, 0);
     paintCertIfAny();
     if (window.GAME) {
@@ -1398,11 +1411,7 @@
     if (t.id === 'fontbtn' || (t.closest && t.closest('#fontbtn'))) { sheetOpen(); return; }
     if (t.id === 'sh-close' || t.id === 'sheet' || (t.closest && t.closest('#sh-close'))) { sheetClose(); return; }
     if ((el = t.closest('[data-fs]'))) { fontStep(el.getAttribute('data-fs'), +el.getAttribute('data-d')); return; }
-    if (t.id === 'nightbtn' || (t.closest && t.closest('#nightbtn'))) {
-      var isNight = document.body.classList.contains('night');
-      S.night = isNight ? 'day' : 'night';
-      saveSettings(); applyLook(); render(); return;
-    }
+    if (t.id === 'nightbtn' || (t.closest && t.closest('#nightbtn'))) { toggleNight(); return; }
     if ((el = t.closest('[data-grp-toggle]'))) {
       var gid = el.getAttribute('data-grp-toggle');
       S.openGrp = (S.openGrp === gid) ? '' : gid;
@@ -1543,6 +1552,7 @@
     }
   } catch (e) { }
   applyNotify();
+  bindNight();
   render();
   /* فحص التحديث فى الخلفية — مش بيعطّل الفتح */
   setTimeout(function () { try { bootCheck(); } catch (e) { } }, 1800);

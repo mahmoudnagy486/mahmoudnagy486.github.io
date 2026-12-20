@@ -37,6 +37,24 @@
     { id: 'hard', t: 'صعب', q: 12, diff: 'hard', coins: 26, xp: 48, n: '٣' }
   ];
   function lqRec(id) { G.lq = G.lq || {}; G.lq[id] = G.lq[id] || { stars: 0, pct: 0, passed: 0 }; return G.lq[id]; }
+  function lessonUnlocked(sec, i, ls) { if (i <= 0) return true; return !!lqRec(ls[i - 1].id).passed; }
+  function firstOpenLesson(sec) {
+    var ls = lessonList(sec);
+    for (var i = 0; i < ls.length; i++) if (!lqRec(ls[i].id).passed && lessonUnlocked(sec, i, ls)) return ls[i];
+    return ls[0];
+  }
+  function allLessonsPassed(sec) {
+    var ls = lessonList(sec);
+    return ls.length > 0 && ls.every(function (l) { return !!lqRec(l.id).passed; });
+  }
+  function lockMsg() { toastMsg('الدرس ده مقفول — خلّص اختبار الدرس اللى قبله الأول.'); }
+  function toastMsg(t) {
+    var old = document.getElementById('mkt'); if (old && old.parentNode) old.parentNode.removeChild(old);
+    var d = document.createElement('div'); d.id = 'mkt'; d.className = 'mkt'; d.textContent = t;
+    document.body.appendChild(d);
+    setTimeout(function () { d.classList.add('in'); }, 20);
+    setTimeout(function () { d.classList.remove('in'); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 320); }, 2400);
+  }
   function lvlDef(id) { for (var i = 0; i < LEVELS.length; i++) if (LEVELS[i].id === id) return LEVELS[i]; return null; }
   function lvRec(secId, level) { G.lv[secId] = G.lv[secId] || {}; G.lv[secId][level] = G.lv[secId][level] || { stars: 0, pct: 0, done: 0 }; return G.lv[secId][level]; }
   function starsFor(pct) { return pct >= 90 ? 3 : (pct >= 80 ? 2 : (pct >= 70 ? 1 : 0)); }
@@ -165,16 +183,29 @@
     var img = window.__MK ? window.__MK.secImg(sec.id) : '';
     var lessons = lessonList(sec);
     var readN = 0;
-    lessons.forEach(function (l) { if (G.lessons[l.id]) readN++; });
+    lessons.forEach(function (l) { if (lqRec(l.id).passed) readN++; });
     var h = '<div class="st-hero">' + (img ? '<img src="' + img + '" alt="">' : '') +
       '<div class="ov"><h2>' + digits(idx + 1) + ' · ' + window.__MK.rich(sec.t) + '</h2>' +
       '<p>' + digits(lessons.length) + ' درس للقراءة · ' + digits(stageStars(sec.id)) + ' من ٣ مستويات مفتوحة</p></div></div>';
-    if (readN === 0 && lessons.length) {
-      h += '<button class="btn start-read" data-open="' + lessons[0].id + '">اقرأ الدرس الأول · ' + window.__MK.rich(lessons[0].t) + '</button>';
+    var openL = firstOpenLesson(sec);
+    if (openL && !lqRec(openL.id).passed) {
+      h += '<button class="btn start-read" data-open="' + openL.id + '">' + (readN ? 'كمّل من' : 'اقرأ') + ' · ' + window.__MK.rich(window.__MK.lessonTitle(openL.t)) + '</button>';
     }
-    h += '<div class="read-prog"><span>قرأت ' + digits(readN) + ' من ' + digits(lessons.length) + '</span><span class="rp"><i style="width:' + Math.round(readN / Math.max(1, lessons.length) * 100) + '%"></i></span></div>';
+    h += '<div class="read-prog"><span>خلصت ' + digits(readN) + ' من ' + digits(lessons.length) + ' درس</span><span class="rp"><i style="width:' + Math.round(readN / Math.max(1, lessons.length) * 100) + '%"></i></span></div>';
+    h += '<div class="lrow-list">';
+    lessons.forEach(function (l, i) {
+      var passed = !!lqRec(l.id).passed, unlocked = lessonUnlocked(sec, i, lessons);
+      var cls = passed ? 'done' : (unlocked ? 'open' : 'locked');
+      var right = passed ? ('خلصت' + (lqRec(l.id).pct ? ' · ' + digits(lqRec(l.id).pct) + '٪' : '')) : (unlocked ? 'مفتوح' : 'مقفول');
+      h += '<div class="lrow ' + cls + '" ' + (unlocked ? 'data-open="' + l.id + '"' : 'data-locked="1"') + '>' +
+        '<div class="lr-n">' + (passed ? '\u2713' : (unlocked ? digits(i + 1) : '\u{1F512}')) + '</div>' +
+        '<div class="lr-b"><div class="lr-t">' + window.__MK.rich(window.__MK.lessonTitle(l.t)) + '</div>' +
+        '<div class="lr-s">' + right + ' · ' + digits(l.min) + ' دقايق</div></div>' +
+        '<div class="lr-a">' + (unlocked ? '\u2039' : '') + '</div></div>';
+    });
+    h += '</div>';
     h += '<div class="tabpane" id="pane-quiz">';
-    h += '<p class="note" style="margin:2px 0 10px">القفل على الأسئلة بس — الدروس مفتوحة للقراءة فى أى وقت.</p>';
+    h += '<p class="note" style="margin:2px 0 10px">المستويات بتفتح بعد ما تخلص دروس المرحلة.</p>';
     for (var j = 0; j < LEVELS.length; j++) {
       var LV = LEVELS[j], r = lvRec(sec.id, LV.id), st = levelState(sec.id, j);
       h += '<div class="lv-card ' + LV.id + (st === 'locked' ? ' locked' : '') + '" ' + (st === 'locked' ? '' : 'data-level="' + LV.id + '"') + '>' +
@@ -211,8 +242,8 @@
     });
     return IDX;
   }
-  function secReadAll(sec) { var ls = lessonList(sec); return ls.length > 0 && ls.every(function (l) { return !!G.lessons[l.id]; }); }
-  function firstUnread(sec) { var ls = lessonList(sec); for (var i = 0; i < ls.length; i++) if (!G.lessons[ls[i].id]) return ls[i]; return ls[0]; }
+  function secReadAll(sec) { return allLessonsPassed(sec); }
+  function firstUnread(sec) { return firstOpenLesson(sec); }
   /* شريط وملاحة جوه الدرس */
   function lessonNav(leaf) {
     var map = buildIdx(), m = map[leaf.id];
@@ -255,7 +286,7 @@
   }
   function stageDoneHtml(sec) {
     var ls = lessonList(sec), readN = 0;
-    ls.forEach(function (l) { if (G.lessons[l.id]) readN++; });
+    ls.forEach(function (l) { if (lqRec(l.id).passed) readN++; });
     var h = '<div class="done-wrap"><div class="done-ico">' + I.medal + '</div>' +
       '<div class="done-t">خلصت دروس المرحلة</div>' +
       '<div class="done-s">' + window.__MK.rich(sec.t) + ' · قرأت ' + digits(readN) + ' من ' + digits(ls.length) + ' درس</div>' +
@@ -471,6 +502,21 @@
   document.addEventListener('click', function (e) {
     var t = e.target;
     var el;
+    if ((el = t.closest && t.closest('[data-locked]'))) { e.preventDefault(); lockMsg(); return; }
+    /* منع فتح درس مقفول من أى مكان */
+    if ((el = t.closest && t.closest('[data-open]'))) {
+      var lid0 = el.getAttribute('data-open');
+      var mp = buildIdx()[lid0];
+      if (mp) {
+        var ls0 = lessonList(mp.sec);
+        if (!lessonUnlocked(mp.sec, mp.i, ls0)) {
+          e.preventDefault(); e.stopPropagation();
+          if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+          lockMsg();
+          return;
+        }
+      }
+    }
     if ((el = t.closest('[data-stage]'))) {
       var S = sections(), i = +el.getAttribute('data-stage');
       var sec = S[i];
