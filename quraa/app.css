@@ -376,3 +376,5 @@ input[type=range]{accent-color:#9E1B24}
 
 .chips .chip.on,.chip.on{color:#fff}
 .chips .chip.on .gcount{color:rgba(255,255,255,.85)}
+
+.evq-none{background:transparent;color:var(--muted);font-weight:400;font-size:.68em;border:1px solid var(--line)}

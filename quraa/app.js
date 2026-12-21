@@ -1048,7 +1048,7 @@ function eventCardFull(e){
       evDescLine('السنة:', arD(e.year)) +
       evDescLine('السورة:', arD(e.surah)) +
       evDescLine('المدة:', fmtDur(e.duration_sec || 0)) +
-      evDescLine('الجودة:', arD(e.quality)) +
+      evDescLine('الجودة:', (e.quality && String(e.quality) !== 'unknown') ? arD(e.quality) : 'غير مقيسة') +
       evDescLine('الحجم:', e.size_bytes ? fmtSize(e.size_bytes) : '') +
       (e.url && e.url.indexOf('archive.org') > -1 ? '<div class="ev-src">المصدر: archive.org</div>' : '') +
     '</div></div></div>' +
@@ -1080,7 +1080,9 @@ function evRow(e){
       pavHtml(e.reciter, 'pav-clip') +
       '<div class="evrow-t" dir="' + evDir(ttl) + '">' + esc(ttl) +
         (e.__dup ? ' <span class="evdup">\u2068(نسخة ' + ar(e.__dup) + ')\u2069</span>' : '') + '</div>' +
-      (e.quality ? '<div class="evq evq-' + evQKey(e.quality) + '">' + esc(arD(e.quality)) + '</div>' : '') +
+      (e.quality && e.quality_measured !== false && String(e.quality) !== 'unknown'
+        ? '<div class="evq evq-' + evQKey(e.quality) + '">' + esc(arD(e.quality)) + '</div>'
+        : '<div class="evq evq-none">غير مقيسة</div>') +
       '<div class="evrow-d">' + fmtDur(e.duration_sec || 0) + '</div>' +
       '<div class="evrow-x">&#8249;</div>' +
     '</div>' +
@@ -1334,7 +1336,7 @@ function renderEventsSection(sid){
   view.innerHTML = html;
   var host = document.getElementById('secList');
   if (host) paintList(host, idx, function(x){
-    if (x.local) return '<div class="row" data-go="reciter" data-rid="' + x.local + '">' +
+    if (x.local) return '<div class="row" data-go="reciter" data-short="1" data-rid="' + x.local + '">' +
       pavHtml(x.name, 'pav-row') +
       '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
       '<div class="meta">' + ar(x.count || 0) + ' مقطع · المصحف الكامل</div></div>' +
@@ -1363,7 +1365,9 @@ function moshafStyle(label, form){
 var STYLES = [ { k:'mur', n:'مرتل' }, { k:'moj', n:'مجود' }, { k:'qiraat', n:'قراءات' } ];
 function renderReciter(rid){
   var rec = reciterById(rid);
-  setTop(rec.name, 'المصحف الكامل', true);
+  var shortMode = !!(cur() && cur().short);
+  if (shortMode) setTop('مقاطع قصيرة — ' + rec.name, 'أقل من ٥ دقايق', true);
+  else setTop(rec.name, 'المصحف الكامل', true);
   view.innerHTML = '<div class="empty">…</div>';
   loadReciter(rid).then(function(){
     var full = rec.moshafs.filter(function(m){ return m.count >= 114; });
@@ -1376,7 +1380,7 @@ function renderReciter(rid){
     full.forEach(function(m){ mb += m.mb; });
     var html = '<div class="rhead rh-pav">' + pavHtml(rec.name, 'pav-big') + '<div class="rh-body">' +
       '<h2>' + esc(rec.name) + '</h2>' +
-      '<div class="sub">' + ar(full.length) + ' مصحف كامل · ' + fmtMB(mb) + '</div>' +
+      '<div class="sub">' + (shortMode ? shortInfo(rid) : (ar(full.length) + ' مصحف كامل · ' + fmtMB(mb))) + '</div>' +
       '<div class="chips"><button class="chip' + (filt ? '' : ' on') + '" data-style="0">الكل</button>' +
       STYLES.filter(function(st){ return avail[st.k]; }).map(function(st){
         return '<button class="chip' + (filt === st.k ? ' on' : '') + '" data-style="' + st.k + '">' + st.n + '</button>';
@@ -1398,13 +1402,28 @@ function renderReciter(rid){
     });
   }).catch(function(){ view.innerHTML = '<div class="empty">مش قادر أحمّل البيانات</div>'; });
 }
+
+/* ملخص المقاطع القصيرة لقارئ من بيانات المصحف المحلى */
+function shortInfo(rid){
+  var data = RECS[rid];
+  if (!data) return 'أقل من ٥ دقايق';
+  var n = 0, bytes = 0;
+  data.surahs.forEach(function(row){
+    row[1].forEach(function(x){
+      if ((x[2] || 0) < 300){ n++; bytes += (x[1] || 0); }
+    });
+  });
+  return ar(n) + ' مقطع قصير · ' + fmtSize(bytes);
+}
 function surahRows(rid, filt, q){
   var data = RECS[rid];
   var rec = reciterById(rid);
+  var shortMode = !!(cur() && cur().short);
   var out = '';
   data.surahs.forEach(function(row){
     var n = row[0], recs = row[1];
     if (filt) recs = recs.filter(function(x){ return x[0] === filt; });
+    if (shortMode) recs = recs.filter(function(x){ return (x[2] || 0) < 300; });
     if (!recs.length) return;
     var nm = surahName(n);
     if (q && nm.indexOf(q) === -1 && String(n) !== q) return;
@@ -1941,7 +1960,8 @@ view.addEventListener('click', function(e){
     var kind = g.getAttribute('data-go');
     if (kind === 'fp'){ go('fp'); return; }
     if (kind === 'section'){ renderSection.q = ''; go('section', { sid: g.getAttribute('data-sid') }); return; }
-    if (kind === 'reciter'){ renderReciter.f = 0; renderReciter.q = ''; go('reciter', { rid: parseInt(g.getAttribute('data-rid'),10) }); }
+    if (kind === 'reciter'){ renderReciter.f = 0; renderReciter.q = '';
+      go('reciter', { rid: parseInt(g.getAttribute('data-rid'),10), short: g.getAttribute('data-short') ? 1 : 0 }); }
     if (kind === 'evreciter'){ go('evreciter', { slug: g.getAttribute('data-slug'), sid: g.getAttribute('data-sid') || 'events' }); return; }
     if (kind === 'surah'){ go('surah', { rid: parseInt(g.getAttribute('data-rid'),10), n: parseInt(g.getAttribute('data-n'),10) }); }
     return;
