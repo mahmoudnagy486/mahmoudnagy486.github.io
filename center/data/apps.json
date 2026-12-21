@@ -101,6 +101,19 @@
    "icon": "center/assets/microsoft-icon-192.png",
    "updated": "2026-12-21",
    "apk": "https://mahmoudnagy486.github.io/microsoft/microsoft.apk"
+  },
+  {
+   "id": "quraa",
+   "name": "قراء مصر",
+   "sub": "",
+   "desc": "١٩ قارئًا مصريًا و١١٤ سورة، مشغّل صوتي بسيط مع الوضع الليلي والتحميل — يفتح من غير حساب.",
+   "version": "1.0.0",
+   "size": 277054,
+   "apk": "https://gofile.io/d/37qPZRKP",
+   "web": "quraa/",
+   "icon": "center/assets/quraa-icon-192.png",
+   "kind": "دين",
+   "updated": "2026-12-21"
   }
  ]
 }

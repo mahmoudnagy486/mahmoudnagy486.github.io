@@ -107,6 +107,19 @@ window.APPS = [
     downloadLabel: "تحميل",
     webUrl: "https://mahmoudnagy486.github.io/microsoft/",
     webLabel: "فتح التطبيق"
+  },
+  {
+    name: "قراء مصر",
+    kind: "دين",
+    icon: "assets/quraa-icon-192.png",
+    description: "١٩ قارئًا مصريًا و١١٤ سورة، مشغّل صوتي بسيط مع الوضع الليلي والتحميل — يفتح من غير حساب.",
+    version: "1.0.0",
+    updated: "2026-12-21",
+    sizeBytes: 277054,
+    downloadUrl: "https://gofile.io/d/37qPZRKP",
+    downloadLabel: "تحميل",
+    webUrl: "https://mahmoudnagy486.github.io/quraa/",
+    webLabel: "فتح التطبيق"
   }
 ];
 

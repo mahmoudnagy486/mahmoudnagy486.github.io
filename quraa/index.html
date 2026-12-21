@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>قراء مصر</title>
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="t-zumurrud">
+<div id="app">
+  <header id="topbar">
+    <button id="backBtn" class="icon-btn" aria-label="رجوع" hidden>&#8594;</button>
+    <div id="titleWrap"><h1 id="pageTitle">قراء مصر</h1><span id="pageSub"></span></div>
+    <button id="nightBtn" class="icon-btn" aria-label="الوضع الليلي"></button>
+  </header>
+  <main id="view"></main>
+  <div id="player" hidden>
+    <div class="pl-top">
+      <span id="plBadge" class="pl-badge">معاينة</span>
+      <div class="pl-meta"><b id="plTitle"></b><small id="plSub"></small></div>
+      <button id="plClose" class="icon-btn" aria-label="إغلاق">&#10005;</button>
+    </div>
+    <div class="pl-row">
+      <button id="plPlay" class="pl-play" aria-label="تشغيل"></button>
+      <span id="plCur" class="pl-time">٠:٠٠</span>
+      <input id="plSeek" type="range" min="0" max="1000" value="0" aria-label="موضع التشغيل">
+      <span id="plDur" class="pl-time">٠:٠٠</span>
+    </div>
+  </div>
+  <nav id="tabs">
+    <button data-tab="home" class="tab active"><span class="ti">&#9680;</span>الرئيسية</button>
+    <button data-tab="downloads" class="tab"><span class="ti">&#8681;</span>التحميلات</button>
+    <button data-tab="settings" class="tab"><span class="ti">&#9881;</span>الإعدادات</button>
+  </nav>
+</div>
+<div id="sheet" class="sheet-wrap" hidden>
+  <div class="sheet-bg"></div>
+  <div class="sheet">
+    <div id="sheetTitle" class="sheet-title"></div>
+    <div id="sheetBody" class="sheet-body"></div>
+    <button id="sheetClose" class="sheet-cancel">إلغاء</button>
+  </div>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="data/index.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
