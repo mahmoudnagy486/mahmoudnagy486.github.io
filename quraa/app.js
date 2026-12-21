@@ -666,6 +666,23 @@ function renderHome(){
   html += '</div>';
   view.innerHTML = html;
 }
+/* الأسماء بتيجى من المصادر فيها أرقام زايدة أو «الشيخ» فى الأول — ننضّفها للعرض بس */
+var HONOR = /^(الشيخ|القارئ|المنشد|المبتهل|الحاج|الأستاذ|الاستاذ|المهندس|الدكتور|دكتور|الشيخ الدكتور|الشيخ د\.|د\.)\s+/;
+function cleanName(n){
+  var s = String(n === null || n === undefined ? '' : n);
+  s = s.replace(/\s+/g, ' ').trim();
+  s = s.replace(/\s+[0-9٠-٩]+(\s*[-–]?\s*[0-9٠-٩]+)*\s*$/, '');   /* أرقام ملزوقة فى الآخر */
+  s = s.replace(/^[0-9٠-٩]+\s+/, '');
+  s = s.replace(/\s*[-–—]\s*$/, '').replace(/\s+/g, ' ').trim();
+  return s || String(n || '');
+}
+function avatarLetter(n){
+  var s = cleanName(n);
+  var t = s;
+  for (var i = 0; i < 3 && HONOR.test(t); i++) t = t.replace(HONOR, '');
+  t = t.trim();
+  return (t || s || '؟').charAt(0);
+}
 function arD(v){ return String(v === null || v === undefined ? '' : v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.charAt(+d); }); }
 function evTitle(e){
   var t = String(e.title || '');
@@ -814,7 +831,7 @@ function evBodyHtml(e){
   var isDl = !!DL['ev_' + e.id];
   var L = secLabels(CURSEC);
   var h = '<div class="ev-desc">' +
-      evDescLine(L.reciter + ':', arD(e.reciter)) +
+      evDescLine(L.reciter + ':', arD(cleanName(e.reciter))) +
       evDescLine(L.type ? L.type + ':' : '', arD(e.type)) +
       evDescLine(L.place ? L.place + ':' : '', arD(e.place)) +
       evDescLine(L.year ? L.year + ':' : '', arD(e.year)) +
@@ -863,7 +880,7 @@ function renderEventsReciter(slug, sid){
   CURSEC = sid;
   var meta = null;
   (secIndex(sid) || []).forEach(function(x){ if (x.slug === slug) meta = x; });
-  var name = meta ? meta.name : slug;
+  var name = cleanName(meta ? meta.name : slug);
   setTop(name, secMeta(sid).t, true);
   var st = evReciterState(slug, sid);
   if (!st.page && !st.loading) loadEventPage(slug, 1, sid).then(function(){ render(); });
@@ -934,8 +951,8 @@ function renderSection(sid){
         var full = r.moshafs.filter(function(m){ return m.count >= 114; });
         var mb = 0; full.forEach(function(m){ mb += m.mb; });
         return '<div class="row" data-go="reciter" data-rid="' + r.id + '">' +
-          '<div class="mono">' + esc(r.name.replace('عبدال','عبد ال').charAt(0)) + '</div>' +
-          '<div class="body"><div class="nm">' + esc(r.name) + '</div>' +
+          '<div class="mono">' + esc(avatarLetter(r.name)) + '</div>' +
+          '<div class="body"><div class="nm">' + esc(cleanName(r.name)) + '</div>' +
           '<div class="meta">' + ar(full.length) + ' مصحف · ' + fmtMB(mb) + '</div></div>' +
           '<div class="chev">&#8249;</div></div>';
       }, 20);
@@ -979,8 +996,8 @@ function renderEventsSection(sid){
   var host = document.getElementById('secList');
   if (host) paintList(host, idx, function(x){
     return '<div class="row" data-evrec="' + esc(x.slug) + '" data-sid="' + esc(sid) + '">' +
-      '<div class="mono">' + esc((x.name || '').charAt(0)) + '</div>' +
-      '<div class="body"><div class="nm">' + esc(x.name) + '</div>' +
+      '<div class="mono">' + esc(avatarLetter(x.name)) + '</div>' +
+      '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
       '<div class="meta">' + ar(x.count || 0) + ' مقطع</div></div>' +
       '<div class="chev">&#8249;</div></div>';
   }, 24);
@@ -1312,7 +1329,7 @@ function renderFp(){
         '<div style="color:var(--accent);font-weight:700;margin-bottom:6px">لقيت التسجيل &#10003;</div>' +
         '<div class="ev-desc">' +
           (FPS.q && FPS.q.name ? evDescLine('الصوت اللى رفعته:', arD(FPS.q.name) + (FPS.q.dur ? ' · ' + fmtDur(FPS.q.dur) : '')) : '') +
-          evDescLine('القارئ:', arD(FPS.res.reciter)) +
+          evDescLine('القارئ:', arD(cleanName(FPS.res.reciter))) +
           evDescLine('القسم:', arD(secMeta(FPS.res.section || 'events').t)) +
           evDescLine('التسجيل:', arD(evTitle({ title: FPS.res.title || '', reciter: FPS.res.reciter || '' }))) +
           evDescLine('المدة:', FPS.res.dur ? fmtDur(FPS.res.dur) : '') +
