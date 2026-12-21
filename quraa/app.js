@@ -831,16 +831,26 @@ function checkUpdate(){
 }
 
 /* ---------------- boot ---------------- */
+var ALL_P = null;
+function loadAllData(){
+  if (window.ALL) return Promise.resolve(window.ALL);
+  if (ALL_P) return ALL_P;
+  ALL_P = new Promise(function(res, rej){
+    var s = document.createElement('script');
+    s.src = 'data/all.js';
+    s.onload = function(){ res(window.ALL); };
+    s.onerror = function(){ ALL_P = null; rej(new Error('all.js')); };
+    document.head.appendChild(s);
+  });
+  return ALL_P;
+}
 function loadReciter(id){
   if (RECS[id]) return Promise.resolve(RECS[id]);
-  /* all reciter data ships in one bundled file so the app works with no network */
   if (window.ALL && window.ALL[id]){ RECS[id] = window.ALL[id]; return Promise.resolve(RECS[id]); }
-  return new Promise(function(res, rej){
-    var s = document.createElement('script');
-    s.src = 'data/r-' + id + '.js?v=72c92ce3';
-    s.onload = function(){ RECS[id] = window.REC; res(RECS[id]); };
-    s.onerror = rej;
-    document.head.appendChild(s);
+  /* data is loaded once, on demand: nothing bulky sits in memory at startup */
+  return loadAllData().then(function(all){
+    if (all && all[id]){ RECS[id] = all[id]; return RECS[id]; }
+    throw new Error('no data');
   });
 }
 
@@ -854,6 +864,7 @@ loadEvents();
 applyLook();
 offlineBanner();
 setTimeout(refreshEvents, 1200);
+if (!IS_APP) setTimeout(function(){ loadAllData().catch(function(){}); }, 800);
 loadDownloaded().then(function(){
   render();
   if (IS_APP && window.App.ready) { try { window.App.ready(); } catch(e){} }
