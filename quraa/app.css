@@ -193,4 +193,5 @@ body.dark .sheet-body button.danger{background:#3a1c1c;color:#f0a0a0}
 body.dark .toast{background:#e9f1ec;color:#12201a}
 .empty{text-align:center;color:var(--muted);padding:40px 20px;font-size:.9em}
 .empty .big{font-size:2.4em;display:block;margin-bottom:8px;opacity:.5}
+.offline-bar{background:#7a2f2f;color:#fff;font-size:.8em;padding:8px 12px;text-align:center;line-height:1.5}
 .sec-title{color:var(--muted);font-size:.78em;margin:4px 4px 8px}
