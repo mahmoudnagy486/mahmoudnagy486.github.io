@@ -81,6 +81,19 @@ window.APPS = [
     downloadLabel: "تحميل",
     webUrl: "https://mahmoudnagy486.github.io/makhazen/",
     webLabel: "فتح التطبيق"
+  },
+  {
+    name: "ريموت",
+    kind: "أدوات",
+    icon: "assets/remote-icon-192.png",
+    description: "٥٥٢ ريموت لشاشات وتكييفات ورسيفرات، بحث سريع وأجهزتى — يشتغل أوفلاين.",
+    version: "1.0",
+    updated: "2026-12-21",
+    sizeBytes: 882396,
+    downloadUrl: "https://mahmoudnagy486.github.io/remote/remote-1.0.apk",
+    downloadLabel: "تحميل",
+    webUrl: "https://mahmoudnagy486.github.io/remote/",
+    webLabel: "فتح التطبيق"
   }
 ];
 

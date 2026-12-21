@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20",
+  "updated": "2026-12-21",
   "apps": [
     {
       "id": "hadith",
@@ -75,6 +75,19 @@
       "icon": "center/assets/makhazen-icon-192.png",
       "kind": "مرجع المخازن والمقابلات",
       "updated": "2026-12-20"
+    },
+    {
+      "id": "remote",
+      "name": "ريموت",
+      "sub": "",
+      "kind": "أدوات",
+      "desc": "٥٥٢ ريموت لشاشات وتكييفات ورسيفرات، بحث سريع وأجهزتى — يشتغل أوفلاين.",
+      "version": "1.0",
+      "size": 882396,
+      "apk": "https://mahmoudnagy486.github.io/remote/remote-1.0.apk",
+      "web": "https://mahmoudnagy486.github.io/remote/",
+      "icon": "center/assets/remote-icon-192.png",
+      "updated": "2026-12-21"
     }
   ]
 }
