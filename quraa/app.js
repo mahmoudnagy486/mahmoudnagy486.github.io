@@ -229,15 +229,36 @@ AU.addEventListener('timeupdate', function(){
   }
 });
 AU.addEventListener('loadedmetadata', function(){
-  if (PLAY.mode === 'preview'){
-    try { AU.currentTime = PLAY.start || 0; } catch(e){}
-    $('#plDur').textContent = fmtDur(PLAY.cap);
-  } else {
-    $('#plDur').textContent = fmtDur(AU.duration);
+  if (PLAY.mode === 'preview') $('#plDur').textContent = fmtDur(PLAY.cap);
+  else $('#plDur').textContent = fmtDur(AU.duration);
+});
+
+/* skip the silent intro only after playback has actually started — seeking during
+   loadedmetadata on a slow connection aborts the media request and kills playback */
+AU.addEventListener('playing', function(){
+  if (PLAY.mode === 'preview' && !PLAY.skipped && PLAY.start > 0.4){
+    PLAY.skipped = true;
+    try { AU.currentTime = PLAY.start; } catch(e){}
   }
 });
 AU.addEventListener('ended', function(){ $('#plPlay').innerHTML = '&#9654;'; });
-AU.addEventListener('error', function(){ if (PLAY.key) toast('مش قادر أشغّل الملف — جرّب تاني'); });
+AU.addEventListener('error', function(){
+  if (!PLAY.key) return;
+  if (!PLAY.triedAlt && PLAY.mode === 'preview' && PLAY.rid){
+    var rec = reciterById(PLAY.rid), m = moshafOf(rec, PLAY.mid);
+    if (m && m.alt){
+      PLAY.triedAlt = true;
+      PLAY.start = 0;
+      try { AU.src = srcUrl(m, PLAY.n, true); AU.play(); return; } catch(e){}
+    }
+  }
+  if (!PLAY.retried && PLAY.mode === 'preview' && AU.src){
+    PLAY.retried = true;
+    PLAY.start = 0;
+    try { AU.load(); AU.play(); return; } catch(e){}
+  }
+  toast('مش قادر أشغّل الملف — اتأكد من الاتصال وجرّب تاني');
+});
 
 function showPlayer(title, sub, badge){
   $('#plTitle').textContent = title;
@@ -250,13 +271,17 @@ function recInfo(rid, mid, n){
   if (data) data.surahs.forEach(function(r){ if (r[0] === n) r[1].forEach(function(x){ if (x[0] === mid) out = x; }); });
   return out;
 }
+function srcUrl(m, n, alt){
+  if (alt && m.alt) return 'https://download.quranicaudio.com/quran/' + m.alt + '/' + String(n).padStart(3,'0') + '.mp3';
+  return m.server + String(n).padStart(3,'0') + '.mp3';
+}
 function playPreview(rid, mid, n){
   var rec = reciterById(rid), m = moshafOf(rec, mid);
   var key = keyOf(rid, mid, n);
-  var url = m.server + String(n).padStart(3,'0') + '.mp3';
+  var url = srcUrl(m, n);
   var info = recInfo(rid, mid, n);
   var st = m.st || 0;
-  PLAY = { key:key, mode:'preview', cap:S.pv, start:st, label:'' };
+  PLAY = { key:key, mode:'preview', cap:S.pv, start:st, skipped:false, retried:false, triedAlt:false, rid:rid, mid:mid, n:n, label:'' };
   AU.src = url;
   var pr = AU.play(); if (pr && pr.catch) pr.catch(function(){});
   $('#plSeek').classList.add('noseek');
@@ -268,7 +293,7 @@ function playPreview(rid, mid, n){
 function playLocal(rid, mid, n){
   var rec = reciterById(rid), m = moshafOf(rec, mid);
   var key = keyOf(rid, mid, n);
-  PLAY = { key:key, mode:'local', cap:0, label:'' };
+  PLAY = { key:key, mode:'local', cap:0, start:0, skipped:true, retried:false, label:'' };
   $('#plSeek').classList.remove('noseek');
   if (IS_APP){ AU.src = window.App.localUrl(key); var p1 = AU.play(); if (p1 && p1.catch) p1.catch(function(){}); }
   else {
