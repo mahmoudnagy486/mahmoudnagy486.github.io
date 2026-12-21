@@ -1,1 +1,1 @@
-window.APP_VERSION='1.1.22';window.APP_VCODE=35;
+window.APP_VERSION='1.1.23';window.APP_VCODE=36;
