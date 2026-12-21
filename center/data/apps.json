@@ -94,13 +94,13 @@
    "name": "ريموت",
    "sub": "",
    "kind": "أدوات",
-   "desc": "١٧٦٣ ريموت (٨٧٦ شاشات · ٤٤٥ تكييفات · ٤٤٢ رسيفرات) — بحث في الماركات وأجهزتى، يشتغل أوفلاين.",
+   "desc": "١٧٩٠ ريموت (٩٠٣ شاشات · ٤٤٥ تكييفات · ٤٤٢ رسيفرات) — بحث في الماركات وأجهزتى، يشتغل أوفلاين.",
    "version": "1.2",
-   "size": 2073703,
+   "size": 2082030,
    "apk": "https://mahmoudnagy486.github.io/remote/remote-1.2.apk",
    "web": "https://mahmoudnagy486.github.io/remote/",
    "icon": "center/assets/remote-icon-192.png",
-   "updated": "2026-12-21"
+   "updated": "2026-12-22"
   },
   {
    "id": "microsoft",
