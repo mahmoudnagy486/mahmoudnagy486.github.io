@@ -7,6 +7,19 @@
 
 window.APPS = [
   {
+    name: "قراء مصر",
+    kind: "دين",
+    icon: "assets/quraa-icon-192.png",
+    description: "٤٤١ قارئًا · استماع وتحميل لكل سورة، بالوضع الليلي.",
+    version: "1.1.14",
+    updated: "2026-12-21",
+    sizeBytes: 1191895,
+    downloadUrl: "https://mahmoudnagy486.github.io/quraa/quraa-latest.apk",
+    downloadLabel: "تحميل",
+    webUrl: "https://mahmoudnagy486.github.io/quraa/",
+    webLabel: "فتح التطبيق"
+  },
+  {
     name: "المكتبة الشاملة",
     kind: "دين",
     icon: "assets/sidna-icon-192.png",
@@ -106,19 +119,6 @@ window.APPS = [
     downloadUrl: "https://mahmoudnagy486.github.io/microsoft/microsoft.apk",
     downloadLabel: "تحميل",
     webUrl: "https://mahmoudnagy486.github.io/microsoft/",
-    webLabel: "فتح التطبيق"
-  },
-  {
-    name: "قراء مصر",
-    kind: "دين",
-    icon: "assets/quraa-icon-192.png",
-    description: "٤٤١ قارئًا · استماع وتحميل لكل سورة، بالوضع الليلي.",
-    version: "1.1.14",
-    updated: "2026-12-21",
-    sizeBytes: 1191895,
-    downloadUrl: "https://mahmoudnagy486.github.io/quraa/quraa-latest.apk",
-    downloadLabel: "تحميل",
-    webUrl: "https://mahmoudnagy486.github.io/quraa/",
     webLabel: "فتح التطبيق"
   },
   {

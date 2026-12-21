@@ -587,3 +587,20 @@ body {
   letter-spacing: .01em;
   font-variant-numeric: tabular-nums;
 }
+
+/* الكارت الأساسى (قراء مصر) — أول كارت، أعرض وأبرز من الباقى */
+.grid > .card:first-child {
+  grid-column: 1 / -1;
+  max-width: 900px;
+  justify-self: center;
+  padding: 26px 28px;
+  border: 2px solid var(--accent);
+  box-shadow: 0 10px 30px rgba(0,0,0,.18);
+}
+.grid > .card:first-child .card-name { font-size: 1.7rem; }
+.grid > .card:first-child .card-mark { width: 74px; height: 74px; }
+.grid > .card:first-child .card-desc { font-size: 1.05rem; }
+@media (max-width: 640px) {
+  .grid > .card:first-child { padding: 20px; }
+  .grid > .card:first-child .card-name { font-size: 1.35rem; }
+}
