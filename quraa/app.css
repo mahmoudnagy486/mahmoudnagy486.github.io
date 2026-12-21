@@ -247,3 +247,8 @@ body.dark .evq-low{background:#2a1f1b;color:#c39a86}
 #fpBar .fpb-t{font-weight:700;white-space:nowrap}
 #fpBar .fpb-d{color:var(--muted);font-size:.76em;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #fpBar .chev{color:var(--muted);font-size:1.1em}
+
+/* ---------- مؤشر تحميل ---------- */
+.spin{display:inline-block;width:.85em;height:.85em;border:2px solid var(--line);border-top-color:var(--accent);
+  border-radius:50%;animation:sp .7s linear infinite;vertical-align:-1px;margin-inline-end:6px}
+@keyframes sp{to{transform:rotate(360deg)}}

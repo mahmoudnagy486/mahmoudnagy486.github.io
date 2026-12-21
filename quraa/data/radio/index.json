@@ -1,9 +1,9 @@
 {
  "section": "radio",
- "version": "2026-12-21-1",
+ "version": "2026-12-21-2",
  "source": "archive.org",
  "generated": "2026-12-21",
- "count": 837,
+ "count": 1924,
  "reciters": [
   {
    "slug": "hany-alhsyny",
@@ -78,9 +78,93 @@
    "years": ""
   },
   {
+   "slug": "hsn-salm-shahyn",
+   "name": "حسن سالم شاهين",
+   "count": 17,
+   "years": ""
+  },
+  {
+   "slug": "mhmd-alhsyny-ayta",
+   "name": "محمد الحسيني عيطة",
+   "count": 17,
+   "years": ""
+  },
+  {
+   "slug": "mhmwd-mhmd-slyman",
+   "name": "محمود محمد سليمان",
+   "count": 17,
+   "years": ""
+  },
+  {
+   "slug": "awdyn-almghrby",
+   "name": "عوضين المغربي",
+   "count": 16,
+   "years": ""
+  },
+  {
+   "slug": "mhmd-bdr-hsyn",
+   "name": "محمد بدر حسين",
+   "count": 16,
+   "years": ""
+  },
+  {
    "slug": "mhmd-fryd-alsndywny",
    "name": "محمد فريد السنديوني",
    "count": 16,
+   "years": ""
+  },
+  {
+   "slug": "mhmwd-abwalhgag-almnaay",
+   "name": "محمود ابوالحجاج المناعي",
+   "count": 16,
+   "years": ""
+  },
+  {
+   "slug": "mhmwd-mhmd-sabr",
+   "name": "محمود محمد صابر",
+   "count": 16,
+   "years": ""
+  },
+  {
+   "slug": "mkawy-alsnbaty",
+   "name": "مكاوي السنباطي",
+   "count": 16,
+   "years": ""
+  },
+  {
+   "slug": "reels",
+   "name": "reels",
+   "count": 16,
+   "years": ""
+  },
+  {
+   "slug": "abrahym-shkr",
+   "name": "ابراهيم شكر",
+   "count": 15,
+   "years": ""
+  },
+  {
+   "slug": "abdh-ayd",
+   "name": "عبده عيد",
+   "count": 15,
+   "years": ""
+  },
+  {
+   "slug": "aly-mhmwd",
+   "name": "علي محمود",
+   "count": 15,
+   "years": ""
+  },
+  {
+   "slug": "awf-alzwawy",
+   "name": "عوف الزواوي",
+   "count": 15,
+   "years": ""
+  },
+  {
+   "slug": "hmza-mghazy-hntwr",
+   "name": "حمزة مغازي حنطور",
+   "count": 14,
    "years": ""
   },
   {
@@ -90,9 +174,105 @@
    "years": ""
   },
   {
+   "slug": "yasr-alshrqawy",
+   "name": "ياسر الشرقاوي",
+   "count": 14,
+   "years": ""
+  },
+  {
+   "slug": "abrahym-albraday",
+   "name": "ابراهيم البرادعي",
+   "count": 13,
+   "years": ""
+  },
+  {
    "slug": "th-alnamany",
    "name": "طه النعماني",
    "count": 13,
+   "years": ""
+  },
+  {
+   "slug": "abdallh-tbl",
+   "name": "عبدالله طبل",
+   "count": 13,
+   "years": ""
+  },
+  {
+   "slug": "aly-hsn-alswysy",
+   "name": "علي حسن السويسي",
+   "count": 13,
+   "years": ""
+  },
+  {
+   "slug": "fad-abdalslam",
+   "name": "فؤاد عبدالسلام",
+   "count": 13,
+   "years": ""
+  },
+  {
+   "slug": "abrahym-abdallah",
+   "name": "ابراهيم عبداللاه",
+   "count": 12,
+   "years": ""
+  },
+  {
+   "slug": "rfat-algml",
+   "name": "رفعت الجمل",
+   "count": 12,
+   "years": ""
+  },
+  {
+   "slug": "slah-almnswry",
+   "name": "صلاح المنصوري",
+   "count": 12,
+   "years": ""
+  },
+  {
+   "slug": "aly-hzyn",
+   "name": "علي حزين",
+   "count": 12,
+   "years": ""
+  },
+  {
+   "slug": "mhmd-alarayshy",
+   "name": "محمد العرايشي",
+   "count": 12,
+   "years": ""
+  },
+  {
+   "slug": "hamd-ahmd-slah",
+   "name": "حامد أحمد صلاح",
+   "count": 11,
+   "years": ""
+  },
+  {
+   "slug": "syd-atya-nda",
+   "name": "سيد عطية ندا",
+   "count": 11,
+   "years": ""
+  },
+  {
+   "slug": "abdalhlym-hsb-allh",
+   "name": "عبدالحليم حسب الله",
+   "count": 11,
+   "years": ""
+  },
+  {
+   "slug": "abdalftah-altarwty",
+   "name": "عبدالفتاح الطاروطي",
+   "count": 11,
+   "years": ""
+  },
+  {
+   "slug": "abdalmnam-mstfy",
+   "name": "عبدالمنعم مصطفي",
+   "count": 11,
+   "years": ""
+  },
+  {
+   "slug": "aly-ngm-asakr",
+   "name": "علي نجم عساكر",
+   "count": 11,
    "years": ""
   },
   {
@@ -102,14 +282,134 @@
    "years": ""
   },
   {
+   "slug": "krm-zyn",
+   "name": "كرم زين",
+   "count": 11,
+   "years": ""
+  },
+  {
+   "slug": "mhmd-abdalbsyr",
+   "name": "محمد عبدالبصير",
+   "count": 11,
+   "years": ""
+  },
+  {
+   "slug": "mhmd-mdyn",
+   "name": "محمد مدين",
+   "count": 11,
+   "years": ""
+  },
+  {
+   "slug": "mhmdyn-shbka",
+   "name": "محمدين شبكة",
+   "count": 11,
+   "years": ""
+  },
+  {
+   "slug": "mhmwd-aly-hsn",
+   "name": "محمود علي حسن",
+   "count": 11,
+   "years": ""
+  },
+  {
+   "slug": "alsyd-wrda",
+   "name": "السيد وردة",
+   "count": 10,
+   "years": ""
+  },
+  {
    "slug": "hsn-awd-aldshnawy",
    "name": "حسن عوض الدشناوي",
    "count": 10,
    "years": ""
   },
   {
+   "slug": "daa-almtwfyn",
+   "name": "دعاء المتوفين",
+   "count": 10,
+   "years": ""
+  },
+  {
+   "slug": "ala-aldyn-ahmd-aly",
+   "name": "علاء الدين أحمد علي",
+   "count": 10,
+   "years": ""
+  },
+  {
+   "slug": "mhmd-abdalhmyd-abdallh",
+   "name": "محمد عبدالحميد عبدالله",
+   "count": 10,
+   "years": ""
+  },
+  {
+   "slug": "asmaayl-alqnawy",
+   "name": "اسماعيل القناوي",
+   "count": 9,
+   "years": ""
+  },
+  {
+   "slug": "azt-rashd",
+   "name": "عزت راشد",
+   "count": 9,
+   "years": ""
+  },
+  {
+   "slug": "mhmwd-sad-abdalkrym",
+   "name": "محمود سعد عبدالكريم",
+   "count": 9,
+   "years": ""
+  },
+  {
+   "slug": "abrahym-rzq",
+   "name": "ابراهيم رزق",
+   "count": 8,
+   "years": ""
+  },
+  {
    "slug": "ahmd-alzara",
    "name": "أحمد الزارع",
+   "count": 8,
+   "years": ""
+  },
+  {
+   "slug": "alsayd-slama",
+   "name": "السعيد سلامة",
+   "count": 8,
+   "years": ""
+  },
+  {
+   "slug": "alsyd-bywmy-alswaf",
+   "name": "السيد بيومي الصواف",
+   "count": 8,
+   "years": ""
+  },
+  {
+   "slug": "syd-ahmd-alsba",
+   "name": "سيد احمد السبع",
+   "count": 8,
+   "years": ""
+  },
+  {
+   "slug": "sbry-alsayd",
+   "name": "صبري السعيد",
+   "count": 8,
+   "years": ""
+  },
+  {
+   "slug": "abdalbast-hashm",
+   "name": "عبدالباسط هاشم",
+   "count": 8,
+   "years": ""
+  },
+  {
+   "slug": "abdallh-mhmd-azb",
+   "name": "عبدالله محمد عزب",
+   "count": 8,
+   "years": ""
+  },
+  {
+   "slug": "athman-aldrnky",
+   "name": "عثمان الدرنكي",
    "count": 8,
    "years": ""
   },
@@ -120,9 +420,69 @@
    "years": ""
   },
   {
+   "slug": "fthy-abdalrhmn-mwsy",
+   "name": "فتحي عبدالرحمن موسي",
+   "count": 8,
+   "years": ""
+  },
+  {
+   "slug": "mhmd-ahmd-albrbry",
+   "name": "محمد أحمد البربري",
+   "count": 8,
+   "years": ""
+  },
+  {
    "slug": "mhmwd-altwkhy",
    "name": "محمود الطوخي",
    "count": 8,
+   "years": ""
+  },
+  {
+   "slug": "asmaayl-altntawy",
+   "name": "اسماعيل الطنطاوي",
+   "count": 7,
+   "years": ""
+  },
+  {
+   "slug": "alsyd-gabr",
+   "name": "السيد جابر",
+   "count": 7,
+   "years": ""
+  },
+  {
+   "slug": "gmaa-mkhtar-hamd",
+   "name": "جمعة مختار حامد",
+   "count": 7,
+   "years": ""
+  },
+  {
+   "slug": "shdyd-mnswr",
+   "name": "شديد منصور",
+   "count": 7,
+   "years": ""
+  },
+  {
+   "slug": "abdalhafz-syd-rgb",
+   "name": "عبدالحافظ سيد رجب",
+   "count": 7,
+   "years": ""
+  },
+  {
+   "slug": "abdallh-hndy",
+   "name": "عبدالله هندي",
+   "count": 7,
+   "years": ""
+  },
+  {
+   "slug": "abdalhady-alsawy",
+   "name": "عبدالهادي الصاوي",
+   "count": 7,
+   "years": ""
+  },
+  {
+   "slug": "fryd-khlyl-lyla",
+   "name": "فريد خليل ليلة",
+   "count": 7,
    "years": ""
   },
   {
@@ -132,8 +492,134 @@
    "years": ""
   },
   {
+   "slug": "mhmd-hmad",
+   "name": "محمد حماد",
+   "count": 7,
+   "years": ""
+  },
+  {
+   "slug": "mhmwd-gwdh-abd-altwab",
+   "name": "محمود جوده عبد التواب",
+   "count": 7,
+   "years": ""
+  },
+  {
+   "slug": "yasyn-hsyn-nda",
+   "name": "ياسين حسين ندا",
+   "count": 7,
+   "years": ""
+  },
+  {
+   "slug": "abrahym-slyman-aldraa",
+   "name": "ابراهيم سليمان الدرعة",
+   "count": 6,
+   "years": ""
+  },
+  {
+   "slug": "ahmd-abw-talb-alswhagy",
+   "name": "أحمد أبو طالب السوهاجي",
+   "count": 6,
+   "years": ""
+  },
+  {
+   "slug": "ahmd-aly-abdaltwab",
+   "name": "احمد علي عبدالتواب",
+   "count": 6,
+   "years": ""
+  },
+  {
+   "slug": "asmaayl-alsmkry",
+   "name": "اسماعيل السمكري",
+   "count": 6,
+   "years": ""
+  },
+  {
+   "slug": "hsyn-ywsf-alqrnawy",
+   "name": "حسين يوسف القرناوي",
+   "count": 6,
+   "years": ""
+  },
+  {
+   "slug": "khlyl-drwysh-talb",
+   "name": "خليل درويش طالب",
+   "count": 6,
+   "years": ""
+  },
+  {
+   "slug": "zky-alrafay",
+   "name": "زكي الرافعي",
+   "count": 6,
+   "years": ""
+  },
+  {
+   "slug": "syd-salm-albsywny",
+   "name": "سيد سالم البسيوني",
+   "count": 6,
+   "years": ""
+  },
+  {
+   "slug": "th-alsfty",
+   "name": "طه الصفطي",
+   "count": 6,
+   "years": ""
+  },
+  {
+   "slug": "abdalrwf-shlby",
+   "name": "عبدالرؤوف شلبي",
+   "count": 6,
+   "years": ""
+  },
+  {
+   "slug": "abdalwhab-abrahym-alsyd",
+   "name": "عبدالوهاب ابراهيم السيد",
+   "count": 6,
+   "years": ""
+  },
+  {
+   "slug": "aly-alshbyny",
+   "name": "علي الشبيني",
+   "count": 6,
+   "years": ""
+  },
+  {
+   "slug": "farwq-ahmd-dyf",
+   "name": "فاروق أحمد ضيف",
+   "count": 6,
+   "years": ""
+  },
+  {
    "slug": "farwq-dyf",
    "name": "فاروق ضيف",
+   "count": 6,
+   "years": ""
+  },
+  {
+   "slug": "fthy-salh",
+   "name": "فتحي صالح",
+   "count": 6,
+   "years": ""
+  },
+  {
+   "slug": "qasm-aldshnawy",
+   "name": "قاسم الدشناوي",
+   "count": 6,
+   "years": ""
+  },
+  {
+   "slug": "qmr-hrby-albndary",
+   "name": "قمر حربي البنداري",
+   "count": 6,
+   "years": ""
+  },
+  {
+   "slug": "mhmd-twfyq-alhdry",
+   "name": "محمد توفيق الحضري",
+   "count": 6,
+   "years": ""
+  },
+  {
+   "slug": "mhmd-abdalshafy-alnady",
+   "name": "محمد عبدالشافي النادي",
    "count": 6,
    "years": ""
   },
@@ -144,8 +630,194 @@
    "years": ""
   },
   {
+   "slug": "mmdwh-gwda-sad",
+   "name": "ممدوح جودة سعد",
+   "count": 6,
+   "years": ""
+  },
+  {
+   "slug": "abrahym-abas",
+   "name": "ابراهيم عباس",
+   "count": 5,
+   "years": ""
+  },
+  {
+   "slug": "ahmd-awd-abw-alfywd",
+   "name": "أحمد عوض أبو الفيوض",
+   "count": 5,
+   "years": ""
+  },
+  {
+   "slug": "alsyd-ywsf-alhndawy",
+   "name": "السيد يوسف الهنداوي",
+   "count": 5,
+   "years": ""
+  },
+  {
+   "slug": "hsb-ahmd-hswb",
+   "name": "حسب احمد حسوب",
+   "count": 5,
+   "years": ""
+  },
+  {
+   "slug": "khald-hnfy",
+   "name": "خالد حنفي",
+   "count": 5,
+   "years": ""
+  },
+  {
+   "slug": "shaban-aldyry",
+   "name": "شعبان الديري",
+   "count": 5,
+   "years": ""
+  },
+  {
+   "slug": "sbry-almnshawy",
+   "name": "صبري المنشاوي",
+   "count": 5,
+   "years": ""
+  },
+  {
+   "slug": "abdaltwab-altwny",
+   "name": "عبدالتواب التوني",
+   "count": 5,
+   "years": ""
+  },
+  {
+   "slug": "aly-mhmwd-frg",
+   "name": "علي محمود فرج",
+   "count": 5,
+   "years": ""
+  },
+  {
+   "slug": "ftwh-aql",
+   "name": "فتوح عقل",
+   "count": 5,
+   "years": ""
+  },
+  {
+   "slug": "mbark-ywns",
+   "name": "مبارك يونس",
+   "count": 5,
+   "years": ""
+  },
+  {
+   "slug": "mhmd-alsyd-alanby",
+   "name": "محمد السيد العنبي",
+   "count": 5,
+   "years": ""
+  },
+  {
+   "slug": "mhmd-hrby",
+   "name": "محمد حربي",
+   "count": 5,
+   "years": ""
+  },
+  {
+   "slug": "mhmd-mstfa-algml",
+   "name": "محمد مصطفى الجمل",
+   "count": 5,
+   "years": ""
+  },
+  {
+   "slug": "mhmwd-slyman-alhlfawy",
+   "name": "محمود سليمان الحلفاوي",
+   "count": 5,
+   "years": ""
+  },
+  {
+   "slug": "mhmwd-hashm-aysa",
+   "name": "محمود هاشم عيسى",
+   "count": 5,
+   "years": ""
+  },
+  {
    "slug": "ebrahym-alfshny",
    "name": "إبراهيم الفشني",
+   "count": 4,
+   "years": ""
+  },
+  {
+   "slug": "alsyd-alsyd-alshyly",
+   "name": "السيد السيد السهيلي",
+   "count": 4,
+   "years": ""
+  },
+  {
+   "slug": "amyn-hlaly",
+   "name": "امين هلالي",
+   "count": 4,
+   "years": ""
+  },
+  {
+   "slug": "gmal-alsyd-hsyn",
+   "name": "جمال السيد حسين",
+   "count": 4,
+   "years": ""
+  },
+  {
+   "slug": "hsn-abdh-frhan",
+   "name": "حسن عبده فرحان",
+   "count": 4,
+   "years": ""
+  },
+  {
+   "slug": "hmdy-alkhtyb",
+   "name": "حمدي الخطيب",
+   "count": 4,
+   "years": ""
+  },
+  {
+   "slug": "sad-aldyn-alshrqawy",
+   "name": "سعد الدين الشرقاوي",
+   "count": 4,
+   "years": ""
+  },
+  {
+   "slug": "salh-alalymy",
+   "name": "صالح العليمي",
+   "count": 4,
+   "years": ""
+  },
+  {
+   "slug": "slah-aldyn-abdalrhmn",
+   "name": "صلاح الدين عبدالرحمن",
+   "count": 4,
+   "years": ""
+  },
+  {
+   "slug": "slah-slama",
+   "name": "صلاح سلامة",
+   "count": 4,
+   "years": ""
+  },
+  {
+   "slug": "th-alazrq-aladwy",
+   "name": "طه الأزرق العدوي",
+   "count": 4,
+   "years": ""
+  },
+  {
+   "slug": "abdalhkm-fhmy-gmaa",
+   "name": "عبدالحكم فهمي جمعة",
+   "count": 4,
+   "years": ""
+  },
+  {
+   "slug": "abdalazyz-khlf-allh-albrgyny",
+   "name": "عبدالعزيز خلف الله البرجيني",
+   "count": 4,
+   "years": ""
+  },
+  {
+   "slug": "ghnymy-algndy",
+   "name": "غنيمي الجندي",
+   "count": 4,
+   "years": ""
+  },
+  {
+   "slug": "fthy-althan",
+   "name": "فتحي الطحان",
    "count": 4,
    "years": ""
   },
@@ -156,9 +828,267 @@
    "years": ""
   },
   {
+   "slug": "fwly-altlawy",
+   "name": "فولي التلاوي",
+   "count": 4,
+   "years": ""
+  },
+  {
+   "slug": "mhmd-alsawdy",
+   "name": "محمد السعودي",
+   "count": 4,
+   "years": ""
+  },
+  {
+   "slug": "mhmd-hnfy-alkwmy",
+   "name": "محمد حنفي الكومي",
+   "count": 4,
+   "years": ""
+  },
+  {
+   "slug": "mhmd-abdalhmyd-albwshy",
+   "name": "محمد عبدالحميد البوشي",
+   "count": 4,
+   "years": ""
+  },
+  {
+   "slug": "mhmd-fkry-almlah",
+   "name": "محمد فكري الملاح",
+   "count": 4,
+   "years": ""
+  },
+  {
+   "slug": "mhmwd-alrwyhby",
+   "name": "محمود الرويهبي",
+   "count": 4,
+   "years": ""
+  },
+  {
+   "slug": "mmdwh-abdalglyl",
+   "name": "ممدوح عبدالجليل",
+   "count": 4,
+   "years": ""
+  },
+  {
+   "slug": "alsyd-draz",
+   "name": "السيد دراز",
+   "count": 3,
+   "years": ""
+  },
+  {
+   "slug": "gwda-awad-salm",
+   "name": "جودة عواد سالم",
+   "count": 3,
+   "years": ""
+  },
+  {
+   "slug": "hsn-sbh",
+   "name": "حسن صبح",
+   "count": 3,
+   "years": ""
+  },
+  {
+   "slug": "khfaga-almatawa",
+   "name": "خفاجى المعطاوى",
+   "count": 3,
+   "years": ""
+  },
+  {
+   "slug": "rbya-zyn",
+   "name": "ربيع زين",
+   "count": 3,
+   "years": ""
+  },
+  {
+   "slug": "zky-asmaayl",
+   "name": "زكي اسماعيل",
+   "count": 3,
+   "years": ""
+  },
+  {
+   "slug": "smyr-bkar",
+   "name": "سمير بكار",
+   "count": 3,
+   "years": ""
+  },
+  {
+   "slug": "syd-badwn-alqlywby",
+   "name": "سيد باضون القليوبي",
+   "count": 3,
+   "years": ""
+  },
+  {
+   "slug": "aatf-althan",
+   "name": "عاطف الطحان",
+   "count": 3,
+   "years": ""
+  },
+  {
+   "slug": "abdalqadr-shaban",
+   "name": "عبدالقادر شعبان",
+   "count": 3,
+   "years": ""
+  },
+  {
+   "slug": "abdalltyf-aldyshy",
+   "name": "عبداللطيف الديشي",
+   "count": 3,
+   "years": ""
+  },
+  {
+   "slug": "abdalmnam-abw-alkhyr",
+   "name": "عبدالمنعم أبو الخير",
+   "count": 3,
+   "years": ""
+  },
+  {
+   "slug": "aly-mhmd-alwkyl",
+   "name": "علي محمد الوكيل",
+   "count": 3,
+   "years": ""
+  },
+  {
+   "slug": "fad-syd-mhmd",
+   "name": "فؤاد سيد محمد",
+   "count": 3,
+   "years": ""
+  },
+  {
+   "slug": "qtb-altwyl",
+   "name": "قطب الطويل",
+   "count": 3,
+   "years": ""
+  },
+  {
+   "slug": "mhmd-almkhzngy",
+   "name": "محمد المخزنجي",
+   "count": 3,
+   "years": ""
+  },
+  {
+   "slug": "mhmd-hshad",
+   "name": "محمد حشاد",
+   "count": 3,
+   "years": ""
+  },
+  {
+   "slug": "mhmd-abdalazym-ghazy",
+   "name": "محمد عبدالعظيم غازي",
+   "count": 3,
+   "years": ""
+  },
+  {
+   "slug": "mhmd-amr-alzyaty",
+   "name": "محمد عمر الزياتي",
+   "count": 3,
+   "years": ""
+  },
+  {
    "slug": "mhmwd-abdalbast-alhsyny",
    "name": "محمود عبدالباسط الحسيني",
    "count": 3,
+   "years": ""
+  },
+  {
+   "slug": "hany-abw-sad",
+   "name": "هاني ابو سعد",
+   "count": 3,
+   "years": ""
+  },
+  {
+   "slug": "ahmd-aly-slyman-alaqra",
+   "name": "احمد علي سليمان الأقرع",
+   "count": 2,
+   "years": ""
+  },
+  {
+   "slug": "alsyd-rashd",
+   "name": "السيد راشد",
+   "count": 2,
+   "years": ""
+  },
+  {
+   "slug": "amam-aysa",
+   "name": "امام عيسى",
+   "count": 2,
+   "years": ""
+  },
+  {
+   "slug": "hamd-rmdan",
+   "name": "حامد رمضان",
+   "count": 2,
+   "years": ""
+  },
+  {
+   "slug": "salm-hzaa",
+   "name": "سالم هزاع",
+   "count": 2,
+   "years": ""
+  },
+  {
+   "slug": "slama-hsn",
+   "name": "سلامة حسن",
+   "count": 2,
+   "years": ""
+  },
+  {
+   "slug": "slah-glal-alqwsy",
+   "name": "صلاح جلال القوصي",
+   "count": 2,
+   "years": ""
+  },
+  {
+   "slug": "slah-amar",
+   "name": "صلاح عمار",
+   "count": 2,
+   "years": ""
+  },
+  {
+   "slug": "abdalrwf-mray",
+   "name": "عبدالرؤوف مرعي",
+   "count": 2,
+   "years": ""
+  },
+  {
+   "slug": "abdalazyz-mslm",
+   "name": "عبدالعزيز مسلم",
+   "count": 2,
+   "years": ""
+  },
+  {
+   "slug": "abdalmnam-alabasy",
+   "name": "عبدالمنعم العباسي",
+   "count": 2,
+   "years": ""
+  },
+  {
+   "slug": "abdalmnam-slym",
+   "name": "عبدالمنعم سليم",
+   "count": 2,
+   "years": ""
+  },
+  {
+   "slug": "fwzy-abdalghfar",
+   "name": "فوزي عبدالغفار",
+   "count": 2,
+   "years": ""
+  },
+  {
+   "slug": "mhmd-alemam-hsyn",
+   "name": "محمد الإمام حسين",
+   "count": 2,
+   "years": ""
+  },
+  {
+   "slug": "mhmd-altarwty",
+   "name": "محمد الطاروطي",
+   "count": 2,
+   "years": ""
+  },
+  {
+   "slug": "mhmd-rshad-alshryf",
+   "name": "محمد رشاد الشريف",
+   "count": 2,
    "years": ""
   },
   {
@@ -168,8 +1098,140 @@
    "years": ""
   },
   {
+   "slug": "mhmwd-abdalmqswd-mqld",
+   "name": "محمود عبدالمقصود مقلد",
+   "count": 2,
+   "years": ""
+  },
+  {
+   "slug": "mdyn-mnswr-mdyn",
+   "name": "مدين منصور مدين",
+   "count": 2,
+   "years": ""
+  },
+  {
+   "slug": "mnswr-bdar",
+   "name": "منصور بدار",
+   "count": 2,
+   "years": ""
+  },
+  {
+   "slug": "ahmd-abdalslam-hyba",
+   "name": "أحمد عبدالسلام هيبة",
+   "count": 1,
+   "years": ""
+  },
+  {
+   "slug": "amyn-hsnyn",
+   "name": "امين حسنين",
+   "count": 1,
+   "years": ""
+  },
+  {
+   "slug": "thrwt-algwhry",
+   "name": "ثروت الجوهري",
+   "count": 1,
+   "years": ""
+  },
+  {
+   "slug": "gwda-abw-alsawd",
+   "name": "جودة أبو السعود",
+   "count": 1,
+   "years": ""
+  },
+  {
+   "slug": "hsn-almnakhly",
+   "name": "حسن المناخلي",
+   "count": 1,
+   "years": ""
+  },
+  {
+   "slug": "rdwan-asmaayl-aly-almnyawy",
+   "name": "رضوان اسماعيل علي المنياوي",
+   "count": 1,
+   "years": ""
+  },
+  {
+   "slug": "salh-abw-styt",
+   "name": "صالح أبو ستيت",
+   "count": 1,
+   "years": ""
+  },
+  {
+   "slug": "salh-abw-styt-2",
+   "name": "صالح ابو ستيت",
+   "count": 1,
+   "years": ""
+  },
+  {
    "slug": "abd-allh-azb-abw-alata",
    "name": "عبد الله عزب أبو العطا",
+   "count": 1,
+   "years": ""
+  },
+  {
+   "slug": "abdalhmyd-alfham",
+   "name": "عبدالحميد الفحام",
+   "count": 1,
+   "years": ""
+  },
+  {
+   "slug": "abdalwhab-hrfwsh",
+   "name": "عبدالوهاب حرفوش",
+   "count": 1,
+   "years": ""
+  },
+  {
+   "slug": "atya-alhlyny",
+   "name": "عطية الحليني",
+   "count": 1,
+   "years": ""
+  },
+  {
+   "slug": "awd-abw-lyla",
+   "name": "عوض أبو ليلة",
+   "count": 1,
+   "years": ""
+  },
+  {
+   "slug": "mhmd-slym",
+   "name": "محمد سليم",
+   "count": 1,
+   "years": ""
+  },
+  {
+   "slug": "mhmd-arby-qbany",
+   "name": "محمد عربي قباني",
+   "count": 1,
+   "years": ""
+  },
+  {
+   "slug": "mhmd-awd-alwahaty",
+   "name": "محمد عوض الواحاتي",
+   "count": 1,
+   "years": ""
+  },
+  {
+   "slug": "mhmd-mstfa-albarwdy",
+   "name": "محمد مصطفى البارودي",
+   "count": 1,
+   "years": ""
+  },
+  {
+   "slug": "mhmwd-ghalb",
+   "name": "محمود غالب",
+   "count": 1,
+   "years": ""
+  },
+  {
+   "slug": "nwr-alsayh-gmyl",
+   "name": "نور السايح جميل",
+   "count": 1,
+   "years": ""
+  },
+  {
+   "slug": "serew",
+   "name": "serew",
    "count": 1,
    "years": ""
   }
