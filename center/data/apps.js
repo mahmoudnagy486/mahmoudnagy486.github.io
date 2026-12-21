@@ -113,10 +113,10 @@ window.APPS = [
     kind: "دين",
     icon: "assets/quraa-icon-192.png",
     description: "١٩ قارئًا مصريًا · ٣٩ تسجيلًا · ٤٬٤٤٦ مقطع — استماع وتحميل لكل سورة، بالوضع الليلي.",
-    version: "1.0.0",
+    version: "1.0.1",
     updated: "2026-12-21",
     sizeBytes: 341485,
-    downloadUrl: "https://mahmoudnagy486.github.io/quraa/quraa-1.0.0.apk",
+    downloadUrl: "https://mahmoudnagy486.github.io/quraa/quraa-1.0.1.apk",
     downloadLabel: "تحميل",
     webUrl: "https://mahmoudnagy486.github.io/quraa/",
     webLabel: "فتح التطبيق"

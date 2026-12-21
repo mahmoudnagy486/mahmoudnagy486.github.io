@@ -7,10 +7,26 @@ var IS_APP = !!(window.App && window.App.platform && window.App.platform() === '
 var RECS = {};
 
 /* ---------------- events (حفلات ونوادر) ---------------- */
-var EV = { list: [], version: '', index: [],
-  base: 'https://mahmoudnagy486.github.io/quraa/data/events' };
+var SECBASE = {
+  events: 'https://mahmoudnagy486.github.io/quraa/data/events',
+  radio:  'https://mahmoudnagy486.github.io/quraa/data/radio',
+  ruqyah: 'https://mahmoudnagy486.github.io/quraa/data/ruqyah'
+};
+var EV = { list: [], version: '', index: [], base: SECBASE.events };
 var EVENTS_REMOTE = 'https://mahmoudnagy486.github.io/quraa/data/events.json';
 var EVPAGE = {};   /* slug -> {items:[], page:0, total:0, loading:false, done:false} */
+/* every list section (events · radio · ruqyah) keeps its own index + pages */
+var SEC = { events: EV };
+var CURSEC = 'events';
+function secState(sid){
+  sid = sid || 'events';
+  if (sid === 'events'){ EV.base = SECBASE.events; return EV; }
+  if (!SEC[sid]) SEC[sid] = { list: [], version: '', index: [], base: SECBASE[sid] || SECBASE.events, pages: {} };
+  if (!SEC[sid].pages) SEC[sid].pages = {};
+  return SEC[sid];
+}
+function secPages(sid){ return (sid && sid !== 'events') ? secState(sid).pages : EVPAGE; }
+function secIndex(sid){ return (sid && sid !== 'events') ? secState(sid).index : EV.index; }
 
 function fetchJson(url){
   return fetch(url, { cache: 'no-store' }).then(function(r){
@@ -66,35 +82,40 @@ function normEvent(x, fallbackId){
     start: x.start || x.offset || 0
   };
 }
-function loadEventsIndex(){
-  var local = ((window.EVENTS_INDEX && window.EVENTS_INDEX.reciters) || []).map(normReciter).filter(function(x){ return x.slug && x.name; });
+function loadEventsIndex(sid){
+  sid = sid || 'events';
+  var st = secState(sid);
+  var local = (sid === 'events' ? ((window.EVENTS_INDEX && window.EVENTS_INDEX.reciters) || []) : []).map(normReciter).filter(function(x){ return x.slug && x.name; });
+  var ck = 'qm_' + sid + '_index';
   var cached = null;
-  try { cached = JSON.parse(localStorage.getItem('qm_events_index') || 'null'); } catch(e){}
-  EV.index = (cached && cached.length > local.length) ? cached : local;
-  if (!isOnline()) return Promise.resolve(EV.index);
-  return fetchJson(EV.base + '/index.json').then(function(remote){
+  try { cached = JSON.parse(localStorage.getItem(ck) || 'null'); } catch(e){}
+  st.index = (cached && cached.length > local.length) ? cached : local;
+  if (!isOnline()) return Promise.resolve(st.index);
+  return fetchJson(st.base + '/index.json').then(function(remote){
     var list = (remote && remote.reciters) || (Array.isArray(remote) ? remote : []);
     list = list.map(normReciter).filter(function(x){ return x.slug && x.name; });
     if (list.length){
-      EV.index = list;
-      try { localStorage.setItem('qm_events_index', JSON.stringify(list)); } catch(e){}
-      var c = cur(); if (c.v === 'home') render();
+      st.index = list;
+      try { localStorage.setItem(ck, JSON.stringify(list)); } catch(e){}
+      var c = cur(); if (c.v === 'home' || (c.v === 'evreciter' && c.sid === sid)) render();
     }
-    return EV.index;
-  }).catch(function(){ return EV.index; });
+    return st.index;
+  }).catch(function(){ return st.index; });
 }
 
-function evReciterState(slug){
-  if (!EVPAGE[slug]) EVPAGE[slug] = { items: [], page: 0, total: 0, loading: false, done: false };
-  return EVPAGE[slug];
+function evReciterState(slug, sid){
+  var pages = secPages(sid);
+  if (!pages[slug]) pages[slug] = { items: [], page: 0, total: 0, loading: false, done: false };
+  return pages[slug];
 }
 
-function loadEventPage(slug, pageNo){
-  var st = evReciterState(slug);
+function loadEventPage(slug, pageNo, sid){
+  sid = sid || 'events';
+  var st = evReciterState(slug, sid);
   if (st.loading) return Promise.resolve(st);
   st.loading = true;
-  var url = EV.base + '/' + slug + '/page-' + pageNo + '.json';
-  var cacheKey = 'evp:' + slug + ':' + pageNo;
+  var url = secState(sid).base + '/' + slug + '/page-' + pageNo + '.json';
+  var cacheKey = 'evp:' + sid + ':' + slug + ':' + pageNo;
   return DB.get(cacheKey).then(function(hit){
     if (hit) return hit;
     if (!isOnline()) throw new Error('offline');
@@ -537,54 +558,49 @@ function setTop(title, sub, showBack){
 /* ---------------- views ---------------- */
 var view = $('#view');
 
+function updateFpBar(){
+  var bar = document.getElementById('fpBar');
+  if (!bar) return;
+  var s = cur();
+  var four = ['moshaf', 'radio', 'events', 'ruqyah'];
+  var show = (s.v === 'home') || (s.v === 'section' && four.indexOf(s.sid) > -1);
+  bar.hidden = !show;
+  if (show){
+    var tb = document.getElementById('topbar');
+    if (tb) bar.style.top = tb.offsetHeight + 'px';
+  }
+}
 function render(){
   var s = cur();
-  if (s.v === 'home') return renderHome();
-  if (s.v === 'reciter') return renderReciter(s.rid);
-  if (s.v === 'surah') return renderSurah(s.rid, s.n);
-  if (s.v === 'evreciter') return renderEventsReciter(s.slug);
-  if (s.v === 'fp') return renderFp();
-  if (s.v === 'downloads') return renderDownloads();
-  if (s.v === 'settings') return renderSettings();
+  if (s.v === 'home') renderHome();
+  else if (s.v === 'reciter') renderReciter(s.rid);
+  else if (s.v === 'surah') renderSurah(s.rid, s.n);
+  else if (s.v === 'evreciter') renderEventsReciter(s.slug, s.sid || 'events');
+  else if (s.v === 'section') renderSection(s.sid);
+  else if (s.v === 'fp') renderFp();
+  else if (s.v === 'downloads') renderDownloads();
+  else if (s.v === 'settings') renderSettings();
+  updateFpBar();
 }
 
 function renderHome(){
   setTop('قراء مصر', 'القرآن الكريم — تسجيلات القراء المصريين', false);
-  var q = (renderHome.q || '').trim();
-  var rows = IDX.reciters.filter(function(r){ return !q || r.name.indexOf(q) > -1; });
-  var html = '';
-  if (!q){
-    html += '<div class="hero"><span class="orn">&#9770;</span><h2>قراء مصر</h2>' +
-      '<p>كل التسجيلات المتاحة لكل قارئ — صوت كامل لكل سورة</p><div class="stats">' +
-      '<span class="stat"><b>' + ar(TOTALS.reciters) + '</b> قارئ</span>' +
-      '<span class="stat"><b>' + ar(TOTALS.moshafs) + '</b> تسجيل</span>' +
-      '<span class="stat"><b>' + ar(TOTALS.segs.toLocaleString('en')) + '</b> مقطع</span>' +
-      '<span class="stat"><b>' + fmtMB(TOTALS.mb) + '</b> لو نزّلت كله</span></div></div>';
-  }
-  html += eventsHomeBlock();
-  html += '<div class="sec-title" style="margin-top:6px">القراء</div>';
-  html += '<div class="search"><input id="q" placeholder="دوّر على قارئ…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
-  if (!rows.length){
-    html += '<div class="empty"><span class="big">&#9906;</span>مفيش قارئ بالاسم ده</div>';
-  } else {
-    html += '<div class="list">';
-    rows.forEach(function(r){
-      var segs = 0; r.moshafs.forEach(function(m){ segs += m.count; });
-      html += '<div class="row" data-go="reciter" data-rid="' + r.id + '">' +
-        '<div class="mono">' + esc(r.name.replace('عبدال','عبد ال').charAt(0)) + '</div>' +
-        '<div class="body"><div class="nm">' + esc(r.name) + '</div>' +
-        '<div class="meta">' + ar(r.moshafs.length) + ' تسجيل · ' + ar(segs) + ' مقطع · ' + fmtMB(r.mb) + '</div></div>' +
-        '<div class="chev">&#8249;</div></div>';
-    });
-    html += '</div>';
-  }
+  var items = [
+    { id:'moshaf', t:'المصحف الكامل', d:'مصاحف كاملة للقراء اللى قرأوا القرآن كله', ic:'&#9770;' },
+    { id:'radio',  t:'تسجيلات إذاعة القرآن الكريم', d:'كل اللى اتسجل فى الإذاعة', ic:'&#9834;' },
+    { id:'events', t:'الحفلات والنوادر', d:'حفلات ونوادر وتسجيلات نادرة', ic:'&#9835;' },
+    { id:'ruqyah', t:'الرقية الشرعية', d:'رقية بالقرآن والأدعية النبوية', ic:'&#65018;' }
+  ];
+  var html = '<div class="menu">';
+  items.forEach(function(it){
+    html += '<div class="mitem" data-sec="' + it.id + '">' +
+      '<div class="mico">' + it.ic + '</div>' +
+      '<div class="mbody"><div class="mt">' + it.t + '</div><div class="md">' + it.d + '</div></div>' +
+      '<div class="chev">&#8249;</div></div>';
+  });
+  html += '</div>';
   view.innerHTML = html;
-  var qi = $('#q');
-  if (qi){
-    qi.addEventListener('input', function(){ renderHome.q = qi.value; var pos = qi.selectionStart; renderHome(); var n = $('#q'); if (n) { n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} } });
-  }
 }
-
 function arD(v){ return String(v === null || v === undefined ? '' : v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.charAt(+d); }); }
 function evTitle(e){
   var t = String(e.title || '');
@@ -597,14 +613,18 @@ function evTitle(e){
   if (!t) t = r || 'تسجيل';
   return t;
 }
-function evById(id){
+function evById(id, sid){
   if (id === null || id === undefined) return null;
   var found = null;
-  EV.list.forEach(function(x){ if (String(x.id) === String(id)) found = x; });
-  if (found) return found;
-  Object.keys(EVPAGE).forEach(function(k){
+  var secs = sid ? [sid] : ['events', 'radio', 'ruqyah'];
+  secs.forEach(function(s){
     if (found) return;
-    (EVPAGE[k].items || []).forEach(function(x){ if (!found && String(x.id) === String(id)) found = x; });
+    secState(s).list.forEach(function(x){ if (!found && String(x.id) === String(id)) found = x; });
+    var pages = secPages(s);
+    Object.keys(pages).forEach(function(k){
+      if (found) return;
+      (pages[k].items || []).forEach(function(x){ if (!found && String(x.id) === String(id)) found = x; });
+    });
   });
   return found;
 }
@@ -719,13 +739,19 @@ function evRow(e){
     '<div class="evrow-body" hidden></div>' +
   '</div>';
 }
+function secLabels(sid){
+  if (sid === 'radio') return { reciter:'القارئ', type:'النوع', place:'المكان', year:'السنة' };
+  if (sid === 'ruqyah') return { reciter:'القارئ', type:'النوع', place:'', year:'' };
+  return { reciter:'القارئ', type:'المناسبة', place:'المكان', year:'السنة' };
+}
 function evBodyHtml(e){
   var isDl = !!DL['ev_' + e.id];
+  var L = secLabels(CURSEC);
   var h = '<div class="ev-desc">' +
-      evDescLine('القارئ:', arD(e.reciter)) +
-      evDescLine('المناسبة:', arD(e.type)) +
-      evDescLine('المكان:', arD(e.place)) +
-      evDescLine('السنة:', arD(e.year)) +
+      evDescLine(L.reciter + ':', arD(e.reciter)) +
+      evDescLine(L.type ? L.type + ':' : '', arD(e.type)) +
+      evDescLine(L.place ? L.place + ':' : '', arD(e.place)) +
+      evDescLine(L.year ? L.year + ':' : '', arD(e.year)) +
       evDescLine('السورة:', arD(e.surah)) +
       evDescLine('المدة:', fmtDur(e.duration_sec || 0)) +
       evDescLine('الجودة:', arD(e.quality)) +
@@ -752,13 +778,15 @@ function toggleEvRow(row){
   body.hidden = false;
   row.classList.add('open');
 }
-function renderEventsReciter(slug){
+function renderEventsReciter(slug, sid){
+  sid = sid || 'events';
+  CURSEC = sid;
   var meta = null;
-  (EV.index || []).forEach(function(x){ if (x.slug === slug) meta = x; });
+  (secIndex(sid) || []).forEach(function(x){ if (x.slug === slug) meta = x; });
   var name = meta ? meta.name : slug;
-  setTop(name, 'الحفلات والنوادر', true);
-  var st = evReciterState(slug);
-  if (!st.page && !st.loading) loadEventPage(slug, 1).then(function(){ render(); });
+  setTop(name, secMeta(sid).t, true);
+  var st = evReciterState(slug, sid);
+  if (!st.page && !st.loading) loadEventPage(slug, 1, sid).then(function(){ render(); });
   var html = '';
   if (!st.items.length){
     html += '<div class="empty" style="padding:30px 16px"><span class="big">&#9834;</span>' +
@@ -780,42 +808,127 @@ function renderEventsReciter(slug){
   view.innerHTML = html;
   var mb = $('#moreBtn');
   if (mb) mb.addEventListener('click', function(){
-    var s2 = evReciterState(slug);
+    var s2 = evReciterState(slug, sid);
     if (s2.loading) return;
-    loadEventPage(slug, s2.page + 1).then(function(){ render(); });
+    loadEventPage(slug, s2.page + 1, sid).then(function(){ render(); });
   });
 }
 
+function secMeta(sid){
+  if (sid === 'moshaf') return { t:'المصحف الكامل', d:'مصاحف كاملة — مرتل · مجود · قراءات' };
+  if (sid === 'radio') return { t:'تسجيلات إذاعة القرآن الكريم', d:'كل اللى اتسجل فى الإذاعة' };
+  if (sid === 'events') return { t:'الحفلات والنوادر', d:'حفلات ونوادر وتسجيلات نادرة' };
+  if (sid === 'ruqyah') return { t:'الرقية الشرعية', d:'رقية بالقرآن والأدعية النبوية' };
+  return { t:'', d:'' };
+}
+function renderSection(sid){
+  var meta = secMeta(sid);
+  setTop(meta.t, meta.d, true);
+  if (sid === 'events' || sid === 'radio' || sid === 'ruqyah') return renderEventsSection(sid);
+  var q = (renderSection.q || '').trim();
+  var rows = (sid === 'moshaf' ? IDX.reciters.filter(function(r){ return r.moshafs.some(function(m){ return m.count >= 114; }); }) : [])
+    .filter(function(r){ return !q || r.name.indexOf(q) > -1; });
+  var html = '<div class="search"><input id="q" placeholder="دوّر على قارئ…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
+  if (!rows.length){
+    html += '<div class="empty" style="padding:26px 16px"><span class="big">&#9834;</span>' +
+      (q ? 'مفيش قارئ بالاسم ده' : 'بنجهّز تسجيلات القسم ده.<br><span style="font-size:.85em">هتظهر هنا أول ما توصل.</span>') + '</div>';
+  } else {
+    html += '<div class="list">';
+    rows.forEach(function(r){
+      var full = r.moshafs.filter(function(m){ return m.count >= 114; });
+      var mb = 0; full.forEach(function(m){ mb += m.mb; });
+      html += '<div class="row" data-go="reciter" data-rid="' + r.id + '">' +
+        '<div class="mono">' + esc(r.name.replace('عبدال','عبد ال').charAt(0)) + '</div>' +
+        '<div class="body"><div class="nm">' + esc(r.name) + '</div>' +
+        '<div class="meta">' + ar(full.length) + ' مصحف · ' + fmtMB(mb) + '</div></div>' +
+        '<div class="chev">&#8249;</div></div>';
+    });
+    html += '</div>';
+  }
+  view.innerHTML = html;
+  var qi = $('#q');
+  if (qi) qi.addEventListener('input', function(){
+    renderSection.q = qi.value; var pos = qi.selectionStart; render();
+    var n = $('#q'); if (n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} }
+  });
+}
+function renderEventsSection(sid){
+  sid = sid || 'events';
+  CURSEC = sid;
+  var q = (renderSection.q || '').trim();
+  var st = secState(sid);
+  if (!st.index.length && !st.tried && isOnline()){
+    st.tried = 1;
+    loadEventsIndex(sid).then(function(){ var c = cur(); if (c.v === 'section' && c.sid === sid) render(); });
+  }
+  var idx = (st.index || []).filter(function(x){ return !q || (x.name || '').indexOf(q) > -1; });
+  var html = '';
+  var ph = sid === 'ruqyah' ? 'دوّر على قارئ أو رقية…' : 'دوّر على قارئ…';
+  html += '<div class="search"><input id="q" placeholder="' + ph + '" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
+  if (!idx.length){
+    var msg = q ? 'مفيش حد بالاسم ده' : (st.index.length || !isOnline() ? 'بنجهّز تسجيلات القسم ده.<br><span style="font-size:.85em">هتظهر هنا أول ما توصل.</span>' : 'بنحمّل القايمة…');
+    html += '<div class="empty" style="padding:26px 16px"><span class="big">&#9834;</span>' + msg + '</div>';
+  } else {
+    var total = 0; idx.forEach(function(x){ total += (x.count || 0); });
+    html += '<div class="hint" style="padding:2px 4px 8px">' + ar(idx.length) + ' قارئ · ' + ar(total) + ' مقطع</div>';
+    html += '<div class="list">';
+    idx.forEach(function(x){
+      html += '<div class="row" data-evrec="' + esc(x.slug) + '" data-sid="' + esc(sid) + '">' +
+        '<div class="mono">' + esc((x.name || '').charAt(0)) + '</div>' +
+        '<div class="body"><div class="nm">' + esc(x.name) + '</div>' +
+        '<div class="meta">' + ar(x.count || 0) + ' مقطع</div></div>' +
+        '<div class="chev">&#8249;</div></div>';
+    });
+    html += '</div>';
+  }
+  view.innerHTML = html;
+  var qi = $('#q');
+  if (qi) qi.addEventListener('input', function(){
+    renderSection.q = qi.value; var pos = qi.selectionStart; render();
+    var n = $('#q'); if (n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} }
+  });
+}
+
+function moshafStyle(label){
+  if (/المجود/.test(label)) return 'moj';
+  if (/قالون|ورش|الدوري|شعبة|يعقوب|قراءة/.test(label)) return 'qiraat';
+  return 'mur';
+}
+var STYLES = [ { k:'mur', n:'مرتل' }, { k:'moj', n:'مجود' }, { k:'qiraat', n:'قراءات' } ];
 function renderReciter(rid){
   var rec = reciterById(rid);
-  setTop(rec.name, '', true);
+  setTop(rec.name, 'المصحف الكامل', true);
   view.innerHTML = '<div class="empty">…</div>';
   loadReciter(rid).then(function(){
-    var segs = 0, mb = 0;
-    rec.moshafs.forEach(function(m){ segs += m.count; mb += m.mb; });
+    var full = rec.moshafs.filter(function(m){ return m.count >= 114; });
+    var avail = {};
+    full.forEach(function(m){ avail[moshafStyle(m.label)] = 1; });
     var filt = renderReciter.f || 0;
+    if (filt && !avail[filt]) filt = 0;
     var q = (renderReciter.q || '').trim();
+    var mb = 0;
+    full.forEach(function(m){ mb += m.mb; });
     var html = '<div class="rhead"><h2>' + esc(rec.name) + '</h2>' +
-      '<div class="sub">' + ar(rec.moshafs.length) + ' تسجيل · ' + ar(segs) + ' مقطع صوتي · ' + fmtMB(mb) + '</div>' +
-      '<div class="chips"><button class="chip' + (filt ? '' : ' on') + '" data-filter="0">الكل</button>' +
-      rec.moshafs.map(function(m){ return '<button class="chip' + (filt === m.mid ? ' on' : '') + '" data-filter="' + m.mid + '">' + esc(m.label) + '</button>'; }).join('') +
-      '</div></div>';
-    html += '<div class="sec-title" style="margin-top:14px">المصاحف وتسجيلات الإذاعة</div>';
+      '<div class="sub">' + ar(full.length) + ' مصحف كامل · ' + fmtMB(mb) + '</div>' +
+      '<div class="chips"><button class="chip' + (filt ? '' : ' on') + '" data-style="0">الكل</button>' +
+      STYLES.filter(function(st){ return avail[st.k]; }).map(function(st){
+        return '<button class="chip' + (filt === st.k ? ' on' : '') + '" data-style="' + st.k + '">' + st.n + '</button>';
+      }).join('') + '</div></div>';
     html += '<div class="search"><input id="q2" placeholder="دوّر على سورة…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
-    html += '<div class="list" id="surahList">';
-    html += surahRows(rid, filt, q);
-    html += '</div>';
-    html += '<div class="sec-title" style="margin-top:18px">الحفلات والنوادر</div>';
-    html += eventsBlock(rec, q);
+    var shown = full.filter(function(m){ return !filt || moshafStyle(m.label) === filt; });
+    shown.forEach(function(m){
+      html += '<div class="sec-title" style="margin-top:14px">' + esc(m.label) + '</div>';
+      html += '<div class="list">' + surahRows(rid, m.mid, q) + '</div>';
+    });
+    if (!shown.length) html += '<div class="empty">مفيش مصاحف فى الفلتر ده</div>';
     view.innerHTML = html;
     var q2 = $('#q2');
     if (q2) q2.addEventListener('input', function(){
-      renderReciter.q = q2.value; var pos = q2.selectionStart; renderReciter(rid); var n = $('#q2');
-      if (n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} }
+      renderReciter.q = q2.value; var pos = q2.selectionStart; render();
+      var n = $('#q2'); if (n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} }
     });
   }).catch(function(){ view.innerHTML = '<div class="empty">مش قادر أحمّل البيانات</div>'; });
 }
-
 function surahRows(rid, filt, q){
   var data = RECS[rid];
   var rec = reciterById(rid);
@@ -1008,7 +1121,8 @@ function fpDecode(ab){
 function fpSongInfo(key){
   var parts = key.split('#'), file = parts[0], song = parseInt(parts[1], 10);
   var e = (FPS.idx || []).filter(function(x){ return x.file === file; })[0];
-  return { file: file, song: song, reciter: e ? e.reciter : '', from: e ? (e.from || 1) : 1 };
+  return { file: file, song: song, reciter: e ? e.reciter : '', from: e ? (e.from || 1) : 1,
+           section: (e && e.section) || 'events' };
 }
 function fpSongMeta(file, song){
   var key = 'fpmeta:' + file;
@@ -1032,9 +1146,10 @@ function fpRun(ab){
       if (r.ok){
         var info = fpSongInfo(r.key);
         FPS.res = { ok:true, votes:r.votes, frames:r.frames, reciter: info.reciter, songNo: info.from + info.song,
-                    file: info.file, song: info.song };
+                    file: info.file, song: info.song, section: info.section };
         fpSongMeta(info.file, info.song).then(function(m){
-          if (m){ FPS.res.title = m.title; FPS.res.dur = m.dur; FPS.res.url = m.url; FPS.res.id = m.id; }
+          if (m){ FPS.res.title = m.title; FPS.res.dur = m.dur; FPS.res.url = m.url; FPS.res.id = m.id;
+            if (m.section) FPS.res.section = m.section; }
           var c = cur(); if (c.v === 'fp') render();
         });
       } else {
@@ -1071,7 +1186,7 @@ function renderFp(){
   if (!FPS.idx) fpIndex().then(function(){ render(); });
   var html = '';
   html += '<div class="card" style="padding:14px;margin-bottom:10px">' +
-    '<div class="hint" style="line-height:1.9">سجّل ٢٠ ثانية من أى تلاوة (أو اختار ملف صوت) والتطبيق يدوّر على التسجيل الأصلى فى باكات البصمات اللى نزّلتها. لو مش واثق هيقول «مش لاقى» بدل ما يغلط.</div>' +
+    '<div class="hint" style="line-height:1.9">سجّل ٢٠ ثانية من أى تلاوة (أو اختار ملف صوت) والتطبيق يدوّر فى كل مكتبات التطبيق — المصحف الكامل والإذاعة والحفلات والرقية — ويقولك التسجيل الأصلى والقسم اللى هو منه. لو مش واثق هيقول «مش لاقى» بدل ما يغلط.</div>' +
     '<div style="display:flex;gap:8px;margin-top:12px">' +
     '<button class="btn primary" id="fpRec" style="flex:1">' + (FPS.busy === 'rec' ? 'بيسجّل…' : 'سجّل ٢٠ ثانية') + '</button>' +
     '<button class="btn ghost" id="fpPick" style="flex:1">اختار ملف صوت</button>' +
@@ -1084,6 +1199,7 @@ function renderFp(){
         '<div style="color:var(--accent);font-weight:700;margin-bottom:6px">لقيت التسجيل &#10003;</div>' +
         '<div class="ev-desc">' +
           evDescLine('القارئ:', arD(FPS.res.reciter)) +
+          evDescLine('القسم:', arD(secMeta(FPS.res.section || 'events').t)) +
           evDescLine('التسجيل:', arD(evTitle({ title: FPS.res.title || '', reciter: FPS.res.reciter || '' }))) +
           evDescLine('المدة:', FPS.res.dur ? fmtDur(FPS.res.dur) : '') +
           evDescLine('تأكيد المطابقة:', ar(FPS.res.votes) + ' بصمة') +
@@ -1106,7 +1222,7 @@ function renderFp(){
     var mb = (e.bytes/1048576).toFixed(1);
     html += '<div class="row" style="margin-bottom:8px">' +
       '<div class="body"><div class="nm">' + esc(e.reciter) + '</div>' +
-      '<div class="meta">' + ar(e.count) + ' تسجيل · ' + ar(Math.round(e.hours)) + ' ساعة · ' + ar(mb) + ' ميجا</div></div>' +
+      '<div class="meta" style="white-space:normal;line-height:1.65">' + esc(secMeta(e.section || 'events').t) + ' · ' + ar(e.count) + ' تسجيل · ' + ar(Math.round(e.hours)) + ' ساعة · ' + ar(mb) + ' ميجا</div></div>' +
       '<button class="btn ' + (ready ? 'ghost' : 'primary') + '" data-fpdl="' + esc(e.file) + '">' +
       (FPS.busy === 'dl:' + e.file ? 'بينزّل…' : (ready ? 'منزّل ✓' : 'نزّل')) + '</button></div>';
   });
@@ -1275,7 +1391,15 @@ view.addEventListener('click', function(e){
     }
   }
   var evr = e.target.closest('[data-evrec]');
-  if (evr){ go('evreciter', { slug: evr.getAttribute('data-evrec') }); return; }
+  if (evr){ go('evreciter', { slug: evr.getAttribute('data-evrec'), sid: evr.getAttribute('data-sid') || 'events' }); return; }
+  var secHit = e.target.closest('[data-sec]');
+  if (secHit){ renderSection.q = ''; go('section', { sid: secHit.getAttribute('data-sec') }); return; }
+  var stc = e.target.closest('[data-style]');
+  if (stc){
+    var k = stc.getAttribute('data-style');
+    renderReciter.f = (k && k !== '0') ? k : 0;
+    render(); return;
+  }
   var chip = e.target.closest('[data-filter]');
   if (chip){
     renderReciter.f = parseInt(chip.getAttribute('data-filter'), 10) || 0;
@@ -1293,6 +1417,7 @@ view.addEventListener('click', function(e){
   if (g){
     var kind = g.getAttribute('data-go');
     if (kind === 'fp'){ go('fp'); return; }
+    if (kind === 'section'){ renderSection.q = ''; go('section', { sid: g.getAttribute('data-sid') }); return; }
     if (kind === 'reciter'){ renderReciter.f = 0; renderReciter.q = ''; go('reciter', { rid: parseInt(g.getAttribute('data-rid'),10) }); }
     if (kind === 'surah'){ go('surah', { rid: parseInt(g.getAttribute('data-rid'),10), n: parseInt(g.getAttribute('data-n'),10) }); }
     return;
@@ -1300,6 +1425,8 @@ view.addEventListener('click', function(e){
 });
 
 $('#backBtn').addEventListener('click', function(){ back(); });
+var _fpBar = document.getElementById('fpBar');
+if (_fpBar) _fpBar.addEventListener('click', function(){ go('fp'); });
 $('#nightBtn').addEventListener('click', function(){ S.dark = !S.dark; saveS(); applyLook(); if (cur().v === 'settings') render(); });
 $('#sheetClose').addEventListener('click', closeSheet);
 $('.sheet-bg').addEventListener('click', closeSheet);
