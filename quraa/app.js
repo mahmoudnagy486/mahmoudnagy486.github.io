@@ -98,6 +98,44 @@ function loadZips(force){
   });
   return ZIPS_P;
 }
+function downloadAll(slug, sec, rid){
+  if (!isOnline()){ toast('التحميل محتاج نت — المقاطع المحمّلة بتشتغل أوف لاين'); return; }
+  var sid = sec || CURSEC || 'moshaf';
+  if (/^moshaf_/.test(slug || '') && rid != null){
+    var rec = reciterById(rid);
+    if (!rec){ toast('مش لاقى القارئ ده'); return; }
+    var full = rec.moshafs.filter(function(m){ return (m.count || 0) >= 114; });
+    if (!full.length){ toast('القارئ ده مش عنده مصحف كامل'); return; }
+    var cnt = 0;
+    full.forEach(function(m){
+      for (var n = 1; n <= 114; n++){
+        var k = keyOf(rid, m.mid, n);
+        if (DL[k]) continue;
+        startDownload(rid, m.mid, n);
+        cnt++;
+      }
+    });
+    toast('بيتحمّل ' + ar(cnt) + ' سورة — شوف شاشة التحميلات', 3500);
+    return;
+  }
+  toast('بيجهّز قايمة التحميل…', 2500);
+  var base = secState(sid).base + '/' + slug;
+  var page = 1, total = 0;
+  var step = function(){
+    fetchJson(base + '/page-' + page + '.json').then(function(d){
+      var items = (d && d.items) || [];
+      items.forEach(function(x){
+        if (x && x.url && !DL['ev_' + x.id]){
+          dlGeneric('ev_' + x.id, x.url, evFileName(x));
+          total++;
+        }
+      });
+      if (items.length >= 300 && page < 80){ page++; setTimeout(step, 400); }
+      else toast('بيتحمّل ' + ar(total) + ' مقطع — شوف شاشة التحميلات', 3500);
+    }).catch(function(){ toast('مش قادر أجيب قايمة القارئ ده'); });
+  };
+  step();
+}
 function zipsReady(cb){
   var v0 = ZIPS_V;
   loadZips().then(function(){ if (ZIPS_V !== v0) cb(); }).catch(function(){});
@@ -116,7 +154,7 @@ function zipOf(slug, sec, rid){
 }
 function zipBtn(slug, sec, rid){
   var z = zipOf(slug, sec, rid);
-  if (!z) return '<button class="btn zipbtn soon" data-zipsoon="1" disabled><span class="ic">&#8681;</span>بيتجهز</button>';
+  if (!z) return '<button class="btn zipbtn" data-dlall="' + esc(slug) + '" data-dlsec="' + esc(sec || '') + '" data-dlrid="' + (rid != null ? rid : '') + '"><span class="ic">&#8681;</span>تحميل الكل</button>';
   var sz = z.size ? ' · ' + fmtSize(z.size) : '';
   var np = (z.parts && z.parts.length > 1) ? ' · ' + ar(z.parts.length) + ' أجزاء' : '';
   return '<button class="btn zipbtn" data-zip="' + esc(slug) + '" data-zsec="' + esc(sec || '') + '"><span class="ic">&#8681;</span>ZIP' + np + sz + '</button>';
@@ -1223,6 +1261,12 @@ function cleanTitle(t){
   if (!x) x = String(t || '').trim();
   return fixTrunc(x);
 }
+function evPlayTitle(e){
+  var base = arD(cleanName(e.reciter || ''));
+  var sr = String(e.surah || '').trim();
+  if (sr) return base ? (base + ' — ' + arD(sr)) : arD(sr);
+  return base ? (base + ' — ' + evTitle(e)) : evTitle(e);
+}
 function evTitle(e){
   var t = String(e.title || '');
   var r = String(e.reciter || '');
@@ -1354,7 +1398,7 @@ function evLtr(t){
 function evRow(e){
   var key = 'ev_' + e.id;
   var isDl = !!DL[key];
-  var ttl = evLtr(arD(evTitle(e)));
+  var ttl = evLtr(arD(String(e.surah || '').trim() || evTitle(e)));
   return '<div class="evrow' + (isDl ? ' hasdl' : '') + '" data-ev="' + esc(e.id) + '" data-key="' + esc(key) + '">' +
     '<div class="evrow-main">' +
       pavHtml(e.reciter, 'pav-clip') +
@@ -2334,7 +2378,7 @@ view.addEventListener('click', function(e){
     if (act === 'evplay'){
       var evP = evById(t.closest('[data-ev]') ? t.closest('[data-ev]').getAttribute('data-ev') : null);
       if (!evP) return;
-      playFull('ev_' + evP.id, evP.url, arD(evP.reciter + ' — ' + evTitle(evP)), arD(evFacts(evP)));
+      playFull('ev_' + evP.id, evP.url, evPlayTitle(evP), arD(evFacts(evP)));
       return;
     }
     if (act === 'evprev' || act === 'evdl'){
@@ -2342,7 +2386,7 @@ view.addEventListener('click', function(e){
       var evId = evBox ? evBox.getAttribute('data-ev') : null;
       var ev = evById(evId);
       if (!ev) return;
-      if (act === 'evprev') prevGeneric('ev_' + ev.id, ev.url, arD(ev.reciter + ' — ' + evTitle(ev)), arD(evFacts(ev)), ev.start || 0);
+      if (act === 'evprev') prevGeneric('ev_' + ev.id, ev.url, evPlayTitle(ev), arD(evFacts(ev)), ev.start || 0);
       else if (DL['ev_' + ev.id]) {
         openSheet(arD(evTitle(ev)), [
           { label:'تشغيل من البرنامج', fn:function(){ playLocalKey('ev_' + ev.id, ev.reciter, ev.title || ev.type || ''); } },
@@ -2532,6 +2576,13 @@ function checkUpdate(){
 }
 
 document.addEventListener('click', function(e){
+  var da = e.target && e.target.closest ? e.target.closest('[data-dlall]') : null;
+  if (da){
+    e.preventDefault(); e.stopPropagation();
+    var rid2 = da.getAttribute('data-dlrid');
+    downloadAll(da.getAttribute('data-dlall'), da.getAttribute('data-dlsec') || '', rid2 ? parseInt(rid2, 10) : null);
+    return;
+  }
   var up = e.target && e.target.closest ? e.target.closest('[data-upd]') : null;
   if (up && UPD && UPD.url){
     e.preventDefault(); e.stopPropagation();
