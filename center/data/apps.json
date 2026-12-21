@@ -114,6 +114,18 @@
    "icon": "center/assets/quraa-icon-192.png",
    "kind": "دين",
    "updated": "2026-12-21"
+  },
+  {
+   "id": "captain",
+   "name": "كابتن",
+   "sub": "",
+   "desc": "٧٢ تمرين للبيت والجيم بخطة ومستويات، مع مجسّم ثلاثي الأبعاد للحركة وشرح لكل تمرين.",
+   "version": "1.0.0",
+   "size": 1964556,
+   "apk": "https://mahmoudnagy486.github.io/captain/captain-1.0.apk",
+   "icon": "center/assets/captain-icon-192.png",
+   "kind": "رياضة",
+   "updated": "2026-12-21"
   }
  ]
 }

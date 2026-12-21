@@ -120,6 +120,17 @@ window.APPS = [
     downloadLabel: "تحميل",
     webUrl: "https://mahmoudnagy486.github.io/quraa/",
     webLabel: "فتح التطبيق"
+  },
+  {
+    name: "كابتن",
+    kind: "رياضة",
+    icon: "assets/captain-icon-192.png",
+    description: "٧٢ تمرين للبيت والجيم بخطة ومستويات، مع مجسّم ثلاثي الأبعاد للحركة وشرح لكل تمرين.",
+    version: "1.0.0",
+    updated: "2026-12-21",
+    sizeBytes: 1964556,
+    downloadUrl: "https://mahmoudnagy486.github.io/captain/captain-1.0.apk",
+    downloadLabel: "تحميل"
   }
 ];
 
