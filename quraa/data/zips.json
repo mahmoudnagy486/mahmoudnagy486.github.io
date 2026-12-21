@@ -1,1 +1,40 @@
-{"zips":[]}
+{
+ "zips": [
+  {
+   "section": "moshaf",
+   "slug": "moshaf_469",
+   "name": "حمدي أبو الدهب",
+   "size": 306189583,
+   "parts": [
+    {
+     "url": "https://archive.org/download/quraa-mushaf-full-hamdi-abu-al-dahab/hamdi-abu-al-dahab-mushaf.zip",
+     "size": 306189583
+    }
+   ]
+  },
+  {
+   "section": "moshaf",
+   "slug": "moshaf_449",
+   "name": "أحمد حطيبة",
+   "size": 248081108,
+   "parts": [
+    {
+     "url": "https://archive.org/download/quraa-mushaf-full-ahmed-hutiba/ahmed-hutiba-mushaf.zip",
+     "size": 248081108
+    }
+   ]
+  },
+  {
+   "section": "moshaf",
+   "slug": "moshaf_491",
+   "name": "عمرو البساطي",
+   "size": 153455411,
+   "parts": [
+    {
+     "url": "https://archive.org/download/quraa-mushaf-full-amr-al-basati/amr-al-basati-mushaf.zip",
+     "size": 153455411
+    }
+   ]
+  }
+ ]
+}

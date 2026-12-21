@@ -119,7 +119,7 @@ function openZip(slug, sec){
     var ok = false;
     try { ok = window.App.openDownloader(parts[0].url); } catch(e){}
     if (ok){
-      toast(parts.length > 1 ? ('بيتبعت على 1DM — ' + ar(parts.length) + ' أجزاء') : 'بيتحمّل على 1DM…', 3000);
+      toast(parts.length > 1 ? ('بيتبعت على 1DM — ' + ar(parts.length) + ' أجزاء') : 'بيتبعت على 1DM…', 3000);
       for (var i = 1; i < parts.length; i++){
         (function(u, k){ setTimeout(function(){ try { window.App.openDownloader(u); } catch(e){} }, 1500 * k); })(parts[i].url, i);
       }
@@ -134,13 +134,13 @@ function openZip(slug, sec){
       var key = 'zip_' + base + '_p' + (i + 1);
       dlEnqueue(key, pt.url, base + '_part' + (i + 1) + '.zip', z.name ? (z.name + ' — جزء ' + ar(i + 1)) : ('جزء ' + ar(i + 1)));
     });
-    toast('بينزل ' + ar(parts.length) + ' أجزاء — شوف شاشة التحميلات', 3500);
+    toast(parts.length > 1 ? ('بينزل ' + ar(parts.length) + ' أجزاء — شوف شاشة التحميلات') : 'بينزل — شوف شاشة التحميلات', 3500);
     return;
   }
   parts.forEach(function(pt, i){
     setTimeout(function(){ try { window.open(pt.url, '_blank'); } catch(e){} }, 800 * i);
   });
-  toast('بيتحمّل من المتصفح — ' + ar(parts.length) + ' أجزاء', 3000);
+  toast(parts.length > 1 ? ('بيتحمّل من المتصفح — ' + ar(parts.length) + ' أجزاء') : 'بيتحمّل من المتصفح', 3000);
 }
 
 function fetchJson(url){
