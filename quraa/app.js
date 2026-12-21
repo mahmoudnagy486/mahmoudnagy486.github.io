@@ -47,6 +47,9 @@ function secIndex(sid){ return (sid && sid !== 'events') ? secState(sid).index :
 /* ---------------- لينكات مصاحف ZIP (مانيفست من العامل) ---------------- */
 var ZIPS = null;          /* 'قسم|slug' -> {slug, section, name, parts, size} */
 var ZIPS_P = null;
+var ZIPS_AT = 0;
+var ZIPS_V = 0;           /* بيتغير لما المانيفست يتجاب من جديد */
+var ZIPS_TTL = 120000;    /* دقيقتين: أى زيب جديد يظهر من غير تحديث نسخة */
 function dataRoot(){ return (SECBASE.events || '').replace(/\/events\/?$/, ''); }
 function zipsUrl(){ return dataRoot() + '/zips.json'; }
 function parseZips(d, defSec){
@@ -77,20 +80,27 @@ function indexZips(list){
   });
   return m;
 }
-function loadZips(){
-  if (ZIPS) return Promise.resolve(ZIPS);
-  if (ZIPS_P) return ZIPS_P;
-  var glob = fetchJson(zipsUrl())
+function loadZips(force){
+  if (ZIPS && !force && (Date.now() - ZIPS_AT) < ZIPS_TTL) return Promise.resolve(ZIPS);
+  if (ZIPS_P && !force) return ZIPS_P;
+  var stamp = '?t=' + Date.now();
+  var glob = fetchJson(zipsUrl() + stamp)
     .then(function(d){ return parseZips(d, ''); })
     .catch(function(){ return []; });
-  var legacy = fetchJson((SECBASE.moshaf || '') + '/zips.json')
+  var legacy = fetchJson((SECBASE.moshaf || '') + '/zips.json' + stamp)
     .then(function(d){ return parseZips(d, 'moshaf'); })
     .catch(function(){ return []; });
   ZIPS_P = Promise.all([glob, legacy]).then(function(res){
     ZIPS = indexZips(res[0].concat(res[1]));
+    ZIPS_AT = Date.now();
+    ZIPS_V++;
     return ZIPS;
   });
   return ZIPS_P;
+}
+function zipsReady(cb){
+  var v0 = ZIPS_V;
+  loadZips().then(function(){ if (ZIPS_V !== v0) cb(); }).catch(function(){});
 }
 function zipOf(slug, sec, rid){
   if (!ZIPS) return null;
@@ -393,8 +403,12 @@ var DB = {
 function loadDownloaded(){
   if (IS_APP){
     try {
-      var obj = JSON.parse(window.App.listDownloaded() || '{}');
-      DL = obj || {};
+      var obj = JSON.parse(window.App.listDownloaded() || '{}') || {};
+      Object.keys(obj).forEach(function(k){
+        var v = obj[k];
+        if (typeof v !== 'number') obj[k] = (v && (v.size || v.bytes)) || 0;
+      });
+      DL = obj;
     } catch(e){ DL = {}; }
     return Promise.resolve(DL);
   }
@@ -1189,6 +1203,7 @@ function evTitle(e){
   if (r && t.indexOf(r) === 0) t = t.slice(r.length).replace(/^\s*[—–-]\s*/, '');
   t = t.replace(/_up_by_[A-Za-z0-9._-]+/gi, '');
   t = t.replace(/\.(mp3|ogg|m4a|wav|opus|flac|aac)\b/gi, '');
+  t = t.replace(/\(\s*\d*\s*kbps\s*\)/gi, '').replace(/\s*\(\s*\)/g, '');
   t = t.replace(/[-_]{2,}/g, '-').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
   t = t.replace(/[-\s]+$/, '');
   t = cleanTitle(t);
@@ -1198,7 +1213,7 @@ function evTitle(e){
 function evById(id, sid){
   if (id === null || id === undefined) return null;
   var found = null;
-  var secs = sid ? [sid] : ['events', 'radio', 'ruqyah', 'ibtihalat'];
+  var secs = sid ? [sid] : ['events', 'radio', 'ruqyah', 'ibtihalat', 'short', 'moshaf', 'moshaf_long'];
   secs.forEach(function(s){
     if (found) return;
     secState(s).list.forEach(function(x){ if (!found && String(x.id) === String(id)) found = x; });
@@ -1423,7 +1438,7 @@ function renderEventsReciter(slug, sid){
   setTop(name, secMeta(sid).t, true);
   var st = evReciterState(slug, sid);
   if (!st.page && !st.loading) loadEventPage(slug, 1, sid).then(function(){ render(); });
-  if (!ZIPS) loadZips().then(function(){ var c = cur(); if (c.v === 'evreciter' && c.slug === slug) render(); });
+  zipsReady(function(){ var c = cur(); if (c.v === 'evreciter' && c.slug === slug) render(); });
   var eq = (renderEventsReciter.q || '').trim();
   var mosHead = '';
   if (sid === 'moshaf' || sid === 'moshaf_long'){
@@ -1528,8 +1543,8 @@ function renderSection(sid){
   }
 
   var qi = $('#q');
-  if (!q && !ZIPS){
-    loadZips().then(function(){ var c = cur(); if (c.v === 'section' && c.sid === sid) render(); });
+  if (!q){
+    zipsReady(function(){ var c = cur(); if (c.v === 'section' && c.sid === sid) render(); });
   }
   if (sid === 'moshaf' && !q){ paintExtra('moshaf', 'مصاحف كاملة — تسجيلات جديدة'); paintExtra('moshaf_long', 'مصاحف كاملة — تسجيلات طويلة'); }
   if (qi) qi.addEventListener('input', function(){
@@ -1626,8 +1641,8 @@ function renderEventsSection(sid){
     renderSection.q = qi.value; var pos = qi.selectionStart; render();
     var n = $('#q'); if (n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} }
   });
-  if (!q && !ZIPS){
-    loadZips().then(function(){ var c = cur(); if (c.v === 'section' && c.sid === sid) render(); });
+  if (!q){
+    zipsReady(function(){ var c = cur(); if (c.v === 'section' && c.sid === sid) render(); });
   }
 }
 
@@ -1642,7 +1657,7 @@ function moshafStyle(label, form){
 var STYLES = [ { k:'mur', n:'مرتل' }, { k:'moj', n:'مجود' }, { k:'qiraat', n:'قراءات' } ];
 function renderReciter(rid){
   var rec = reciterById(rid);
-  if (!ZIPS) loadZips().then(function(){ var c = cur(); if (c.v === 'reciter' && c.rid === rid) render(); });
+  zipsReady(function(){ var c = cur(); if (c.v === 'reciter' && c.rid === rid) render(); });
   var shortMode = !!(cur() && cur().short);
   if (shortMode) setTop('مقاطع قصيرة — ' + rec.name, 'أقل من ٥ دقايق', true);
   else setTop(rec.name, 'المصحف الكامل', true);
@@ -1837,9 +1852,7 @@ function renderSurah(rid, n){
       var isDl = !!DL[key];
       html += '<div class="rec" data-key="' + key + '">' +
         '<div class="top"><div style="flex:1"><div class="label">' + esc(m.label) + '</div>' +
-        '<div class="facts">' + (x[3] && x[3] !== (String(n).padStart(3,'0') + '.mp3')
-          ? '<span class="fn" dir="ltr">' + esc(x[3]) + '</span>'
-          : '<span class="fn">' + ar(String(n).padStart(3,'0')) + '.mp3</span>') + '<span>' + fmtSize(size) + '</span><span>' + fmtDur(dur) + '</span>' +
+        '<div class="facts"><span class="fn">' + esc(surahName(n)) + '</span><span>' + fmtSize(size) + '</span><span>' + fmtDur(dur) + '</span>' +
         (isDl ? '<span class="done-tag">&#10003; محمّل داخل البرنامج</span>' : '') + '</div></div></div>' +
         '<div class="actions">' +
         '<button class="btn ghost" data-act="prev"><span class="ic">&#9654;</span>معاينة</button>' +
@@ -1901,7 +1914,7 @@ function renderDownloads(){
     return;
   }
   var total = 0;
-  keys.forEach(function(k){ total += DL[k] || 0; });
+  keys.forEach(function(k){ var v = DL[k]; total += (typeof v === 'number' ? v : ((v && (v.size || v.bytes)) || 0)); });
   var html = qhtml + '<div class="card"><div class="line"><div><div class="lbl">إجمالى المحمّل</div><div class="hint">' + ar(keys.length) + ' مقطع</div></div><b>' + fmtSize(total) + '</b></div></div>';
   var q = (renderDownloads.q || '').trim();
   html += '<div class="search"><input id="qdl" placeholder="دوّر على سورة أو قارئ…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
