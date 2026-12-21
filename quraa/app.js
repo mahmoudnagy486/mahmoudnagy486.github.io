@@ -1090,6 +1090,17 @@ function paintGlobal(qq){
 }
 function renderHome(){
   setTop('قراء مصر', 'القرآن الكريم — تسجيلات القراء المصريين', false);
+  if (UPD){
+    var bh = '<div class="updbar" data-upd="1">' +
+      '<span class="upd-ic">&#8681;</span>' +
+      '<div class="upd-t"><b>فيه تحديث جديد' + (UPD.version ? ' — ' + ar(UPD.version) : '') + '</b>' +
+      '<span>دوس هنا تنزّل النسخة الجديدة' + (UPD.size ? ' (' + fmtSize(UPD.size) + ')' : '') + '</span></div>' +
+      '<span class="upd-go">نزّل</span></div>';
+    setTimeout(function(){
+      var v = document.getElementById('view');
+      if (v && cur().v === 'home' && !document.querySelector('.updbar')) v.insertAdjacentHTML('afterbegin', bh);
+    }, 0);
+  }
   var items = [
     { id:'moshaf', t:'المصحف الكامل', d:'مصاحف كاملة للقراء اللى قرأوا القرآن كله', ic:'&#9770;' },
     { id:'radio',  t:'تسجيلات إذاعة القرآن الكريم', d:'كل اللى اتسجل فى الإذاعة', ic:'&#9834;' },
@@ -2446,6 +2457,36 @@ function verCmp(a, b){
   return 0;
 }
 var UPDATE_URLS = ['https://mahmoudnagy486.github.io/quraa/version.json', 'https://mahmoudnagy486.github.io/quraa/version.json'];
+var UPD = null;            /* {version, code, url} لما يبقى فيه تحديث */
+var UPD_TRIED = false;
+function checkUpdateSilent(){
+  if (UPD_TRIED) return;
+  UPD_TRIED = true;
+  var localCode = parseInt(window.APP_VCODE || 0, 10);
+  var ctl = null, timer = null;
+  var opts = { cache: 'no-store' };
+  try {
+    if (window.AbortController){ ctl = new AbortController(); opts.signal = ctl.signal; }
+  } catch(e){}
+  timer = setTimeout(function(){ try { if (ctl) ctl.abort(); } catch(e){} }, 4000);
+  var base = UPDATE_URLS[0];
+  fetch(base, opts).then(function(r){
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).then(function(j){
+    clearTimeout(timer);
+    if (!j) return;
+    var remoteCode = parseInt(j.versionCode || j.code || 0, 10);
+    var newer = remoteCode ? (localCode ? remoteCode > localCode : false)
+                           : (j.version ? verCmp(j.version, APP_VERSION) > 0 : false);
+    if (!newer) return;
+    var apk = j.apk || 'quraa-latest.apk';
+    try { apk = new URL(apk, base).href; } catch(e){}
+    UPD = { version: j.version || '', code: remoteCode, url: apk, size: j.size || 0 };
+    var c = cur();
+    if (c.v === 'home' || c.v === 'settings') render();
+  }).catch(function(){ clearTimeout(timer); });
+}
 function checkUpdate(){
   toast('بيدوّر على تحديث…', 1500);
   var done = false;
@@ -2469,6 +2510,16 @@ function checkUpdate(){
 }
 
 document.addEventListener('click', function(e){
+  var up = e.target && e.target.closest ? e.target.closest('[data-upd]') : null;
+  if (up && UPD && UPD.url){
+    e.preventDefault(); e.stopPropagation();
+    toast('بينزّل النسخة ' + ar(UPD.version || '') + '…', 3000);
+    try {
+      if (IS_APP && window.App && window.App.openUrl) window.App.openUrl(UPD.url);
+      else window.open(UPD.url, '_blank');
+    } catch(err){ try { window.open(UPD.url, '_blank'); } catch(e2){} }
+    return;
+  }
   var b = e.target && e.target.closest ? e.target.closest('[data-zip]') : null;
   if (!b) return;
   e.preventDefault(); e.stopPropagation();
@@ -2514,6 +2565,7 @@ loadZips().then(function(){ var c = cur(); if (c.v === 'section') render(); }).c
 if (!IS_APP) setTimeout(function(){ loadAllData().catch(function(){}); }, 800);
 loadDownloaded().then(function(){
   render();
+  setTimeout(checkUpdateSilent, 1200);
   if (IS_APP && window.App.ready) { try { window.App.ready(); } catch(e){} }
 });
 })();

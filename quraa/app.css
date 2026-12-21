@@ -398,3 +398,13 @@ body.dark .row .zipbtn.soon{background:transparent;color:var(--muted)}
 .zipbtn.soon .ic{animation:zipspin 1.6s linear infinite}
 @keyframes zipspin{0%{opacity:.35}50%{opacity:1}100%{opacity:.35}}
 body.dark .row .zipbtn{background:rgba(255,255,255,.08);color:#fff}
+
+/* شريط التحديث فى الرئيسية */
+.updbar{display:flex;align-items:center;gap:10px;margin:10px 0 4px;padding:10px 12px;border-radius:14px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2,#8a5a2b));color:#fff;cursor:pointer;
+  box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.updbar .upd-ic{font-size:1.2em;line-height:1}
+.updbar .upd-t{display:flex;flex-direction:column;flex:1;min-width:0}
+.updbar .upd-t b{font-size:.92em}
+.updbar .upd-t span{font-size:.76em;opacity:.9}
+.updbar .upd-go{background:rgba(255,255,255,.22);border-radius:10px;padding:5px 12px;font-size:.8em;font-weight:700;white-space:nowrap}
