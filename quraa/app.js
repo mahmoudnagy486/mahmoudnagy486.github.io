@@ -338,6 +338,7 @@ window.__save = function(key, ok, path, err){
 function paintDownload(key){
   var el = document.querySelector('[data-key="' + key + '"]');
   if (!el) return;
+  if (el.classList.contains('evrow')) el.classList.toggle('hasdl', !!DL[key]);
   var bar = el.querySelector('.bar'), txt = el.querySelector('.pct');
   var btn = el.querySelector('[data-act="dl"]');
   var p = PROG[key];
@@ -579,7 +580,7 @@ function evTitle(e){
   var r = String(e.reciter || '');
   if (r && t.indexOf(r) === 0) t = t.slice(r.length).replace(/^\s*[—–-]\s*/, '');
   t = t.replace(/_up_by_[A-Za-z0-9._-]+/gi, '');
-  t = t.replace(/\.(mp3|ogg|m4a|wav|opus|flac|aac)$/i, '');
+  t = t.replace(/\.(mp3|ogg|m4a|wav|opus|flac|aac)\b/gi, '');
   t = t.replace(/[-_]{2,}/g, '-').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
   t = t.replace(/[-\s]+$/, '');
   if (!t) t = r || 'تسجيل';
@@ -674,6 +675,57 @@ function eventCardFull(e){
     '</div></div>';
 }
 
+function evDir(t){ return /[\u0621-\u064A]/.test(String(t)) ? 'rtl' : 'ltr'; }
+function evLtr(t){
+  t = String(t);
+  if (/[\u0621-\u064A]/.test(t)) return t;
+  return t.replace(/-/g, '-\u200E');
+}
+function evRow(e){
+  var key = 'ev_' + e.id;
+  var isDl = !!DL[key];
+  var ttl = evLtr(arD(evTitle(e)));
+  return '<div class="evrow' + (isDl ? ' hasdl' : '') + '" data-ev="' + esc(e.id) + '" data-key="' + esc(key) + '">' +
+    '<div class="evrow-main">' +
+      '<div class="evrow-t" dir="' + evDir(ttl) + '">' + esc(ttl) +
+        (e.__dup ? ' <span class="evdup">\u2068(نسخة ' + ar(e.__dup) + ')\u2069</span>' : '') + '</div>' +
+      '<div class="evrow-d">' + fmtDur(e.duration_sec || 0) + '</div>' +
+      '<div class="evrow-x">&#8249;</div>' +
+    '</div>' +
+    '<div class="evrow-body" hidden></div>' +
+  '</div>';
+}
+function evBodyHtml(e){
+  var isDl = !!DL['ev_' + e.id];
+  var h = '<div class="ev-desc">' +
+      evDescLine('القارئ:', arD(e.reciter)) +
+      evDescLine('المناسبة:', arD(e.type)) +
+      evDescLine('المكان:', arD(e.place)) +
+      evDescLine('السنة:', arD(e.year)) +
+      evDescLine('السورة:', arD(e.surah)) +
+      evDescLine('المدة:', fmtDur(e.duration_sec || 0)) +
+      evDescLine('الحجم:', e.size_bytes ? fmtSize(e.size_bytes) : '') +
+      (e.url && e.url.indexOf('archive.org') > -1 ? '<div class="ev-src">المصدر: archive.org</div>' : '') +
+    '</div>' +
+    '<div class="ev-actions">' +
+      '<button class="btn ghost" data-act="evprev"><span class="ic">&#9654;</span>معاينة</button>' +
+      '<button class="btn' + (isDl ? ' ghost' : '') + '" data-act="evdl"><span class="pct" style="position:relative;z-index:1">' + (isDl ? 'محمّل' : 'تحميل') + '</span></button>' +
+    '</div>';
+  return h;
+}
+function toggleEvRow(row){
+  var body = row.querySelector('.evrow-body');
+  if (!body) return;
+  var ev = evById(row.getAttribute('data-ev'));
+  if (row.classList.contains('open')){
+    row.classList.remove('open');
+    body.hidden = true;
+    return;
+  }
+  if (!body.innerHTML && ev) body.innerHTML = evBodyHtml(ev);
+  body.hidden = false;
+  row.classList.add('open');
+}
 function renderEventsReciter(slug){
   var meta = null;
   (EV.index || []).forEach(function(x){ if (x.slug === slug) meta = x; });
@@ -690,8 +742,8 @@ function renderEventsReciter(slug){
     var tcount = {}, tseen = {};
     st.items.forEach(function(e){ var k = evTitle(e); tcount[k] = (tcount[k] || 0) + 1; });
     st.items.forEach(function(e){ var k = evTitle(e); if (tcount[k] > 1){ tseen[k] = (tseen[k] || 0) + 1; e.__dup = tseen[k]; } else { e.__dup = 0; } });
-    html += '<div class="list">';
-    st.items.forEach(function(e){ html += eventCardFull(e); });
+    html += '<div class="evlist">';
+    st.items.forEach(function(e){ html += evRow(e); });
     html += '</div>';
     if (!st.done){
       html += '<button class="btn primary" id="moreBtn" style="margin:14px 0">' + (st.loading ? 'بيحمّل…' : 'حمّل المزيد') + '</button>';
@@ -911,6 +963,8 @@ function closeSheet(){ $('#sheet').hidden = true; }
 
 /* ---------------- events ---------------- */
 view.addEventListener('click', function(e){
+  var rowHit = e.target.closest('.evrow-main');
+  if (rowHit && !e.target.closest('button')){ toggleEvRow(rowHit.closest('.evrow')); return; }
   var t = e.target.closest('[data-act]');
   if (t){
     var box = t.closest('.rec');
@@ -928,7 +982,8 @@ view.addEventListener('click', function(e){
     if (act === 'save'){ saveToPhone(rid, mid, n); return; }
     if (act === 'del'){ deleteLocal(rid, mid, n); return; }
     if (act === 'evprev' || act === 'evdl'){
-      var evId = box ? box.getAttribute('data-ev') : null;
+      var evBox = t.closest('[data-ev]');
+      var evId = evBox ? evBox.getAttribute('data-ev') : null;
       var ev = evById(evId);
       if (!ev) return;
       if (act === 'evprev') prevGeneric('ev_' + ev.id, ev.url, arD(ev.reciter + ' — ' + evTitle(ev)), arD(evFacts(ev)), ev.start || 0);
