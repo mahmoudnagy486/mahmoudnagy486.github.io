@@ -99,12 +99,10 @@ window.APPS = [
     name: "مايكروسوفت",
     kind: "تعليم",
     icon: "assets/microsoft-icon-192.png",
-    description: "إكسيل ووورد وباور بوينت والمخازن — ٢١٣ درس + شات أوفلاين.",
-    version: "1.4",
+    description: "إكسيل ووورد وباور بوينت والمخازن — ٢١٣ درس بتصميم جديد: خريطة مراحل ومستويات واختبارات وشارات.",
+    version: "2.1",
     updated: "2026-12-21",
-    sizeBytes: 719678,
-    downloadUrl: "https://mahmoudnagy486.github.io/microsoft/microsoft.apk",
-    downloadLabel: "تحميل",
+    sizeBytes: 2664959,
     webUrl: "https://mahmoudnagy486.github.io/microsoft/",
     webLabel: "فتح التطبيق"
   }
