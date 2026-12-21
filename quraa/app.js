@@ -1370,6 +1370,7 @@ function renderSection(sid){
     rows.forEach(function(r){ var g = r.g || 'egyptian'; (by[g] = by[g] || []).push(r); });
     html += genChips(presM, gfm, 'gen');
     html += '<div class="hint" style="padding:2px 4px 8px">' + ar(rows.length) + ' قارئ</div>';
+    if (sid === 'moshaf' && !q) html += '<div id="extraMoshaf"></div><div id="extraLong"></div>';
 
     GROUPS.forEach(function(g){
       var list = by[g.k] || [];
@@ -1395,6 +1396,7 @@ function renderSection(sid){
   }
 
   var qi = $('#q');
+  if (sid === 'moshaf' && !q){ paintExtra('moshaf', 'مصاحف كاملة — تسجيلات جديدة'); paintExtra('moshaf_long', 'مصاحف كاملة — تسجيلات طويلة'); }
   if (qi) qi.addEventListener('input', function(){
     renderSection.q = qi.value; var pos = qi.selectionStart; render();
     var n = $('#q'); if (n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} }
@@ -1631,7 +1633,6 @@ function surahRows(rid, filt, q){
     var n = row[0], recs = row[1];
     if (filt) recs = recs.filter(function(x){ return x[0] === filt; });
     if (shortMode) recs = recs.filter(function(x){ return (x[2] || 0) < 300; });
-    else recs = recs.filter(function(x){ return (x[2] || 0) >= 300; });
     if (!recs.length) return;
     var nm = surahName(n);
     if (q){
