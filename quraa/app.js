@@ -641,7 +641,7 @@ function loadReciter(id){
   if (RECS[id]) return Promise.resolve(RECS[id]);
   return new Promise(function(res, rej){
     var s = document.createElement('script');
-    s.src = 'data/r-' + id + '.js';
+    s.src = 'data/r-' + id + '.js?v=234fcb26';
     s.onload = function(){ RECS[id] = window.REC; res(RECS[id]); };
     s.onerror = rej;
     document.head.appendChild(s);

@@ -115,7 +115,7 @@ window.APPS = [
     description: "١٩ قارئًا مصريًا · ٣٩ تسجيلًا · ٤٬٤٤٦ مقطع — استماع وتحميل لكل سورة، بالوضع الليلي.",
     version: "1.0.0",
     updated: "2026-12-21",
-    sizeBytes: 277498,
+    sizeBytes: 277449,
     downloadUrl: "https://gofile.io/d/37qPZRKP",
     downloadLabel: "تحميل",
     webUrl: "https://mahmoudnagy486.github.io/quraa/",
