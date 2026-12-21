@@ -386,3 +386,10 @@ input[type=range]{accent-color:#9E1B24}
 .qrow .qbtns .btn.primary .ic{color:#fff}
 .qrow .qmeta{line-height:1.7;font-size:.78em}
 .qrow .label{line-height:1.5}
+
+/* زرار تحميل المصحف ZIP */
+.row .zipbtn{flex:0 0 auto;align-self:center;margin-inline-start:6px;padding:6px 10px;font-size:.72em;
+  line-height:1.2;min-height:0;border-radius:10px;background:var(--accent-soft);color:var(--accent);
+  border:1px solid var(--line);font-weight:700;white-space:nowrap}
+.row .zipbtn .ic{font-size:.95em;margin-inline-end:3px}
+body.dark .row .zipbtn{background:rgba(255,255,255,.08);color:#fff}

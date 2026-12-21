@@ -44,6 +44,40 @@ function secState(sid){
 function secPages(sid){ return (sid && sid !== 'events') ? secState(sid).pages : EVPAGE; }
 function secIndex(sid){ return (sid && sid !== 'events') ? secState(sid).index : EV.index; }
 
+/* ---------------- لينكات مصاحف ZIP (مانيفست من العامل) ---------------- */
+var ZIPS = null;          /* slug -> {url, size, name} */
+var ZIPS_P = null;
+function zipsUrl(){ return (SECBASE.moshaf || '') + '/zips.json'; }
+function loadZips(){
+  if (ZIPS) return Promise.resolve(ZIPS);
+  if (ZIPS_P) return ZIPS_P;
+  ZIPS_P = fetchJson(zipsUrl()).then(function(d){
+    var m = {};
+    ((d && d.zips) || []).forEach(function(z){ if (z && z.slug && z.url) m[z.slug] = z; });
+    ZIPS = m; return m;
+  }).catch(function(){ ZIPS = {}; return ZIPS; });
+  return ZIPS_P;
+}
+function zipOf(slug){ return (ZIPS && ZIPS[slug]) || null; }
+function zipBtn(slug){
+  var z = zipOf(slug);
+  if (!z) return '';
+  var sz = z.size ? ' · ' + fmtSize(z.size) : '';
+  return '<button class="btn zipbtn" data-zip="' + esc(slug) + '"><span class="ic">&#8681;</span>ZIP' + sz + '</button>';
+}
+function openZip(slug){
+  var z = zipOf(slug);
+  if (!z) return;
+  if (IS_APP && window.App && window.App.openDownloader){
+    var ok = false;
+    try { ok = window.App.openDownloader(z.url); } catch(e){}
+    if (ok){ toast('بيتحمّل على 1DM…', 2500); return; }
+    toast('1DM مش متسطب — بيتحمّل من المتصفح', 3000);
+  }
+  try { window.open(z.url, '_blank'); } catch(e){}
+  if (!IS_APP) toast('بيتحمّل من المتصفح…', 2500);
+}
+
 function fetchJson(url){
   return fetch(url, { cache: 'default' }).then(function(r){
     if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -81,7 +115,7 @@ function normReciter(x){
     count: x.count || x.total || x.items || 0,
     years: x.years || '',
     local: x.local || 0,
-    gen: x.gen || ''
+    gen: (x.gen && x.gen !== 'غير محدد') ? x.gen : 'المعاصرين'
   };
 }
 function normEvent(x, fallbackId){
@@ -658,7 +692,9 @@ function personId(name){
 }
 function personPhoto(name, px){
   var id = personId(name);
-  return id ? ('people/' + id + '-' + (px || 96) + '.webp') : '';
+  if (!id) return '';
+  if (id.indexOf('/') > -1) return id;          /* مسار جاهز (صورة نسخة واحدة) */
+  return 'people/' + id + '-' + (px || 96) + '.webp';
 }
 function nameHue(s){
   var t = pnorm(s) || String(s || ''), h = 0;
@@ -673,9 +709,9 @@ function pavHtml(name, cls){
 }
 /* ---------------- الأجيال ---------------- */
 var PGEN = window.PGEN || {};
-var GEN_ORDER = ['الرواد', 'الجيل الذهبي', 'جيل السبعينات والثمانينات', 'المعاصرين', 'غير محدد'];
+var GEN_ORDER = ['الرواد', 'الجيل الذهبي', 'جيل السبعينات والثمانينات', 'المعاصرين'];
 var PGEN_N = (function(){ var o = {}; for (var k in PGEN){ if (PGEN.hasOwnProperty(k)) o[pnorm(k)] = PGEN[k]; } return o; })();
-function genOf(name){ return PGEN_N[pnorm(name)] || 'غير محدد'; }
+function genOf(name){ return PGEN_N[pnorm(name)] || 'المعاصرين'; }
 function genChips(present, cur, attr){
   var h = '<div class="chips gchips"><button class="chip' + (cur ? '' : ' on') + '" data-' + attr + '="">الكل</button>';
   GEN_ORDER.forEach(function(g){
@@ -1390,12 +1426,16 @@ function renderSection(sid){
           pavHtml(r.name, 'pav-row') +
           '<div class="body"><div class="nm">' + esc(cleanName(r.name)) + '</div>' +
           '<div class="meta">' + ar(full.length) + ' مصحف · ' + fmtMB(mb) + '</div></div>' +
+          zipBtn('moshaf_' + r.id) +
           '<div class="chev">&#8249;</div></div>';
       }, 20);
     });
   }
 
   var qi = $('#q');
+  if (sid === 'moshaf' && !q && !ZIPS){
+    loadZips().then(function(){ var c = cur(); if (c.v === 'section' && c.sid === 'moshaf') render(); });
+  }
   if (sid === 'moshaf' && !q){ paintExtra('moshaf', 'مصاحف كاملة — تسجيلات جديدة'); paintExtra('moshaf_long', 'مصاحف كاملة — تسجيلات طويلة'); }
   if (qi) qi.addEventListener('input', function(){
     renderSection.q = qi.value; var pos = qi.selectionStart; render();
@@ -1418,6 +1458,7 @@ function paintExtra(sid, title){
         pavHtml(x.name, 'pav-row') +
         '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
         '<div class="meta">' + ar(x.count || 0) + ' مقطع</div></div>' +
+        (sid === 'moshaf' ? zipBtn(x.slug) : '') +
         '<div class="chev">&#8249;</div></div>';
     });
     h += '</div>';
@@ -2300,6 +2341,13 @@ function checkUpdate(){
     else toast('أنت على آخر إصدار (' + ar(APP_VERSION) + ')');
   }).catch(function(){ if (done) return; done = true; clearTimeout(timer); toast('مش قادر أتأكد من التحديث دلوقتي — نسختك ' + ar(APP_VERSION), 3600); });
 }
+
+document.addEventListener('click', function(e){
+  var b = e.target && e.target.closest ? e.target.closest('[data-zip]') : null;
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  openZip(b.getAttribute('data-zip'));
+}, true);
 
 /* ---------------- boot ---------------- */
 var ALL_P = null;
