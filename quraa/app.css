@@ -218,3 +218,8 @@ body.dark .toast{background:#e9f1ec;color:#12201a}
 .ev-actions .btn{flex:1;justify-content:center;text-align:center}
 .evrow-body .ev-desc{margin-top:0}
 .evrow-t{text-align:right}
+.evq{flex:none;font-size:.7em;padding:2px 7px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-weight:700}
+.evq-mid{background:#f1ecdc;color:#8a7333}
+.evq-low{background:#efe7e2;color:#8a6b5c}
+body.dark .evq-mid{background:#2a2418;color:#d9b873}
+body.dark .evq-low{background:#2a1f1b;color:#c39a86}

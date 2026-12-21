@@ -62,6 +62,7 @@ function normEvent(x, fallbackId){
     duration_sec: x.duration_sec || x.duration || x.dur || 0,
     size_bytes: x.size_bytes || x.size || x.bytes || 0,
     url: x.url || x.audio || x.src || x.link || '',
+    quality: x.quality || '',
     start: x.start || x.offset || 0
   };
 }
@@ -666,6 +667,7 @@ function eventCardFull(e){
       evDescLine('السنة:', arD(e.year)) +
       evDescLine('السورة:', arD(e.surah)) +
       evDescLine('المدة:', fmtDur(e.duration_sec || 0)) +
+      evDescLine('الجودة:', arD(e.quality)) +
       evDescLine('الحجم:', e.size_bytes ? fmtSize(e.size_bytes) : '') +
       (e.url && e.url.indexOf('archive.org') > -1 ? '<div class="ev-src">المصدر: archive.org</div>' : '') +
     '</div></div></div>' +
@@ -675,6 +677,13 @@ function eventCardFull(e){
     '</div></div>';
 }
 
+function evQKey(q){
+  var t = String(q || '');
+  if (t.indexOf('عال') > -1) return 'hi';
+  if (t.indexOf('جيد') > -1) return 'mid';
+  if (t.indexOf('منخفض') > -1) return 'low';
+  return 'hi';
+}
 function evDir(t){ return /[\u0621-\u064A]/.test(String(t)) ? 'rtl' : 'ltr'; }
 function evLtr(t){
   t = String(t);
@@ -689,6 +698,7 @@ function evRow(e){
     '<div class="evrow-main">' +
       '<div class="evrow-t" dir="' + evDir(ttl) + '">' + esc(ttl) +
         (e.__dup ? ' <span class="evdup">\u2068(نسخة ' + ar(e.__dup) + ')\u2069</span>' : '') + '</div>' +
+      (e.quality ? '<div class="evq evq-' + evQKey(e.quality) + '">' + esc(arD(e.quality)) + '</div>' : '') +
       '<div class="evrow-d">' + fmtDur(e.duration_sec || 0) + '</div>' +
       '<div class="evrow-x">&#8249;</div>' +
     '</div>' +
@@ -704,6 +714,7 @@ function evBodyHtml(e){
       evDescLine('السنة:', arD(e.year)) +
       evDescLine('السورة:', arD(e.surah)) +
       evDescLine('المدة:', fmtDur(e.duration_sec || 0)) +
+      evDescLine('الجودة:', arD(e.quality)) +
       evDescLine('الحجم:', e.size_bytes ? fmtSize(e.size_bytes) : '') +
       (e.url && e.url.indexOf('archive.org') > -1 ? '<div class="ev-src">المصدر: archive.org</div>' : '') +
     '</div>' +
