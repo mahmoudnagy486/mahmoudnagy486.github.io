@@ -102,7 +102,9 @@ window.APPS = [
     description: "إكسيل ووورد وباور بوينت والمخازن — ٢١٣ درس + شات أوفلاين.",
     version: "1.4",
     updated: "2026-12-21",
-    sizeBytes: 697720,
+    sizeBytes: 719678,
+    downloadUrl: "https://mahmoudnagy486.github.io/microsoft/microsoft.apk",
+    downloadLabel: "تحميل",
     webUrl: "https://mahmoudnagy486.github.io/microsoft/",
     webLabel: "فتح التطبيق"
   }

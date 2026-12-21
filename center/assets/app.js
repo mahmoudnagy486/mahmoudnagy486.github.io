@@ -228,6 +228,14 @@
     return out;
   }
 
+  /* «٧ ميجا» أو «٦٩٧٫٧ كيلو» — من المنسّق المشترك عشان الرقم ما يختلفش بين الكارت والصفحة */
+  function sizeLabel(bytes) {
+    var f = window.AppCenterFormat;
+    if (!bytes || !f) return "";
+    var txt = f.formatFileSize(bytes);
+    return txt ? "الحجم " + txt : "";
+  }
+
   function iconDownload() {
     var ns = "http://www.w3.org/2000/svg";
     var svg = document.createElementNS(ns, "svg");
@@ -320,32 +328,39 @@
       verEl.setAttribute("aria-label", "الإصدار " + item.version);
       heading.appendChild(verEl);
     }
+    /* الحجم ظاهر على كل كارت (طلب محمود ٢١ ديسمبر) */
+    var sizeText = sizeLabel(item.sizeBytes);
+    if (sizeText) {
+      var sizeEl = el("p", "card-size", sizeText);
+      sizeEl.setAttribute("aria-label", "الحجم " + item.sizeBytes + " بايت");
+      heading.appendChild(sizeEl);
+    }
     top.appendChild(mark);
     top.appendChild(heading);
     card.appendChild(top);
 
     var actions = el("div", "card-actions");
-    /* فتح في الويب */
     var webTarget = item.openWebUrl || item.webUrl || "";
     if (/\.apk(\?|$)/i.test(webTarget)) webTarget = "";
     var openHref = webTarget || item.openUrl || "";
+    /* تحميل للموبايل (APK) */
+    if (item.downloadUrl) {
+      var dl = el("a", "btn btn-primary");
+      dl.href = item.downloadUrl;
+      dl.setAttribute("rel", "noopener");
+      dl.appendChild(iconDownload());
+      dl.appendChild(document.createTextNode("تحميل للموبايل"));
+      actions.appendChild(dl);
+    }
+    /* ويب */
     if (openHref) {
       var op = el("a", "btn btn-ghost");
       op.href = openHref;
       op.target = "_blank";
       op.setAttribute("rel", "noopener");
       op.appendChild(iconExternal());
-      op.appendChild(document.createTextNode("فتح في الويب"));
+      op.appendChild(document.createTextNode("ويب"));
       actions.appendChild(op);
-    }
-    /* تحميل */
-    if (item.downloadUrl) {
-      var dl = el("a", "btn btn-primary");
-      dl.href = item.downloadUrl;
-      dl.setAttribute("rel", "noopener");
-      dl.appendChild(iconDownload());
-      dl.appendChild(document.createTextNode("تحميل"));
-      actions.appendChild(dl);
     }
     card.appendChild(actions);
 

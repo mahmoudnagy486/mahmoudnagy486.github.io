@@ -569,6 +569,15 @@ body {
 .card-simple .card-actions { gap: 8px; }
 .card-simple .card-actions .btn { flex: 1 1 auto; }
 
+/* الحجم على الكارت (طلب محمود ٢١ ديسمبر) */
+.card-simple .card-size {
+  margin: 2px 0 0;
+  font-size: .82rem;
+  line-height: 1.25;
+  color: #6b7a72;
+  font-variant-numeric: tabular-nums;
+}
+
 /* رقم النسخة تحت اسم التطبيق */
 .card-simple .card-version {
   margin: 3px 0 0;
