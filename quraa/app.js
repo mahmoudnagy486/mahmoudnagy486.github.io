@@ -543,6 +543,26 @@ function pavHtml(name, cls){
   var inner = ph ? '<img src="' + ph + '" alt="" loading="lazy">' : '<b>' + esc(avatarLetter(name)) + '</b>';
   return '<span class="pav ' + (cls || '') + (ph ? ' ph' : '') + '" style="--h:' + h + '">' + inner + '</span>';
 }
+/* ---------------- الأجيال ---------------- */
+var PGEN = window.PGEN || {};
+var GEN_ORDER = ['الرواد', 'الجيل الذهبي', 'جيل السبعينات والثمانينات', 'المعاصرين', 'غير محدد'];
+var PGEN_N = (function(){ var o = {}; for (var k in PGEN){ if (PGEN.hasOwnProperty(k)) o[pnorm(k)] = PGEN[k]; } return o; })();
+function genOf(name){ return PGEN_N[pnorm(name)] || 'غير محدد'; }
+function genChips(present, cur, attr){
+  var h = '<div class="chips gchips"><button class="chip' + (cur ? '' : ' on') + '" data-' + attr + '="">الكل</button>';
+  GEN_ORDER.forEach(function(g){
+    if (!present[g]) return;
+    h += '<button class="chip' + (cur === g ? ' on' : '') + '" data-' + attr + '="' + g + '">' + g +
+         ' <span class="gcount">' + ar(present[g]) + '</span></button>';
+  });
+  return h + '</div>';
+}
+function genCounts(list, nameOf){
+  var p = {};
+  list.forEach(function(x){ var g = genOf(nameOf(x)); p[g] = (p[g] || 0) + 1; });
+  return p;
+}
+
 /* دعم التنقل جوه المقطع (Range) — بنسأل السيرفر مرة واحدة لكل دومين */
 var RANGE = {};
 function hostOf(u){ var m = String(u || '').match(/^https?:\/\/([^\/]+)/i); return m ? m[1].toLowerCase() : ''; }
@@ -591,12 +611,30 @@ AU.addEventListener('playing', function(){
         $('#plBadge').textContent = 'السيرفر مش بيدعم التنقل — المعاينة من الأول';
       } else {
         PLAY.start = st;
+        PLAY.seekedAt = Date.now();
         try { AU.currentTime = st; } catch(e){}
       }
     }
   }
 });
-AU.addEventListener('waiting', function(){ if (PLAY.key) $('#plBadge').textContent = 'بيحمّل…'; });
+AU.addEventListener('waiting', function(){
+  if (PLAY.key) $('#plBadge').textContent = 'بيحمّل…';
+  /* لو الشبكة بطيئة بعد التنقل لنص المقطع: نرجع نبدأ من الأول بدل ما يعلّق */
+  if (PLAY.mode === 'preview' && PLAY.seekedAt && !PLAY.stallFix){
+    PLAY.stallFix = 1;
+    setTimeout(function(){
+      if (PLAY.mode !== 'preview' || AU.paused) return;
+      if (AU.readyState < 3){
+        try {
+          PLAY.start = 0;
+          AU.currentTime = 0;
+          $('#plBadge').textContent = 'الشبكة بطيئة — المعاينة من الأول';
+          var pp = AU.play(); if (pp && pp.catch) pp.catch(function(){});
+        } catch(e){}
+      }
+    }, 3500);
+  }
+});
 AU.addEventListener('stalled', function(){ if (PLAY.key) $('#plBadge').textContent = 'بيحمّل…'; });
 AU.addEventListener('ended', function(){ $('#plPlay').innerHTML = '&#9654;'; });
 AU.addEventListener('error', function(){
@@ -1171,8 +1209,13 @@ function renderSection(sid){
   setTop(meta.t, meta.d, true);
   if (sid === 'events' || sid === 'radio' || sid === 'ruqyah' || sid === 'ibtihalat') return renderEventsSection(sid);
   var q = (renderSection.q || '').trim();
-  var rows = (sid === 'moshaf' ? IDX.reciters.filter(function(r){ return r.moshafs.some(function(m){ return m.count >= 114; }); }) : [])
+  var rowsAll = (sid === 'moshaf' ? IDX.reciters.filter(function(r){ return r.moshafs.some(function(m){ return m.count >= 114; }); }) : [])
     .filter(function(r){ return !q || r.name.indexOf(q) > -1; });
+  if (!renderSection.gf) renderSection.gf = {};
+  var gfm = renderSection.gf[sid] || '';
+  var presM = genCounts(rowsAll, function(r){ return r.name; });
+  if (gfm && !presM[gfm]) gfm = '';
+  var rows = gfm ? rowsAll.filter(function(r){ return genOf(r.name) === gfm; }) : rowsAll;
   var html = '<div class="search"><input id="q" placeholder="دوّر على قارئ…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
   if (!rows.length){
     html += '<div class="empty" style="padding:26px 16px"><span class="big">&#9834;</span>' +
@@ -1182,6 +1225,7 @@ function renderSection(sid){
     var GROUPS = [ { k:'egyptian', t:'قراء مصريون' }, { k:'non_egyptian', t:'قراء غير مصريين' }, { k:'review', t:'محتاج مراجعة' } ];
     var by = {};
     rows.forEach(function(r){ var g = r.g || 'egyptian'; (by[g] = by[g] || []).push(r); });
+    html += genChips(presM, gfm, 'gen');
     html += '<div class="hint" style="padding:2px 4px 8px">' + ar(rows.length) + ' قارئ</div>';
     GROUPS.forEach(function(g){
       var list = by[g.k] || [];
@@ -1220,7 +1264,12 @@ function renderEventsSection(sid){
     st.tried = 1;
     loadEventsIndex(sid).then(function(){ var c = cur(); if (c.v === 'section' && c.sid === sid) render(); });
   }
-  var idx = (st.index || []).filter(function(x){ return !q || (x.name || '').indexOf(q) > -1; });
+  var idxAll = (st.index || []).filter(function(x){ return !q || (x.name || '').indexOf(q) > -1; });
+  if (!renderSection.gf) renderSection.gf = {};
+  var gf = renderSection.gf[sid] || '';
+  var present = genCounts(idxAll, function(x){ return x.name; });
+  if (gf && !present[gf]) gf = '';
+  var idx = gf ? idxAll.filter(function(x){ return genOf(x.name) === gf; }) : idxAll;
   var html = '';
   var ph = sid === 'ruqyah' ? 'دوّر على قارئ أو رقية…'
     : (sid === 'ibtihalat' ? 'دوّر على منشد أو مبتهل…' : 'دوّر على قارئ…');
@@ -1236,6 +1285,7 @@ function renderEventsSection(sid){
     html += '<div class="empty" style="padding:26px 16px"><span class="big">&#9834;</span>' + msg + '</div>';
   } else {
     var total = 0; idx.forEach(function(x){ total += (x.count || 0); });
+    html += genChips(present, gf, 'gen');
     html += '<div class="hint" style="padding:2px 4px 8px">' + ar(idx.length) + ' قارئ · ' + ar(total) + ' مقطع</div>';
     html += '<div class="list" id="secList"></div>';
   }
@@ -1796,6 +1846,14 @@ view.addEventListener('click', function(e){
   if (sw){ S.theme = sw.getAttribute('data-theme'); saveS(); applyLook(); render(); return; }
   var fsb = e.target.closest('[data-fs]');
   if (fsb){ S.fs = parseInt(fsb.getAttribute('data-fs'), 10); saveS(); applyLook(); render(); return; }
+  var gb = e.target.closest('[data-gen]');
+  if (gb){
+    var c = cur();
+    if (!renderSection.gf) renderSection.gf = {};
+    renderSection.gf[c.sid || 'moshaf'] = gb.getAttribute('data-gen') || '';
+    render();
+    return;
+  }
   var pvb = e.target.closest('[data-pv]');
   if (pvb){ S.pv = parseInt(pvb.getAttribute('data-pv'), 10); saveS(); render(); return; }
   var st = e.target.closest('[data-set]');
