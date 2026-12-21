@@ -100,7 +100,7 @@ window.APPS = [
     kind: "تعليم",
     icon: "assets/microsoft-icon-192.png",
     description: "إكسيل ووورد وباور بوينت والمخازن — ٢١٣ درس بتصميم جديد: خريطة مراحل ومستويات واختبارات وشارات.",
-    version: "2.1",
+    version: "2.2",
     updated: "2026-12-21",
     sizeBytes: 2685926,
     downloadUrl: "https://mahmoudnagy486.github.io/microsoft/microsoft.apk",
