@@ -102,7 +102,9 @@ window.APPS = [
     description: "إكسيل ووورد وباور بوينت والمخازن — ٢١٣ درس بتصميم جديد: خريطة مراحل ومستويات واختبارات وشارات.",
     version: "2.1",
     updated: "2026-12-21",
-    sizeBytes: 2664959,
+    sizeBytes: 2685926,
+    downloadUrl: "https://mahmoudnagy486.github.io/microsoft/microsoft.apk",
+    downloadLabel: "تحميل",
     webUrl: "https://mahmoudnagy486.github.io/microsoft/",
     webLabel: "فتح التطبيق"
   }
