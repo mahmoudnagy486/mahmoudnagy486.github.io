@@ -4,6 +4,7 @@ var IDX = window.IDX;
 var APP_VERSION = '1.0.0';
 var $ = function(s){ return document.querySelector(s); };
 var IS_APP = !!(window.App && window.App.platform && window.App.platform() === 'android');
+var ENV = IS_APP ? 'تطبيق أندرويد' : (/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'متصفح iOS' : 'متصفح');
 var RECS = {};
 
 /* ---------------- events (حفلات ونوادر) ---------------- */
@@ -301,13 +302,13 @@ function dlGeneric(key, url, fileName){
   else webDownload(key, url);
 }
 function streamUrl(u){
-  /* جوه البرنامج: البث بيمر على السيرفر المحلى — بيمشى ورا تحويلات archive.org
-     وبيخلى الصوت من نفس أصل الصفحة، اللى كان سبب فشل التشغيل على الموبايل */
+  /* المتصفح: الرابط المباشر (archive.org بيدعمه وبيحوّل لوحده).
+     التطبيق: السيرفر المحلى بيمشى ورا التحويلات ويخلى الصوت من نفس أصل الصفحة. */
   if (!IS_APP) return u;
   try {
     if (window.App && window.App.streamUrl){
       var s = window.App.streamUrl(u);
-      if (s) return s;
+      if (s && /^https?:\/\//.test(s)) return s;
     }
   } catch(e){}
   return u;
@@ -316,7 +317,9 @@ function playFull(key, url, title, sub){
   if (!isOnline()){ toast('التشغيل محتاج نت — المقاطع المحمّلة بتشتغل أوف لاين'); return; }
   PLAY = { key:key, mode:'full', cap:0, start:0, skipped:true, retried:false, triedAlt:false, direct:url, label:'تشغيل كامل' };
   AU.src = streamUrl(url);
-  var pr = AU.play(); if (pr && pr.catch) pr.catch(function(){});
+  try { AU.load(); } catch(e){}
+  var pr = AU.play();
+  if (pr && pr.catch) pr.catch(function(){ setTimeout(function(){ try { AU.play(); } catch(e){} }, 250); });
   $('#plSeek').classList.remove('noseek');
   $('#plPlay').innerHTML = '&#10074;&#10074;';
   showPlayer(title, sub, 'بيحمّل…');
@@ -493,6 +496,7 @@ AU.addEventListener('timeupdate', function(){
   if (!AU.duration || isNaN(AU.duration)) return;
   $('#plCur').textContent = fmtDur(AU.currentTime);
   $('#plSeek').value = Math.round(AU.currentTime / AU.duration * 1000);
+  if (PLAY.mode === 'full' && AU.duration && isFinite(AU.duration)) $('#plDur').textContent = fmtDur(AU.duration);
   if (PLAY.mode === 'preview' && PLAY.cap && AU.currentTime >= (PLAY.start || 0) + PLAY.cap){
     AU.pause();
     toast('خلصت المعاينة (' + ar(PLAY.cap) + ' ثانية) — حمّل المقطع تسمعه كامل');
@@ -1398,7 +1402,7 @@ function renderSettings(){
     '<div class="line"><button class="btn ghost" data-act="clearAll" style="flex:0 0 auto">مسح كل المحمّل</button></div></div>';
 
   html += '<div class="card"><h3>التحديث</h3>' +
-    '<div class="line"><div><div class="lbl">نسخة البرنامج</div><div class="hint">' + ar(APP_VERSION) + '</div></div>' +
+    '<div class="line"><div><div class="lbl">نسخة البرنامج</div><div class="hint">' + ar(APP_VERSION) + ' · ' + esc(ENV) + '</div></div>' +
     '<button class="btn ghost" data-act="checkUpd" style="flex:0 0 auto">اتأكد من التحديث</button></div></div>';
 
   html += '<div class="card"><h3>المصادر</h3>' +
