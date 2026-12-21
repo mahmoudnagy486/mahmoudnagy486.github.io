@@ -829,6 +829,8 @@ function rangeProbe(u){
   var h = hostOf(u);
   if (!h || RANGE[h] !== undefined) return;
   RANGE[h] = 1;
+  if (/archive\.org$/.test(h)) return;   /* معروف إنه بيدعم Range — مش محتاجين HEAD */
+
   if (!isOnline() || !window.fetch) return;
   try {
     fetch(u, { method: 'HEAD', cache: 'no-store' }).then(function(r){
@@ -1389,15 +1391,18 @@ function warmClip(url){
     var s = streamUrl(url);
     if (AU.__warm === s) return;
     AU.__warm = s;
-    AU.preload = 'metadata';
+    /* preload بيتظبط قبل src مرة واحدة — تغييره بعد كده بيخلى WebView يقطع الطلب ويبدأه من الأول */
+    try { AU.preload = 'auto'; } catch(e){}
     AU.src = s;
+    if (window.App && window.App.warmStream){ try { window.App.warmStream(url); } catch(e){} }
   } catch(e){}
 }
-/* بنستخدم نفس العنصر المسخّن بدل ما نطلب الملف تانى */
+/* بنستخدم نفس العنصر المسخّن بدل ما نطلب الملف تانى — من غير لمس preload */
 function armSrc(u){
   var s = streamUrl(u);
-  if (AU.__warm === s){ try { AU.preload = 'auto'; } catch(e){} return; }
+  if (AU.__warm === s) return;
   AU.__warm = s;
+  try { AU.preload = 'auto'; } catch(e){}
   AU.src = s;
 }
 function toggleEvRow(row){
