@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 var IDX = window.IDX;
-var APP_VERSION = '1.1.0';
+var APP_VERSION = (typeof window !== 'undefined' && window.APP_VERSION) || '1.1.0';
 var $ = function(s){ return document.querySelector(s); };
 var IS_APP = !!(window.App && window.App.platform && window.App.platform() === 'android');
 var ENV = IS_APP ? 'تطبيق أندرويد' : (/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'متصفح iOS' : 'متصفح');
@@ -1631,6 +1631,7 @@ function surahRows(rid, filt, q){
     var n = row[0], recs = row[1];
     if (filt) recs = recs.filter(function(x){ return x[0] === filt; });
     if (shortMode) recs = recs.filter(function(x){ return (x[2] || 0) < 300; });
+    else recs = recs.filter(function(x){ return (x[2] || 0) >= 300; });
     if (!recs.length) return;
     var nm = surahName(n);
     if (q){
@@ -2267,14 +2268,34 @@ document.querySelectorAll('#tabs .tab').forEach(function(b){
   });
 });
 
+function verParts(v){ return String(v || '0').split(/[^0-9]+/).filter(function(x){ return x !== ''; }).map(function(x){ return parseInt(x, 10) || 0; }); }
+function verCmp(a, b){
+  var x = verParts(a), y = verParts(b);
+  for (var i = 0; i < Math.max(x.length, y.length); i++){
+    var p = x[i] || 0, q = y[i] || 0;
+    if (p !== q) return p > q ? 1 : -1;
+  }
+  return 0;
+}
+var UPDATE_URLS = ['https://mahmoudnagy486.github.io/quraa/version.json', 'https://mahmoudnagy486.github.io/quraa/version.json'];
 function checkUpdate(){
   toast('بيدوّر على تحديث…', 1500);
-  var url = 'https://sirat-apps.surge.sh/quran/version.json';
   var done = false;
-  var timer = setTimeout(function(){ if (!done){ done = true; toast('مش قادر أتأكد من التحديث دلوقتي — نسختك ' + ar(APP_VERSION), 3600); } }, 7000);
-  fetch(url, { cache:'no-store' }).then(function(r){ return r.json(); }).then(function(j){
+  var timer = setTimeout(function(){ if (!done){ done = true; toast('مش قادر أتأكد من التحديث دلوقتي — نسختك ' + ar(APP_VERSION), 3600); } }, 8000);
+  var localCode = parseInt(window.APP_VCODE || 0, 10);
+  var get = function(i){
+    if (i >= UPDATE_URLS.length) return Promise.reject(new Error('no-source'));
+    return fetch(UPDATE_URLS[i], { cache:'no-store' }).then(function(r){
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).catch(function(){ return get(i + 1); });
+  };
+  get(0).then(function(j){
     if (done) return; done = true; clearTimeout(timer);
-    if (j && j.version && j.version !== APP_VERSION) toast('فيه نسخة أحدث: ' + ar(j.version), 4000);
+    var remoteCode = parseInt((j && j.code) || 0, 10);
+    var newer = remoteCode && localCode ? (remoteCode > localCode)
+              : (j && j.version ? verCmp(j.version, APP_VERSION) > 0 : false);
+    if (newer) toast('فيه نسخة أحدث: ' + ar(j.version) + ' — نزّلها من صفحة التحميل', 5000);
     else toast('أنت على آخر إصدار (' + ar(APP_VERSION) + ')');
   }).catch(function(){ if (done) return; done = true; clearTimeout(timer); toast('مش قادر أتأكد من التحديث دلوقتي — نسختك ' + ar(APP_VERSION), 3600); });
 }
