@@ -108,7 +108,7 @@
    "sub": "",
    "desc": "١٩ قارئًا مصريًا · ٣٩ تسجيلًا · ٤٬٤٤٦ مقطع — استماع وتحميل لكل سورة، بالوضع الليلي.",
    "version": "1.0.0",
-   "size": 379603,
+   "size": 383766,
    "apk": "https://mahmoudnagy486.github.io/quraa/quraa-1.0.0.apk",
    "web": "quraa/",
    "icon": "center/assets/quraa-icon-192.png",
@@ -125,7 +125,8 @@
    "apk": "https://mahmoudnagy486.github.io/captain/captain-1.0.apk",
    "icon": "center/assets/captain-icon-192.png",
    "kind": "رياضة",
-   "updated": "2026-12-21"
+   "updated": "2026-12-21",
+   "web": "captain/"
   }
  ]
 }

@@ -6,6 +6,40 @@ var $ = function(s){ return document.querySelector(s); };
 var IS_APP = !!(window.App && window.App.platform && window.App.platform() === 'android');
 var RECS = {};
 
+/* ---------------- events (حفلات ونوادر) ---------------- */
+var EV = { list: [], version: '' };
+var EVENTS_REMOTE = 'https://mahmoudnagy486.github.io/quraa/data/events.json';
+
+function loadEvents(){
+  var bundled = (window.EVENTS && window.EVENTS.events) || [];
+  var cached = null;
+  try { cached = JSON.parse(localStorage.getItem('qm_events') || 'null'); } catch(e){}
+  var list = bundled.slice();
+  if (cached && cached.events && cached.events.length >= list.length){
+    var seen = {};
+    list.forEach(function(e){ seen[e.id] = 1; });
+    cached.events.forEach(function(e){ if (!seen[e.id]) list.push(e); });
+  }
+  EV.list = list;
+  EV.version = (window.EVENTS && window.EVENTS.version) || '';
+}
+function saveEventsCache(){
+  try { localStorage.setItem('qm_events', JSON.stringify({ events: EV.list })); } catch(e){}
+}
+function refreshEvents(){
+  if (!isOnline()) return;
+  fetch(EVENTS_REMOTE, { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(remote){
+    if (!remote || !remote.events || !remote.events.length) return;
+    var seen = {}; EV.list.forEach(function(e){ seen[e.id] = 1; });
+    var added = 0;
+    remote.events.forEach(function(e){ if (!seen[e.id]){ EV.list.push(e); added++; } });
+    if (added){ saveEventsCache(); var c = cur(); if (c.v === 'home' || c.v === 'reciter') render(); }
+  }).catch(function(){});
+}
+function eventsOf(reciterName){
+  return EV.list.filter(function(e){ return !reciterName || e.reciter === reciterName; });
+}
+
 /* ---------------- offline ---------------- */
 function isOnline(){ return (typeof navigator !== 'undefined' && navigator.onLine !== false); }
 function offlineBanner(){
@@ -109,6 +143,28 @@ function loadDownloaded(){
   }).then(function(pairs){
     DL = {}; pairs.forEach(function(p){ DL[p[0]] = p[1]; }); return DL;
   }).catch(function(){ DL = {}; return DL; });
+}
+
+/* ---------------- generic download/preview (events) ---------------- */
+function dlGeneric(key, url, fileName){
+  if (!isOnline()){ toast('التحميل محتاج نت — المقاطع المحمّلة بتشتغل أوف لاين'); return; }
+  if (PROG[key] !== undefined){
+    if (IS_APP){ try { window.App.cancelDownload(key); } catch(e){} }
+    else if (WEBCTRL[key]) { try { WEBCTRL[key].abort(); } catch(e){} }
+    delete PROG[key]; paintDownload(key); return;
+  }
+  PROG[key] = 0; paintDownload(key);
+  if (IS_APP) window.App.download(url, key, fileName);
+  else webDownload(key, url);
+}
+function prevGeneric(key, url, title, sub, start){
+  if (!isOnline()){ toast('المعاينة محتاجة نت — المقاطع المحمّلة بتشتغل أوف لاين'); return; }
+  PLAY = { key:key, mode:'preview', cap:S.pv, start:start || 0, skipped:false, retried:false, triedAlt:false, label:'' };
+  AU.src = url;
+  var pr = AU.play(); if (pr && pr.catch) pr.catch(function(){});
+  $('#plSeek').classList.add('noseek');
+  $('#plPlay').innerHTML = '&#10074;&#10074;';
+  showPlayer(title, sub, 'معاينة ' + ar(S.pv) + ' ثانية');
 }
 
 /* ---------------- download ---------------- */
@@ -229,6 +285,37 @@ function deleteLocal(rid, mid, n){
   var key = keyOf(rid, mid, n);
   if (IS_APP){ try{ window.App.deleteLocal(key); }catch(e){} delete DL[key]; render(); return; }
   DB.del(key).then(function(){ delete DL[key]; render(); toast('اتحذف'); });
+}
+
+function evFileName(e){
+  var parts = [e.reciter || '', e.type || '', e.title || ''].filter(function(x){ return x; });
+  return parts.join(' - ') + '.mp3';
+}
+function playLocalKey(key, who, what){
+  PLAY = { key:key, mode:'local', cap:0, start:0, skipped:true, retried:false, triedAlt:false, label:'' };
+  $('#plSeek').classList.remove('noseek');
+  if (IS_APP){ AU.src = window.App.localUrl(key); var p1 = AU.play(); if (p1 && p1.catch) p1.catch(function(){}); }
+  else {
+    if (WEBURL[key]) { AU.src = WEBURL[key]; var p2 = AU.play(); if (p2 && p2.catch) p2.catch(function(){}); }
+    else DB.get(key).then(function(blob){ if (!blob){ toast('الملف مش موجود'); return; } WEBURL[key] = URL.createObjectURL(blob); AU.src = WEBURL[key]; var p3 = AU.play(); if (p3 && p3.catch) p3.catch(function(){}); });
+  }
+  $('#plPlay').innerHTML = '&#10074;&#10074;';
+  showPlayer(who || '', what || '', 'من البرنامج');
+}
+function saveKeyToPhone(key, name){
+  if (IS_APP){ window.App.saveToPhone(key, name); return; }
+  var hit = function(url){
+    var a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    toast('بيتحفظ فى الموبايل');
+  };
+  if (WEBURL[key]) { hit(WEBURL[key]); return; }
+  DB.get(key).then(function(blob){ if (!blob){ toast('الملف مش موجود'); return; } WEBURL[key] = URL.createObjectURL(blob); hit(WEBURL[key]); });
+}
+function deleteKey(key){
+  if (IS_APP){ try { window.App.deleteLocal(key); } catch(e){} }
+  else { DB.del(key); }
+  delete DL[key]; render(); toast('اتحذف');
 }
 
 /* ---------------- audio player ---------------- */
@@ -369,6 +456,8 @@ function renderHome(){
       '<span class="stat"><b>' + ar(TOTALS.segs.toLocaleString('en')) + '</b> مقطع</span>' +
       '<span class="stat"><b>' + fmtMB(TOTALS.mb) + '</b> لو نزّلت كله</span></div></div>';
   }
+  html += eventsHomeBlock();
+  html += '<div class="sec-title" style="margin-top:6px">القراء</div>';
   html += '<div class="search"><input id="q" placeholder="دوّر على قارئ…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
   if (!rows.length){
     html += '<div class="empty"><span class="big">&#9906;</span>مفيش قارئ بالاسم ده</div>';
@@ -389,6 +478,40 @@ function renderHome(){
   if (qi){
     qi.addEventListener('input', function(){ renderHome.q = qi.value; var pos = qi.selectionStart; renderHome(); var n = $('#q'); if (n) { n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} } });
   }
+}
+
+function evFacts(e){
+  var f = [];
+  if (e.type) f.push(e.type);
+  if (e.place) f.push(e.place);
+  if (e.year) f.push(e.year);
+  return f.join(' · ');
+}
+function eventCard(e){
+  var key = 'ev_' + e.id;
+  var isDl = !!DL[key];
+  return '<div class="rec" data-key="' + key + '" data-ev="' + esc(e.id) + '">' +
+    '<div class="top"><div style="flex:1"><div class="label">' + esc(e.title || e.reciter || '') + '</div>' +
+    '<div class="facts"><span>' + esc(e.reciter || '') + '</span>' +
+    (evFacts(e) ? '<span>' + esc(evFacts(e)) + '</span>' : '') +
+    '<span>' + fmtDur(e.duration_sec || 0) + '</span>' +
+    (e.size_bytes ? '<span>' + fmtSize(e.size_bytes) + '</span>' : '') + '</div></div></div>' +
+    '<div class="actions">' +
+    '<button class="btn ghost" data-act="evprev"><span class="ic">&#9654;</span>معاينة</button>' +
+    '<button class="btn' + (isDl ? ' ghost' : '') + '" data-act="evdl"><span class="pct" style="position:relative;z-index:1">' + (isDl ? 'محمّل' : 'تحميل') + '</span></button>' +
+    '</div></div>';
+}
+function eventsHomeBlock(){
+  var list = EV.list;
+  var html = '<div class="sec-title" style="margin-top:2px">الحفلات والنوادر</div>';
+  if (!list.length){
+    return html + '<div class="empty" style="padding:22px 16px"><span class="big">&#9834;</span>' +
+      'لسه بنجمع الحفلات والنوادر.<br><span style="font-size:.85em">أول ما توصل هتظهر هنا فوق على طول.</span></div>';
+  }
+  html += '<div class="list">';
+  list.slice(0, 30).forEach(function(e){ html += eventCard(e); });
+  html += '</div>';
+  return html;
 }
 
 function renderReciter(rid){
@@ -444,7 +567,7 @@ function surahRows(rid, filt, q){
 }
 
 function eventsBlock(rec, q){
-  var evs = rec.events || [];
+  var evs = eventsOf(rec.name);
   if (!evs.length){
     return '<div class="empty" style="padding:22px 16px"><span class="big">&#9834;</span>' +
       'لسه مفيش تسجيلات حفلات أو نوادر لهذا القارئ.<br><span style="font-size:.85em">' +
@@ -458,14 +581,7 @@ function eventsBlock(rec, q){
     if (e.type) facts.push(e.type);
     if (e.place) facts.push(e.place);
     if (e.date) facts.push(e.date);
-    out += '<div class="rec" data-key="ev_' + rec.id + '_' + e.id + '">' +
-      '<div class="top"><div style="flex:1"><div class="label">' + esc(title) + '</div>' +
-      '<div class="facts"><span>' + facts.map(esc).join(' · ') + '</span>' +
-      '<span>' + fmtSize(e.size || 0) + '</span><span>' + fmtDur(e.dur || 0) + '</span></div></div></div>' +
-      '<div class="actions">' +
-      '<button class="btn ghost" data-act="prev"><span class="ic">&#9654;</span>معاينة</button>' +
-      '<button class="btn" data-act="dl"><span class="pct">تحميل</span></button>' +
-      '</div></div>';
+    out += eventCard(e);
   });
   return out || '<div class="empty">مفيش نتايج</div>';
 }
@@ -617,6 +733,21 @@ view.addEventListener('click', function(e){
     if (act === 'play'){ playLocal(rid, mid, n); return; }
     if (act === 'save'){ saveToPhone(rid, mid, n); return; }
     if (act === 'del'){ deleteLocal(rid, mid, n); return; }
+    if (act === 'evprev' || act === 'evdl'){
+      var evId = box ? box.getAttribute('data-ev') : null;
+      var ev = null;
+      EV.list.forEach(function(x){ if (String(x.id) === String(evId)) ev = x; });
+      if (!ev) return;
+      if (act === 'evprev') prevGeneric('ev_' + ev.id, ev.url, ev.reciter + ' — ' + (ev.title || ev.type || ''), evFacts(ev), ev.start || 0);
+      else if (DL['ev_' + ev.id]) {
+        openSheet(ev.title || ev.reciter, [
+          { label:'تشغيل من البرنامج', fn:function(){ playLocalKey('ev_' + ev.id, ev.reciter, ev.title || ev.type || ''); } },
+          { label:'حفظ فى الموبايل', fn:function(){ saveKeyToPhone('ev_' + ev.id, evFileName(ev)); } },
+          { label:'حذف من البرنامج', danger:true, fn:function(){ deleteKey('ev_' + ev.id); } }
+        ]);
+      } else dlGeneric('ev_' + ev.id, ev.url, evFileName(ev));
+      return;
+    }
     if (act === 'checkUpd'){ checkUpdate(); return; }
     if (act === 'clearAll'){
       openSheet('مسح كل المقاطع المحمّلة؟', [{ label:'امسح الكل', danger:true, fn:function(){
@@ -719,8 +850,10 @@ try {
     r.moshafs.forEach(function(m){ m.label = ar(m.label); });
   });
 } catch(e){}
+loadEvents();
 applyLook();
 offlineBanner();
+setTimeout(refreshEvents, 1200);
 loadDownloaded().then(function(){
   render();
   if (IS_APP && window.App.ready) { try { window.App.ready(); } catch(e){} }
