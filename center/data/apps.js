@@ -81,19 +81,6 @@ window.APPS = [
     downloadLabel: "تحميل",
     webUrl: "https://mahmoudnagy486.github.io/makhazen/",
     webLabel: "فتح التطبيق"
-  },
-  {
-    name: "الكورة",
-    kind: "رياضة",
-    icon: "assets/kora-icon-192.png",
-    description: "نتايج مباشرة ومواعيد ماتشات الدوريات الكبيرة، جدول الترتيب والأخبار وفرقك المفضلة — ٧ أيام ورا وقدّام.",
-    version: "1.0",
-    updated: "2026-12-20",
-    sizeBytes: 4773852,
-    downloadUrl: "https://mahmoudnagy486.github.io/kora/kora-1.0.apk",
-    downloadLabel: "تحميل",
-    webUrl: "https://mahmoudnagy486.github.io/kora/",
-    webLabel: "فتح التطبيق"
   }
 ];
 

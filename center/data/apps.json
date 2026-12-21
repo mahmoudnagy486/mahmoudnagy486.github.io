@@ -75,19 +75,6 @@
       "icon": "center/assets/makhazen-icon-192.png",
       "kind": "مرجع المخازن والمقابلات",
       "updated": "2026-12-20"
-    },
-    {
-      "id": "kora",
-      "name": "الكورة",
-      "sub": "",
-      "kind": "رياضة",
-      "desc": "نتايج مباشرة ومواعيد ماتشات الدوريات الكبيرة، جدول الترتيب والأخبار وفرقك المفضلة — ٧ أيام ورا وقدّام.",
-      "version": "1.0",
-      "size": 4773852,
-      "apk": "https://mahmoudnagy486.github.io/kora/kora-1.0.apk",
-      "web": "https://mahmoudnagy486.github.io/kora/",
-      "icon": "center/assets/kora-icon-192.png",
-      "updated": "2026-12-20"
     }
   ]
 }
