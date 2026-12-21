@@ -15,7 +15,8 @@ var SECBASE = {
   ibtihalat: 'https://mahmoudnagy486.github.io/quraa/data/ibtihalat',
   moshaf: 'https://mahmoudnagy486.github.io/quraa/data/moshaf',
   ayat: 'https://mahmoudnagy486.github.io/quraa/data/ayat',
-  moshaf_long: 'https://mahmoudnagy486.github.io/quraa/data/moshaf_long'
+  moshaf_long: 'https://mahmoudnagy486.github.io/quraa/data/moshaf_long',
+  short: 'https://mahmoudnagy486.github.io/quraa/data/short'
 };
 var EV = { list: [], version: '', index: [], base: SECBASE.events };
 var EVENTS_REMOTE = 'https://mahmoudnagy486.github.io/quraa/data/events.json';
@@ -78,7 +79,9 @@ function normReciter(x){
     slug: x.slug || x.id || x.key || x.folder || '',
     name: x.name || x.reciter || x.title || x.slug || '',
     count: x.count || x.total || x.items || 0,
-    years: x.years || ''
+    years: x.years || '',
+    local: x.local || 0,
+    gen: x.gen || ''
   };
 }
 function normEvent(x, fallbackId){
@@ -836,6 +839,7 @@ function renderHome(){
     { id:'moshaf', t:'المصحف الكامل', d:'مصاحف كاملة للقراء اللى قرأوا القرآن كله', ic:'&#9770;' },
     { id:'radio',  t:'تسجيلات إذاعة القرآن الكريم', d:'كل اللى اتسجل فى الإذاعة', ic:'&#9834;' },
     { id:'events', t:'الحفلات والنوادر', d:'حفلات ونوادر وتسجيلات نادرة', ic:'&#9835;' },
+    { id:'short', t:'مقاطع قصيرة', d:'كل مقطع قرآن أقصر من ٥ دقايق من كل الأقسام', ic:'&#9834;' },
     { id:'ruqyah', t:'الرقية الشرعية', d:'رقية بالقرآن والأدعية النبوية', ic:'&#65018;' },
     { id:'ibtihalat', t:'الابتهالات', d:'ابتهالات المنشدين والمبتهلين', ic:'&#9834;' }
   ];
@@ -1207,6 +1211,7 @@ function renderEventsReciter(slug, sid){
 
 function secMeta(sid){
   if (sid === 'moshaf') return { t:'المصحف الكامل', d:'مصاحف كاملة — مرتل · مجود · قراءات' };
+  if (sid === 'short') return { t:'مقاطع قصيرة', d:'كل مقطع قرآن أقصر من ٥ دقايق — من كل الأقسام' };
   if (sid === 'radio') return { t:'تسجيلات إذاعة القرآن الكريم', d:'كل اللى اتسجل فى الإذاعة' };
   if (sid === 'events') return { t:'الحفلات والنوادر', d:'حفلات ونوادر وتسجيلات نادرة' };
   if (sid === 'ruqyah') return { t:'الرقية الشرعية', d:'رقية بالقرآن والأدعية النبوية' };
@@ -1216,7 +1221,7 @@ function secMeta(sid){
 function renderSection(sid){
   var meta = secMeta(sid);
   setTop(meta.t, meta.d, true);
-  if (sid === 'events' || sid === 'radio' || sid === 'ruqyah' || sid === 'ibtihalat') return renderEventsSection(sid);
+  if (sid === 'events' || sid === 'radio' || sid === 'ruqyah' || sid === 'ibtihalat' || sid === 'short') return renderEventsSection(sid);
   var q = (renderSection.q || '').trim();
   var rowsAll = (sid === 'moshaf' ? IDX.reciters.filter(function(r){ return r.moshafs.some(function(m){ return m.count >= 114; }); }) : [])
     .filter(function(r){ return !q || r.name.indexOf(q) > -1; });
@@ -1259,16 +1264,7 @@ function renderSection(sid){
       }, 20);
     });
   }
-  if (sid === 'moshaf' && !q){
-    ['extraMoshaf', 'extraAyat', 'extraLong'].forEach(function(id){
-      if (!document.getElementById(id)){
-        var d = document.createElement('div'); d.id = id; view.appendChild(d);
-      }
-    });
-    paintExtra('moshaf', 'مصاحف كاملة — تسجيلات جديدة');
-    paintExtra('ayat', 'آيات — مقاطع قصيرة (٥ دقايق وأقل)');
-    paintExtra('moshaf_long', 'تسجيلات طويلة (أكتر من ٥ دقايق)');
-  }
+
   var qi = $('#q');
   if (qi) qi.addEventListener('input', function(){
     renderSection.q = qi.value; var pos = qi.selectionStart; render();
@@ -1338,6 +1334,11 @@ function renderEventsSection(sid){
   view.innerHTML = html;
   var host = document.getElementById('secList');
   if (host) paintList(host, idx, function(x){
+    if (x.local) return '<div class="row" data-go="reciter" data-rid="' + x.local + '">' +
+      pavHtml(x.name, 'pav-row') +
+      '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
+      '<div class="meta">' + ar(x.count || 0) + ' مقطع · المصحف الكامل</div></div>' +
+      '<div class="chev">&#8249;</div></div>';
     return '<div class="row" data-evrec="' + esc(x.slug) + '" data-sid="' + esc(sid) + '">' +
       pavHtml(x.name, 'pav-row') +
       '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
