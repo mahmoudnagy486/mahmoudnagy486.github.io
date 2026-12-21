@@ -94,6 +94,17 @@ window.APPS = [
     downloadLabel: "تحميل",
     webUrl: "https://mahmoudnagy486.github.io/remote/",
     webLabel: "فتح التطبيق"
+  },
+  {
+    name: "مايكروسوفت",
+    kind: "تعليم",
+    icon: "assets/microsoft-icon-192.png",
+    description: "وورد وإكسيل وباور بوينت وأكسس — ٥٦ درس بالمستويات والبحث، بالعامية ويشتغل أوفلاين.",
+    version: "1.0",
+    updated: "2026-12-21",
+    sizeBytes: 636617,
+    webUrl: "https://mahmoudnagy486.github.io/microsoft/",
+    webLabel: "فتح التطبيق"
   }
 ];
 

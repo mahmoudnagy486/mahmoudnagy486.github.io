@@ -88,6 +88,18 @@
       "web": "https://mahmoudnagy486.github.io/remote/",
       "icon": "center/assets/remote-icon-192.png",
       "updated": "2026-12-21"
+    },
+    {
+      "id": "microsoft",
+      "name": "مايكروسوفت",
+      "sub": "",
+      "kind": "تعليم",
+      "desc": "وورد وإكسيل وباور بوينت وأكسس — ٥٦ درس بالمستويات والبحث، بالعامية ويشتغل أوفلاين.",
+      "version": "1.0",
+      "size": 636617,
+      "web": "https://mahmoudnagy486.github.io/microsoft/",
+      "icon": "center/assets/microsoft-icon-192.png",
+      "updated": "2026-12-21"
     }
   ]
 }
