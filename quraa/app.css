@@ -378,3 +378,11 @@ input[type=range]{accent-color:#9E1B24}
 .chips .chip.on .gcount{color:rgba(255,255,255,.85)}
 
 .evq-none{background:transparent;color:var(--muted);font-weight:400;font-size:.68em;border:1px solid var(--line)}
+
+/* طابور التحميل */
+.qrow .qbtns{display:flex;gap:8px;align-items:center;justify-content:flex-start;flex-wrap:wrap}
+.qrow .qbtns .btn{flex:0 0 auto;width:auto;padding:7px 14px;font-size:.85em;line-height:1.2;min-height:0}
+.qrow .qbtns .btn.primary{background-image:none!important;background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
+.qrow .qbtns .btn.primary .ic{color:#fff}
+.qrow .qmeta{line-height:1.7;font-size:.78em}
+.qrow .label{line-height:1.5}
