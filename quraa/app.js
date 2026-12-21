@@ -12,7 +12,9 @@ var SECBASE = {
   events: 'https://mahmoudnagy486.github.io/quraa/data/events',
   radio:  'https://mahmoudnagy486.github.io/quraa/data/radio',
   ruqyah: 'https://mahmoudnagy486.github.io/quraa/data/ruqyah',
-  ibtihalat: 'https://mahmoudnagy486.github.io/quraa/data/ibtihalat'
+  ibtihalat: 'https://mahmoudnagy486.github.io/quraa/data/ibtihalat',
+  moshaf: 'https://mahmoudnagy486.github.io/quraa/data/moshaf',
+  ayat: 'https://mahmoudnagy486.github.io/quraa/data/ayat'
 };
 var EV = { list: [], version: '', index: [], base: SECBASE.events };
 var EVENTS_REMOTE = 'https://mahmoudnagy486.github.io/quraa/data/events.json';
@@ -1233,6 +1235,7 @@ function renderSection(sid){
     rows.forEach(function(r){ var g = r.g || 'egyptian'; (by[g] = by[g] || []).push(r); });
     html += genChips(presM, gfm, 'gen');
     html += '<div class="hint" style="padding:2px 4px 8px">' + ar(rows.length) + ' قارئ</div>';
+
     GROUPS.forEach(function(g){
       var list = by[g.k] || [];
       if (!list.length) return;
@@ -1255,11 +1258,46 @@ function renderSection(sid){
       }, 20);
     });
   }
+  if (sid === 'moshaf' && !q){
+    ['extraMoshaf', 'extraAyat'].forEach(function(id){
+      if (!document.getElementById(id)){
+        var d = document.createElement('div'); d.id = id; view.appendChild(d);
+      }
+    });
+    paintExtra('moshaf', 'مصاحف كاملة — تسجيلات جديدة');
+    paintExtra('ayat', 'آيات — مقاطع قصيرة');
+  }
   var qi = $('#q');
   if (qi) qi.addEventListener('input', function(){
     renderSection.q = qi.value; var pos = qi.selectionStart; render();
     var n = $('#q'); if (n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} }
   });
+}
+/* بلوك إضافى جوه المصحف الكامل (مصاحف جديدة أو آيات) */
+function paintExtra(sid, title){
+  var host = document.getElementById(sid === 'ayat' ? 'extraAyat' : 'extraMoshaf');
+  if (!host) return;
+  var st = secState(sid);
+  var draw = function(){
+    var list = st.index || [];
+    if (!list.length){ host.innerHTML = ''; return; }
+    var total = 0; list.forEach(function(x){ total += (x.count || 0); });
+    var h = '<div class="sec-title" style="margin-top:14px">' + esc(title) + ' — ' + ar(list.length) + ' قارئ · ' + ar(total) + ' مقطع</div>';
+    h += '<div class="list">';
+    list.forEach(function(x){
+      h += '<div class="row" data-go="evreciter" data-slug="' + esc(x.slug) + '" data-sid="' + sid + '">' +
+        pavHtml(x.name, 'pav-row') +
+        '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
+        '<div class="meta">' + ar(x.count || 0) + ' مقطع</div></div>' +
+        '<div class="chev">&#8249;</div></div>';
+    });
+    h += '</div>';
+    host.innerHTML = h;
+  };
+  if (!st.index.length && isOnline()){
+    host.innerHTML = '<div class="hint" style="padding:10px 4px">بيحمّل…</div>';
+    loadEventsIndex(sid).then(draw).catch(function(){ host.innerHTML = ''; });
+  } else draw();
 }
 function renderEventsSection(sid){
   sid = sid || 'events';
