@@ -250,6 +250,15 @@ function dlGeneric(key, url, fileName){
   if (IS_APP) window.App.download(url, key, fileName);
   else webDownload(key, url);
 }
+function playFull(key, url, title, sub){
+  if (!isOnline()){ toast('التشغيل محتاج نت — المقاطع المحمّلة بتشتغل أوف لاين'); return; }
+  PLAY = { key:key, mode:'full', cap:0, start:0, skipped:true, retried:false, triedAlt:false, label:'' };
+  AU.src = url;
+  var pr = AU.play(); if (pr && pr.catch) pr.catch(function(){});
+  $('#plSeek').classList.remove('noseek');
+  $('#plPlay').innerHTML = '&#10074;&#10074;';
+  showPlayer(title, sub, 'تشغيل كامل');
+}
 function prevGeneric(key, url, title, sub, start){
   if (!isOnline()){ toast('المعاينة محتاجة نت — المقاطع المحمّلة بتشتغل أوف لاين'); return; }
   PLAY = { key:key, mode:'preview', cap:S.pv, start:start || 0, skipped:false, retried:false, triedAlt:false, label:'' };
@@ -725,6 +734,7 @@ function evBodyHtml(e){
     '</div>' +
     '<div class="ev-actions">' +
       '<button class="btn ghost" data-act="evprev"><span class="ic">&#9654;</span>معاينة</button>' +
+      '<button class="btn ghost" data-act="evplay">تشغيل أونلاين</button>' +
       '<button class="btn' + (isDl ? ' ghost' : '') + '" data-act="evdl"><span class="pct" style="position:relative;z-index:1">' + (isDl ? 'محمّل' : 'تحميل') + '</span></button>' +
     '</div>';
   return h;
@@ -1079,6 +1089,7 @@ function renderFp(){
           evDescLine('تأكيد المطابقة:', ar(FPS.res.votes) + ' بصمة') +
         '</div>' +
         (FPS.res.url ? '<div class="ev-actions"><button class="btn ghost" data-fpprev="1"><span class="ic">&#9654;</span>معاينة</button>' +
+          '<button class="btn ghost" data-fpplay="1">تشغيل أونلاين</button>' +
           '<button class="btn" data-fpdl2="1">تحميل</button></div>' : '') +
         '</div>';
     } else {
@@ -1170,6 +1181,11 @@ function closeSheet(){ $('#sheet').hidden = true; }
 
 /* ---------------- events ---------------- */
 view.addEventListener('click', function(e){
+  var fppl = e.target.closest('[data-fpplay]');
+  if (fppl && FPS.res && FPS.res.url){
+    playFull('fp_' + FPS.res.id, FPS.res.url, arD(FPS.res.reciter + ' — ' + evTitle({title:FPS.res.title||'',reciter:FPS.res.reciter||''})), '');
+    return;
+  }
   var fpp = e.target.closest('[data-fpprev]');
   if (fpp && FPS.res && FPS.res.url){
     prevGeneric('fp_' + FPS.res.id, FPS.res.url, arD(FPS.res.reciter + ' — ' + (FPS.res.title || '')), '', 0);
@@ -1210,7 +1226,8 @@ view.addEventListener('click', function(e){
       var evId = evBox ? evBox.getAttribute('data-ev') : null;
       var ev = evById(evId);
       if (!ev) return;
-      if (act === 'evprev') prevGeneric('ev_' + ev.id, ev.url, arD(ev.reciter + ' — ' + evTitle(ev)), arD(evFacts(ev)), ev.start || 0);
+      if (act === 'evplay') { playFull('ev_' + ev.id, ev.url, arD(ev.reciter + ' — ' + evTitle(ev)), arD(evFacts(ev))); return; }
+    if (act === 'evprev') prevGeneric('ev_' + ev.id, ev.url, arD(ev.reciter + ' — ' + evTitle(ev)), arD(evFacts(ev)), ev.start || 0);
       else if (DL['ev_' + ev.id]) {
         openSheet(arD(evTitle(ev)), [
           { label:'تشغيل من البرنامج', fn:function(){ playLocalKey('ev_' + ev.id, ev.reciter, ev.title || ev.type || ''); } },
