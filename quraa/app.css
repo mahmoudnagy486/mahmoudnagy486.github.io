@@ -392,4 +392,9 @@ input[type=range]{accent-color:#9E1B24}
   line-height:1.2;min-height:0;border-radius:10px;background:var(--accent-soft);color:var(--accent);
   border:1px solid var(--line);font-weight:700;white-space:nowrap}
 .row .zipbtn .ic{font-size:.95em;margin-inline-end:3px}
+.hint .zipbtn{flex:0 0 auto;padding:5px 10px;font-size:.7em}
+.row .zipbtn.soon{background:transparent;color:var(--muted);border-style:dashed;font-weight:600;opacity:.8}
+body.dark .row .zipbtn.soon{background:transparent;color:var(--muted)}
+.zipbtn.soon .ic{animation:zipspin 1.6s linear infinite}
+@keyframes zipspin{0%{opacity:.35}50%{opacity:1}100%{opacity:.35}}
 body.dark .row .zipbtn{background:rgba(255,255,255,.08);color:#fff}

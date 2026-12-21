@@ -45,41 +45,74 @@ function secPages(sid){ return (sid && sid !== 'events') ? secState(sid).pages :
 function secIndex(sid){ return (sid && sid !== 'events') ? secState(sid).index : EV.index; }
 
 /* ---------------- لينكات مصاحف ZIP (مانيفست من العامل) ---------------- */
-var ZIPS = null;          /* slug -> {url, size, name} */
+var ZIPS = null;          /* 'قسم|slug' -> {slug, section, name, parts, size} */
 var ZIPS_P = null;
-function zipsUrl(){ return (SECBASE.moshaf || '') + '/zips.json'; }
+function dataRoot(){ return (SECBASE.events || '').replace(/\/events\/?$/, ''); }
+function zipsUrl(){ return dataRoot() + '/zips.json'; }
+function parseZips(d, defSec){
+  var out = [];
+  var arr = (d && (d.zips || (Array.isArray(d) ? d : null))) || [];
+  arr.forEach(function(z){
+    if (!z || !z.slug) return;
+    var parts = [];
+    if (z.parts && z.parts.length){
+      z.parts.forEach(function(pt){ if (pt && pt.url) parts.push({ url: pt.url, size: pt.size || 0 }); });
+    } else if (z.url){
+      parts.push({ url: z.url, size: z.size || 0 });
+    }
+    if (!parts.length) return;
+    var total = 0;
+    parts.forEach(function(pt){ total += (pt.size || 0); });
+    out.push({ slug: z.slug, section: z.section || defSec || '', name: z.name || '',
+               parts: parts, size: total || z.size || 0 });
+  });
+  return out;
+}
+function indexZips(list){
+  var m = {};
+  list.forEach(function(z){
+    var k = (z.section || '') + '|' + z.slug;
+    if (!m[k]) m[k] = z;
+    if (!m['*|' + z.slug]) m['*|' + z.slug] = z;
+  });
+  return m;
+}
 function loadZips(){
   if (ZIPS) return Promise.resolve(ZIPS);
   if (ZIPS_P) return ZIPS_P;
-  ZIPS_P = fetchJson(zipsUrl()).then(function(d){
-    var m = {};
-    ((d && d.zips) || []).forEach(function(z){
-      if (!z || !z.slug) return;
-      var parts = [];
-      if (z.parts && z.parts.length){
-        z.parts.forEach(function(pt){ if (pt && pt.url) parts.push({ url: pt.url, size: pt.size || 0 }); });
-      } else if (z.url){
-        parts.push({ url: z.url, size: z.size || 0 });
-      }
-      if (!parts.length) return;
-      var total = 0;
-      parts.forEach(function(pt){ total += (pt.size || 0); });
-      m[z.slug] = { slug: z.slug, name: z.name || '', parts: parts, size: total || z.size || 0 };
-    });
-    ZIPS = m; return m;
-  }).catch(function(){ ZIPS = {}; return ZIPS; });
+  var glob = fetchJson(zipsUrl())
+    .then(function(d){ return parseZips(d, ''); })
+    .catch(function(){ return []; });
+  var legacy = fetchJson((SECBASE.moshaf || '') + '/zips.json')
+    .then(function(d){ return parseZips(d, 'moshaf'); })
+    .catch(function(){ return []; });
+  ZIPS_P = Promise.all([glob, legacy]).then(function(res){
+    ZIPS = indexZips(res[0].concat(res[1]));
+    return ZIPS;
+  });
   return ZIPS_P;
 }
-function zipOf(slug){ return (ZIPS && ZIPS[slug]) || null; }
-function zipBtn(slug){
-  var z = zipOf(slug);
-  if (!z) return '';
+function zipOf(slug, sec, rid){
+  if (!ZIPS) return null;
+  var keys = [];
+  if (sec) keys.push(sec + '|' + slug);
+  keys.push('*|' + slug);
+  if (rid != null){
+    if (sec) keys.push(sec + '|moshaf_' + rid);
+    keys.push('*|moshaf_' + rid);
+  }
+  for (var i = 0; i < keys.length; i++) if (ZIPS[keys[i]]) return ZIPS[keys[i]];
+  return null;
+}
+function zipBtn(slug, sec, rid){
+  var z = zipOf(slug, sec, rid);
+  if (!z) return '<button class="btn zipbtn soon" data-zipsoon="1" disabled><span class="ic">&#8681;</span>بيتجهز</button>';
   var sz = z.size ? ' · ' + fmtSize(z.size) : '';
   var np = (z.parts && z.parts.length > 1) ? ' · ' + ar(z.parts.length) + ' أجزاء' : '';
-  return '<button class="btn zipbtn" data-zip="' + esc(slug) + '"><span class="ic">&#8681;</span>ZIP' + np + sz + '</button>';
+  return '<button class="btn zipbtn" data-zip="' + esc(slug) + '" data-zsec="' + esc(sec || '') + '"><span class="ic">&#8681;</span>ZIP' + np + sz + '</button>';
 }
-function openZip(slug){
-  var z = zipOf(slug);
+function openZip(slug, sec){
+  var z = zipOf(slug, sec);
   if (!z || !z.parts || !z.parts.length) return;
   var parts = z.parts;
   if (IS_APP && window.App && window.App.openDownloader){
@@ -145,6 +178,7 @@ function normReciter(x){
     slug: x.slug || x.id || x.key || x.folder || '',
     name: x.name || x.reciter || x.title || x.slug || '',
     count: x.count || x.total || x.items || 0,
+    surahs: x.surahs || 0,
     years: x.years || '',
     local: x.local || 0,
     gen: (x.gen && x.gen !== 'غير محدد') ? x.gen : 'المعاصرين'
@@ -163,6 +197,7 @@ function normEvent(x, fallbackId){
     size_bytes: x.size_bytes || x.size || x.bytes || 0,
     url: x.url || x.audio || x.src || x.link || '',
     quality: x.quality || '',
+    n: x.n || 0,
     start: x.start || x.offset || 0
   };
 }
@@ -1028,7 +1063,9 @@ function paintGlobal(qq){
         html += '<div class="row" data-go="' + r.go + '" data-rid="' + (r.rid || '') + '" data-slug="' + esc(r.slug || '') +
           '" data-sid="' + (r.sid || '') + '">' + pavHtml(r.name, 'pav-row') +
           '<div class="body"><div class="nm">' + esc(cleanName(r.name)) + '</div>' +
-          '<div class="meta">' + ar(r.n) + ' ' + r.unit + '</div></div><div class="chev">&#8249;</div></div>';
+          '<div class="meta">' + ar(r.n) + ' ' + r.unit + '</div></div>' +
+          (r.go === 'reciter' ? zipBtn('moshaf_' + r.rid, 'moshaf', r.rid) : zipBtn(r.slug, r.sid)) +
+          '<div class="chev">&#8249;</div></div>';
       });
       html += '</div>';
     });
@@ -1386,9 +1423,17 @@ function renderEventsReciter(slug, sid){
   setTop(name, secMeta(sid).t, true);
   var st = evReciterState(slug, sid);
   if (!st.page && !st.loading) loadEventPage(slug, 1, sid).then(function(){ render(); });
+  if (!ZIPS) loadZips().then(function(){ var c = cur(); if (c.v === 'evreciter' && c.slug === slug) render(); });
   var eq = (renderEventsReciter.q || '').trim();
+  var mosHead = '';
+  if (sid === 'moshaf' || sid === 'moshaf_long'){
+    var sn = 0;
+    (st.items || []).forEach(function(e){ if (e.n) sn++; });
+    if (!sn) sn = (meta && meta.surahs) || 0;
+    mosHead = sn ? (ar(sn) + ' سورة' + (sn >= 114 ? ' · مصحف كامل' : ' · ناقص ' + ar(114 - sn) + ' سورة')) : '';
+  }
   var html = '<div class="rhead rh-pav">' + pavHtml(name, 'pav-big') + '<div class="rh-body"><h2>' + esc(name) + '</h2>' +
-    '<div class="sub">' + secMeta(sid).t + '</div></div></div>';
+    '<div class="sub">' + (mosHead || secMeta(sid).t) + '</div></div>' + zipBtn(slug, sid) + '</div>';
   if (!st.items.length){
     html += '<div class="empty" style="padding:30px 16px"><span class="big">&#9834;</span>' +
       (st.error ? esc(st.error) : 'بيحمّل…') + '</div>';
@@ -1406,6 +1451,9 @@ function renderEventsReciter(slug, sid){
     } else {
       html += '<div class="small" style="text-align:center;margin:14px 0">خلصت التسجيلات المتاحة</div>';
     }
+  }
+  if ((sid === 'moshaf' || sid === 'moshaf_long') && typeof shown !== 'undefined'){
+    shown.sort(function(a, b){ return (a.n || 999) - (b.n || 999); });
   }
   view.innerHTML = html;
   var evHost = document.getElementById('evList');
@@ -1451,7 +1499,8 @@ function renderSection(sid){
     var by = {};
     rows.forEach(function(r){ var g = r.g || 'egyptian'; (by[g] = by[g] || []).push(r); });
     html += genChips(presM, gfm, 'gen');
-    html += '<div class="hint" style="padding:2px 4px 8px">' + ar(rows.length) + ' قارئ</div>';
+    html += '<div class="hint" style="padding:2px 4px 8px;display:flex;align-items:center;gap:8px">' +
+      '<span>' + ar(rows.length) + ' قارئ</span>' + zipBtn('__all', sid) + '</div>';
     if (sid === 'moshaf' && !q) html += '<div id="extraMoshaf"></div><div id="extraLong"></div>';
 
     GROUPS.forEach(function(g){
@@ -1472,15 +1521,15 @@ function renderSection(sid){
           pavHtml(r.name, 'pav-row') +
           '<div class="body"><div class="nm">' + esc(cleanName(r.name)) + '</div>' +
           '<div class="meta">' + ar(full.length) + ' مصحف · ' + fmtMB(mb) + '</div></div>' +
-          zipBtn('moshaf_' + r.id) +
+          zipBtn('moshaf_' + r.id, 'moshaf', r.id) +
           '<div class="chev">&#8249;</div></div>';
       }, 20);
     });
   }
 
   var qi = $('#q');
-  if (sid === 'moshaf' && !q && !ZIPS){
-    loadZips().then(function(){ var c = cur(); if (c.v === 'section' && c.sid === 'moshaf') render(); });
+  if (!q && !ZIPS){
+    loadZips().then(function(){ var c = cur(); if (c.v === 'section' && c.sid === sid) render(); });
   }
   if (sid === 'moshaf' && !q){ paintExtra('moshaf', 'مصاحف كاملة — تسجيلات جديدة'); paintExtra('moshaf_long', 'مصاحف كاملة — تسجيلات طويلة'); }
   if (qi) qi.addEventListener('input', function(){
@@ -1496,15 +1545,21 @@ function paintExtra(sid, title){
   var draw = function(){
     var list = st.index || [];
     if (!list.length){ host.innerHTML = ''; return; }
-    var total = 0; list.forEach(function(x){ total += (x.count || 0); });
-    var h = '<div class="sec-title" style="margin-top:14px">' + esc(title) + ' — ' + ar(list.length) + ' قارئ · ' + ar(total) + ' مقطع</div>';
+    var isMos = (sid === 'moshaf' || sid === 'moshaf_long');
+    var total = 0, full = 0;
+    list.forEach(function(x){ total += (x.count || 0); if ((x.surahs || 0) >= 114) full++; });
+    var h = '<div class="sec-title" style="margin-top:14px">' + esc(title) + '</div>' +
+      '<div class="hint" style="display:flex;align-items:center;gap:8px;padding:0 4px 8px">' +
+      '<span>' + ar(list.length) + ' قارئ' + (isMos ? ' · ' + ar(full) + ' مصحف كامل' : ' · ' + ar(total) + ' مقطع') + '</span>' +
+      zipBtn('__grp_' + sid, sid) + '</div>';
     h += '<div class="list">';
     list.forEach(function(x){
       h += '<div class="row" data-go="evreciter" data-slug="' + esc(x.slug) + '" data-sid="' + sid + '">' +
         pavHtml(x.name, 'pav-row') +
         '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
-        '<div class="meta">' + ar(x.count || 0) + ' مقطع</div></div>' +
-        (sid === 'moshaf' ? zipBtn(x.slug) : '') +
+        '<div class="meta">' + (isMos ? ar(x.surahs || x.count || 0) + ' سورة' + ((x.surahs || 0) >= 114 ? ' · مصحف كامل' : '')
+                                  : ar(x.count || 0) + ' مقطع') + '</div></div>' +
+        zipBtn(x.slug, sid) +
         '<div class="chev">&#8249;</div></div>';
     });
     h += '</div>';
@@ -1546,7 +1601,8 @@ function renderEventsSection(sid){
   } else {
     var total = 0; idx.forEach(function(x){ total += (x.count || 0); });
     html += genChips(present, gf, 'gen');
-    html += '<div class="hint" style="padding:2px 4px 8px">' + ar(idx.length) + ' قارئ · ' + ar(total) + ' مقطع</div>';
+    html += '<div class="hint" style="padding:2px 4px 8px;display:flex;align-items:center;gap:8px">' +
+      '<span>' + ar(idx.length) + ' قارئ · ' + ar(total) + ' مقطع</span>' + zipBtn('__all', sid) + '</div>';
     html += '<div class="list" id="secList"></div>';
   }
   view.innerHTML = html;
@@ -1556,11 +1612,13 @@ function renderEventsSection(sid){
       pavHtml(x.name, 'pav-row') +
       '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
       '<div class="meta">' + ar(x.count || 0) + ' مقطع · المصحف الكامل</div></div>' +
+      zipBtn('moshaf_' + x.local, 'moshaf', x.local) +
       '<div class="chev">&#8249;</div></div>';
     return '<div class="row" data-evrec="' + esc(x.slug) + '" data-sid="' + esc(sid) + '">' +
       pavHtml(x.name, 'pav-row') +
       '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
       '<div class="meta">' + ar(x.count || 0) + ' مقطع</div></div>' +
+      zipBtn(x.slug, sid) +
       '<div class="chev">&#8249;</div></div>';
   }, 24);
   var qi = $('#q');
@@ -1568,6 +1626,9 @@ function renderEventsSection(sid){
     renderSection.q = qi.value; var pos = qi.selectionStart; render();
     var n = $('#q'); if (n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} }
   });
+  if (!q && !ZIPS){
+    loadZips().then(function(){ var c = cur(); if (c.v === 'section' && c.sid === sid) render(); });
+  }
 }
 
 function moshafStyle(label, form){
@@ -1581,6 +1642,7 @@ function moshafStyle(label, form){
 var STYLES = [ { k:'mur', n:'مرتل' }, { k:'moj', n:'مجود' }, { k:'qiraat', n:'قراءات' } ];
 function renderReciter(rid){
   var rec = reciterById(rid);
+  if (!ZIPS) loadZips().then(function(){ var c = cur(); if (c.v === 'reciter' && c.rid === rid) render(); });
   var shortMode = !!(cur() && cur().short);
   if (shortMode) setTop('مقاطع قصيرة — ' + rec.name, 'أقل من ٥ دقايق', true);
   else setTop(rec.name, 'المصحف الكامل', true);
@@ -1600,7 +1662,7 @@ function renderReciter(rid){
       '<div class="chips"><button class="chip' + (filt ? '' : ' on') + '" data-style="0">الكل</button>' +
       STYLES.filter(function(st){ return avail[st.k]; }).map(function(st){
         return '<button class="chip' + (filt === st.k ? ' on' : '') + '" data-style="' + st.k + '">' + st.n + '</button>';
-      }).join('') + '</div></div></div>';
+      }).join('') + '</div></div>' + zipBtn('moshaf_' + rid, 'moshaf', rid) + '</div>';
     html += '<div class="search"><input id="q2" placeholder="دوّر على سورة…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
     var shown = full.filter(function(m){ return !filt || moshafStyle(m.label, m.form) === filt; });
     shown.forEach(function(m){
@@ -2392,7 +2454,7 @@ document.addEventListener('click', function(e){
   var b = e.target && e.target.closest ? e.target.closest('[data-zip]') : null;
   if (!b) return;
   e.preventDefault(); e.stopPropagation();
-  openZip(b.getAttribute('data-zip'));
+  openZip(b.getAttribute('data-zip'), b.getAttribute('data-zsec') || '');
 }, true);
 
 /* ---------------- boot ---------------- */
@@ -2430,6 +2492,7 @@ applyLook();
 offlineBanner();
 /* بيانات الحفلات بقت من data/events — الطلب القديم لـevents.json كان بيعمل CORS error فى الكونسول */
 loadEventsIndex();
+loadZips().then(function(){ var c = cur(); if (c.v === 'section') render(); }).catch(function(){});
 if (!IS_APP) setTimeout(function(){ loadAllData().catch(function(){}); }, 800);
 loadDownloaded().then(function(){
   render();
