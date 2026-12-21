@@ -87,10 +87,10 @@ window.APPS = [
     kind: "أدوات",
     icon: "assets/remote-icon-192.png",
     description: "٥٥٢ ريموت لشاشات وتكييفات (١٤٧ ماركة) ورسيفرات، بحث في الماركات وأجهزتى — يشتغل أوفلاين.",
-    version: "1.0",
+    version: "1.1",
     updated: "2026-12-21",
     sizeBytes: 1922842,
-    downloadUrl: "https://mahmoudnagy486.github.io/remote/remote-1.0.apk",
+    downloadUrl: "https://mahmoudnagy486.github.io/remote/remote-1.1.apk",
     downloadLabel: "تحميل",
     webUrl: "https://mahmoudnagy486.github.io/remote/",
     webLabel: "فتح التطبيق"
