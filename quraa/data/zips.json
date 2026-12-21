@@ -35,6 +35,78 @@
      "size": 153455411
     }
    ]
+  },
+  {
+   "section": "moshaf",
+   "slug": "moshaf_278",
+   "name": "أحمد عيسى المعصراوي",
+   "size": 1298248885,
+   "parts": [
+    {
+     "url": "https://archive.org/download/quraa-zip-moshaf_278/moshaf_278-part01.zip",
+     "size": 89753974
+    },
+    {
+     "url": "https://archive.org/download/quraa-zip-moshaf_278/moshaf_278-part02.zip",
+     "size": 46954419
+    },
+    {
+     "url": "https://archive.org/download/quraa-zip-moshaf_278/moshaf_278-part03.zip",
+     "size": 95830368
+    },
+    {
+     "url": "https://archive.org/download/quraa-zip-moshaf_278/moshaf_278-part04.zip",
+     "size": 43394058
+    },
+    {
+     "url": "https://archive.org/download/quraa-zip-moshaf_278/moshaf_278-part05.zip",
+     "size": 85409743
+    },
+    {
+     "url": "https://archive.org/download/quraa-zip-moshaf_278/moshaf_278-part06.zip",
+     "size": 76732026
+    },
+    {
+     "url": "https://archive.org/download/quraa-zip-moshaf_278/moshaf_278-part07.zip",
+     "size": 91859986
+    },
+    {
+     "url": "https://archive.org/download/quraa-zip-moshaf_278/moshaf_278-part08.zip",
+     "size": 85237548
+    },
+    {
+     "url": "https://archive.org/download/quraa-zip-moshaf_278/moshaf_278-part09.zip",
+     "size": 90860180
+    },
+    {
+     "url": "https://archive.org/download/quraa-zip-moshaf_278/moshaf_278-part10.zip",
+     "size": 82519339
+    },
+    {
+     "url": "https://archive.org/download/quraa-zip-moshaf_278/moshaf_278-part11.zip",
+     "size": 95306326
+    },
+    {
+     "url": "https://archive.org/download/quraa-zip-moshaf_278/moshaf_278-part12.zip",
+     "size": 91569586
+    },
+    {
+     "url": "https://archive.org/download/quraa-zip-moshaf_278/moshaf_278-part13.zip",
+     "size": 94733554
+    },
+    {
+     "url": "https://archive.org/download/quraa-zip-moshaf_278/moshaf_278-part14.zip",
+     "size": 99937874
+    },
+    {
+     "url": "https://archive.org/download/quraa-zip-moshaf_278/moshaf_278-part15.zip",
+     "size": 98891800
+    },
+    {
+     "url": "https://archive.org/download/quraa-zip-moshaf_278/moshaf_278-part16.zip",
+     "size": 29258104
+    }
+   ]
   }
  ]
 }
