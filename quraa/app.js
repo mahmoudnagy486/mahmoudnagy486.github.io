@@ -1169,6 +1169,7 @@ function paintList(host, items, rowFn, chunk){
     var html = '', end = Math.min(items.length, i + chunk);
     for (; i < end; i++) html += rowFn(items[i]);
     host.insertAdjacentHTML('beforeend', html);
+    if (host.__lf) host.__lf();
     if (i < items.length) requestAnimationFrame(step);
   }
   step();
@@ -1183,16 +1184,20 @@ function renderEventsReciter(slug, sid){
   setTop(name, secMeta(sid).t, true);
   var st = evReciterState(slug, sid);
   if (!st.page && !st.loading) loadEventPage(slug, 1, sid).then(function(){ render(); });
+  var eq = (renderEventsReciter.q || '').trim();
   var html = '<div class="rhead rh-pav">' + pavHtml(name, 'pav-big') + '<div class="rh-body"><h2>' + esc(name) + '</h2>' +
     '<div class="sub">' + secMeta(sid).t + '</div></div></div>';
   if (!st.items.length){
     html += '<div class="empty" style="padding:30px 16px"><span class="big">&#9834;</span>' +
       (st.error ? esc(st.error) : 'بيحمّل…') + '</div>';
   } else {
-    html += '<div class="sec-title">' + ar(st.items.length) + (st.total ? ' من ' + ar(st.total) : '') + ' مقطع</div>';
+    html += '<div class="search"><input id="q3" placeholder="دوّر فى مقاطعه…" value="' + esc(eq) + '"><span class="mag">&#9906;</span></div>';
+    var shown = eq ? st.items.filter(function(e){ return (e.title || '').indexOf(eq) > -1 || (e.surah || '').indexOf(eq) > -1; }) : st.items;
+    html += '<div class="sec-title" id="lfCount_evList" data-total="' + (st.total ? ar(st.total) : '') + '">' + ar(shown.length) + (st.total ? ' من ' + ar(st.total) : '') + ' مقطع</div>';
     var tcount = {}, tseen = {};
-    st.items.forEach(function(e){ var k = evTitle(e); tcount[k] = (tcount[k] || 0) + 1; });
-    st.items.forEach(function(e){ var k = evTitle(e); if (tcount[k] > 1){ tseen[k] = (tseen[k] || 0) + 1; e.__dup = tseen[k]; } else { e.__dup = 0; } });
+    shown.forEach(function(e){ var k = evTitle(e); tcount[k] = (tcount[k] || 0) + 1; });
+    shown.forEach(function(e){ var k = evTitle(e); if (tcount[k] > 1){ tseen[k] = (tseen[k] || 0) + 1; e.__dup = tseen[k]; } else { e.__dup = 0; } });
+    if (eq && !shown.length) html += '<div class="empty" style="padding:18px 12px">مفيش نتايج</div>';
     html += '<div class="evlist" id="evList"></div>';
     if (!st.done){
       html += '<button class="btn primary" id="moreBtn" style="margin:14px 0">' + (st.loading ? 'بيحمّل…' : 'حمّل المزيد') + '</button>';
@@ -1202,7 +1207,9 @@ function renderEventsReciter(slug, sid){
   }
   view.innerHTML = html;
   var evHost = document.getElementById('evList');
-  if (evHost) paintList(evHost, st.items, evRow, 30);
+  if (evHost) paintList(evHost, (typeof shown !== 'undefined' ? shown : st.items), evRow, 30);
+  var q3 = $('#q3');
+  if (q3 && evHost) liveFilter(q3, evHost, '.evrow');
   var mb = $('#moreBtn');
   if (mb) mb.addEventListener('click', function(){
     var s2 = evReciterState(slug, sid);
@@ -1396,10 +1403,9 @@ function renderReciter(rid){
     if (!shown.length) html += '<div class="empty">مفيش مصاحف فى الفلتر ده</div>';
     view.innerHTML = html;
     var q2 = $('#q2');
-    if (q2) q2.addEventListener('input', function(){
-      renderReciter.q = q2.value; var pos = q2.selectionStart; render();
-      var n = $('#q2'); if (n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} }
-    });
+    if (q2){
+      Array.prototype.forEach.call(document.querySelectorAll('.list'), function(l){ liveFilter(q2, l, '.row'); });
+    }
   }).catch(function(){ view.innerHTML = '<div class="empty">مش قادر أحمّل البيانات</div>'; });
 }
 
@@ -1415,6 +1421,87 @@ function shortInfo(rid){
   });
   return ar(n) + ' مقطع قصير · ' + fmtSize(bytes);
 }
+
+/* فلترة فورية فى المكان — من غير نت ومن غير إعادة رسم */
+function lfNorm(v){
+  return String(v == null ? '' : v)
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+    .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+    .replace(/\u0649/g, '\u064A')
+    .replace(/\u0629/g, '\u0647')
+    .replace(/[\u0660-\u0669]/g, function(d){ return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d)); })
+    .replace(/[\u06F0-\u06F9]/g, function(d){ return String('\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9'.indexOf(d)); })
+    .toLowerCase();
+}
+/* يخفى عناوين المجموعات اللى فضلت من غير صفوف ظاهرة */
+function lfTidyGroups(){
+  if (typeof view === 'undefined' || !view) return;
+  var titles = view.querySelectorAll('.sec-title');
+  for (var i = 0; i < titles.length; i++){
+    var t = titles[i];
+    if (t.id && t.id.indexOf('lfCount_') === 0) continue;
+    var n = t.nextElementSibling, list = null, hint = null;
+    while (n){
+      if (n.classList && n.classList.contains('list')){ list = n; break; }
+      if (n.classList && n.classList.contains('sec-title')) break;
+      if (n.classList && n.classList.contains('hint')) hint = n;
+      n = n.nextElementSibling;
+    }
+    if (!list) continue;
+    var any = false, rows = list.querySelectorAll('.row');
+    for (var j = 0; j < rows.length; j++){ if (rows[j].style.display !== 'none'){ any = true; break; } }
+    t.style.display = any ? '' : 'none';
+    if (hint) hint.style.display = any ? '' : 'none';
+  }
+}
+function liveFilter(input, host, rowSel){
+  if (!input || !host) return;
+  rowSel = rowSel || '.row';
+  var emptyId = 'lfEmpty_' + host.id;
+  var apply = function(){
+    var q = lfNorm((input.value || '').trim());
+    var isNum = !!q && /^[0-9]+$/.test(q);
+    var rows = host.querySelectorAll(rowSel);
+    var shown = 0;
+    for (var i = 0; i < rows.length; i++){
+      var r = rows[i];
+      var ok;
+      if (!q){
+        ok = true;
+      } else if (isNum){
+        var dn = r.getAttribute('data-n');
+        if (dn !== null && dn !== ''){
+          ok = String(dn) === String(parseInt(q, 10));
+        } else {
+          if (r.__lf == null) r.__lf = lfNorm(r.textContent);
+          ok = r.__lf.indexOf(q) > -1;
+        }
+      } else {
+        if (r.__lf == null) r.__lf = lfNorm(r.textContent);
+        ok = r.__lf.indexOf(q) > -1;
+      }
+      r.style.display = ok ? '' : 'none';
+      if (ok) shown++;
+    }
+    var em = document.getElementById(emptyId);
+    if (!shown && q){
+      if (!em){
+        em = document.createElement('div');
+        em.id = emptyId; em.className = 'empty';
+        em.style.padding = '18px 12px';
+        em.textContent = 'مفيش نتايج';
+        host.parentNode.insertBefore(em, host.nextSibling);
+      }
+      em.hidden = false;
+    } else if (em) em.hidden = true;
+    var ce = document.getElementById('lfCount_' + host.id);
+    if (ce) ce.textContent = ar(shown) + (ce.getAttribute('data-total') ? ' \u0645\u0646 ' + ce.getAttribute('data-total') : '') + ' \u0645\u0642\u0637\u0639';
+    lfTidyGroups();
+  };
+  host.__lf = apply;
+  input.addEventListener('input', apply);
+  if (input.value) apply();
+}
 function surahRows(rid, filt, q){
   var data = RECS[rid];
   var rec = reciterById(rid);
@@ -1426,7 +1513,12 @@ function surahRows(rid, filt, q){
     if (shortMode) recs = recs.filter(function(x){ return (x[2] || 0) < 300; });
     if (!recs.length) return;
     var nm = surahName(n);
-    if (q && nm.indexOf(q) === -1 && String(n) !== q) return;
+    if (q){
+      var qq = String(q).replace(/[٠-٩]/g, function(d){ return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }).trim();
+      var numOk = qq && /^[0-9]+$/.test(qq) && String(n).indexOf(qq) === 0;
+      var nameOk = nm.indexOf(q) > -1 || nm.indexOf(qq) > -1;
+      if (!numOk && !nameOk) return;
+    }
     var mb = 0, cnt = recs.length;
     recs.forEach(function(x){ mb += x[1]; });
     out += '<div class="row" data-go="surah" data-rid="' + rid + '" data-n="' + n + '">' +
@@ -1435,7 +1527,7 @@ function surahRows(rid, filt, q){
       '<div class="meta">' + (cnt > 1 ? ar(cnt) + ' تسجيلات' : 'تسجيل واحد') + ' · ' + fmtSize(mb) + '</div></div>' +
       '<div class="chev">&#8249;</div></div>';
   });
-  if (!out) out = '<div class="empty">مفيش سور مطابقة</div>';
+  if (!out) out = '<div class="empty" style="padding:18px 12px">مفيش نتايج</div>';
   return out;
 }
 
