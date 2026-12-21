@@ -43,7 +43,7 @@
 
   var UPDATE_HOSTS = [
     'https://mahmoudnagy486.github.io/makhazen/',
-    'https://sirat-apps.surge.sh/makhazen/'
+    'https://mahmoudnagy486.github.io/makhazen/'
   ];
   var UP_URL = UPDATE_HOSTS[1] + 'version.json';
   var APK_URL = UPDATE_HOSTS[1] + 'makhazen.apk';
@@ -1473,7 +1473,7 @@
       '<button class="btn ghost" id="up-stop">إيقاف التحديث</button>' +
       '<button class="btn ghost" id="up-back">الرجوع للنسخة السابقة</button>' +
       '</div></div>';
-    h += '<div class="r-s" style="margin:10px 2px">السيرفرات: جيت هوب (mahmoudnagy486.github.io) وسيرات (sirat-apps.surge.sh). بيجرّب الأول ولو مش متاح بينتقل للتانى.</div>';
+    h += '<div class="r-s" style="margin:10px 2px">السيرفرات: جيت هوب (mahmoudnagy486.github.io) وسيرات (mahmoudnagy486.github.io). بيجرّب الأول ولو مش متاح بينتقل للتانى.</div>';
     return h;
   }
 

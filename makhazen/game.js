@@ -86,9 +86,11 @@
     var ls = lessonList(sec);
     if (!ls.length) return 'open';
     if (!lessonUnlockedById(ls[0].id)) return 'locked';
-    if (allLessonsPassed(sec)) return 'done';
+    var f = G.fin[sec.id];
+    if (f && f.pct >= 70) return 'done';
     return 'open';
   }
+  function stageDone(secId) { var f = G.fin[secId]; return !!(f && f.pct >= 70); }
   function stageStars(secId) { var r = G.lv[secId] || {}, n = 0; LEVELS.forEach(function (L) { if ((r[L.id] || {}).stars >= 1) n++; }); return n; }
   function secById(id) { var S = sections(); for (var i = 0; i < S.length; i++) if (S[i].id === id) return S[i]; return null; }
   function levelState(secId, idx) {
@@ -167,12 +169,13 @@
         '<div class="disc">' + (img ? '<img loading="lazy" src="' + img + '" alt="">' : '<span>' + digits(j + 1) + '</span>') +
         (st === 'locked' ? '<span class="lock">' + I.lock + '</span>' : (st === 'done' ? '<span class="lock done">' + I.check + '</span>' : '')) + '</div>' +
         '<div class="lbl"><div class="mt">' + digits(j + 1) + ' · ' + (window.__MK ? window.__MK.rich(s.t) : s.t) + (j === nextIdx ? '<span class="badge-next">الجاية</span>' : '') + '</div>' +
-        '<div class="ms">' + (st === 'locked' ? 'مقفولة' : (st === 'done' ? 'خلصتها · ' + digits(stars) + ' من ٣' : digits(stars) + ' من ٣ مستويات')) + '</div>' +
+        '<div class="ms">' + (st === 'locked' ? 'مقفولة' : (st === 'done' ? 'خلصتها · الامتحان ' + digits((G.fin[s.id] || {}).pct || 0) + '٪' : digits(lessonsDone(s)) + ' من ' + digits(lessonList(s).length) + ' درس')) + '</div>' +
         '</div></div>';
     }
     h += '</div>';
     return h;
   }
+  function lessonsDone(sec) { var n = 0; lessonList(sec).forEach(function (l) { if (lqRec(l.id).passed) n++; }); return n; }
   function starsHtml(n) { var s = ''; for (var i = 0; i < 3; i++) s += '<span class="' + (i < n ? 'on' : '') + '">★</span>'; return s; }
 
   /* ---- شاشة المرحلة: المحتوى الأول، والاختبار فى تاب تانى ---- */
@@ -201,7 +204,8 @@
     lessons.forEach(function (l) { if (lqRec(l.id).passed) readN++; });
     var h = '<div class="st-hero">' + (img ? '<img src="' + img + '" alt="">' : '') +
       '<div class="ov"><h2>' + digits(idx + 1) + ' · ' + window.__MK.rich(sec.t) + '</h2>' +
-      '<p>' + digits(lessons.length) + ' درس للقراءة · ' + digits(stageStars(sec.id)) + ' من ٣ مستويات مفتوحة</p></div></div>';
+      '<p>' + digits(lessons.length) + ' درس · ' + digits(readN) + ' خلصتهم' +
+      (function () { var f = G.fin[sec.id]; return (f && f.pct >= 70) ? ' · الامتحان الكبير: ' + digits(f.pct) + '٪' : ' · الامتحان الكبير لسه'; })() + '</p></div></div>';
     var openL = firstOpenLesson(sec);
     if (openL && !lqRec(openL.id).passed) {
       h += '<button class="btn start-read" data-open="' + openL.id + '">' + (readN ? 'كمّل من' : 'اقرأ') + ' · ' + window.__MK.rich(window.__MK.lessonTitle(openL.t)) + '</button>';
@@ -223,20 +227,11 @@
     });
     h += '</div>';
     h += '<div class="tabpane" id="pane-quiz">';
-    h += '<p class="note" style="margin:2px 0 10px">المستويات بتفتح بعد ما تخلص دروس المرحلة.</p>';
-    for (var j = 0; j < LEVELS.length; j++) {
-      var LV = LEVELS[j], r = lvRec(sec.id, LV.id), st = levelState(sec.id, j);
-      h += '<div class="lv-card ' + LV.id + (st === 'locked' ? ' locked' : '') + '" ' + (st === 'locked' ? '' : 'data-level="' + LV.id + '"') + '>' +
-        '<div class="lv-n">' + LV.n + '</div>' +
-        '<div class="lv-b"><div class="lv-t">' + LV.t + (r.stars ? ' <span class="pill-done">خلصته</span>' : '') + '</div>' +
-        '<div class="lv-s">' + digits(LV.q) + ' أسئلة · ' + (r.done ? 'أحسن نتيجة ' + digits(r.pct) + '٪' : 'لسه ما جربتهوش') + '</div></div>' +
-        '<div class="lv-r"><div class="stars">' + starTriple(r.stars) + '</div>' +
-        '<div class="lv-s">' + (st === 'locked' ? 'مقفول' : (r.stars ? 'نجومك' : 'ابدأ')) + '</div></div></div>';
-    }
-    var fin = G.fin[sec.id] || { stars: 0, pct: 0 }, fOpen = allPassed(sec.id);
+    h += '<p class="note" style="margin:2px 0 10px">فيه اختبار صغير بعد كل درس، والامتحان الكبير فى آخر المرحلة.</p>';
+    var fin = G.fin[sec.id] || { stars: 0, pct: 0 }, fOpen = allLessonsPassed(sec);
     h += '<div class="lv-card final' + (fOpen ? '' : ' locked') + '" ' + (fOpen ? 'data-final="1"' : '') + '>' +
-      '<div class="lv-n">' + I.medal + '</div><div class="lv-b"><div class="lv-t">الامتحان النهائى + الشهادة</div>' +
-      '<div class="lv-s">' + (fOpen ? 'مفتوح — ٢٨ سؤال، والشهادة عند ٩٠٪' : 'مقفول لحد ما تخلص المستويات التلاتة') + '</div></div>' +
+      '<div class="lv-n">' + I.medal + '</div><div class="lv-b"><div class="lv-t">الامتحان الكبير + الشهادة</div>' +
+      '<div class="lv-s">' + (fOpen ? 'مفتوح — ٢٨ سؤال من كل المرحلة، والشهادة عند ٩٠٪' : 'مقفول لحد ما تخلص دروس المرحلة (' + digits(readN) + ' من ' + digits(lessons.length) + ')') + '</div></div>' +
       '<div class="lv-r"><div class="stars">' + starTriple(fin.stars) + '</div><div class="lv-s">' + (fin.pct ? digits(fin.pct) + '٪' : '') + '</div></div></div>';
     h += '</div>';
     h += '<div class="res-actions"><button class="btn ghost" data-open="' + (lessons[0] ? lessons[0].id : '') + '">ارجع للدروس</button></div>';
@@ -310,7 +305,7 @@
     var h = '<div class="done-wrap"><div class="done-ico">' + I.medal + '</div>' +
       '<div class="done-t">خلصت دروس المرحلة</div>' +
       '<div class="done-s">' + window.__MK.rich(sec.t) + ' · قرأت ' + digits(readN) + ' من ' + digits(ls.length) + ' درس</div>' +
-      '<div class="res-actions"><button class="btn" data-stagequiz="1">اختبر نفسك — المستويات والامتحان النهائى</button>' +
+      '<div class="res-actions"><button class="btn" data-stagefinal="1">ابدأ الامتحان الكبير · ٢٨ سؤال ‹</button>' +
       '<button class="btn ghost" data-open="' + ls[0].id + '">ارجع للدرس الأول</button>' +
       (G.certs.some(function (c) { return c.secId === sec.id; }) ? '<button class="btn ghost" data-mycerts="1">شهادتى فى النظام ده</button>' : '') +
       '</div></div>';
@@ -351,7 +346,7 @@
     var rec = isFinal ? (G.fin[sec.id] = G.fin[sec.id] || { stars: 0, pct: 0 }) : lvRec(sec.id, level);
     var first = !rec.stars;
     var coins = Math.round(L.coins * (first ? 1 : 0.3)), xp = Math.round(L.xp * (first ? 1 : 0.3));
-    if (isFinal && pct >= 70) addCert(ST, sec, pct);
+    if (isFinal && pct >= 90) addCert(ST, sec, pct);
     if (pct >= 70) {
       if (pct > (rec.pct || 0)) rec.pct = pct;
       if (stars > (rec.stars || 0)) rec.stars = stars;
@@ -359,7 +354,7 @@
       grant(coins, xp); activity(); save(); paintBar();
     }
     var passed = pct >= 70;
-    var h = '<div class="res" id="reswrap"><div class="res-ttl">' + (isFinal ? 'الامتحان النهائى' : 'مستوى ' + (lvlDef(level) || {}).t) + ' — ' + window.__MK.rich(sec.t) + '</div>' +
+    var h = '<div class="res" id="reswrap"><div class="res-ttl">' + (isFinal ? 'الامتحان الكبير' : 'مستوى ' + (lvlDef(level) || {}).t) + ' — ' + window.__MK.rich(sec.t) + '</div>' +
       '<div class="star-row">' + [1, 2, 3].map(function (i) { return '<span class="' + (i <= stars ? 'on' : '') + '">★</span>'; }).join('') + '</div>' +
       '<div class="pct">' + digits(pct) + '٪</div>' +
       '<p class="res-sub">' + digits(ok) + ' صح من ' + digits(total) + (passed ? (stars === 3 ? ' — تمام! ٣ نجوم' : (stars === 2 ? ' — قريب من التلاتة' : ' — عدّيت')) : ' — محتاج ٧٠٪ عشان تفتح اللي بعده') + '</p>';
@@ -378,10 +373,10 @@
       h += '<button class="btn" data-nextstage="1">' + (nsec ? 'اللى بعده: ' + window.__MK.rich(nsec.t) + ' ‹' : 'خلصت كل المراحل ‹') + '</button>';
       h += '<button class="btn ghost" data-gostage="1">ارجع للمرحلة</button>';
     }
-    h += '<button class="btn ghost" data-goretry="1">أعد المستوى بأسئلة جديدة</button>' +
+    h += '<button class="btn ghost" data-goretry="1">' + (isFinal ? 'أعد الامتحان بأسئلة جديدة' : 'أعد المستوى بأسئلة جديدة') + '</button>' +
       '<button class="btn ghost" data-home="1">الرئيسية</button>' +
       '<button class="btn ghost" data-goback="1">رجوع</button></div>';
-    if (isFinal) {
+    if (isFinal && pct >= 90) {
       h += '<div class="certwrap"><div class="lr-t">شهادة إتمام النظام</div><canvas id="q2cert" class="certcv"></canvas>' +
         '<button class="btn" data-q2="share">استخرج الشهادة وشاركها</button><div style="height:10px"></div>' +
         '<button class="btn ghost" data-q2="save">حفظ على الموبايل</button><div id="cert-res" class="note"></div></div>';
@@ -582,6 +577,11 @@
     if ((el = t.closest('[data-level]'))) {
       var cs2 = curSec();
       if (cs2) startLevel(cs2.id, el.getAttribute('data-level'));
+      return;
+    }
+    if ((el = t.closest('[data-stagefinal]'))) {
+      var cs4 = curSec();
+      if (cs4) startFinal(cs4.id);
       return;
     }
     if ((el = t.closest('[data-final]'))) {
