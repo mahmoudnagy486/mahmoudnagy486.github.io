@@ -713,9 +713,9 @@ function eventCardFull(e){
 
 function evQKey(q){
   var t = String(q || '');
-  if (t.indexOf('عال') > -1) return 'hi';
-  if (t.indexOf('جيد') > -1) return 'mid';
-  if (t.indexOf('منخفض') > -1) return 'low';
+  if (/ضعيف|منخفض|رديء|سيئ/.test(t)) return 'low';
+  if (/متوسط/.test(t)) return 'mid';
+  if (/جيد|عال|ممتاز/.test(t)) return 'hi';
   return 'hi';
 }
 function evDir(t){ return /[\u0621-\u064A]/.test(String(t)) ? 'rtl' : 'ltr'; }
