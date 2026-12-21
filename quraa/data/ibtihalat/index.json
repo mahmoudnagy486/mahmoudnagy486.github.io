@@ -1,0 +1,56 @@
+{
+ "section": "ibtihal",
+ "count": 1319,
+ "reciters": [
+  {
+   "slug": "tahamy",
+   "name": "ياسين التهامي",
+   "count": 458
+  },
+  {
+   "slug": "nakshabandi",
+   "name": "سيد النقشبندي",
+   "count": 300
+  },
+  {
+   "slug": "tubar",
+   "name": "الشيخ طوبار",
+   "count": 177
+  },
+  {
+   "slug": "aliwa",
+   "name": "الشيخ عليوة",
+   "count": 102
+  },
+  {
+   "slug": "bahteemi",
+   "name": "كامل يوسف البهتيمي",
+   "count": 69
+  },
+  {
+   "slug": "kahlawi",
+   "name": "محمد الكحلاوي",
+   "count": 66
+  },
+  {
+   "slug": "fashni",
+   "name": "طه الفشني",
+   "count": 65
+  },
+  {
+   "slug": "tablawi",
+   "name": "محمد محمود الطبلاوي",
+   "count": 64
+  },
+  {
+   "slug": "ali_mahmoud",
+   "name": "علي محمود",
+   "count": 17
+  },
+  {
+   "slug": "barin",
+   "name": "الشيخ برين",
+   "count": 1
+  }
+ ]
+}

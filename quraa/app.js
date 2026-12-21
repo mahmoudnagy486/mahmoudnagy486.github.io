@@ -118,7 +118,11 @@ function loadEventsIndex(sid){
       if (changed){ var c = cur(); if (c.v === 'home' || (c.v === 'section' && c.sid === sid) || (c.v === 'evreciter' && c.sid === sid)) render(); }
     }
     return st.index;
-  }).catch(function(){ return st.index; });
+  }).catch(function(err){
+    var msg = String((err && err.message) || '');
+    if (msg.indexOf('404') > -1 || msg.indexOf('HTTP 4') > -1){ st.remoteMissing = 1; var c2 = cur(); if (c2.v === 'section' && c2.sid === sid) render(); }
+    return st.index;
+  });
 }
 
 function evReciterState(slug, sid){
@@ -158,7 +162,9 @@ function loadEventPage(slug, pageNo, sid){
     return st;
   }).catch(function(err){
     st.loading = false;
-    st.error = err && err.message === 'offline' ? 'محتاج نت لتحميل هذه الصفحة' : 'مش قادر أحمّل الصفحة';
+    var em = String((err && err.message) || '');
+    st.error = em === 'offline' ? 'محتاج نت لتحميل هذه الصفحة'
+      : (em.indexOf('404') > -1 ? 'تسجيلات القارئ ده لسه مش مرفوعة على السيرفر' : 'مش قادر أحمّل الصفحة');
     return st;
   });
 }
@@ -557,6 +563,11 @@ function srcUrl(m, n, alt, file){
   if (alt && m.alt) return 'https://download.quranicaudio.com/quran/' + m.alt + '/' + String(n).padStart(3,'0') + '.mp3';
   return m.server + (file || String(n).padStart(3,'0') + '.mp3');
 }
+function playFullSurah(rid, mid, n){
+  var rec = reciterById(rid), m = moshafOf(rec, mid);
+  var url = srcUrl(m, n, false, surahFile(rid, mid, n));
+  playFull(keyOf(rid, mid, n), url, arD(rec.name + ' — سورة ' + surahName(n)), arD(m.label));
+}
 function playPreview(rid, mid, n){
   if (!isOnline()){ toast('المعاينة محتاجة نت — المقاطع المحمّلة بتشتغل أوف لاين'); return; }
   var rec = reciterById(rid), m = moshafOf(rec, mid);
@@ -616,8 +627,7 @@ function updateFpBar(){
   var bar = document.getElementById('fpBar');
   if (!bar) return;
   var s = cur();
-  var four = ['moshaf', 'radio', 'events', 'ruqyah', 'ibtihalat'];
-  var show = (s.v === 'home') || (s.v === 'section' && four.indexOf(s.sid) > -1);
+  var show = (s.v === 'home');   /* الزرار فى الرئيسية بس — مش جوه أى قسم */
   bar.hidden = !show;
   if (show){
     var tb = document.getElementById('topbar');
@@ -671,7 +681,7 @@ function evTitle(e){
 function evById(id, sid){
   if (id === null || id === undefined) return null;
   var found = null;
-  var secs = sid ? [sid] : ['events', 'radio', 'ruqyah'];
+  var secs = sid ? [sid] : ['events', 'radio', 'ruqyah', 'ibtihalat'];
   secs.forEach(function(s){
     if (found) return;
     secState(s).list.forEach(function(x){ if (!found && String(x.id) === String(id)) found = x; });
@@ -951,6 +961,12 @@ function renderEventsSection(sid){
   var ph = sid === 'ruqyah' ? 'دوّر على قارئ أو رقية…'
     : (sid === 'ibtihalat' ? 'دوّر على منشد أو مبتهل…' : 'دوّر على قارئ…');
   html += '<div class="search"><input id="q" placeholder="' + ph + '" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
+  if (st.remoteMissing && !q){
+    html += '<div class="empty" style="padding:26px 16px"><span class="big">&#9888;</span>' +
+      'تسجيلات القسم ده لسه مش مرفوعة على السيرفر.<br><span style="font-size:.85em">القايمة جاهزة، والمقاطع هتفتح أول ما تترفع.</span></div>';
+    view.innerHTML = html;
+    return;
+  }
   if (!idx.length){
     var msg = q ? 'مفيش حد بالاسم ده' : (st.index.length || !isOnline() ? 'بنجهّز تسجيلات القسم ده.<br><span style="font-size:.85em">هتظهر هنا أول ما توصل.</span>' : '<span class="spin"></span>بنحمّل القايمة…');
     html += '<div class="empty" style="padding:26px 16px"><span class="big">&#9834;</span>' + msg + '</div>';
@@ -1083,6 +1099,7 @@ function renderSurah(rid, n){
         (isDl ? '<span class="done-tag">&#10003; محمّل داخل البرنامج</span>' : '') + '</div></div></div>' +
         '<div class="actions">' +
         '<button class="btn ghost" data-act="prev"><span class="ic">&#9654;</span>معاينة</button>' +
+        '<button class="btn ghost" data-act="full">تشغيل أونلاين</button>' +
         '<button class="btn' + (isDl ? ' ghost' : '') + '" data-act="dl"><span class="pct" style="position:relative;z-index:1">' + (isDl ? 'محمّل' : 'تحميل') + '</span><span class="bar" style="position:absolute;inset-inline-start:0;top:0;bottom:0;width:0;background:var(--accent-soft)"></span></button>' +
         '</div></div>';
     });
@@ -1231,9 +1248,12 @@ function fpSongMeta(file, song){
     return hit || null;
   });
 }
-function fpRun(ab){
-  FPS.busy = 'search'; FPS.msg = 'بيسمع ويقارن…'; FPS.res = null; render();
+function fpRun(ab, label){
+  FPS.busy = 'search'; FPS.msg = 'بيسمع ويقارن…'; FPS.res = null;
+  FPS.q = { name: label || '', dur: 0 };
+  render();
   fpDecode(ab).then(function(pcm){
+    if (FPS.q) FPS.q.dur = Math.round(pcm.length / FP.SR);
     return fpSearch(pcm).then(function(r){
       FPS.busy = ''; FPS.msg = '';
       if (r.ok){
@@ -1262,7 +1282,7 @@ function fpStartRecord(){
       stream.getTracks().forEach(function(t){ t.stop(); });
       clearInterval(FPREC.timer);
       var blob = new Blob(FPREC.chunks, { type: mr.mimeType || 'audio/webm' });
-      blob.arrayBuffer().then(fpRun);
+      blob.arrayBuffer().then(function(ab){ fpRun(ab, "تسجيل من المايك"); });
     };
     mr.start();
     FPREC.left = 20; FPS.busy = 'rec'; FPS.msg = 'بيسمع… ' + ar(FPREC.left) + ' ثانية'; render();
@@ -1291,6 +1311,7 @@ function renderFp(){
       html += '<div class="card" style="padding:14px;margin-bottom:10px">' +
         '<div style="color:var(--accent);font-weight:700;margin-bottom:6px">لقيت التسجيل &#10003;</div>' +
         '<div class="ev-desc">' +
+          (FPS.q && FPS.q.name ? evDescLine('الصوت اللى رفعته:', arD(FPS.q.name) + (FPS.q.dur ? ' · ' + fmtDur(FPS.q.dur) : '')) : '') +
           evDescLine('القارئ:', arD(FPS.res.reciter)) +
           evDescLine('القسم:', arD(secMeta(FPS.res.section || 'events').t)) +
           evDescLine('التسجيل:', arD(evTitle({ title: FPS.res.title || '', reciter: FPS.res.reciter || '' }))) +
@@ -1303,8 +1324,10 @@ function renderFp(){
         '</div>';
     } else {
       html += '<div class="card" style="padding:16px;text-align:center;margin-bottom:10px">' +
-        '<div style="font-weight:700;margin-bottom:4px">مش لاقى</div>' +
-        '<div class="hint">مفيش تطابق واثق. جرّب تسجيل أوضح أو أطول.</div></div>';
+        '<div style="font-weight:700;margin-bottom:4px">مفيش مطابقة</div>' +
+        '<div class="hint">مفيش مطابقة واثقة للصوت ده' +
+          (FPS.q && FPS.q.name ? ' (' + esc(arD(FPS.q.name)) + (FPS.q.dur ? ' · ' + fmtDur(FPS.q.dur) : '') + ')' : '') +
+          '. جرّب تسجيل أوضح أو أطول، أو نزّل باك بصمات أكتر.</div></div>';
     }
   }
   var idx = FPS.idx || [];
@@ -1324,7 +1347,7 @@ function renderFp(){
   var pb = document.getElementById('fpPick'); if (pb) pb.addEventListener('click', function(){ document.getElementById('fpFile').click(); });
   var fi = document.getElementById('fpFile'); if (fi) fi.addEventListener('change', function(){
     var f = fi.files && fi.files[0]; if (!f) return;
-    f.arrayBuffer().then(fpRun);
+    f.arrayBuffer().then(function(ab){ fpRun(ab, f.name); });
   });
   idx.forEach(function(e){ fpPackReady(e.file); });
 }
@@ -1422,6 +1445,7 @@ view.addEventListener('click', function(e){
     var rid = p ? parseInt(p[0],10) : null, mid = p ? parseInt(p[1],10) : null, n = p ? parseInt(p[2],10) : null;
     var act = t.getAttribute('data-act');
     if (act === 'prev'){ playPreview(rid, mid, n); return; }
+    if (act === 'full'){ playFullSurah(rid, mid, n); return; }
     if (act === 'dl'){ if (DL[key]) { openSheet('سورة ' + surahName(n), [
         { label:'تشغيل من البرنامج', fn:function(){ playLocal(rid, mid, n); } },
         { label:'حفظ فى الموبايل', fn:function(){ saveToPhone(rid, mid, n); } },
@@ -1593,7 +1617,7 @@ try {
 loadEvents();
 applyLook();
 offlineBanner();
-setTimeout(refreshEvents, 1200);
+/* بيانات الحفلات بقت من data/events — الطلب القديم لـevents.json كان بيعمل CORS error فى الكونسول */
 loadEventsIndex();
 if (!IS_APP) setTimeout(function(){ loadAllData().catch(function(){}); }, 800);
 loadDownloaded().then(function(){

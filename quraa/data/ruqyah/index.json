@@ -1,0 +1,16 @@
+{
+ "section": "ruqya",
+ "count": 5,
+ "reciters": [
+  {
+   "slug": "minshawi",
+   "name": "محمد صديق المنشاوي",
+   "count": 4
+  },
+  {
+   "slug": "abdulbasit",
+   "name": "عبد الباسط عبد الصمد",
+   "count": 1
+  }
+ ]
+}
