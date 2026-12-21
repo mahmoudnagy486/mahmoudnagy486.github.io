@@ -534,6 +534,7 @@ function render(){
   if (s.v === 'reciter') return renderReciter(s.rid);
   if (s.v === 'surah') return renderSurah(s.rid, s.n);
   if (s.v === 'evreciter') return renderEventsReciter(s.slug);
+  if (s.v === 'fp') return renderFp();
   if (s.v === 'downloads') return renderDownloads();
   if (s.v === 'settings') return renderSettings();
 }
@@ -621,6 +622,10 @@ function eventCard(e){
 }
 function eventsHomeBlock(){
   var html = '<div class="sec-title" style="margin-top:2px">الحفلات والنوادر</div>';
+  html += '<div class="card fpcall" data-go="fp" style="padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer">' +
+    '<div style="flex:1"><div class="lbl" style="font-weight:700">بصمة صوت</div>' +
+    '<div class="hint">سجّل ٢٠ ثانية من أى تلاوة والتطبيق يقولك التسجيل الأصلى</div></div>' +
+    '<div class="mono" style="background:var(--accent-soft);color:var(--accent)">&#9835;</div></div>';
   var idx = EV.index || [];
   if (idx.length){
     var total = 0;
@@ -913,6 +918,197 @@ function renderDownloads(){
   });
 }
 
+
+/* ---------------- بصمة صوت ---------------- */
+var FPBASE = window.FP_BASE || 'https://mahmoudnagy486.github.io/quraa/data/fp';
+var FPS = { idx: null, packs: {}, busy: '', msg: '', res: null };
+var FP_RULE = { votes: 3, frames: 2, ratio: 1.5 };
+
+function fpIndex(){
+  if (FPS.idx) return Promise.resolve(FPS.idx);
+  return fetchJson(FPBASE + '/index.json').then(function(d){
+    FPS.idx = (d && d.packs) || [];
+    return FPS.idx;
+  }).catch(function(){ FPS.idx = []; return FPS.idx; });
+}
+function fpPackKey(f){ return 'fp:' + f; }
+function fpPackReady(f){
+  return DB.get(fpPackKey(f)).then(function(hit){ FPS.packs[f] = hit ? 1 : 0; return !!hit; }).catch(function(){ return false; });
+}
+function fpDownloadPack(entry){
+  FPS.busy = 'dl:' + entry.file; FPS.msg = 'بينزّل باك ' + entry.reciter + '…'; render();
+  return fetch(FPBASE + '/' + entry.file).then(function(r){
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.arrayBuffer();
+  }).then(function(buf){
+    return DB.put(fpPackKey(entry.file), buf).then(function(){
+      FPS.packs[entry.file] = 1; FPS.busy = ''; FPS.msg = ''; toast('الباك اتنزّل'); render();
+    });
+  }).catch(function(){
+    FPS.busy = ''; FPS.msg = ''; toast('مش قادر أنزّل الباك — اتأكد من النت'); render();
+  });
+}
+function fpDeletePack(entry){ DB.del(fpPackKey(entry.file)); FPS.packs[entry.file] = 0; render(); }
+
+function fpSearch(pcm){
+  var q = FP.fingerprint(pcm).hashes;
+  var votes = {}, frames = {};
+  var names = Object.keys(FPS.packs).filter(function(f){ return FPS.packs[f]; });
+  return Promise.all(names.map(function(f){
+    return DB.get(fpPackKey(f)).then(function(buf){
+      if (!buf) return null;
+      var dv = new DataView(buf), n = dv.getUint32(4, true);
+      var keys = new Uint32Array(n), vals = new Uint32Array(n);
+      for (var i = 0; i < n; i++){ keys[i] = dv.getUint32(16 + i*8, true); vals[i] = dv.getUint32(20 + i*8, true); }
+      for (var k = 0; k < q.length; k += 2){
+        var h = q[k], t = q[k+1];
+        var lo = 0, hi = n - 1, pos = -1;
+        while (lo <= hi){ var mid = (lo + hi) >> 1; var v = keys[mid];
+          if (v === h){ pos = mid; break; } else if (v < h) lo = mid + 1; else hi = mid - 1; }
+        if (pos < 0) continue;
+        var a = pos; while (a > 0 && keys[a-1] === h) a--;
+        for (var i2 = a; i2 < n && keys[i2] === h; i2++){
+          var pay = vals[i2], song = pay >>> 18, ts = pay & 0x3ffff;
+          var key = f + '#' + song + '#' + (ts - t);
+          votes[key] = (votes[key] || 0) + 1;
+          if (!frames[key]) frames[key] = {};
+          frames[key][t] = 1;
+        }
+      }
+    });
+  })).then(function(){
+    var ranked = Object.keys(votes).map(function(k){ return [k, votes[k], Object.keys(frames[k]).length]; })
+      .sort(function(a,b){ return b[1]-a[1]; });
+    if (!ranked.length) return { ok:false, votes:0, frames:0, second:0, hashes: q.length/2 };
+    var top = ranked[0];
+    var topSong = top[0].split('#').slice(0,2).join('#');
+    var other = 0;
+    ranked.forEach(function(r){ var s2 = r[0].split('#').slice(0,2).join('#'); if (s2 !== topSong && r[1] > other) other = r[1]; });
+    var ok = top[1] >= FP_RULE.votes && top[2] >= FP_RULE.frames && top[1] >= FP_RULE.ratio * Math.max(1, other);
+    return { ok: ok, votes: top[1], frames: top[2], second: other, hashes: q.length/2, key: top[0] };
+  });
+}
+function fpDecode(ab){
+  var AC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  var ctx = new AC(1, 8000, 8000);
+  return new Promise(function(res, rej){
+    ctx.decodeAudioData(ab, function(buf){ res(buf.getChannelData(0)); }, function(e){ rej(e); });
+  });
+}
+function fpSongInfo(key){
+  var parts = key.split('#'), file = parts[0], song = parseInt(parts[1], 10);
+  var e = (FPS.idx || []).filter(function(x){ return x.file === file; })[0];
+  return { file: file, song: song, reciter: e ? e.reciter : '', from: e ? (e.from || 1) : 1 };
+}
+function fpSongMeta(file, song){
+  var key = 'fpmeta:' + file;
+  var load = function(){
+    if (FPS.meta && FPS.meta[file]) return Promise.resolve(FPS.meta[file]);
+    return fetchJson(FPBASE + '/' + file.replace(/\.bin$/, '.json')).then(function(d){
+      FPS.meta = FPS.meta || {}; FPS.meta[file] = (d && d.songs) || [];
+      return FPS.meta[file];
+    }).catch(function(){ return []; });
+  };
+  return load().then(function(list){
+    var hit = list.filter(function(x){ return x.i === song; })[0];
+    return hit || null;
+  });
+}
+function fpRun(ab){
+  FPS.busy = 'search'; FPS.msg = 'بيسمع ويقارن…'; FPS.res = null; render();
+  fpDecode(ab).then(function(pcm){
+    return fpSearch(pcm).then(function(r){
+      FPS.busy = ''; FPS.msg = '';
+      if (r.ok){
+        var info = fpSongInfo(r.key);
+        FPS.res = { ok:true, votes:r.votes, frames:r.frames, reciter: info.reciter, songNo: info.from + info.song,
+                    file: info.file, song: info.song };
+        fpSongMeta(info.file, info.song).then(function(m){
+          if (m){ FPS.res.title = m.title; FPS.res.dur = m.dur; FPS.res.url = m.url; FPS.res.id = m.id; }
+          var c = cur(); if (c.v === 'fp') render();
+        });
+      } else {
+        FPS.res = { ok:false, votes:r.votes||0, frames:r.frames||0 };
+      }
+      render();
+    });
+  }).catch(function(){ FPS.busy = ''; FPS.msg = ''; toast('مش قادر أقرا الملف الصوتى'); render(); });
+}
+var FPREC = { mr: null, chunks: [], timer: null, left: 0 };
+function fpStartRecord(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast('التسجيل مش متاح — اختار ملف بدله'); return; }
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+    var mr = new MediaRecorder(stream); FPREC.mr = mr; FPREC.chunks = [];
+    mr.ondataavailable = function(e){ if (e.data && e.data.size) FPREC.chunks.push(e.data); };
+    mr.onstop = function(){
+      stream.getTracks().forEach(function(t){ t.stop(); });
+      clearInterval(FPREC.timer);
+      var blob = new Blob(FPREC.chunks, { type: mr.mimeType || 'audio/webm' });
+      blob.arrayBuffer().then(fpRun);
+    };
+    mr.start();
+    FPREC.left = 20; FPS.busy = 'rec'; FPS.msg = 'بيسمع… ' + ar(FPREC.left) + ' ثانية'; render();
+    FPREC.timer = setInterval(function(){
+      FPREC.left--;
+      if (FPREC.left <= 0){ clearInterval(FPREC.timer); try{ mr.stop(); }catch(e){} return; }
+      FPS.msg = 'بيسمع… ' + ar(FPREC.left) + ' ثانية';
+      var el = document.getElementById('fpMsg'); if (el) el.textContent = FPS.msg;
+    }, 1000);
+  }).catch(function(){ toast('مش قادر أفتح المايك — اختار ملف صوت'); });
+}
+function renderFp(){
+  setTop('بصمة صوت', 'سجّل أو اختار مقطع ونقولك التسجيل الأصلى', true);
+  if (!FPS.idx) fpIndex().then(function(){ render(); });
+  var html = '';
+  html += '<div class="card" style="padding:14px;margin-bottom:10px">' +
+    '<div class="hint" style="line-height:1.9">سجّل ٢٠ ثانية من أى تلاوة (أو اختار ملف صوت) والتطبيق يدوّر على التسجيل الأصلى فى باكات البصمات اللى نزّلتها. لو مش واثق هيقول «مش لاقى» بدل ما يغلط.</div>' +
+    '<div style="display:flex;gap:8px;margin-top:12px">' +
+    '<button class="btn primary" id="fpRec" style="flex:1">' + (FPS.busy === 'rec' ? 'بيسجّل…' : 'سجّل ٢٠ ثانية') + '</button>' +
+    '<button class="btn ghost" id="fpPick" style="flex:1">اختار ملف صوت</button>' +
+    '<input type="file" id="fpFile" accept="audio/*" hidden></div>' +
+    (FPS.msg ? '<div class="hint" id="fpMsg" style="margin-top:10px;text-align:center">' + esc(FPS.msg) + '</div>' : '') +
+    '</div>';
+  if (FPS.res){
+    if (FPS.res.ok){
+      html += '<div class="card" style="padding:14px;margin-bottom:10px">' +
+        '<div style="color:var(--accent);font-weight:700;margin-bottom:6px">لقيت التسجيل &#10003;</div>' +
+        '<div class="ev-desc">' +
+          evDescLine('القارئ:', arD(FPS.res.reciter)) +
+          evDescLine('التسجيل:', arD(evTitle({ title: FPS.res.title || '', reciter: FPS.res.reciter || '' }))) +
+          evDescLine('المدة:', FPS.res.dur ? fmtDur(FPS.res.dur) : '') +
+          evDescLine('تأكيد المطابقة:', ar(FPS.res.votes) + ' بصمة') +
+        '</div>' +
+        (FPS.res.url ? '<div class="ev-actions"><button class="btn ghost" data-fpprev="1"><span class="ic">&#9654;</span>معاينة</button>' +
+          '<button class="btn" data-fpdl2="1">تحميل</button></div>' : '') +
+        '</div>';
+    } else {
+      html += '<div class="card" style="padding:16px;text-align:center;margin-bottom:10px">' +
+        '<div style="font-weight:700;margin-bottom:4px">مش لاقى</div>' +
+        '<div class="hint">مفيش تطابق واثق. جرّب تسجيل أوضح أو أطول.</div></div>';
+    }
+  }
+  var idx = FPS.idx || [];
+  html += '<div class="sec-title">باكات البصمات</div>';
+  if (!idx.length) html += '<div class="hint" style="padding:8px 4px">مفيش باكات متاحة دلوقتى.</div>';
+  idx.forEach(function(e){
+    var ready = FPS.packs[e.file];
+    var mb = (e.bytes/1048576).toFixed(1);
+    html += '<div class="row" style="margin-bottom:8px">' +
+      '<div class="body"><div class="nm">' + esc(e.reciter) + '</div>' +
+      '<div class="meta">' + ar(e.count) + ' تسجيل · ' + ar(Math.round(e.hours)) + ' ساعة · ' + ar(mb) + ' ميجا</div></div>' +
+      '<button class="btn ' + (ready ? 'ghost' : 'primary') + '" data-fpdl="' + esc(e.file) + '">' +
+      (FPS.busy === 'dl:' + e.file ? 'بينزّل…' : (ready ? 'منزّل ✓' : 'نزّل')) + '</button></div>';
+  });
+  view.innerHTML = html;
+  var rb = document.getElementById('fpRec'); if (rb) rb.addEventListener('click', fpStartRecord);
+  var pb = document.getElementById('fpPick'); if (pb) pb.addEventListener('click', function(){ document.getElementById('fpFile').click(); });
+  var fi = document.getElementById('fpFile'); if (fi) fi.addEventListener('change', function(){
+    var f = fi.files && fi.files[0]; if (!f) return;
+    f.arrayBuffer().then(fpRun);
+  });
+  idx.forEach(function(e){ fpPackReady(e.file); });
+}
+
 function renderSettings(){
   setTop('الإعدادات', '', false);
   var keys = Object.keys(DL), total = 0;
@@ -974,6 +1170,23 @@ function closeSheet(){ $('#sheet').hidden = true; }
 
 /* ---------------- events ---------------- */
 view.addEventListener('click', function(e){
+  var fpp = e.target.closest('[data-fpprev]');
+  if (fpp && FPS.res && FPS.res.url){
+    prevGeneric('fp_' + FPS.res.id, FPS.res.url, arD(FPS.res.reciter + ' — ' + (FPS.res.title || '')), '', 0);
+    return;
+  }
+  var fpd2 = e.target.closest('[data-fpdl2]');
+  if (fpd2 && FPS.res && FPS.res.url){
+    dlGeneric('fp_' + FPS.res.id, FPS.res.url, 'quraa-' + FPS.res.id + '.mp3');
+    return;
+  }
+  var fpb = e.target.closest('[data-fpdl]');
+  if (fpb){
+    var f = fpb.getAttribute('data-fpdl');
+    var entry = (FPS.idx || []).filter(function(x){ return x.file === f; })[0];
+    if (entry){ if (FPS.packs[f]) fpDeletePack(entry); else fpDownloadPack(entry); }
+    return;
+  }
   var rowHit = e.target.closest('.evrow-main');
   if (rowHit && !e.target.closest('button')){ toggleEvRow(rowHit.closest('.evrow')); return; }
   var t = e.target.closest('[data-act]');
@@ -1062,6 +1275,7 @@ view.addEventListener('click', function(e){
   var g = e.target.closest('[data-go]');
   if (g){
     var kind = g.getAttribute('data-go');
+    if (kind === 'fp'){ go('fp'); return; }
     if (kind === 'reciter'){ renderReciter.f = 0; renderReciter.q = ''; go('reciter', { rid: parseInt(g.getAttribute('data-rid'),10) }); }
     if (kind === 'surah'){ go('surah', { rid: parseInt(g.getAttribute('data-rid'),10), n: parseInt(g.getAttribute('data-n'),10) }); }
     return;
