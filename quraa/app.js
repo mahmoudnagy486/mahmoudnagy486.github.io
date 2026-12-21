@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 var IDX = window.IDX;
-var APP_VERSION = '1.0.0';
+var APP_VERSION = '1.1.0';
 var $ = function(s){ return document.querySelector(s); };
 var IS_APP = !!(window.App && window.App.platform && window.App.platform() === 'android');
 var ENV = IS_APP ? 'تطبيق أندرويد' : (/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'متصفح iOS' : 'متصفح');
@@ -315,9 +315,12 @@ function streamUrl(u){
 }
 function playFull(key, url, title, sub){
   if (!isOnline()){ toast('التشغيل محتاج نت — المقاطع المحمّلة بتشتغل أوف لاين'); return; }
-  PLAY = { key:key, mode:'full', cap:0, start:0, skipped:true, retried:false, triedAlt:false, direct:url, label:'تشغيل كامل' };
-  AU.src = streamUrl(url);
-  try { AU.load(); } catch(e){}
+  var wasPrev = (PLAY.mode === 'preview');
+  PLAY = { key:key, mode:'full', cap:0, start:0, skipped:true, retried:false, triedAlt:false, direct:url, label:'تشغيل كامل', t0:Date.now() };
+  window.__audioStart = null;
+  rangeProbe(url);
+  armSrc(url);
+  if (wasPrev){ try { AU.currentTime = 0; } catch(e){} }
   var pr = AU.play();
   if (pr && pr.catch) pr.catch(function(){ setTimeout(function(){ try { AU.play(); } catch(e){} }, 250); });
   $('#plSeek').classList.remove('noseek');
@@ -327,8 +330,10 @@ function playFull(key, url, title, sub){
 function prevGeneric(key, url, title, sub, start){
   if (!isOnline()){ toast('المعاينة محتاجة نت — المقاطع المحمّلة بتشتغل أوف لاين'); return; }
   PLAY = { key:key, mode:'preview', cap:S.pv, start:start || 0, skipped:false, retried:false, triedAlt:false, direct:url,
-           label:'معاينة ' + ar(S.pv) + ' ثانية' };
-  AU.src = streamUrl(url);
+           label:'معاينة ' + ar(S.pv) + ' ثانية', t0:Date.now() };
+  window.__audioStart = null;
+  rangeProbe(url);
+  armSrc(url);
   var pr = AU.play(); if (pr && pr.catch) pr.catch(function(){});
   $('#plSeek').classList.add('noseek');
   $('#plPlay').innerHTML = '&#10074;&#10074;';
@@ -489,8 +494,64 @@ function deleteKey(key){
 
 /* ---------------- audio player ---------------- */
 var AU = new Audio();
-AU.preload = 'none';
+AU.preload = 'metadata';
 var PLAY = { key:null, mode:null, cap:0, label:'' };
+
+/* ---------------- صور الأشخاص + الأفاتار ---------------- */
+var PIMGMAP = window.PIMG || {};
+var PCREDM = window.PCRED || {};
+function pnorm(s){
+  s = String(s === null || s === undefined ? '' : s);
+  s = s.replace(/[\u064B-\u0652\u0640]/g, '');
+  s = s.replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+  s = s.replace(/\s+/g, ' ').trim();
+  for (var i = 0; i < 3; i++) s = s.replace(HONOR, '');
+  s = s.replace(/\s*[0-9٠-٩]+\s*$/, '');
+  return s.toLowerCase().replace(/[^0-9a-z\u0600-\u06FF]+/g, ' ').trim();
+}
+function personId(name){
+  var k = pnorm(name);
+  if (!k || !PIMGMAP[k]) {
+    var t = k.split(' ');
+    while (t.length > 2){
+      t.pop();
+      if (PIMGMAP[t.join(' ')]) return PIMGMAP[t.join(' ')];
+    }
+    return '';
+  }
+  return PIMGMAP[k];
+}
+function personPhoto(name, px){
+  var id = personId(name);
+  return id ? ('people/' + id + '-' + (px || 96) + '.webp') : '';
+}
+function nameHue(s){
+  var t = pnorm(s) || String(s || ''), h = 0;
+  for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 360;
+  return h;
+}
+function pavHtml(name, cls){
+  var ph = personPhoto(name, cls === 'pav-big' ? 192 : 96);
+  var h = nameHue(name);
+  var inner = ph ? '<img src="' + ph + '" alt="" loading="lazy">' : '<b>' + esc(avatarLetter(name)) + '</b>';
+  return '<span class="pav ' + (cls || '') + (ph ? ' ph' : '') + '" style="--h:' + h + '">' + inner + '</span>';
+}
+/* دعم التنقل جوه المقطع (Range) — بنسأل السيرفر مرة واحدة لكل دومين */
+var RANGE = {};
+function hostOf(u){ var m = String(u || '').match(/^https?:\/\/([^\/]+)/i); return m ? m[1].toLowerCase() : ''; }
+function rangeProbe(u){
+  var h = hostOf(u);
+  if (!h || RANGE[h] !== undefined) return;
+  RANGE[h] = 1;
+  if (!isOnline() || !window.fetch) return;
+  try {
+    fetch(u, { method: 'HEAD', cache: 'no-store' }).then(function(r){
+      var ar = (r.headers.get('accept-ranges') || '').toLowerCase();
+      RANGE[h] = (ar === 'none') ? 0 : 1;
+    }).catch(function(){});
+  } catch(e){}
+}
+
 
 AU.addEventListener('timeupdate', function(){
   if (!AU.duration || isNaN(AU.duration)) return;
@@ -512,9 +573,20 @@ AU.addEventListener('loadedmetadata', function(){
    loadedmetadata on a slow connection aborts the media request and kills playback */
 AU.addEventListener('playing', function(){
   if (PLAY.label) $('#plBadge').textContent = PLAY.label;
-  if (PLAY.mode === 'preview' && !PLAY.skipped && PLAY.start > 0.4){
+  if (PLAY.t0 && !window.__audioStart) window.__audioStart = (Date.now() - PLAY.t0) / 1000;
+  if (PLAY.mode === 'preview' && !PLAY.skipped){
     PLAY.skipped = true;
-    try { AU.currentTime = PLAY.start; } catch(e){}
+    var d = AU.duration, st = 0;
+    if (isFinite(d) && d > 2) st = (d > PLAY.cap * 1.6) ? (d * 0.45) : (d / 2);
+    else st = PLAY.start || 0;
+    if (st > 0.6){
+      if (RANGE[hostOf(PLAY.direct || '')] === 0){
+        $('#plBadge').textContent = 'السيرفر مش بيدعم التنقل — المعاينة من الأول';
+      } else {
+        PLAY.start = st;
+        try { AU.currentTime = st; } catch(e){}
+      }
+    }
   }
 });
 AU.addEventListener('waiting', function(){ if (PLAY.key) $('#plBadge').textContent = 'بيحمّل…'; });
@@ -580,8 +652,10 @@ function playPreview(rid, mid, n){
   var info = recInfo(rid, mid, n);
   var st = m.st || 0;
   PLAY = { key:key, mode:'preview', cap:S.pv, start:st, skipped:false, retried:false, triedAlt:false, rid:rid, mid:mid, n:n,
-           direct:url, label:'معاينة ' + ar(S.pv) + ' ثانية' };
-  AU.src = streamUrl(url);
+           direct:url, label:'معاينة ' + ar(S.pv) + ' ثانية', t0:Date.now() };
+  window.__audioStart = null;
+  rangeProbe(url);
+  armSrc(url);
   var pr = AU.play(); if (pr && pr.catch) pr.catch(function(){});
   $('#plSeek').classList.add('noseek');
   $('#plPlay').innerHTML = '&#10074;&#10074;';
@@ -651,6 +725,61 @@ function render(){
   updateFpBar();
 }
 
+var GSEC_ORDER = [ ['radio','تسجيلات إذاعة القرآن الكريم'], ['events','الحفلات والنوادر'],
+                   ['ibtihalat','الابتهالات'], ['ruqyah','الرقية الشرعية'] ];
+function ensureIndexes(){
+  var jobs = [];
+  GSEC_ORDER.forEach(function(p){
+    var st = secState(p[0]);
+    if (!st.index.length && isOnline()) jobs.push(loadEventsIndex(p[0]).catch(function(){}));
+  });
+  return jobs.length ? Promise.all(jobs) : Promise.resolve();
+}
+function globalHits(nq){
+  var out = [];
+  var ms = IDX.reciters.filter(function(r){
+    return pnorm(r.name).indexOf(nq) > -1 && r.moshafs.some(function(m){ return m.count >= 114; });
+  });
+  if (ms.length) out.push({ sid:'moshaf', t:'المصحف الكامل', rows: ms.map(function(r){
+    var full = r.moshafs.filter(function(m){ return m.count >= 114; });
+    return { name:r.name, go:'reciter', rid:r.id, n:full.length, unit:'مصحف' };
+  }) });
+  GSEC_ORDER.forEach(function(p){
+    var idx = secIndex(p[0]) || [];
+    var hits = idx.filter(function(x){ return pnorm(x.name).indexOf(nq) > -1; });
+    if (hits.length) out.push({ sid:p[0], t:p[1], rows: hits.map(function(x){
+      return { name:x.name, go:'evreciter', slug:x.slug, sid:p[0], n:x.count || 0, unit:'مقطع' };
+    }) });
+  });
+  return out;
+}
+function paintGlobal(qq){
+  var host = $('#gres');
+  if (!host) return;
+  var nq = pnorm(qq);
+  if (!nq){ host.innerHTML = ''; return; }
+  var groups = globalHits(nq);
+  var html = '';
+  if (!groups.length){
+    html = '<div class="empty" style="padding:22px 14px"><span class="big">&#9906;</span>' +
+      'مفيش قارئ بالاسم ده فى الأقسام' + (isOnline() ? '' : '<br><span style="font-size:.85em">محتاج نت علشان الأدوار التانية</span>') + '</div>';
+  } else {
+    var total = 0; groups.forEach(function(g){ total += g.rows.length; });
+    html += '<div class="hint" style="padding:2px 4px 8px">' + ar(total) + ' نتيجة فى ' + ar(groups.length) + ' قسم</div>';
+    groups.forEach(function(g){
+      html += '<div class="sec-title" style="margin-top:10px">' + esc(g.t) + ' — ' + ar(g.rows.length) + '</div>';
+      html += '<div class="list">';
+      g.rows.slice(0, 40).forEach(function(r){
+        html += '<div class="row" data-go="' + r.go + '" data-rid="' + (r.rid || '') + '" data-slug="' + esc(r.slug || '') +
+          '" data-sid="' + (r.sid || '') + '">' + pavHtml(r.name, 'pav-row') +
+          '<div class="body"><div class="nm">' + esc(cleanName(r.name)) + '</div>' +
+          '<div class="meta">' + ar(r.n) + ' ' + r.unit + '</div></div><div class="chev">&#8249;</div></div>';
+      });
+      html += '</div>';
+    });
+  }
+  host.innerHTML = html;
+}
 function renderHome(){
   setTop('قراء مصر', 'القرآن الكريم — تسجيلات القراء المصريين', false);
   var items = [
@@ -660,7 +789,10 @@ function renderHome(){
     { id:'ruqyah', t:'الرقية الشرعية', d:'رقية بالقرآن والأدعية النبوية', ic:'&#65018;' },
     { id:'ibtihalat', t:'الابتهالات', d:'ابتهالات المنشدين والمبتهلين', ic:'&#9834;' }
   ];
-  var html = '<div class="menu">';
+  var q = (renderHome.q || '').trim();
+  var html = '<div class="search homeq"><input id="gq" placeholder="دوّر على قارئ بالاسم فى كل الأقسام…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
+  html += '<div id="gres"></div>';
+  html += '<div class="menu"' + (q ? ' hidden' : '') + ' id="hmenu">';
   items.forEach(function(it){
     html += '<div class="mitem" data-sec="' + it.id + '">' +
       '<div class="mico">' + it.ic + '</div>' +
@@ -669,6 +801,22 @@ function renderHome(){
   });
   html += '</div>';
   view.innerHTML = html;
+  var qi = $('#gq');
+  if (qi){
+    qi.addEventListener('input', function(){
+      renderHome.q = qi.value;
+      var pos = qi.selectionStart;
+      var menu = $('#hmenu');
+      if (menu) menu.hidden = !!qi.value.trim();
+      paintGlobal(qi.value);
+      var n = $('#gq');
+      if (n){ n.focus(); try{ n.setSelectionRange(pos, pos); }catch(e){} }
+    });
+    if (q){
+      paintGlobal(q);
+      ensureIndexes().then(function(){ if ((renderHome.q || '').trim() === q) paintGlobal(q); });
+    }
+  }
 }
 /* الأسماء بتيجى من المصادر فيها أرقام زايدة أو «الشيخ» فى الأول — ننضّفها للعرض بس */
 var HONOR = /^(الشيخ|القارئ|المنشد|المبتهل|الحاج|الأستاذ|الاستاذ|المهندس|الدكتور|دكتور|الشيخ الدكتور|الشيخ د\.|د\.)\s+/;
@@ -849,6 +997,7 @@ function evRow(e){
   var ttl = evLtr(arD(evTitle(e)));
   return '<div class="evrow' + (isDl ? ' hasdl' : '') + '" data-ev="' + esc(e.id) + '" data-key="' + esc(key) + '">' +
     '<div class="evrow-main">' +
+      pavHtml(e.reciter, 'pav-clip') +
       '<div class="evrow-t" dir="' + evDir(ttl) + '">' + esc(ttl) +
         (e.__dup ? ' <span class="evdup">\u2068(نسخة ' + ar(e.__dup) + ')\u2069</span>' : '') + '</div>' +
       (e.quality ? '<div class="evq evq-' + evQKey(e.quality) + '">' + esc(arD(e.quality)) + '</div>' : '') +
@@ -885,10 +1034,41 @@ function evBodyHtml(e){
     '</div>';
   return h;
 }
+var WARM = {};
+function preconnect(u){
+  var h = hostOf(u);
+  if (!h || WARM[h]) return;
+  WARM[h] = 1;
+  try {
+    var l = document.createElement('link');
+    l.rel = 'preconnect'; l.href = 'https://' + h; l.crossOrigin = '';
+    document.head.appendChild(l);
+  } catch(e){}
+}
+/* بنجيب أول بايتات المقطع قبل ما المستخدم يدوس تشغيل — البث التدريجى يبدأ فورًا */
+function warmClip(url){
+  if (!url || !isOnline()) return;
+  preconnect(url);
+  try {
+    var s = streamUrl(url);
+    if (AU.__warm === s) return;
+    AU.__warm = s;
+    AU.preload = 'metadata';
+    AU.src = s;
+  } catch(e){}
+}
+/* بنستخدم نفس العنصر المسخّن بدل ما نطلب الملف تانى */
+function armSrc(u){
+  var s = streamUrl(u);
+  if (AU.__warm === s){ try { AU.preload = 'auto'; } catch(e){} return; }
+  AU.__warm = s;
+  AU.src = s;
+}
 function toggleEvRow(row){
   var body = row.querySelector('.evrow-body');
   if (!body) return;
   var ev = evById(row.getAttribute('data-ev'));
+  if (ev && ev.url) warmClip(ev.url);
   if (row.classList.contains('open')){
     row.classList.remove('open');
     body.hidden = true;
@@ -921,7 +1101,8 @@ function renderEventsReciter(slug, sid){
   setTop(name, secMeta(sid).t, true);
   var st = evReciterState(slug, sid);
   if (!st.page && !st.loading) loadEventPage(slug, 1, sid).then(function(){ render(); });
-  var html = '';
+  var html = '<div class="rhead rh-pav">' + pavHtml(name, 'pav-big') + '<div class="rh-body"><h2>' + esc(name) + '</h2>' +
+    '<div class="sub">' + secMeta(sid).t + '</div></div></div>';
   if (!st.items.length){
     html += '<div class="empty" style="padding:30px 16px"><span class="big">&#9834;</span>' +
       (st.error ? esc(st.error) : 'بيحمّل…') + '</div>';
@@ -988,7 +1169,7 @@ function renderSection(sid){
         var full = r.moshafs.filter(function(m){ return m.count >= 114; });
         var mb = 0; full.forEach(function(m){ mb += m.mb; });
         return '<div class="row" data-go="reciter" data-rid="' + r.id + '">' +
-          '<div class="mono">' + esc(avatarLetter(r.name)) + '</div>' +
+          pavHtml(r.name, 'pav-row') +
           '<div class="body"><div class="nm">' + esc(cleanName(r.name)) + '</div>' +
           '<div class="meta">' + ar(full.length) + ' مصحف · ' + fmtMB(mb) + '</div></div>' +
           '<div class="chev">&#8249;</div></div>';
@@ -1033,7 +1214,7 @@ function renderEventsSection(sid){
   var host = document.getElementById('secList');
   if (host) paintList(host, idx, function(x){
     return '<div class="row" data-evrec="' + esc(x.slug) + '" data-sid="' + esc(sid) + '">' +
-      '<div class="mono">' + esc(avatarLetter(x.name)) + '</div>' +
+      pavHtml(x.name, 'pav-row') +
       '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
       '<div class="meta">' + ar(x.count || 0) + ' مقطع</div></div>' +
       '<div class="chev">&#8249;</div></div>';
@@ -1067,12 +1248,13 @@ function renderReciter(rid){
     var q = (renderReciter.q || '').trim();
     var mb = 0;
     full.forEach(function(m){ mb += m.mb; });
-    var html = '<div class="rhead"><h2>' + esc(rec.name) + '</h2>' +
+    var html = '<div class="rhead rh-pav">' + pavHtml(rec.name, 'pav-big') + '<div class="rh-body">' +
+      '<h2>' + esc(rec.name) + '</h2>' +
       '<div class="sub">' + ar(full.length) + ' مصحف كامل · ' + fmtMB(mb) + '</div>' +
       '<div class="chips"><button class="chip' + (filt ? '' : ' on') + '" data-style="0">الكل</button>' +
       STYLES.filter(function(st){ return avail[st.k]; }).map(function(st){
         return '<button class="chip' + (filt === st.k ? ' on' : '') + '" data-style="' + st.k + '">' + st.n + '</button>';
-      }).join('') + '</div></div>';
+      }).join('') + '</div></div></div>';
     html += '<div class="search"><input id="q2" placeholder="دوّر على سورة…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
     var shown = full.filter(function(m){ return !filt || moshafStyle(m.label, m.form) === filt; });
     shown.forEach(function(m){
@@ -1595,6 +1777,7 @@ view.addEventListener('click', function(e){
     if (kind === 'fp'){ go('fp'); return; }
     if (kind === 'section'){ renderSection.q = ''; go('section', { sid: g.getAttribute('data-sid') }); return; }
     if (kind === 'reciter'){ renderReciter.f = 0; renderReciter.q = ''; go('reciter', { rid: parseInt(g.getAttribute('data-rid'),10) }); }
+    if (kind === 'evreciter'){ go('evreciter', { slug: g.getAttribute('data-slug'), sid: g.getAttribute('data-sid') || 'events' }); return; }
     if (kind === 'surah'){ go('surah', { rid: parseInt(g.getAttribute('data-rid'),10), n: parseInt(g.getAttribute('data-n'),10) }); }
     return;
   }
@@ -1606,7 +1789,7 @@ if (_fpBar) _fpBar.addEventListener('click', function(){ go('fp'); });
 $('#nightBtn').addEventListener('click', function(){ S.dark = !S.dark; saveS(); applyLook(); if (cur().v === 'settings') render(); });
 $('#sheetClose').addEventListener('click', closeSheet);
 $('.sheet-bg').addEventListener('click', closeSheet);
-$('#plClose').addEventListener('click', function(){ AU.pause(); AU.removeAttribute('src'); $('#player').hidden = true; PLAY.key = null; });
+$('#plClose').addEventListener('click', function(){ AU.pause(); AU.removeAttribute('src'); AU.__warm = ''; $('#player').hidden = true; PLAY.key = null; });
 $('#plPlay').addEventListener('click', function(){
   if (!AU.src) return;
   if (AU.paused){ AU.play(); this.innerHTML = '&#10074;&#10074;'; }
