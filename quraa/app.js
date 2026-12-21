@@ -459,11 +459,16 @@ function renderDownloads(){
   var total = 0;
   keys.forEach(function(k){ total += DL[k] || 0; });
   var html = '<div class="card"><div class="line"><div><div class="lbl">إجمالى المحمّل</div><div class="hint">' + ar(keys.length) + ' مقطع</div></div><b>' + fmtSize(total) + '</b></div></div>';
+  var q = (renderDownloads.q || '').trim();
+  html += '<div class="search"><input id="qdl" placeholder="دوّر على سورة أو قارئ…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
+  var shown = 0;
   html += '<div class="list">';
   keys.sort().forEach(function(k){
     var p = k.split('_'); var rid = parseInt(p[0],10), mid = parseInt(p[1],10), n = parseInt(p[2],10);
     var rec = reciterById(rid); if (!rec) return;
     var m = moshafOf(rec, mid); if (!m) return;
+    if (q && (surahName(n) + ' ' + rec.name + ' ' + m.label).indexOf(q) === -1) return;
+    shown++;
     html += '<div class="rec" data-key="' + k + '">' +
       '<div class="top"><div style="flex:1"><div class="label">سورة ' + esc(surahName(n)) + '</div>' +
       '<div class="facts"><span>' + esc(rec.name) + '</span><span>' + esc(m.label) + '</span><span>' + fmtSize(DL[k]||0) + '</span></div></div></div>' +
@@ -474,7 +479,16 @@ function renderDownloads(){
       '</div></div>';
   });
   html += '</div>';
+  if (q && !shown) html += '<div class="empty">مفيش نتايج بالاسم ده</div>';
   view.innerHTML = html;
+  var qd = $('#qdl');
+  if (qd) qd.addEventListener('input', function(){
+    renderDownloads.q = qd.value;
+    var pos = qd.selectionStart;
+    render();
+    var n2 = $('#qdl');
+    if (n2){ n2.focus(); try { n2.setSelectionRange(pos, pos); } catch(e){} }
+  });
 }
 
 function renderSettings(){
