@@ -1,0 +1,1 @@
+window.IRCH(9,{"p":["NECext"],"n":["Power","Timer","Up","Down"],"s":[["Insignia NS-AC8PWH9-C AC","fl",[["q",0,"10 E7 00 00","",[[0,"00 FF 00 00"],[1,"01 FE 00 00"],[2,"15 EA 00 00"],[3,"0D F2 00 00"]]]]]]});

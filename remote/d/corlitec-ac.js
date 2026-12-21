@@ -1,0 +1,1 @@
+window.IRCH(3,{"p":["NECext"],"n":["Power","Sleep","Timer"],"s":[["Cortlitec portable ac","fl",[["q",0,"10 E7 00 00","",[[0,"00 FF 00 00"],[1,"05 FA 00 00"],[2,"01 FE 00 00"]]]]]]});

@@ -1,0 +1,1 @@
+window.IRCH(278,{"p":["Samsung32"],"n":["Power","Vol_up","Vol_dn","Mute","Up","Down","Right","Left","Exit","Ch_next","Ch_prev","Netflix","YouTube","Search","Power_off"],"s":[["UniversalSamsungFF","fl",[["p",0,"07","",[[0,"02"],[1,"07"],[2,"0B"],[3,"0F"],[4,"60"],[5,"61"],[6,"62"],[7,"65"],[8,"58"],[9,"12"],[10,"10"],[11,"F3"],[12,"FA"],[13,"73"],[14,"98"]]]]]]});

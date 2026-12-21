@@ -1,0 +1,1 @@
+window.IRCH(16,{"p":["NECext"],"n":["Power","Timer","Sleep"],"s":[["Portable","fl",[["q",0,"10 E7 00 00","",[[0,"00 FF 00 00"],[1,"01 FE 00 00"],[2,"0A F5 00 00"]]]]]]});

@@ -1,0 +1,1 @@
+window.IRCH(83,{"p":["NEC1"],"n":["Exit","Ok","Subtitle","Vol_up","Power","Mute","Source"],"s":[["Digital Decoder","ir",[["q",0,"81","175",[[0,"8"],[1,"12"],[2,"17"],[3,"21"],[4,"25"],[5,"28"],[6,"31"]]]]]]});
