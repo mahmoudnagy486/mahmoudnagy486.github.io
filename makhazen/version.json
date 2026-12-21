@@ -1,13 +1,13 @@
 {
  "version": "5.26",
- "code": 527,
+ "code": 528,
  "apk": "https://mahmoudnagy486.github.io/makhazen/makhazen-5.26.apk",
- "size": 17193,
- "sha256": "fe6e62573d0fb9c7614f0a62c1980cb8286796392d0c990532e7ee1fb089ad65",
+ "size": 536520,
+ "sha256": "3d049d9dcfd763018e235eb6b0f775f7f184aa2bf4446bfaf64d996d6abfb5d3",
  "icon": "https://mahmoudnagy486.github.io/makhazen/icon-5.26.png",
  "content": "2026122103",
  "bundle": "bundle.js",
  "bundleSize": 640184,
  "imgs": "imgs.json",
- "notes": "نسخة 5.26 — بنك أسئلة معاد كتابته بالكامل (٤٣٢ سؤال)"
+ "notes": "نسخة 5.26 — بنك أسئلة معاد كتابته بالكامل (٤٣٢ سؤال) — نسخة أوفلاين كاملة"
 }
