@@ -53,7 +53,19 @@ function loadZips(){
   if (ZIPS_P) return ZIPS_P;
   ZIPS_P = fetchJson(zipsUrl()).then(function(d){
     var m = {};
-    ((d && d.zips) || []).forEach(function(z){ if (z && z.slug && z.url) m[z.slug] = z; });
+    ((d && d.zips) || []).forEach(function(z){
+      if (!z || !z.slug) return;
+      var parts = [];
+      if (z.parts && z.parts.length){
+        z.parts.forEach(function(pt){ if (pt && pt.url) parts.push({ url: pt.url, size: pt.size || 0 }); });
+      } else if (z.url){
+        parts.push({ url: z.url, size: z.size || 0 });
+      }
+      if (!parts.length) return;
+      var total = 0;
+      parts.forEach(function(pt){ total += (pt.size || 0); });
+      m[z.slug] = { slug: z.slug, name: z.name || '', parts: parts, size: total || z.size || 0 };
+    });
     ZIPS = m; return m;
   }).catch(function(){ ZIPS = {}; return ZIPS; });
   return ZIPS_P;
@@ -63,19 +75,39 @@ function zipBtn(slug){
   var z = zipOf(slug);
   if (!z) return '';
   var sz = z.size ? ' · ' + fmtSize(z.size) : '';
-  return '<button class="btn zipbtn" data-zip="' + esc(slug) + '"><span class="ic">&#8681;</span>ZIP' + sz + '</button>';
+  var np = (z.parts && z.parts.length > 1) ? ' · ' + ar(z.parts.length) + ' أجزاء' : '';
+  return '<button class="btn zipbtn" data-zip="' + esc(slug) + '"><span class="ic">&#8681;</span>ZIP' + np + sz + '</button>';
 }
 function openZip(slug){
   var z = zipOf(slug);
-  if (!z) return;
+  if (!z || !z.parts || !z.parts.length) return;
+  var parts = z.parts;
   if (IS_APP && window.App && window.App.openDownloader){
     var ok = false;
-    try { ok = window.App.openDownloader(z.url); } catch(e){}
-    if (ok){ toast('بيتحمّل على 1DM…', 2500); return; }
-    toast('1DM مش متسطب — بيتحمّل من المتصفح', 3000);
+    try { ok = window.App.openDownloader(parts[0].url); } catch(e){}
+    if (ok){
+      toast(parts.length > 1 ? ('بيتبعت على 1DM — ' + ar(parts.length) + ' أجزاء') : 'بيتحمّل على 1DM…', 3000);
+      for (var i = 1; i < parts.length; i++){
+        (function(u, k){ setTimeout(function(){ try { window.App.openDownloader(u); } catch(e){} }, 1500 * k); })(parts[i].url, i);
+      }
+      return;
+    }
+    toast('1DM مش متسطب — بينزل جوه البرنامج', 3000);
   }
-  try { window.open(z.url, '_blank'); } catch(e){}
-  if (!IS_APP) toast('بيتحمّل من المتصفح…', 2500);
+  if (IS_APP){
+    /* تنزيل الأجزاء ورا بعض فى طابور التحميل */
+    var base = slug;
+    parts.forEach(function(pt, i){
+      var key = 'zip_' + base + '_p' + (i + 1);
+      dlEnqueue(key, pt.url, base + '_part' + (i + 1) + '.zip', z.name ? (z.name + ' — جزء ' + ar(i + 1)) : ('جزء ' + ar(i + 1)));
+    });
+    toast('بينزل ' + ar(parts.length) + ' أجزاء — شوف شاشة التحميلات', 3500);
+    return;
+  }
+  parts.forEach(function(pt, i){
+    setTimeout(function(){ try { window.open(pt.url, '_blank'); } catch(e){} }, 800 * i);
+  });
+  toast('بيتحمّل من المتصفح — ' + ar(parts.length) + ' أجزاء', 3000);
 }
 
 function fetchJson(url){
@@ -554,6 +586,20 @@ window.__dl = function(key, pct, done, err, bytes){
     paintDownload(key);
     if (err && err !== 'paused' && err !== 'cancelled') toast('فشل التحميل: ' + err);
     else if (!err) { toast('تم التحميل داخل البرنامج'); var cv = cur(); if (cv.v === 'surah' || cv.v === 'downloads') render(); }
+    if (!err && key.indexOf('zip_') === 0){
+      var mz = key.match(/^zip_(.+)_p\d+$/);
+      if (mz){
+        var slug = mz[1];
+        var left = Object.keys(DLI).filter(function(k2){
+          return k2.indexOf('zip_' + slug + '_p') === 0 && DLI[k2] && DLI[k2].state !== 'done';
+        }).length;
+        if (!left && IS_APP && window.App && window.App.unzipParts){
+          var path = '';
+          try { path = window.App.unzipParts(slug); } catch(e){}
+          if (path) toast('خلصت الأجزاء وفكيتها فى: ' + path, 5000);
+        }
+      }
+    }
     dlPump();
   } else {
     PROG[key] = pct;
