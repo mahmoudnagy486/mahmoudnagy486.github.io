@@ -218,9 +218,11 @@ function ar(s){
                   .replace(/,/g, '٬').replace(/\./g, '٫');
 }
 function fmtSize(bytes){
-  var mb = bytes / 1000000;
-  if (mb >= 1000) return ar((mb/1000).toFixed(2)) + ' جيجا';
-  return ar(mb.toFixed(1)) + ' ميجا';
+  var b = bytes || 0;
+  if (b >= 1000000000) return ar((b/1000000000).toFixed(2)) + ' جيجا';
+  if (b >= 1000000) return ar((b/1000000).toFixed(1)) + ' ميجا';
+  if (b >= 1000) return ar(Math.round(b/1000)) + ' ك.ب';
+  return ar(b) + ' بايت';
 }
 function fmtMB(mb){
   if (mb >= 1000) return ar((mb/1000).toFixed(1)) + ' جيجا';
@@ -836,6 +838,10 @@ function renderHome(){
   ];
   var q = (renderHome.q || '').trim();
   var html = '<div class="search homeq"><input id="gq" placeholder="دوّر على قارئ بالاسم فى كل الأقسام…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
+  html += '<div class="fphome">' +
+    '<button class="btn primary" data-fpgo="rec"><span class="ic">&#9673;</span> سجّل ٢٠ ثانية</button>' +
+    '<button class="btn ghost" data-fpgo="pick"><span class="ic">&#128206;</span> إرفاق ملف صوت</button>' +
+    '</div>';
   html += '<div id="gres"></div>';
   html += '<div class="menu"' + (q ? ' hidden' : '') + ' id="hmenu">';
   items.forEach(function(it){
@@ -1646,16 +1652,30 @@ function renderFp(){
     }
   }
   var idx = FPS.idx || [];
+  var SEC_ORDER = ['radio', 'moshaf', 'events', 'ibtihalat', 'ruqyah'];
   html += '<div class="sec-title">باكات البصمات</div>';
   if (!idx.length) html += '<div class="hint" style="padding:8px 4px">مفيش باكات متاحة دلوقتى.</div>';
-  idx.forEach(function(e){
-    var ready = FPS.packs[e.file];
-    var mb = (e.bytes/1048576).toFixed(1);
-    html += '<div class="row" style="margin-bottom:8px">' +
-      '<div class="body"><div class="nm">' + esc(e.reciter) + '</div>' +
-      '<div class="meta" style="white-space:normal;line-height:1.65">' + esc(secMeta(e.section || 'events').t) + ' · ' + ar(e.count) + ' تسجيل · ' + ar(Math.round(e.hours)) + ' ساعة · ' + ar(mb) + ' ميجا</div></div>' +
-      '<button class="btn ' + (ready ? 'ghost' : 'primary') + '" data-fpdl="' + esc(e.file) + '">' +
-      (FPS.busy === 'dl:' + e.file ? 'بينزّل…' : (ready ? 'منزّل ✓' : 'نزّل')) + '</button></div>';
+  SEC_ORDER.forEach(function(sid){
+    var list = idx.filter(function(e){ return (e.section || 'events') === sid; });
+    if (!list.length) return;
+    var ready = list.filter(function(e){ return FPS.packs[e.file]; }).length;
+    var totMB = 0, gotMB = 0;
+    list.forEach(function(e){ totMB += (e.bytes || 0); if (FPS.packs[e.file]) gotMB += (e.bytes || 0); });
+    html += '<div class="sec-title" style="margin-top:12px">' + esc(secMeta(sid).t) + ' — ' +
+      ar(ready) + ' من ' + ar(list.length) + ' باكيت · ' + fmtSize(gotMB) + ' من ' + fmtSize(totMB) + '</div>';
+    list.forEach(function(e){
+      var isReady = FPS.packs[e.file];
+      var mb = fmtSize(e.bytes || 0);
+      html += '<div class="row" style="margin-bottom:8px">' +
+        pavHtml(e.reciter, 'pav-row') +
+        '<div class="body"><div class="nm">' + esc(cleanName(e.reciter)) + '</div>' +
+        '<div class="meta" style="white-space:normal;line-height:1.65">' + ar(e.count || 0) + ' تسجيل · ' +
+        ar(Math.round(e.hours || 0)) + ' ساعة · ' + mb + (isReady ? ' · محمّل' : '') + '</div></div>' +
+        '<button class="btn ' + (isReady ? 'ghost' : 'primary') + '" data-fpdl="' + esc(e.file) + '">' +
+        (FPS.busy === 'dl:' + e.file ? 'بينزّل…' : (isReady ? 'منزّل ✓' : 'نزّل')) + '</button>' +
+        (isReady ? '<button class="btn ghost" data-fpdel="' + esc(e.file) + '">مسح</button>' : '') +
+        '</div>';
+    });
   });
   view.innerHTML = html;
   var rb = document.getElementById('fpRec'); if (rb) rb.addEventListener('click', fpStartRecord);
@@ -1741,6 +1761,13 @@ view.addEventListener('click', function(e){
   var fpd2 = e.target.closest('[data-fpdl2]');
   if (fpd2 && FPS.res && FPS.res.url){
     dlGeneric('fp_' + FPS.res.id, FPS.res.url, 'quraa-' + FPS.res.id + '.mp3');
+    return;
+  }
+  var fdel = e.target.closest('[data-fpdel]');
+  if (fdel){
+    var ff = fdel.getAttribute('data-fpdel');
+    var ent = (FPS.idx || []).filter(function(x){ return x.file === ff; })[0];
+    if (ent) fpDeletePack(ent);
     return;
   }
   var fpb = e.target.closest('[data-fpdl]');
@@ -1846,6 +1873,16 @@ view.addEventListener('click', function(e){
   if (sw){ S.theme = sw.getAttribute('data-theme'); saveS(); applyLook(); render(); return; }
   var fsb = e.target.closest('[data-fs]');
   if (fsb){ S.fs = parseInt(fsb.getAttribute('data-fs'), 10); saveS(); applyLook(); render(); return; }
+  var fg = e.target.closest('[data-fpgo]');
+  if (fg){
+    var what = fg.getAttribute('data-fpgo');
+    go('fp');
+    setTimeout(function(){
+      if (what === 'rec'){ var r = document.getElementById('fpRec'); if (r) r.click(); }
+      else { var pk = document.getElementById('fpPick'); if (pk) pk.click(); }
+    }, 350);
+    return;
+  }
   var gb = e.target.closest('[data-gen]');
   if (gb){
     var c = cur();

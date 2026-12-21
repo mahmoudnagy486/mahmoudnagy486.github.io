@@ -294,3 +294,7 @@ body.dark .pav{background:hsl(var(--h,160) 22% 22%);color:hsl(var(--h,160) 55% 7
 .gchips{margin:2px 0 8px;flex-wrap:wrap;gap:6px;padding-bottom:2px}
 .gchips .chip{white-space:nowrap;flex:0 0 auto}
 .gchips .gcount{font-size:.85em;opacity:.7;margin-inline-start:2px}
+
+/* زرارين البصمة فى الرئيسية */
+.fphome{display:flex;gap:8px;margin:0 0 12px}
+.fphome .btn{flex:1;justify-content:center;text-align:center;padding:12px 8px}
