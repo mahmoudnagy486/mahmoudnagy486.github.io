@@ -212,7 +212,7 @@
   function cur() { return STATE ? STATE.list[STATE.i] : null; }
 
   var LABEL = {
-    mcq: 'اختيار من متعدد',
+    mcq: 'اختار إجابة واحدة',
     tf: 'صح ولا غلط',
     fill: 'اختار الكلمة الصح',
     match: 'طابق المستند بمسؤوله',
@@ -240,7 +240,7 @@
     if (!q) return viewResult();
     var h = '<div class="qz-top"><span>سؤال ' + ar(STATE.i + 1) + ' من ' + ar(STATE.list.length) + '</span><span>' + esc(STATE.sec.t) + '</span></div>';
     h += '<div class="bar"><i style="width:' + Math.round(STATE.i / STATE.list.length * 100) + '%"></i></div>';
-    h += '<div class="q2-note">الأسئلة بتتغير كل محاولة — دي محاولتك رقم ' + ar(STATE.atts) + ' · شفت ' + ar(STATE.seenCount) + ' من ' + ar(STATE.bankSize) + ' سؤال' + (STATE.wrapped ? ' · خلّصت البنك كله وبدأنا لفة جديدة' : '') + '</div>';
+    h += '<div class="q2-note">الأسئلة بتتغير كل محاولة — دي محاولتك رقم ' + ar(STATE.atts) + '</div>';
     h += '<div class="page">';
     h += '<div class="q2-type">' + (q.label || LABEL[q.type || 'mcq']) + '</div>';
     h += '<div class="qz-q">' + esc(q.q) + '</div>';
@@ -303,15 +303,15 @@
       var ready = true, hint = '';
       if (q.type === 'match') {
         ready = q.pairs.every(function (p, pi) { return !!STATE.matchPick[pi]; });
-        hint = ready ? '' : 'اختار لكل بند الأول.';
+        hint = ready ? '' : 'الزرار مقفول لحد ما تختار مقابل لكل بند فوق.';
       } else if (q.type === 'order') {
         ready = true;
       } else {
         ready = STATE.picked != null;
-        hint = ready ? '' : 'اختار إجابة الأول.';
+        hint = ready ? '' : 'الزرار مقفول لحد ما تختار إجابة من الأربعة فوق.';
       }
       h += '<div class="qz-actions"><button class="btn qz-check" data-q2="check"' + (ready ? '' : ' disabled') + '>تحقق من الإجابة</button></div>';
-      if (!ready) h += '<div class="qz-hint">' + hint + '</div>';
+      h += '<div class="qz-hint">' + (ready ? 'تمام، الزرار اتفعّل — دوس تحقق من الإجابة.' : hint) + '</div>';
     }
     h += '</div>';
     return h;

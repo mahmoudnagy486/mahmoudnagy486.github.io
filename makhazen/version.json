@@ -1,1 +1,13 @@
-{"version":"5.25","code":85,"apk":"https://mahmoudnagy486.github.io/makhazen/makhazen.apk","size":7368705,"sha256":"4e835d35495fce35677681181a7590801a2155b4e4d8775eeb365ceeca031670","icon":"https://mahmoudnagy486.github.io/makhazen/icon-512.png","content":"2026122103","bundle":"bundle.js","bundleSize":640184,"imgs":"imgs.json","notes":"نسخة 5.25"}
+{
+ "version": "5.26",
+ "code": 86,
+ "apk": "https://mahmoudnagy486.github.io/makhazen/makhazen.apk",
+ "size": 7368705,
+ "sha256": "4e835d35495fce35677681181a7590801a2155b4e4d8775eeb365ceeca031670",
+ "icon": "https://mahmoudnagy486.github.io/makhazen/icon-512.png",
+ "content": "2026122103",
+ "bundle": "bundle.js",
+ "bundleSize": 640184,
+ "imgs": "imgs.json",
+ "notes": "نسخة 5.26 — بنك أسئلة معاد كتابته بالكامل (٤٣٢ سؤال)"
+}
