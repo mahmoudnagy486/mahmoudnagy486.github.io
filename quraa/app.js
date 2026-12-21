@@ -84,10 +84,10 @@ function loadZips(force){
   if (ZIPS && !force && (Date.now() - ZIPS_AT) < ZIPS_TTL) return Promise.resolve(ZIPS);
   if (ZIPS_P && !force) return ZIPS_P;
   var stamp = '?t=' + Date.now();
-  var glob = fetchJson(zipsUrl() + stamp)
+  var glob = fetchJson(zipsUrl() + stamp, true)
     .then(function(d){ return parseZips(d, ''); })
     .catch(function(){ return []; });
-  var legacy = fetchJson((SECBASE.moshaf || '') + '/zips.json' + stamp)
+  var legacy = fetchJson((SECBASE.moshaf || '') + '/zips.json' + stamp, true)
     .then(function(d){ return parseZips(d, 'moshaf'); })
     .catch(function(){ return []; });
   ZIPS_P = Promise.all([glob, legacy]).then(function(res){
@@ -153,12 +153,13 @@ function openZip(slug, sec){
   toast(parts.length > 1 ? ('بيتحمّل من المتصفح — ' + ar(parts.length) + ' أجزاء') : 'بيتحمّل من المتصفح', 3000);
 }
 
-function fetchJson(url){
+function fetchJson(url, noBridge){
   return fetch(url, { cache: 'default' }).then(function(r){
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
   }).catch(function(err){
-    if (IS_APP){
+    /* httpGet جسر متزامن على خيط الواجهة — مبنستدعيهوش لحاجات الخلفية (المانيفست/التحديث) */
+    if (IS_APP && !noBridge){
       try {
         var t = window.App.httpGet(url);
         if (t) return JSON.parse(t);
@@ -1018,17 +1019,29 @@ function updateFpBar(){
     if (tb) bar.style.top = tb.offsetHeight + 'px';
   }
 }
+function safeView(msg, backTo){
+  try {
+    view.innerHTML = '<div class="empty" style="padding:26px 16px"><span class="big">&#9888;</span>' +
+      (msg || 'حصلت مشكلة في الشاشة دى') +
+      '<div style="margin-top:14px"><button class="btn primary" data-go="' + (backTo || 'home') + '">رجوع للرئيسية</button></div></div>';
+  } catch(e){}
+}
 function render(){
   var s = cur();
-  if (s.v === 'home') renderHome();
-  else if (s.v === 'reciter') renderReciter(s.rid);
-  else if (s.v === 'surah') renderSurah(s.rid, s.n);
-  else if (s.v === 'evreciter') renderEventsReciter(s.slug, s.sid || 'events');
-  else if (s.v === 'section') renderSection(s.sid);
-  else if (s.v === 'fp') renderFp();
-  else if (s.v === 'downloads') renderDownloads();
-  else if (s.v === 'settings') renderSettings();
-  updateFpBar();
+  try {
+    if (s.v === 'home') renderHome();
+    else if (s.v === 'reciter') renderReciter(s.rid);
+    else if (s.v === 'surah') renderSurah(s.rid, s.n);
+    else if (s.v === 'evreciter') renderEventsReciter(s.slug, s.sid || 'events');
+    else if (s.v === 'section') renderSection(s.sid);
+    else if (s.v === 'fp') renderFp();
+    else if (s.v === 'downloads') renderDownloads();
+    else if (s.v === 'settings') renderSettings();
+    updateFpBar();
+  } catch(err){
+    try { console.log('render error: ' + (err && err.message)); } catch(e){}
+    safeView('تعذّر فتح الشاشة دى — جرّب تانى', 'home');
+  }
 }
 
 var GSEC_ORDER = [ ['radio','تسجيلات إذاعة القرآن الكريم'], ['events','الحفلات والنوادر'],
@@ -1893,6 +1906,15 @@ function bindQueue(){
 function paintAll(){ Object.keys(DL).forEach(function(k){ if (PROG[k] === undefined) return; paintDownload(k); }); Object.keys(PROG).forEach(paintDownload); }
 
 function renderDownloads(){
+  try { renderDownloadsInner(); } catch(err){
+    try { console.log('downloads error: ' + (err && err.message)); } catch(e){}
+    try {
+      view.innerHTML = '<div class="empty" style="padding:26px 16px"><span class="big">&#8681;</span>' +
+        'تعذّر قراءة قايمة التحميلات.<br><span style="font-size:.85em">جرّب تفتح الصفحة تانى.</span></div>';
+    } catch(e2){}
+  }
+}
+function renderDownloadsInner(){
   setTop('التحميلات', 'المقاطع اللى نزّلتها جوه البرنامج', false);
   dlRestore();
   var keys = Object.keys(DL);
