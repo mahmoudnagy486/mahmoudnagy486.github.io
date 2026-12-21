@@ -1,1 +1,1 @@
-window.MK_VERSION='5.22';window.__APP_CONTENT='2026122102';
+window.MK_VERSION='5.25';window.__APP_CONTENT='2026122103';

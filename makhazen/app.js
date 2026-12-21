@@ -1,5 +1,6 @@
 /* مخازن — engine */
 (function () {
+  var syncReveal = 0;
   'use strict';
   if (!Element.prototype.closest) {
     Element.prototype.closest = function (sel) {
@@ -672,6 +673,16 @@
     if (window.__mkPosT) return;
     window.__mkPosT = setTimeout(function () { window.__mkPosT = 0; savePos(); }, 400);
   }, { passive: true });
+  /* مزامنة فى الخلفية عند فتح التطبيق (لو فيه كود) */
+  try {
+    if (window.SYNC) window.SYNC.onchange = function () { try { if (current() === 'settings') render(); } catch (e) { } };
+  } catch (e) { }
+  setTimeout(function () {
+    try {
+      if (window.SYNC && window.SYNC.available()) window.SYNC.syncNow({ full: true });
+    } catch (e) { }
+  }, 1200);
+
   window.__MK = {
     go: function (v) { go(v); },
     back: function () { back(); },
@@ -1187,12 +1198,30 @@
 
     h += '<div class="set-group"><h3>المصادر</h3><button class="btn ghost" data-sources-row="1">المصادر والاعتمادات</button><p class="note">كل صور الدروس ومصادرها فى صفحة واحدة، عشان حقوق الرخصة محفوظة من غير ما تتكرر تحت كل صورة.</p></div>';
     h += '<div class="set-group"><h3>شهاداتى</h3><button class="btn" data-mycerts-row="1">شهاداتى' + (window.GAME && window.GAME.state && window.GAME.state().certs ? ' (' + digits(String(window.GAME.state().certs.length)) + ')' : '') + '</button><p class="note">كل شهادة بتطلع من الامتحان النهائى بتتسجل هنا، وتقدر تعرضها أو تنزّلها تانى فى أى وقت.</p></div>';
+    function syncStatus() {
+      try {
+        if (!window.SYNC || !window.SYNC.available()) return '';
+        if (!window.SYNC.hasCode()) return navigator.onLine === false ? 'بيشتغل أوفلاين — المزامنة هتجهّز أول ما النت يرجع.' : 'بيجهّز المزامنة…';
+        if (window.SYNC.dirty()) return 'بيحاول يرفع تانى لوحده أول ما النت يظبط.';
+        var t = window.SYNC.last();
+        if (!t) return 'الكود اتحفظ — المزامنة بتبدأ لوحدها.';
+        var d = new Date(t), hh = d.getHours(), mm = d.getMinutes();
+        return 'متزامن ✓ · آخر تحديث ' + digits(String(hh < 10 ? '0' + hh : hh) + ':' + (mm < 10 ? '0' + mm : mm));
+      } catch (e) { return ''; }
+    }
     h += '<div class="set-group"><h3>المزامنة والنسخة الاحتياطية</h3>' +
       (window.SYNC && window.SYNC.available() ? (
-        '<div class="row"><div><div class="r-l">كود المزامنة</div><div class="r-s">' + (window.SYNC.hasCode() ? esc(window.SYNC.code()) : 'لسه مفيش كود — اعمل كود واكتبه على أى جهاز تانى') + '</div></div>' +
-        '<div class="seg"><button data-sync-new="1">كود جديد</button><button data-sync-now="1">زامن دلوقتى</button></div></div>' +
-        '<div class="row"><input id="syncCodeIn" class="set-in" placeholder="الصق كود المزامنة هنا"><button class="btn ghost" data-sync-link="1">اربط</button></div>' +
-        '<p class="note">بنفس الكود تفتح على أى جهاز تلاقى تقدمك وشهاداتك. لو مفيش نت، التطبيق بيشتغل عادى وبيزامن لما النت يرجع.</p>'
+        '<div class="row"><div><div class="r-l">المزامنة التلقائية</div><div class="r-s">' + syncStatus() + '</div></div></div>' +
+        (function () {
+          if (!window.SYNC.hasCode()) return '<div class="row"><div><div class="r-l">كود المزامنة</div><div class="r-s">بيتجهّز لوحده أول ما النت يبقى متاح — مش محتاج تعمل حاجة.</div></div></div>';
+          var show = syncReveal || window.SYNC.fresh();
+          if (show && window.SYNC.fresh()) window.SYNC.markSeen();
+          if (window.SYNC.locked()) return '<div class="row"><div><div class="r-l">كود المزامنة</div><div class="r-s">الجهاز ده مربوط بالكود اللى دخلته، ومش بيتغيّر ولا بيتعرض.</div></div></div>';
+          if (!show) return '<div class="row"><div><div class="r-l">كود المزامنة</div><div class="r-s">الكود محفوظ على الجهاز وبيشتغل لوحده. لو محتاجه لجهاز تانى، استخرجه.</div></div><button class="btn ghost" data-sync-reveal="1">استخرج الكود</button></div>';
+          return '<div class="row"><div style="flex:1"><div class="r-l">كود المزامنة</div><div class="r-s" id="syncCodeBox" style="direction:ltr;text-align:right;font-size:14px;letter-spacing:.5px;user-select:text">' + esc(window.SYNC.code()) + '</div></div><button class="btn ghost" data-copy-synccode="1">نسخ</button></div>';
+        })() +
+        (window.SYNC.locked() ? '' : '<div class="row"><input id="syncCodeIn" class="set-in" placeholder="الصق الكود هنا"><button class="btn ghost" data-sync-link="1">اربط</button></div>') +
+        '<p class="note">بنفس الكود تفتح على أى جهاز تلاقى تقدمك وشهاداتك على طول. مفيش زرار مزامنة: بتحصل لوحدها فى الخلفية طول ما فيه نت، ولو النت قطع التطبيق بيشتغل عادى وبيزامن أول ما يرجع.</p>'
       ) : '') +
       '<button class="btn ghost" data-backup-out="1">اطلع كود نسخة احتياطية</button>' +
       '<div id="bkOut"></div>' +
@@ -1562,27 +1591,25 @@
       });
       return;
     }
-    if ((el = t.closest('[data-sync-new]'))) {
-      if (!window.SYNC) return;
-      window.SYNC.setCode(window.SYNC.newCode());
-      window.SYNC.syncNow();
+    if ((el = t.closest('[data-sync-reveal]'))) {
+      syncReveal = 1;
       render();
       return;
     }
-    if ((el = t.closest('[data-sync-now]'))) {
+    if ((el = t.closest('[data-copy-synccode]'))) {
       if (!window.SYNC) return;
-      window.SYNC.syncNow().then(function (r) {
-        try { if (window.GAME && window.GAME.toast) window.GAME.toast(r.ok ? 'اتزامن ✓' : 'المزامنة مش متاحة دلوقتى'); } catch (e) { }
-        render();
-      });
+      try { if (navigator.clipboard) navigator.clipboard.writeText(window.SYNC.code()); } catch (e) { }
+      try { if (window.GAME && window.GAME.toast) window.GAME.toast('الكود اتنسخ.'); } catch (e) { }
       return;
     }
     if ((el = t.closest('[data-sync-link]'))) {
       var sc = document.getElementById('syncCodeIn');
       if (!sc || !window.SYNC) return;
-      window.SYNC.setCode(sc.value);
-      window.SYNC.syncNow().then(function (r) {
-        try { if (window.GAME && window.GAME.toast) window.GAME.toast(r.ok ? 'الكود اتربط ✓' : 'الكود اتحفظ — المزامنة هتشتغل لما النت يرجع'); } catch (e) { }
+      var c = String(sc.value || '').trim();
+      if (!c) return;
+      window.SYNC.setCode(c, true);
+      window.SYNC.syncNow({ full: true }).then(function (r) {
+        try { if (window.GAME && window.GAME.toast) window.GAME.toast(r.ok ? 'الكود اتربط ✓' : 'الكود اتحفظ — المزامنة هتشتغل أول ما النت يرجع'); } catch (e) { }
         render();
       });
       return;

@@ -160,42 +160,185 @@
     });
   }
 
-  /* ---------- المزامنة (بتتفعّل لما يكون فيه خادم متاح) ---------- */
-  var API = null; /* { pull(code), push(code, payload) } */
+  /* ---------- المزامنة (تلقائية بالكامل طول ما فيه نت) ---------- */
+  var API = null;
+  var GAP = 1500;              /* مسافة بسيطة بين الطلبات */
+  var PULL_EVERY = 120000;     /* سحب تلقائى كل دقيقتين */
+  var STORE = 'https://jsonstorage.com/';
 
-  function setBackend(api) { API = api; }
+  /* مخزن JSON مجانى من غير تسجيل: الكود = معرّف المخزن، والمفتاح بيتحفظ جواه
+     عشان أى جهاز تانى بنفس الكود يقدر يكتب */
+  function jsBackend() {
+    function readBin(id) {
+      return fetch(STORE + id, { cache: 'no-store' }).then(function (r) {
+        if (r.status === 404 || r.status === 400) return null;
+        if (!r.ok) throw new Error('pull ' + r.status);
+        return r.json();
+      });
+    }
+    function putBin(id, key, body) {
+      return fetch(STORE + id, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'X-Bin-Key': key },
+        body: body
+      });
+    }
+    function createBin(body) {
+      return fetch(STORE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body })
+        .then(function (r) {
+          if (!r.ok) throw new Error('create ' + r.status);
+          return r.json();
+        });
+    }
+    return {
+      create: function (p) {
+        return createBin(JSON.stringify({ v: 1, p: p })).then(function (j) {
+          var cfg = readCfg(); cfg.key = j.key; cfg.code = j.id; cfg.made = 1; cfg.seen = 0; writeCfg(cfg);
+          return putBin(j.id, j.key, JSON.stringify({ v: 1, k: j.key, p: p })).then(function (r) {
+            if (!r.ok) throw new Error('push ' + r.status);
+            return j.id;
+          });
+        });
+      },
+      pull: function (c) {
+        return readBin(c).then(function (j) {
+          if (!j) return null;
+          if (j.k) { var cfg = readCfg(); cfg.key = j.k; writeCfg(cfg); }
+          if (j.p && j.p.v === 1) return j.p;
+          return null;
+        });
+      },
+      push: function (c, p) {
+        var cfg = readCfg();
+        if (!cfg.key) { var e0 = new Error('no-key'); e0.nokey = 1; return Promise.reject(e0); }
+        return putBin(c, cfg.key, JSON.stringify({ v: 1, k: cfg.key, p: p })).then(function (r) {
+          if (r.status === 404) { var e = new Error('gone'); e.gone = 1; throw e; }
+          if (!r.ok) throw new Error('push ' + r.status);
+          return true;
+        });
+      }
+    };
+  }
+
+  function setBackend(api) {
+    API = api;
+    if (!API) return;
+    try { window.addEventListener('online', function () { syncNow({ full: true }); }); } catch (e) { }
+    try {
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') syncNow({ full: true });
+      });
+    } catch (e) { }
+  }
+  function init() { setBackend(jsBackend()); }
   function code() { return readCfg().code || ''; }
-  function setCode(c) { var cfg = readCfg(); cfg.code = String(c || '').trim(); writeCfg(cfg); }
+  function setCode(c, locked) { var cfg = readCfg(); cfg.code = String(c || '').trim(); cfg.key = ''; cfg.locked = locked ? 1 : 0; cfg.made = 0; cfg.seen = 1; writeCfg(cfg); }
+  function locked() { return !!readCfg().locked; }
   function hasCode() { return !!code(); }
   function available() { return !!API; }
+  function newCode() { return code(); }
 
-  function newCode() {
-    var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = '';
-    var rnd = new Uint8Array(10);
-    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(rnd);
-    else for (var i = 0; i < 10; i++) rnd[i] = Math.floor(Math.random() * 256);
-    for (var j = 0; j < 10; j++) s += A.charAt(rnd[j] % A.length);
-    return 'MK-' + s.slice(0, 5) + '-' + s.slice(5);
+  /* طابور: طلب واحد كل GAP — عشان الخدمة متزعلش */
+  var lastReq = 0, chain = Promise.resolve();
+  function spaced(fn) {
+    var p = chain.then(function () {
+      var wait = Math.max(0, lastReq + GAP - Date.now());
+      return new Promise(function (res) { setTimeout(res, wait); });
+    }).then(function () { lastReq = Date.now(); return fn(); });
+    chain = p.then(function () { }, function () { });
+    return p;
   }
 
-  function syncNow() {
-    if (!API || !code()) return Promise.resolve({ ok: false, reason: 'no-backend' });
-    var c = code();
-    return API.pull(c).then(function (remote) {
-      if (remote) apply(remote);
-      return API.push(c, payload());
-    }).then(function () {
-      var cfg = readCfg(); cfg.last = Date.now(); writeCfg(cfg);
-      return { ok: true };
-    }).catch(function (e) { return { ok: false, reason: String(e && e.message || e) }; });
+  function notify(ok) {
+    try { if (window.SYNC && window.SYNC.onchange) window.SYNC.onchange(ok); } catch (e) { }
   }
+  function refresh() {
+    try { if (window.__MK && window.__MK.render) window.__MK.render(); } catch (e) { }
+  }
+
+  var running = false;
+  function syncNow(opts) {
+    if (!API) return Promise.resolve({ ok: false, reason: 'no-backend' });
+    if (running) return Promise.resolve({ ok: false, reason: 'busy' });
+    var full = !opts || opts.full !== false;
+    var cfg0 = readCfg();
+    if (full && cfg0.lastPull && Date.now() - cfg0.lastPull < 4000 && !cfg0.dirty) full = false;
+    running = true;
+
+    return spaced(function () {
+      /* أول مرة: بنعمل مخزن جديد والكود هو معرّفه — من غير أى زرار */
+      if (!code()) {
+        return API.create(payload()).then(function (id) {
+          var cfg = readCfg(); cfg.last = Date.now(); cfg.lastPull = Date.now(); cfg.dirty = 0; cfg.fails = 0; writeCfg(cfg);
+          running = false; notify(true); refresh();
+          return { ok: true, created: id };
+        });
+      }
+      var c = code(), pulled = false;
+      var pre = full ? API.pull(c).then(function (remote) {
+        var cfg = readCfg(); cfg.lastPull = Date.now(); writeCfg(cfg);
+        if (remote) { pulled = true; if (apply(remote)) refresh(); }
+      }) : Promise.resolve();
+      return pre.then(function () {
+        var c0 = readCfg();
+        if (pulled && !c0.dirty) {
+          c0.last = Date.now(); writeCfg(c0);
+          running = false; notify(true);
+          return { ok: true, pushed: false };
+        }
+        return API.push(c, payload());
+      }).then(function () {
+        var cfg = readCfg(); cfg.last = Date.now(); cfg.dirty = 0; cfg.fails = 0; writeCfg(cfg);
+        running = false; notify(true);
+        return { ok: true };
+      }).catch(function (e) {
+        var cfg = readCfg(); cfg.dirty = 1; cfg.fails = (+cfg.fails || 0) + 1; writeCfg(cfg);
+        running = false; notify(false);
+        /* المخزن انتهى أو الكود مش موجود: بنعمل مخزن جديد بكود جديد */
+        if (e && (e.gone || e.nokey) && !pulled && full && !readCfg().locked) {
+          return API.create(payload()).then(function (id) {
+            var c2 = readCfg(); c2.last = Date.now(); c2.dirty = 0; c2.fails = 0; writeCfg(c2);
+            notify(true); refresh();
+            return { ok: true, created: id };
+          }).catch(function () { return { ok: false, reason: String((e && e.message) || e) }; });
+        }
+        return { ok: false, reason: String((e && e.message) || e) };
+      });
+    });
+  }
+
+  /* مزامنة تلقائية هادية بعد أى تقدم جديد */
+  var tmr = 0;
+  function soon(ms) {
+    if (!API) return;
+    var cfg = readCfg(); cfg.dirty = 1; writeCfg(cfg);
+    clearTimeout(tmr);
+    tmr = setTimeout(function () { syncNow({ full: false }); }, ms || 6000);
+  }
+  setInterval(function () {
+    var cfg = readCfg();
+    if (cfg.dirty && navigator.onLine !== false) syncNow({ full: true });
+  }, 30000);
+  setInterval(function () {
+    if (document.visibilityState === 'hidden') return;
+    if (navigator.onLine === false) return;
+    if (!API) return;
+    syncNow({ full: true });
+  }, PULL_EVERY);
+
+  setBackend(jsBackend());
 
   window.SYNC = {
+    init: init, soon: soon,
     payload: payload, merge: merge, apply: apply,
     exportCode: exportCode, importCode: importCode,
     setBackend: setBackend, newCode: newCode,
     code: code, setCode: setCode, hasCode: hasCode, available: available,
     syncNow: syncNow,
-    last: function () { return readCfg().last || 0; }
+    last: function () { return readCfg().last || 0; },
+    fresh: function () { var c = readCfg(); return !!c.made && !c.seen && !c.locked; },
+    locked: locked,
+    markSeen: function () { var c = readCfg(); c.seen = 1; writeCfg(c); },
+    dirty: function () { return !!readCfg().dirty; }
   };
 })();

@@ -16,7 +16,10 @@
   if (typeof G.lessons !== 'object' || !G.lessons) G.lessons = {};
   if (typeof G.lq !== 'object' || !G.lq) G.lq = {};
   G.certs = G.certs || [];
-  function save() { ss(K, G); }
+  function save() {
+    ss(K, G);
+    try { if (window.SYNC && window.SYNC.soon) window.SYNC.soon(); } catch (e) { }
+  }
 
 
   var I = {
