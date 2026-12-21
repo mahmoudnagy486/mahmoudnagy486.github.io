@@ -99,10 +99,10 @@ window.APPS = [
     name: "مايكروسوفت",
     kind: "تعليم",
     icon: "assets/microsoft-icon-192.png",
-    description: "إكسيل ووورد وباور بوينت والمخازن — ١٩٠ درس + شات أوفلاين.",
-    version: "1.2",
+    description: "إكسيل ووورد وباور بوينت والمخازن — ٢١٣ درس + شات أوفلاين.",
+    version: "1.4",
     updated: "2026-12-21",
-    sizeBytes: 690562,
+    sizeBytes: 697720,
     webUrl: "https://mahmoudnagy486.github.io/microsoft/",
     webLabel: "فتح التطبيق"
   }
