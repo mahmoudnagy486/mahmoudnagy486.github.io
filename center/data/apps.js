@@ -126,10 +126,10 @@ window.APPS = [
     kind: "رياضة",
     icon: "assets/captain-icon-192.png",
     description: "٧٢ تمرين للبيت والجيم بخطة ومستويات، مع مجسّم ثلاثي الأبعاد للحركة وشرح لكل تمرين.",
-    version: "1.0.0",
+    version: "1.3",
     updated: "2026-12-21",
-    sizeBytes: 1964556,
-    downloadUrl: "https://mahmoudnagy486.github.io/captain/captain-1.0.apk",
+    sizeBytes: 2295689,
+    downloadUrl: "https://mahmoudnagy486.github.io/captain/captain-1.3.apk",
     downloadLabel: "تحميل",
     webUrl: "https://mahmoudnagy486.github.io/captain/",
     webLabel: "فتح التطبيق"

@@ -14,6 +14,53 @@ window.FIG3D = (function () {
   function LE(e) { return [e || 0, 0, 0]; }
   function RE(e) { return [e || 0, 0, 0]; }
 
+  /* ===== تلوين العضلة المستهدفة: هالات مضيئة فوق العضلة ===== */
+  var MUSCLE_ZONES = {
+    chest:      [{ a: 'Spine01', b: 'Spine', t: 0.5, fwd: 0.05, w: 0.17, h: 0.10 }],
+    abs:        [{ a: 'Hips', b: 'Spine01', t: 0.58, fwd: 0.05, w: 0.13, h: 0.15 }],
+    obliques:   [{ a: 'Hips', b: 'Spine01', t: 0.55, fwd: 0.02, side: 0.085, w: 0.07, h: 0.13 },
+                 { a: 'Hips', b: 'Spine01', t: 0.55, fwd: 0.02, side: -0.085, w: 0.07, h: 0.13 }],
+    lats:       [{ a: 'Spine01', b: 'Spine01', t: 0, fwd: -0.02, side: 0.10, w: 0.10, h: 0.15 },
+                 { a: 'Spine01', b: 'Spine01', t: 0, fwd: -0.02, side: -0.10, w: 0.10, h: 0.15 }],
+    lowerback:  [{ a: 'Hips', b: 'Spine01', t: 0.4, fwd: -0.06, w: 0.16, h: 0.14 }],
+    traps:      [{ a: 'Spine', b: 'neck', t: 0.55, fwd: -0.02, w: 0.17, h: 0.08 }],
+    delts:      [{ a: 'LeftArm', b: 'LeftArm', t: 0, up: 0.01, w: 0.09, h: 0.09 },
+                 { a: 'RightArm', b: 'RightArm', t: 0, up: 0.01, w: 0.09, h: 0.09 }],
+    biceps:     [{ a: 'LeftArm', b: 'LeftForeArm', t: 0.5, fwd: 0.015, w: 0.08, h: 0.11 },
+                 { a: 'RightArm', b: 'RightForeArm', t: 0.5, fwd: 0.015, w: 0.08, h: 0.11 }],
+    triceps:    [{ a: 'LeftArm', b: 'LeftForeArm', t: 0.5, fwd: -0.015, w: 0.08, h: 0.11 },
+                 { a: 'RightArm', b: 'RightForeArm', t: 0.5, fwd: -0.015, w: 0.08, h: 0.11 }],
+    forearms:   [{ a: 'LeftForeArm', b: 'LeftHand', t: 0.45, w: 0.07, h: 0.11 },
+                 { a: 'RightForeArm', b: 'RightHand', t: 0.45, w: 0.07, h: 0.11 }],
+    quads:      [{ a: 'LeftUpLeg', b: 'LeftLeg', t: 0.48, fwd: 0.02, w: 0.105, h: 0.19 },
+                 { a: 'RightUpLeg', b: 'RightLeg', t: 0.48, fwd: 0.02, w: 0.105, h: 0.19 }],
+    hamstrings: [{ a: 'LeftUpLeg', b: 'LeftLeg', t: 0.48, fwd: -0.02, w: 0.095, h: 0.18 },
+                 { a: 'RightUpLeg', b: 'RightLeg', t: 0.48, fwd: -0.02, w: 0.095, h: 0.18 }],
+    glutes:     [{ a: 'Hips', b: 'Hips', t: 0, fwd: -0.06, side: 0.055, up: -0.05, w: 0.11, h: 0.10 },
+                 { a: 'Hips', b: 'Hips', t: 0, fwd: -0.06, side: -0.055, up: -0.05, w: 0.11, h: 0.10 }],
+    calves:     [{ a: 'LeftLeg', b: 'LeftFoot', t: 0.5, fwd: -0.015, w: 0.09, h: 0.13 },
+                 { a: 'RightLeg', b: 'RightFoot', t: 0.5, fwd: -0.015, w: 0.09, h: 0.13 }]
+  };
+  var GLOW_TEX = null, GLOW_GEO = null;
+  function glowGeo() {
+    if (!GLOW_GEO) GLOW_GEO = new THREE.SphereGeometry(1, 16, 12);
+    return GLOW_GEO;
+  }
+  function glowTexture() {
+    if (GLOW_TEX) return GLOW_TEX;
+    var c = document.createElement('canvas'); c.width = c.height = 128;
+    var g = c.getContext('2d');
+    var grd = g.createRadialGradient(64, 64, 3, 64, 64, 63);
+    grd.addColorStop(0, 'rgba(190,255,60,0.92)');
+    grd.addColorStop(0.45, 'rgba(170,240,40,0.62)');
+    grd.addColorStop(0.75, 'rgba(198,242,78,0.22)');
+    grd.addColorStop(1, 'rgba(198,242,78,0)');
+    g.fillStyle = grd; g.beginPath(); g.arc(64, 64, 63, 0, 7); g.fill();
+    GLOW_TEX = new THREE.CanvasTexture(c);
+    if (THREE.SRGBColorSpace) GLOW_TEX.colorSpace = THREE.SRGBColorSpace;
+    return GLOW_TEX;
+  }
+
   var PAT = {
     stand: { dur: 2600, A: P({}), B: P({}) },
     squat: {
@@ -67,14 +114,14 @@ window.FIG3D = (function () {
       B: P({ hipY: 0, b: { Hips: [-84, 0, 0], LeftUpLeg: [-40, 0, -10], RightUpLeg: [-40, 0, 10], LeftLeg: [60, 0, 0], RightLeg: [60, 0, 0], LeftArm: LA(62, 22), RightArm: RA(62, 22), LeftForeArm: LE(16), RightForeArm: RE(16) } })
     },
     pushup: {
-      cam: { p: [2.95, 0.72, 1.55], t: [0, 0.34, 0] }, dur: 2400, labelA: 'فوق', labelB: 'تحت',
-      A: P({ hipY: 0, b: { Hips: [86, 0, 0], Spine: [0, 0, 0], LeftUpLeg: [0, 0, -4], RightUpLeg: [0, 0, 4], LeftLeg: [0, 0, 0], RightLeg: [0, 0, 0], LeftArm: LA(76, 0), RightArm: RA(76, 0), LeftForeArm: LE(4), RightForeArm: RE(4) } }),
-      B: P({ hipY: 0, b: { Hips: [84, 0, 0], Spine: [2, 0, 0], LeftUpLeg: [0, 0, -4], RightUpLeg: [0, 0, 4], LeftLeg: [2, 0, 0], RightLeg: [2, 0, 0], LeftArm: LA(80, 6), RightArm: RA(80, 6), LeftForeArm: LE(62), RightForeArm: RE(62) } })
+      cam: { p: [2.9, 0.85, 0.45], t: [0, 0.36, 0] }, dur: 2400, labelA: 'فوق', labelB: 'تحت',
+      A: P({ hipY: 0, b: { Hips: [86, 0, 0], LeftUpLeg: [-10, 0, -5], RightUpLeg: [-10, 0, 5], LeftLeg: [4, 0, 0], RightLeg: [4, 0, 0], LeftFoot: [-30, 0, 0], RightFoot: [-30, 0, 0], LeftArm: LA(62, 12), RightArm: RA(62, 12), LeftForeArm: LE(4), RightForeArm: RE(4) } }),
+      B: P({ hipY: 0, b: { Hips: [86, 0, 0], LeftUpLeg: [-10, 0, -5], RightUpLeg: [-10, 0, 5], LeftLeg: [4, 0, 0], RightLeg: [4, 0, 0], LeftFoot: [-30, 0, 0], RightFoot: [-30, 0, 0], LeftArm: LA(58, 14), RightArm: RA(58, 14), LeftForeArm: LE(72), RightForeArm: RE(72) } })
     },
     plank: {
-      cam: { p: [2.95, 0.66, 1.55], t: [0, 0.30, 0] }, dur: 3000, labelA: 'ثابت', labelB: 'ثابت',
-      A: P({ hipY: 0, b: { Hips: [88, 0, 0], Spine: [0, 0, 0], LeftUpLeg: [0, 0, -4], RightUpLeg: [0, 0, 4], LeftLeg: [0, 0, 0], RightLeg: [0, 0, 0], LeftArm: LA(74, 0), RightArm: RA(74, 0), LeftForeArm: LE(88), RightForeArm: RE(88) } }),
-      B: P({ hipY: 0, b: { Hips: [88, 0, 0], Spine: [0, 0, 0], LeftUpLeg: [0, 0, -4], RightUpLeg: [0, 0, 4], LeftLeg: [0, 0, 0], RightLeg: [0, 0, 0], LeftArm: LA(74, 0), RightArm: RA(74, 0), LeftForeArm: LE(90), RightForeArm: RE(90) } })
+      cam: { p: [2.9, 0.85, 0.45], t: [0, 0.34, 0] }, dur: 3000, labelA: 'ثابت', labelB: 'ثابت',
+      A: P({ hipY: 0, b: { Hips: [86, 0, 0], LeftUpLeg: [-10, 0, -5], RightUpLeg: [-10, 0, 5], LeftLeg: [4, 0, 0], RightLeg: [4, 0, 0], LeftFoot: [-30, 0, 0], RightFoot: [-30, 0, 0], LeftArm: LA(64, 12), RightArm: RA(64, 12), LeftForeArm: LE(88), RightForeArm: RE(88) } }),
+      B: P({ hipY: 0, b: { Hips: [86, 0, 0], LeftUpLeg: [-10, 0, -5], RightUpLeg: [-10, 0, 5], LeftLeg: [4, 0, 0], RightLeg: [4, 0, 0], LeftFoot: [-30, 0, 0], RightFoot: [-30, 0, 0], LeftArm: LA(64, 12), RightArm: RA(64, 12), LeftForeArm: LE(90), RightForeArm: RE(90) } })
     },
     lunge: {
       dur: 2600, labelA: 'واقف', labelB: 'نازل',
@@ -236,6 +283,7 @@ window.FIG3D = (function () {
   function build(host, patName, opts) {
     opts = opts || {};
     var P2 = (window.FIG3D_EXTRA && window.FIG3D_EXTRA[patName]) || PAT[patName] || PAT.stand;
+    var MUS = opts.muscles || null;
     host.innerHTML = '';
     var canvas = document.createElement('canvas');
     canvas.style.cssText = 'width:100%;height:100%;display:block';
@@ -263,6 +311,88 @@ window.FIG3D = (function () {
     var ground = new THREE.Mesh(new THREE.CircleGeometry(4, 48), new THREE.MeshStandardMaterial({ color: 0x0d141c, roughness: 0.95 }));
     ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
+    var model = null;
+    var glowGroup = null, glowItems = [], bodyFwd = null, glowMesh = null;
+    function buildGlow(list) {
+      try {
+        if (glowMesh) { if (glowMesh.parent) glowMesh.parent.remove(glowMesh); glowMesh = null; }
+        if (!model || !list || !list.length || !model.root) return;
+        var fwd = forwardAxis();
+        var right = new THREE.Vector3(0, 1, 0).cross(fwd).normalize().negate();
+        var zones = [];
+        list.forEach(function (mz) {
+          (MUSCLE_ZONES[mz.key] || []).forEach(function (d) {
+            var A = model.bones[d.a], B = model.bones[d.b];
+            if (!A || !B) return;
+            A.getWorldPosition(_gA); B.getWorldPosition(_gB);
+            var c = _gA.clone().lerp(_gB, d.t || 0);
+            if (d.fwd) c.addScaledVector(fwd, d.fwd);
+            if (d.side) c.addScaledVector(right, d.side);
+            if (d.up) c.y += d.up;
+            zones.push({ c: c, w: (d.w || 0.14) * 1.18, h: (d.h || 0.18) * 1.18, op: mz.op || 0.55 });
+          });
+        });
+        if (!zones.length) return;
+        var src = null;
+        model.root.traverse(function (o) { if (!src && o.isSkinnedMesh && o.skeleton) src = o; });
+        if (!src) return;
+        var geo = src.geometry;
+        var pos = geo.attributes.position;
+        var n = pos.count;
+        var wt = new Float32Array(n);
+        model.root.updateMatrixWorld(true);
+        try { src.skeleton.update(); } catch (e) { }
+        var v = new THREE.Vector3();
+        for (var i = 0; i < n; i++) {
+          v.fromBufferAttribute(pos, i);
+          if (src.applyBoneTransform) src.applyBoneTransform(i, v);
+          v.applyMatrix4(src.matrixWorld);
+          var best = 0;
+          for (var z = 0; z < zones.length; z++) {
+            var o = zones[z];
+            var dx = (v.x - o.c.x), dy = (v.y - o.c.y), dz = (v.z - o.c.z);
+            var e = (dx * dx) / (o.w * o.w) + (dy * dy) / (o.h * o.h) + (dz * dz) / (o.w * o.w);
+            if (e < 1) { var t2 = 1 - e; var w = t2 * t2 * (3 - 2 * t2) * o.op * 0.72; if (w > best) best = w; }
+          }
+          wt[i] = best;
+        }
+        geo.setAttribute('aGlow', new THREE.BufferAttribute(wt, 1));
+        var mat = new THREE.MeshBasicMaterial({
+          color: 0x9cf23a, transparent: true, opacity: 1, depthWrite: false, depthTest: true,
+          blending: THREE.AdditiveBlending, toneMapped: false, polygonOffset: true,
+          polygonOffsetFactor: -2, polygonOffsetUnits: -2
+        });
+        mat.onBeforeCompile = function (sh) {
+          sh.vertexShader = 'attribute float aGlow;\nvarying float vGlow;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = aGlow;');
+          sh.fragmentShader = 'varying float vGlow;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', 'gl_FragColor.rgb *= vGlow;\n#include <dithering_fragment>');
+        };
+        var g = new THREE.SkinnedMesh(geo, mat);
+        g.bindMode = src.bindMode;
+        g.bind(src.skeleton, src.bindMatrix);
+        g.frustumCulled = false;
+        g.renderOrder = 6;
+        src.parent.add(g);
+        glowMesh = g;
+      } catch (e) { fetch('/diag?gerr=' + encodeURIComponent(String(e))); }
+    }
+    var _gA = new THREE.Vector3(), _gB = new THREE.Vector3(), _gP = new THREE.Vector3();
+    function forwardAxis() {
+      if (bodyFwd) return bodyFwd;
+      var f = new THREE.Vector3(0, 0, 1);
+      try {
+        var hd = model.bones['Head'], hf = model.bones['headfront'];
+        if (hd && hf) {
+          hf.getWorldPosition(_gP);
+          hd.getWorldPosition(_gA);
+          f.copy(_gP).sub(_gA); f.y = 0;
+          if (f.lengthSq() < 1e-6) f.set(0, 0, 1); else f.normalize();
+        }
+      } catch (e) { }
+      bodyFwd = f;
+      return f;
+    }
+    function updateGlow() { }
+
     var model = null, t = 0, dir = 1, playing = true, speed = 1, raf = 0, last = 0, dead = false;
 
     var camTarget = new THREE.Vector3(0, 0.95, 0), camDir = new THREE.Vector3(0.55, 0.06, 0.83).normalize();
@@ -270,8 +400,8 @@ window.FIG3D = (function () {
       var w = host.clientWidth || 320, h = host.clientHeight || 300;
       var asp = Math.max(0.35, w / h);
       var tv = Math.tan(cam.fov * Math.PI / 360);
-      var needH = P2.cam ? 1.45 : 2.35;
-      var needW = P2.cam ? 2.75 : 1.45;
+      var needH = P2.cam ? 1.30 : 2.02;
+      var needW = P2.cam ? 2.55 : 1.30;
       var dV = (needH / 2) / tv;
       var dH = (needW / 2) / (tv * asp);
       var dist = Math.max(dV, dH) * 1.06;
@@ -330,6 +460,7 @@ window.FIG3D = (function () {
       }
       var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
       applyPose(mix(P2.A, P2.B, e));
+      updateGlow();
       renderer.render(scene, cam);
       if (!canvas.dataset.ready) canvas.dataset.ready = '1';
       raf = requestAnimationFrame(frame);
@@ -355,6 +486,7 @@ window.FIG3D = (function () {
       resize();
 
       key.target.position.copy(c); scene.add(key.target);
+      buildGlow(MUS || []);
       applyPose(mix(P2.A, P2.B, 0.35));
       renderer.render(scene, cam);
       try { canvas.dataset.ready = '1'; } catch (e) { }
@@ -372,7 +504,8 @@ window.FIG3D = (function () {
       bones: function () { return model && model.bones; },
       render: function () { if (model) { applyPose(mix(P2.A, P2.B, t)); renderer.render(scene, cam); } },
       renderRaw: function () { if (model) renderer.render(scene, cam); },
-      renderNow: function (v) { if (v !== undefined) t = v; applyPose(mix(P2.A, P2.B, t)); renderer.render(scene, cam); },
+      renderNow: function (v) { if (v !== undefined) t = v; applyPose(mix(P2.A, P2.B, t)); updateGlow(); renderer.render(scene, cam); },
+      setMuscles: function (l) { buildGlow(l || []); },
       resize: resize,
       pattern: P2,
       destroy: function () { dead = true; cancelAnimationFrame(raf); try { scene.remove(model.root); } catch (e) { } try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) { } }

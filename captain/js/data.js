@@ -329,7 +329,8 @@ window.DATA = (function () {
   function byGroup(sec, g) {
     var map = {
       chest: ['chest'], back: ['lats', 'lowerback', 'traps'], legs: ['quads', 'glutes', 'hamstrings', 'calves'],
-      shoulders: ['delts', 'traps'], arms: ['biceps', 'triceps', 'forearms'], core: ['abs', 'obliques']
+      shoulders: ['delts', 'traps'], arms: ['biceps', 'triceps', 'forearms'], core: ['abs', 'obliques'],
+      biceps: ['biceps'], triceps: ['triceps']
     };
     var keys = map[g] || [];
     return EX.filter(function (e) { return e.sec === sec && e.m.some(function (m) { return keys.indexOf(m) >= 0; }); });
@@ -338,25 +339,49 @@ window.DATA = (function () {
   function buildPlan(cfg) {
     var sec = cfg.place === 'home' ? 'home' : 'gym';
     var goal = GOALS[cfg.goal] || GOALS.fit;
-    var days = Math.min(6, Math.max(2, cfg.days || 3));
-    var split = SPLITS[days];
+    var nd = Math.min(6, Math.max(2, cfg.days || 3));
+    var split = SPLITS[nd] || SPLITS[3];
     var weeks = cfg.len === 'month' ? 4 : 1;
     var plan = { cfg: cfg, weeks: [], goal: goal, sec: sec };
     for (var w = 1; w <= weeks; w++) {
-      var wk = { n: w, days: [], deload: weeks === 4 && w === 4 };
-      split.forEach(function (d, i) {
-        var list = pick(sec, d[1], cfg, wk.deload);
-        wk.days.push({ name: d[0], ex: list });
-      });
-      plan.weeks.push(wk);
+      var deload = weeks === 4 && w === 4;
+      var pos = {};
+      for (var k = 0; k < nd; k++) pos[Math.floor(k * 7 / nd)] = k;
+      var slots = [];
+      for (var d = 0; d < 7; d++) {
+        if (pos[d] !== undefined) {
+          var sd = split[pos[d]];
+          slots.push({ name: sd[0], tag: sd[1], ex: pick(sec, sd[1], cfg, deload, w, pos[d], goal), rest: false, wk: w });
+        } else {
+          slots.push({ name: 'راحة واستشفاء', ex: [], rest: true, wk: w });
+        }
+      }
+      plan.weeks.push({ n: w, days: slots, deload: deload });
     }
     return plan;
   }
 
-  function pick(sec, tag, cfg, deload) {
+  /* زيادة تدريجية: الأسبوع الأول أساس، التانى يزود مجموعة على الأساسى،
+     التالت يزود عدتين، والرابع تنزيل حمل (deload) */
+  function overload(e, w, deload, goal, mainIdx) {
+    var o = {};
+    for (var k in e) o[k] = e[k];
+    var g = goal || GOALS.fit;
+    var baseSets = e.sets || g.sets || 3;
+    var m = String(e.reps || '').match(/\d+/);
+    var baseReps = m ? parseInt(m[0], 10) : (g.repA || 10);
+    var sets = baseSets, reps = baseReps;
+    if (deload) { sets = Math.max(2, baseSets - 1); reps = Math.max(4, baseReps - 2); }
+    else if (w >= 3) { sets = baseSets + (mainIdx === 0 ? 1 : 0); reps = baseReps + 2; }
+    else if (w === 2) { sets = baseSets + (mainIdx === 0 ? 1 : 0); }
+    o.sets = sets; o.reps = String(reps); o.wk = w; o.deload = !!deload;
+    return o;
+  }
+
+  function pick(sec, tag, cfg, deload, w, di, goal) {
     var map = {
       fullA: ['chest', 'back', 'legs', 'core'], fullB: ['legs', 'shoulders', 'arms', 'core'],
-      push: ['chest', 'arms'], pull: ['back', 'arms'], legs: ['legs', 'core'],
+      push: ['chest', 'triceps'], pull: ['back', 'biceps'], legs: ['legs', 'core'],
       chest: ['chest', 'arms'], back: ['back', 'arms'], shoulders: ['shoulders', 'core'], arms: ['arms'], core: ['core']
     };
     var groups = map[tag] || ['chest', 'back', 'legs'];
@@ -364,13 +389,16 @@ window.DATA = (function () {
     groups.forEach(function (g, gi) {
       var pool = byGroup(sec, g).filter(function (e) { return e.lvl <= (cfg.lvl || 2) + 1; });
       if (!pool.length) pool = byGroup(sec, g);
+      if (!pool.length) return;
       var n = (g === 'arms' && groups.length > 2) ? 1 : 2;
       for (var i = 0; i < n && pool.length; i++) {
-        var idx = (gi * 3 + i * 2 + (cfg.seed || 0)) % pool.length;
+        var idx;
+        if (i === 0) idx = (gi * 3 + (cfg.seed || 0)) % pool.length;
+        else idx = (gi * 3 + (cfg.seed || 0) + (w - 1) * 2 + di) % pool.length;
         var e = pool[idx];
-        if (out.some(function (x) { return x.id === e.id; })) { e = pool[(idx + 1) % pool.length]; }
+        if (out.some(function (x) { return x.id === e.id; })) e = pool[(idx + 1) % pool.length];
         if (out.some(function (x) { return x.id === e.id; })) continue;
-        out.push(e);
+        out.push(overload(e, w || 1, deload, goal, i));
       }
     });
     return out;

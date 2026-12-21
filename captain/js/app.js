@@ -66,8 +66,11 @@
   function mountFig(host, ex, opts) {
     opts = opts || {};
     var view = opts.view || ex.view;
+    var mus = [];
+    (ex.m || []).forEach(function (k) { mus.push({ key: k, op: 0.62 }); });
+    (ex.s || []).forEach(function (k) { if (!ex.m || ex.m.indexOf(k) < 0) mus.push({ key: k, op: 0.3 }); });
     var f = (window.FIG3D)
-      ? FIG3D.build(host, ex.pat, { view: view })
+      ? FIG3D.build(host, ex.pat, { view: view, muscles: mus })
       : FIG.build(host, ex.pat, { primary: ex.m, secondary: ex.s, view: view });
     if (location.search.indexOf('still') >= 0) f.set(opts.still || 0.8, false);
     live.push(f);
@@ -193,7 +196,10 @@
       '<div class="stat"><b>' + bmi().toFixed(1) + '</b><span>مؤشر الكتلة</span></div>' +
       '</div></div>';
 
-    if (plan && todayDay) {
+    if (plan && todayDay && todayDay.rest) {
+      html += '<div class="today"><div class="in"><div><div class="lbl">تمرين النهاردة</div>' +
+        '<b>يوم راحة واستشفاء</b><div class="lbl" style="margin-top:3px">مشى خفيف · سوائل · نوم ٧-٨ ساعات</div></div></div></div>';
+    } else if (plan && todayDay) {
       html += '<div class="today"><div class="in"><div><div class="lbl">تمرين النهاردة · ' + esc(plan.goal.name) + '</div>' +
         '<b>' + esc(todayDay.name) + '</b><div class="lbl" style="margin-top:3px">' + todayDay.ex.length + ' تمارين · ' +
         (plan.cfg.len === 'month' ? 'خطة شهر' : 'خطة أسبوع') + '</div></div>' +
@@ -332,7 +338,7 @@
     var html = '<div class="topbar"><div class="brand"><div class="logo">' + I.fire + '</div><div><b>' + esc(e.n) + '</b>' +
       '<span>' + (P.seq ? 'تمرين ' + (P.idx + 1) + ' من ' + P.seq.length : 'تمرين فردى') + '</span></div></div>' +
       '<button class="iconbtn" onclick="APP.endPlayer()">✕</button></div>';
-    html += '<div class="figpanel" style="margin-top:4px"><div class="figwrap" style="height:200px" id="pfig"></div></div>';
+    html += '<div class="figpanel" style="margin-top:4px"><div class="figwrap player-fig" id="pfig"></div></div>';
     html += '<div class="player">';
     html += '<div class="setdots">' + Array.from({ length: e.sets || 3 }, function (_, i) {
       return '<i class="' + (i < P.set - 1 ? 'done' : '') + '"></i>';
@@ -395,6 +401,11 @@
   }
   function weekHTML(wk, wi) {
     return wk.days.map(function (d, di) {
+      if (d.rest) {
+        return '<div class="card" style="margin-top:12px;opacity:.72"><h3><span class="n">' + (di + 1) + '</span>' +
+          esc(d.name) + '<span style="margin-inline-start:auto;font-size:11px;color:var(--muted);font-weight:600">يوم راحة</span></h3>' +
+          '<div class="sub" style="padding:0;font-size:12.5px">نوم كويس · مشى خفيف · سوائل وبروتين. العضلة بتكبر فى الراحة.</div></div>';
+      }
       var mins = Math.round(d.ex.reduce(function (a, e) { return a + (e.sets || 3) * ((e.rest || 60) + 40); }, 0) / 60);
       return '<div class="card" style="margin-top:12px"><h3><span class="n">' + (di + 1) + '</span>' + esc(d.name) +
         '<span style="margin-inline-start:auto;font-size:11px;color:var(--muted);font-weight:600">' + d.ex.length + ' تمارين · ~' + mins + ' د</span></h3>' +
@@ -527,9 +538,9 @@
     openSheet('<h3 style="font-size:18px;margin-bottom:4px">خطة الكابتن</h3>' +
       '<div class="sub" style="padding:0 0 14px;font-size:12.5px">جاوب على ٦ أسئلة وهو يبنى الخطة</div>' +
       '<div class="field"><label>الاسم (اختيارى)</label><input id="wName" value="' + esc(p.name) + '" placeholder="اسمك"></div>' +
-      '<div style="display:flex;gap:10px"><div class="field" style="flex:1"><label>الوزن (كجم)</label><input id="wW" type="number" value="' + p.weight + '"></div>' +
-      '<div class="field" style="flex:1"><label>الطول (سم)</label><input id="wH" type="number" value="' + p.height + '"></div>' +
-      '<div class="field" style="flex:1"><label>السن</label><input id="wA" type="number" value="' + p.age + '"></div></div>' +
+      '<div style="display:flex;gap:10px"><div class="field" style="flex:1"><label>الوزن (كجم)</label><input id="wW" type="text" inputmode="numeric" dir="ltr" style="text-align:center" value="' + toAr(String(p.weight)) + '"></div>' +
+      '<div class="field" style="flex:1"><label>الطول (سم)</label><input id="wH" type="text" inputmode="numeric" dir="ltr" style="text-align:center" value="' + toAr(String(p.height)) + '"></div>' +
+      '<div class="field" style="flex:1"><label>السن</label><input id="wA" type="text" inputmode="numeric" dir="ltr" style="text-align:center" value="' + toAr(String(p.age)) + '"></div></div>' +
       '<div class="field"><label>هدفك</label><div class="opts">' +
       [['bulk', 'تضخيم'], ['cut', 'تنشيف'], ['strength', 'قوة'], ['fit', 'لياقة']].map(function (g) {
         return '<button class="opt ' + (p.goal === g[0] ? 'on' : '') + '" onclick="APP.wSet(\'goal\',\'' + g[0] + '\')">' + g[1] + '</button>';
@@ -556,11 +567,11 @@
   }
   function wSet(k, v) {
     W[k] = v;
-    ['wName', 'wW', 'wH', 'wA'].forEach(function (id) { var el = document.getElementById(id); if (el) W[{ wName: 'name', wW: 'weight', wH: 'height', wA: 'age' }[id]] = el.type === 'number' ? +el.value : el.value; });
+    ['wName', 'wW', 'wH', 'wA'].forEach(function (id) { var el = document.getElementById(id); if (!el) return; var k = { wName: 'name', wW: 'weight', wH: 'height', wA: 'age' }[id]; W[k] = (k === 'name') ? el.value : (+toNum(el.value) || 0); });
     drawWizard();
   }
   function makePlan() {
-    ['wName', 'wW', 'wH', 'wA'].forEach(function (id) { var el = document.getElementById(id); if (el) W[{ wName: 'name', wW: 'weight', wH: 'height', wA: 'age' }[id]] = el.type === 'number' ? +el.value : el.value; });
+    ['wName', 'wW', 'wH', 'wA'].forEach(function (id) { var el = document.getElementById(id); if (!el) return; var k = { wName: 'name', wW: 'weight', wH: 'height', wA: 'age' }[id]; W[k] = (k === 'name') ? el.value : (+toNum(el.value) || 0); });
     S.profile = W; S.firstRun = false;
     S.plan = DATA.buildPlan(W);
     save(); closeSheet();
@@ -647,7 +658,9 @@
   /* ---------- أرقام عربية ---------- */
   var ARD = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
   function toAr(t) { return t.replace(/[0-9]/g, function (d) { return ARD[+d]; }); }
+  function toNum(t) { return String(t).replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); }).replace(/[^0-9.]/g, ''); }
   function isolate(t) {
+    if (!/[A-Za-z]/.test(t)) return t;
     return t.replace(/([0-9\u0660-\u0669][0-9\u0660-\u0669\u066B\u066C\-\u2013.,\u00D7x:\/]*[0-9\u0660-\u0669]|[0-9\u0660-\u0669])/g, '\u2066$1\u2069');
   }
   function arabize(root) {
@@ -675,6 +688,7 @@
   if (location.search.indexOf('demo') >= 0) {
     S.profile = { name: 'محمود', age: 32, weight: 82, height: 178, goal: 'bulk', focus: 'full', lvl: 2, place: 'home', days: 4, len: 'month' };
     S.plan = DATA.buildPlan(S.profile); S.firstRun = false;
+    if (location.search.indexOf('wiz') >= 0) setTimeout(function () { try { wizard(); } catch (e) { } }, 400);
   }
   applySettings();
   window.addEventListener('hashchange', function () { route(); setTimeout(function () { arabize(app); arabize(navEl); }, 0); });

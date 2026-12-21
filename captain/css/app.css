@@ -128,14 +128,14 @@ html[data-accent="blue"] .lvl{background:rgba(92,179,255,.12)}
 .exrow .chev{color:var(--dim);font-size:18px}
 
 /* ---------- exercise detail ---------- */
-.figpanel{position:relative;border-radius:24px;overflow:hidden;margin:10px 16px 0;
+.figpanel{position:relative;border-radius:24px;overflow:hidden;margin:10px 16px 0;box-shadow:inset 0 -40px 60px -30px rgba(0,0,0,.7);
   background:radial-gradient(ellipse at 50% 20%,#1B2734 0%,#0C1218 62%);border:1px solid var(--line)}
 html[data-theme="day"] .figpanel{background:radial-gradient(ellipse at 50% 20%,#FFFFFF 0%,#E8EEF5 70%)}
 .figpanel:before{content:'';position:absolute;inset:0;background-image:
   linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
   background-size:34px 34px;opacity:.6;pointer-events:none}
 html[data-theme="day"] .figpanel:before{background-image:linear-gradient(rgba(0,0,0,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.035) 1px,transparent 1px)}
-.figpanel .figwrap{height:300px}
+.figpanel .figwrap{height:min(42vh,340px)}
 .figsvg{width:100%;height:100%;display:block}
 .figpanel .overlay{position:absolute;inset:0;pointer-events:none;padding:12px;display:flex;flex-direction:column;justify-content:space-between}
 .phase{display:inline-flex;align-items:center;gap:6px;background:rgba(8,12,17,.62);border:1px solid var(--line);
@@ -215,3 +215,10 @@ html[data-accent="blue"] .opt.on{background:rgba(92,179,255,.1)}
 
 [data-fig]{overflow:hidden;background:radial-gradient(circle at 50% 35%,#16202b,#0b1118 70%)}
 [data-fig] img{width:100%;height:100%;object-fit:contain;display:block}
+
+/* شاشة التمرين: المجسم كبير وواضح */
+.player-fig{height:min(52vh,430px)}
+@media (min-width:900px){
+  #app{max-width:620px}
+  .player-fig{height:min(58vh,520px)}
+}
