@@ -688,6 +688,34 @@ function avatarLetter(n){
   return (t || s || '؟').charAt(0);
 }
 function arD(v){ return String(v === null || v === undefined ? '' : v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.charAt(+d); }); }
+/* تنضيف عنوان التسجيل للعرض فقط — البيانات الأصلية ما بتتغيرش */
+var PROMO_PHRASES = ['بجودة رهيبة', 'بجودة عالية', 'بجودة ممتازة', 'جودة ممتازة', 'جودة عالية',
+  'من أجمل ما سمعت', 'من اجمل ما سمعت', 'بأعلى جودة', 'باعلى جودة', 'نسخة أصلية', 'نسخة اصلية',
+  'مقسم اثمان', 'مقسم أثمان', 'مقسم أجزاء', 'مقسم اجزاء', 'مقسم سور', 'مقسمة اثمان', 'مقسمة أجزاء'];
+var PROMO_WORDS = ['حصري', 'حصرى', 'حصرية', 'HD', 'HQ', 'mp3', 'كاملة', 'كامل'];
+var SPLIT_PART = /مقسم(ة|ه)?\s*(اثمان|أثمان|ثمان|أجزاء|اجزاء|جزء|سور|سورة)/gi;
+function stripWord(x, w){
+  var re = new RegExp('(^|[\\s\\(\\[\\-–—])' + w + '(?=[\\s\\)\\]\\-–—،,.]|$)', 'gi');
+  return x.replace(re, ' ');
+}
+function cleanTitle(t){
+  var x = ' ' + String(t || '') + ' ';
+  PROMO_PHRASES.forEach(function(ph){
+    x = x.split(ph).join(' ');
+    x = x.split(ph.replace(/أ/g, 'ا')).join(' ');
+  });
+  PROMO_WORDS.forEach(function(w){ x = stripWord(x, w); });
+  x = x.replace(SPLIT_PART, ' ');
+  x = x.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200E}\u{200F}]/gu, ' ');
+  x = x.replace(/[_*#|]+/g, ' ');
+  x = x.replace(/\(\s*\)/g, ' ').replace(/\[\s*\]/g, ' ');
+  x = x.replace(/\s*[-–—]\s*(?=[-–—]|$)/g, ' ');
+  x = x.replace(/\s{2,}/g, ' ');
+  x = x.replace(/^\s*[-–—:،,.]\s*/, '').replace(/\s*[-–—:،,.]\s*$/, '').trim();
+  /* لو فاضى بعد التنضيف نرجّع النص الأصلى زى ما هو */
+  if (!x) x = String(t || '').trim();
+  return x;
+}
 function evTitle(e){
   var t = String(e.title || '');
   var r = String(e.reciter || '');
@@ -696,7 +724,8 @@ function evTitle(e){
   t = t.replace(/\.(mp3|ogg|m4a|wav|opus|flac|aac)\b/gi, '');
   t = t.replace(/[-_]{2,}/g, '-').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
   t = t.replace(/[-\s]+$/, '');
-  if (!t) t = r || 'تسجيل';
+  t = cleanTitle(t);
+  if (!t) t = cleanTitle(r) || 'تسجيل';
   return t;
 }
 function evById(id, sid){
@@ -713,6 +742,10 @@ function evById(id, sid){
     });
   });
   return found;
+}
+function evKindExtra(e){
+  var m = String(e.title || '').match(SPLIT_PART);
+  return m ? 'مقسم' : '';
 }
 function evFacts(e){
   var f = [];
