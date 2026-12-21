@@ -286,3 +286,6 @@ body.dark .pav{background:hsl(var(--h,160) 22% 22%);color:hsl(var(--h,160) 55% 7
 .evrow .pav-clip{margin-inline-end:2px}
 .search.homeq{margin-bottom:10px}
 .search.homeq input{font-size:.95em}
+
+/* شعار التطبيق فى الهيدر */
+#brandLogo{width:34px;height:34px;border-radius:9px;flex:0 0 auto;object-fit:cover;box-shadow:0 1px 4px rgba(0,0,0,.18)}

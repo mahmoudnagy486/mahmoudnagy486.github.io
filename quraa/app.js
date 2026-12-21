@@ -241,9 +241,16 @@ function surahName(n){ return IDX.surahs[n-1]; }
 function reciterById(id){ for (var i=0;i<IDX.reciters.length;i++) if (IDX.reciters[i].id === id) return IDX.reciters[i]; return null; }
 function moshafOf(rec, mid){ for (var i=0;i<rec.moshafs.length;i++) if (rec.moshafs[i].mid === mid) return rec.moshafs[i]; return null; }
 function keyOf(rid, mid, n){ return rid + '_' + mid + '_' + n; }
+function extOf(url, fallback){
+  var m = String(url || '').split('?')[0].match(/\.([a-z0-9]{2,5})$/i);
+  var e = m ? m[1].toLowerCase() : '';
+  if (e === 'mp3' || e === 'm4a' || e === 'aac' || e === 'ogg' || e === 'opus' || e === 'wav' || e === 'flac') return e;
+  return fallback || 'mp3';
+}
 function fileNameOf(rid, mid, n){
   var rec = reciterById(rid), m = moshafOf(rec, mid);
-  return rec.name + ' - ' + m.label + ' - ' + String(n).padStart(3,'0') + ' - ' + surahName(n) + '.mp3';
+  var f = surahFile(rid, mid, n);
+  return rec.name + ' - ' + m.label + ' - ' + String(n).padStart(3,'0') + ' - ' + surahName(n) + '.' + extOf(f);
 }
 var TOTALS = (function(){
   var segs = 0, mb = 0, mos = 0;
@@ -383,7 +390,7 @@ function webDownload(key, url){
       });
     }
     return pump().then(function(){
-      var blob = new Blob(chunks, { type:'audio/mpeg' });
+      var blob = new Blob(chunks, { type: (resp.headers.get('content-type') || 'audio/mpeg') });
       try { WEBURL[key] = URL.createObjectURL(blob); } catch(e){}
       return DB.put(key, blob).then(function(){
         DL[key] = blob.size;
@@ -463,7 +470,7 @@ function deleteLocal(rid, mid, n){
 
 function evFileName(e){
   var parts = [e.reciter || '', e.type || '', e.title || ''].filter(function(x){ return x; });
-  return parts.join(' - ') + '.mp3';
+  return parts.join(' - ') + '.' + extOf(e.url || (e.file || ''));
 }
 function playLocalKey(key, who, what){
   PLAY = { key:key, mode:'local', cap:0, start:0, skipped:true, retried:false, triedAlt:false, label:'' };
@@ -846,6 +853,28 @@ function stripWord(x, w){
   var re = new RegExp('(^|[\\s\\(\\[\\-–—])' + w + '(?=[\\s\\)\\]\\-–—،,.]|$)', 'gi');
   return x.replace(re, ' ');
 }
+/* إصلاح العناوين المقطوعة: «قالون عن نا» -> «قالون عن نافع» وهكذا.
+   البيانات الأصلية ما بتتغيرش — التصحيح للعرض بس، ومحدود على أسماء الرواة المعروفة. */
+var TRUNC_FIX = [
+  [/(^|\s)عن\s+نا($|\s)/g, '$1عن نافع$2'],
+  [/(^|\s)عن\s+ناف($|\s)/g, '$1عن نافع$2'],
+  [/(^|\s)عن\s+عاص($|\s)/g, '$1عن عاصم$2'],
+  [/(^|\s)عن\s+ابن\s+كث($|\s)/g, '$1عن ابن كثير$2'],
+  [/(^|\s)عن\s+أبي\s+عم($|\s)/g, '$1عن أبي عمرو$2'],
+  [/(^|\s)عن\s+ابي\s+عم($|\s)/g, '$1عن أبي عمرو$2'],
+  [/(^|\s)عن\s+الكسا($|\s)/g, '$1عن الكسائي$2'],
+  [/(^|\s)عن\s+ابن\s+ذك($|\s)/g, '$1عن ابن ذكوان$2'],
+  [/(^|\s)عن\s+شع($|\s)/g, '$1عن شعبة$2'],
+  [/(^|\s)عن\s+حف($|\s)/g, '$1عن حفص$2'],
+  [/(^|\s)عن\s+قال($|\s)/g, '$1عن قالون$2'],
+  [/(^|\s)عن\s+ورش($|\s)/g, '$1عن ورش$2'],
+  [/(^|\s)رواية\s*$/g, '$1']
+];
+function fixTrunc(t){
+  var x = ' ' + String(t || '') + ' ';
+  for (var i = 0; i < TRUNC_FIX.length; i++) x = x.replace(TRUNC_FIX[i][0], TRUNC_FIX[i][1]);
+  return x.replace(/\s{2,}/g, ' ').trim();
+}
 function cleanTitle(t){
   var x = ' ' + String(t || '') + ' ';
   PROMO_PHRASES.forEach(function(ph){
@@ -862,7 +891,7 @@ function cleanTitle(t){
   x = x.replace(/^\s*[-–—:،,.]\s*/, '').replace(/\s*[-–—:،,.]\s*$/, '').trim();
   /* لو فاضى بعد التنضيف نرجّع النص الأصلى زى ما هو */
   if (!x) x = String(t || '').trim();
-  return x;
+  return fixTrunc(x);
 }
 function evTitle(e){
   var t = String(e.title || '');

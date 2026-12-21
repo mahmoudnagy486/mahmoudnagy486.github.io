@@ -1,1 +1,8 @@
-{"version": "1.1.0", "name": "قراء مصر", "apk": "https://mahmoudnagy486.github.io/quraa/quraa-latest.apk", "updated": "2026-12-21", "notes": "نسخة الويب من تطبيق قراء مصر"}
+{
+ "version": "1.1.1",
+ "name": "قراء مصر",
+ "apk": "https://mahmoudnagy486.github.io/quraa/quraa-latest.apk",
+ "updated": "2026-12-21",
+ "notes": "نسخة الويب من تطبيق قراء مصر",
+ "code": 14
+}
