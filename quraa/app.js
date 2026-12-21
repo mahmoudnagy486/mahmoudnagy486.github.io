@@ -14,7 +14,8 @@ var SECBASE = {
   ruqyah: 'https://mahmoudnagy486.github.io/quraa/data/ruqyah',
   ibtihalat: 'https://mahmoudnagy486.github.io/quraa/data/ibtihalat',
   moshaf: 'https://mahmoudnagy486.github.io/quraa/data/moshaf',
-  ayat: 'https://mahmoudnagy486.github.io/quraa/data/ayat'
+  ayat: 'https://mahmoudnagy486.github.io/quraa/data/ayat',
+  moshaf_long: 'https://mahmoudnagy486.github.io/quraa/data/moshaf_long'
 };
 var EV = { list: [], version: '', index: [], base: SECBASE.events };
 var EVENTS_REMOTE = 'https://mahmoudnagy486.github.io/quraa/data/events.json';
@@ -1259,13 +1260,14 @@ function renderSection(sid){
     });
   }
   if (sid === 'moshaf' && !q){
-    ['extraMoshaf', 'extraAyat'].forEach(function(id){
+    ['extraMoshaf', 'extraAyat', 'extraLong'].forEach(function(id){
       if (!document.getElementById(id)){
         var d = document.createElement('div'); d.id = id; view.appendChild(d);
       }
     });
     paintExtra('moshaf', 'مصاحف كاملة — تسجيلات جديدة');
-    paintExtra('ayat', 'آيات — مقاطع قصيرة');
+    paintExtra('ayat', 'آيات — مقاطع قصيرة (٥ دقايق وأقل)');
+    paintExtra('moshaf_long', 'تسجيلات طويلة (أكتر من ٥ دقايق)');
   }
   var qi = $('#q');
   if (qi) qi.addEventListener('input', function(){
@@ -1275,7 +1277,7 @@ function renderSection(sid){
 }
 /* بلوك إضافى جوه المصحف الكامل (مصاحف جديدة أو آيات) */
 function paintExtra(sid, title){
-  var host = document.getElementById(sid === 'ayat' ? 'extraAyat' : 'extraMoshaf');
+  var host = document.getElementById(sid === 'ayat' ? 'extraAyat' : (sid === 'moshaf_long' ? 'extraLong' : 'extraMoshaf'));
   if (!host) return;
   var st = secState(sid);
   var draw = function(){
