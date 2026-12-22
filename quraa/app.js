@@ -3186,17 +3186,19 @@ function openInBrowser(url){
 }
 function handOut(list, mode){
   if (!list.length){ toast('مفيش رابط للتحميل'); return; }
-  var ok = 0;
-  list.forEach(function(u, i){
-    setTimeout(function(){
-      var done = (mode === 'dm') ? sendTo1DM(u) : openInBrowser(u);
-      if (done) ok++;
-      if (i === list.length - 1){
-        toast(ok ? (mode === 'dm' ? ('اتحوّل ' + ar(ok) + ' على 1DM') : ('اتفتح ' + ar(ok) + ' فى المتصفح'))
-                 : 'مش قادر أفتح الرابط', 3000);
-      }
-    }, 900 * i);
-  });
+  var ok = 0, n = list.length;
+  /* أول رابط بيتسلّم فوراً جوه نفس اللمسة: كده المتصفح بيعتبره download
+     مش popup، فبينزل على طول من غير تاب فاضى. الأجزاء اللى بعده بفاصل. */
+  var fire = function(u, i){
+    var done = (mode === 'dm') ? sendTo1DM(u) : openInBrowser(u);
+    if (done) ok++;
+    if (i === n - 1){
+      toast(ok ? (mode === 'dm' ? ('اتحوّل ' + ar(ok) + ' على 1DM') : ('اتفتح ' + ar(ok) + ' فى المتصفح'))
+               : 'مش قادر أفتح الرابط', 3000);
+    }
+  };
+  fire(list[0], 0);
+  for (var i = 1; i < n; i++) (function(u, k){ setTimeout(function(){ fire(u, k); }, 900 * k); })(list[i], i);
 }
 
 /* ---------------- events ---------------- */
