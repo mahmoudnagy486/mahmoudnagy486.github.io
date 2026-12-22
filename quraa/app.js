@@ -964,19 +964,44 @@ function rangeProbe(u){
   if (!h || RANGE[h] !== undefined) return;
   RANGE[h] = 1;
   if (/archive\.org$/.test(h)) return;   /* معروف إنه بيدعم Range — مش محتاجين HEAD */
+  if (/\.m3u8(\?|$)/i.test(String(u || ''))) return;  /* HLS مش بيتنقل جواه بالـRange — الطلب ده مش بيفيد */
+
+  /* النتيجة بتتحفظ: طلب واحد لكل دومين مرة واحدة، مش كل فتحة */
+  try {
+    var saved = localStorage.getItem('qm_range_' + h);
+    if (saved === '0' || saved === '1'){ RANGE[h] = parseInt(saved, 10); return; }
+  } catch(e){}
 
   if (!isOnline() || !window.fetch) return;
   try {
     fetch(u, { method: 'HEAD', cache: 'no-store' }).then(function(r){
       var ar = (r.headers.get('accept-ranges') || '').toLowerCase();
       RANGE[h] = (ar === 'none') ? 0 : 1;
+      try { localStorage.setItem('qm_range_' + h, String(RANGE[h])); } catch(e){}
     }).catch(function(){});
   } catch(e){}
 }
 
 
 AU.addEventListener('timeupdate', function(){
+  if (!PLAY.key) return;   /* مفيش تشغيل مفتوح: مفيش تحديث للشريط */
   if (!AU.duration || isNaN(AU.duration)) return;
+  /* المقطع المقصوص: الوقت والشريط بيتقاسوا على المقطع نفسه مش على التسجيل الكبير */
+  if (PLAY.fixed && PLAY.cap){
+    var rel = AU.currentTime - (PLAY.start || 0);
+    if (rel < 0) rel = 0;
+    $('#plCur').textContent = fmtDur(rel);
+    $('#plDur').textContent = fmtDur(PLAY.cap);
+    $('#plSeek').value = Math.min(1000, Math.round(rel / PLAY.cap * 1000));
+    if (rel >= PLAY.cap - 0.25){
+      AU.pause();
+      try { AU.currentTime = PLAY.start || 0; } catch(e){}
+      $('#plPlay').innerHTML = '&#9654;';
+      $('#plCur').textContent = fmtDur(0);
+      $('#plSeek').value = 0;
+    }
+    return;
+  }
   $('#plCur').textContent = fmtDur(AU.currentTime);
   $('#plSeek').value = Math.round(AU.currentTime / AU.duration * 1000);
   if (PLAY.mode === 'full' && AU.duration && isFinite(AU.duration)) $('#plDur').textContent = fmtDur(AU.duration);
@@ -1610,7 +1635,7 @@ function evBodyHtml(e){
     '</div>' +
     '<div class="ev-actions">' +
       '<button class="btn ghost" data-act="evprev"><span class="ic">&#9654;</span>معاينة</button>' +
-      '<button class="btn ghost" data-act="evplay">تشغيل أونلاين</button>' +
+      '<button class="btn ghost" data-act="evplay"><span class="ic">&#9654;</span>تشغيل أونلاين</button>' +
       '<button class="btn' + (isDl ? ' ghost' : '') + '" data-act="evdl"><span class="pct" style="position:relative;z-index:1">' + (isDl ? 'محمّل' : 'تحميل') + '</span></button>' +
     '</div>';
   return h;
@@ -1641,12 +1666,13 @@ function warmClip(url){
   } catch(e){}
 }
 /* بنستخدم نفس العنصر المسخّن بدل ما نطلب الملف تانى — من غير لمس preload */
-function armSrc(u){
+function armSrc(u, force){
   var s = streamUrl(u);
-  if (AU.__warm === s) return;
+  if (!force && AU.__warm === s) return;
   AU.__warm = s;
   try { AU.preload = 'auto'; } catch(e){}
   AU.src = s;
+  if (force){ try { AU.load(); } catch(e){} }
 }
 function toggleEvRow(row){
   var body = row.querySelector('.evrow-body');
@@ -1989,7 +2015,9 @@ function playSegment(it){
   PLAY = { key:'seg:' + it.id, mode:'preview', cap:dur, start:it.start || 0, fixed:true, skipped:false, retried:false, triedAlt:false, direct:it.url, label:'مقطع', t0:Date.now() };
   window.__audioStart = null;
   rangeProbe(it.url);
-  armSrc(it.url);
+  armSrc(it.url, true);
+  /* نبدأ من أول المقطع قبل التشغيل: أول طلب بيجيب مكان المقطع نفسه بدل ما يبدأ من أول الساعة */
+  if ((it.start || 0) > 0){ try { AU.currentTime = it.start; } catch(e){} }
   var pr = AU.play(); if (pr && pr.catch) pr.catch(function(){});
   var sk = $('#plSeek'); if (sk) sk.classList.remove('noseek');
   var pp = $('#plPlay'); if (pp) pp.innerHTML = '&#10074;&#10074;';
@@ -2041,8 +2069,18 @@ function radioProgramsView(htmlHead){
     var list = segs.filter(function(it){ return (it.prog || it.title) === cur; })
       .sort(function(a, b){ var da = String(a.date).split('-').reverse().join(''), db = String(b.date).split('-').reverse().join(''); if (da !== db) return db.localeCompare(da); return (b.start || 0) - (a.start || 0); });
     var name = list.length ? list[0].title : cur;
+    /* كل يوم لوحده: عنوان تاريخ قبل حلقات اليوم عشان تختار حلقة اليوم بالظبط */
+    var rowsHtml = '', lastDate = '';
+    list.forEach(function(it){
+      var d = String(it.date || '');
+      if (d !== lastDate){
+        lastDate = d;
+        rowsHtml += '<div class="sec-title" style="margin-top:12px">' + esc(arDM(d)) + '</div>';
+      }
+      rowsHtml += segRow(it);
+    });
     host.innerHTML = '<div class="row" data-progback="1" style="margin-bottom:6px"><div class="body"><div class="nm">' + esc(name) + '</div><div class="meta">' + ar(list.length) + ' حلقة — دوس للرجوع</div></div></div>' +
-      list.map(segRow).join('');
+      rowsHtml;
     wireSegs(host);
     var back = host.querySelector('[data-progback]');
     if (back) back.addEventListener('click', function(){ renderSection.rprog = ''; render(); });
@@ -3088,11 +3126,13 @@ $('.sheet-bg').addEventListener('click', closeSheet);
 $('#plClose').addEventListener('click', function(){ closePlayback(); });
 $('#plPlay').addEventListener('click', function(){
   if (!AU.src) return;
+  /* جوه البرنامج: إيقاف = وقف الصوت بس والنافذة تفضل مفتوحة */
   if (AU.paused){ AU.play(); this.innerHTML = '&#10074;&#10074;'; }
-  else { closePlayback(); }
+  else { AU.pause(); this.innerHTML = '&#9654;'; mediaSync(false, LAST_META.t, LAST_META.s); }
 });
 $('#plSeek').addEventListener('input', function(){
   if (!AU.duration) return;
+  if (PLAY.fixed && PLAY.cap){ AU.currentTime = (PLAY.start || 0) + (this.value / 1000) * PLAY.cap; return; }
   AU.currentTime = this.value / 1000 * AU.duration;
 });
 document.querySelectorAll('#tabs .tab').forEach(function(b){
