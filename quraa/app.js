@@ -1339,7 +1339,7 @@ function evKindExtra(e){
 }
 function evFacts(e){
   var f = [];
-  if (e.type) f.push(e.type);
+  if (e.type) f.push(tAr(e.type));
   if (e.place) f.push(e.place);
   if (e.year) f.push(e.year);
   return f.join(' · ');
