@@ -40,7 +40,6 @@ var SECBASE = {
   ruqyah: 'https://mahmoudnagy486.github.io/quraa/data/ruqyah',
   ibtihalat: 'https://mahmoudnagy486.github.io/quraa/data/ibtihalat',
   moshaf: 'https://mahmoudnagy486.github.io/quraa/data/moshaf',
-  ayat: 'https://mahmoudnagy486.github.io/quraa/data/ayat',
   moshaf_long: 'https://mahmoudnagy486.github.io/quraa/data/moshaf_long',
   short: 'https://mahmoudnagy486.github.io/quraa/data/short'
 };
@@ -226,8 +225,9 @@ function openZip(slug, sec){
     });
     toast(parts.length > 1 ? ('بيتحمّل من المتصفح — ' + ar(parts.length) + ' أجزاء') : 'بيتحمّل من المتصفح', 3000);
   };
-  dlChoice('تحميل: ' + (z.name || slug) + (parts.length > 1 ? ' — ' + ar(parts.length) + ' أجزاء' : ''),
-    inApp, parts.map(function(pt){ return pt.url; }));
+  var totalBytes = z.size || parts.reduce(function(a, pt){ return a + (pt.size || 0); }, 0);
+  dlChoice('تحميل: ' + (z.name || slug),
+    inApp, parts.map(function(pt){ return pt.url; }), { bytes: totalBytes, parts: parts.length });
 }
 
 var QVER = {};   /* نسخة كل قسم — مفتاح كسر الكاش */
@@ -1294,7 +1294,7 @@ function render(){
 }
 
 var GSEC_ORDER = [ ['radio','تسجيلات إذاعة القرآن الكريم'], ['events','الحفلات والنوادر'],
-                   ['ayat','آيات'], ['ibtihalat','الابتهالات'], ['ruqyah','الرقية الشرعية'] ];
+                   ['ibtihalat','الابتهالات'], ['ruqyah','الرقية الشرعية'] ];
 function ensureIndexes(){
   var jobs = [];
   GSEC_ORDER.forEach(function(p){
@@ -1444,7 +1444,6 @@ function renderHome(){
     { id:'radio',  t:'تسجيلات إذاعة القرآن الكريم', d:'كل اللى اتسجل فى الإذاعة', ic:'&#9834;' },
     { id:'events', t:'الحفلات والنوادر', d:'حفلات ونوادر وتسجيلات نادرة', ic:'&#9835;' },
     { id:'short', t:'مقاطع قصيرة', d:'آيات فردية ومقاطع قصيرة من الحفلات والإذاعة', ic:'&#9834;' },
-    { id:'ayat',  t:'آيات', d:'آيات المصحف المعلم — تشغيل مباشر من الشبكة', ic:'&#9773;' },
     { id:'ruqyah', t:'الرقية الشرعية', d:'رقية بالقرآن والأدعية النبوية', ic:'&#65018;' },
     { id:'ibtihalat', t:'الابتهالات', d:'ابتهالات المنشدين والمبتهلين', ic:'&#9834;' }
   ];
@@ -1571,7 +1570,7 @@ function evTitle(e){
 function evById(id, sid){
   if (id === null || id === undefined) return null;
   var found = null;
-  var secs = sid ? [sid] : ['events', 'radio', 'ruqyah', 'ibtihalat', 'short', 'ayat', 'moshaf', 'moshaf_long'];
+  var secs = sid ? [sid] : ['events', 'radio', 'ruqyah', 'ibtihalat', 'short', 'moshaf', 'moshaf_long'];
   secs.forEach(function(s){
     if (found) return;
     secState(s).list.forEach(function(x){ if (!found && String(x.id) === String(id)) found = x; });
@@ -1917,7 +1916,6 @@ function renderEventsReciter(slug, sid){
 function secMeta(sid){
   if (sid === 'moshaf') return { t:'المصحف الكامل', d:'مصاحف كاملة — مرتل · مجود · قراءات' };
   if (sid === 'short') return { t:'مقاطع قصيرة', d:'آيات فردية ومقاطع قصيرة من الحفلات والإذاعة — المصاحف الكاملة بتفضل كاملة' };
-  if (sid === 'ayat') return { t:'آيات', d:'آيات المصحف المعلم — تشغيل مباشر من الشبكة' };
   if (sid === 'radio') return { t:'تسجيلات إذاعة القرآن الكريم', d:'كل اللى اتسجل فى الإذاعة' };
   if (sid === 'events') return { t:'الحفلات والنوادر', d:'حفلات ونوادر وتسجيلات نادرة' };
   if (sid === 'ruqyah') return { t:'الرقية الشرعية', d:'رقية بالقرآن والأدعية النبوية' };
@@ -1926,8 +1924,10 @@ function secMeta(sid){
 }
 function renderSection(sid){
   var meta = secMeta(sid);
+  /* قسم مش معروف (اتشال أو اتغيّر اسمه) — نرجع للرئيسية بدل صفحة فاضية */
+  if (!meta.t && sid !== 'moshaf_long'){ back(); return; }
   setTop(meta.t, meta.d, true);
-  if (sid === 'events' || sid === 'radio' || sid === 'ruqyah' || sid === 'ibtihalat' || sid === 'short' || sid === 'ayat') return renderEventsSection(sid);
+  if (sid === 'events' || sid === 'radio' || sid === 'ruqyah' || sid === 'ibtihalat' || sid === 'short') return renderEventsSection(sid);
   var q = (renderSection.q || '').trim();
   var rowsAll = (sid === 'moshaf' ? IDX.reciters.filter(function(r){ return r.moshafs.some(function(m){ return m.count >= 114; }); }) : [])
     .filter(function(r){ return !q || r.name.indexOf(q) > -1; });
@@ -1986,7 +1986,7 @@ function renderSection(sid){
 }
 /* بلوك إضافى جوه المصحف الكامل (مصاحف جديدة أو آيات) */
 function paintExtra(sid, title){
-  var host = document.getElementById(sid === 'ayat' ? 'extraAyat' : (sid === 'moshaf_long' ? 'extraLong' : 'extraMoshaf'));
+  var host = document.getElementById(sid === 'moshaf_long' ? 'extraLong' : 'extraMoshaf');
   if (!host) return;
   var st = secState(sid);
   var draw = function(){
@@ -3172,9 +3172,33 @@ function closeSheet(){ $('#sheet').hidden = true; }
 /* كل زرار تحميل بيسأل: 1DM ولا المتصفح ولا جوه البرنامج.
    الاتنين الأولانيين بيطلّعوا الرابط بره التطبيق (مش طابور التحميل)، والأجزاء
    بتتسلّم بالترتيب. */
-function dlChoice(title, inApp, urls){
+function dlSizeNote(bytes, parts){
+  var s = '';
+  if (parts && parts > 1) s += ' · ' + ar(parts) + ' أجزاء';
+  if (bytes) s += ' · ' + fmtSize(bytes);
+  return s;
+}
+function headSize(url){
+  return fetch(url, { method:'HEAD' }).then(function(r){
+    if (!r.ok) return 0;
+    return parseInt(r.headers.get('content-length') || '0', 10) || 0;
+  }).catch(function(){ return 0; });
+}
+function dlChoice(title, inApp, urls, opt){
   var list = [].concat(urls || []).filter(function(u){ return !!u; });
-  openSheet(title, [
+  opt = opt || {};
+  var parts = opt.parts || (list.length > 1 ? list.length : 0);
+  var head = title + dlSizeNote(opt.bytes || 0, parts);
+  /* الحجم جنب الاسم فى هيدر الشيت (مش اختيار رابع). لو مش معروف من الداتا
+     بنجيب Content-Length بـHEAD والاختيارات الثلاثة بتفضل زى ما هي. */
+  if (!opt.bytes && list.length === 1 && typeof fetch === 'function'){
+    headSize(list[0]).then(function(n){
+      if (!n) return;
+      var el = document.getElementById('sheetTitle');
+      if (el && el.textContent === head) el.textContent = title + dlSizeNote(n, parts);
+    });
+  }
+  openSheet(head, [
     { label:'تحميل بواسطة 1DM', fn: function(){ handOut(list, 'dm'); } },
     { label:'تحميل من المتصفح', fn: function(){ handOut(list, 'browser'); } },
     { label:'تحميل في البرنامج', fn: function(){ inApp(); } }
@@ -3217,7 +3241,7 @@ view.addEventListener('click', function(e){
   if (fpd2 && FPS.res && FPS.res.url){
     dlChoice('تحميل المقطع', function(){
       dlGeneric('fp_' + FPS.res.id, FPS.res.url, 'quraa-' + FPS.res.id + '.mp3');
-    }, FPS.res.url);
+    }, FPS.res.url, { bytes: FPS.res.size_bytes || FPS.res.size || 0 });
     return;
   }
   var fdel = e.target.closest('[data-fpdel]');
@@ -3275,7 +3299,7 @@ view.addEventListener('click', function(e){
       } else {
         dlChoice('تحميل: ' + arD(evTitle(ev)), function(){
           dlGeneric('ev_' + ev.id, ev.url, evFileName(ev), evPlayTitle(ev));
-        }, ev.url);
+        }, ev.url, { bytes: ev.size_bytes || ev.size || 0 });
       }
       return;
     }
