@@ -200,6 +200,8 @@ function zipOf(slug, sec, rid){
   return null;
 }
 function zipBtn(slug, sec, rid){
+  /* حفلات ملهاش ملف مضغوط خالص — كل مقطع بيتحمّل لوحده */
+  if (sec === 'events') return '';
   var z = zipOf(slug, sec, rid);
   if (!z) return '<button class="btn zipbtn soon" data-zipsoon="1" disabled><span class="ic">&#8681;</span>الملف المضغوط بيتجهز</button>';
   var sz = z.size ? ' · ' + fmtSize(z.size) : '';
@@ -1485,18 +1487,18 @@ function renderHome(){
     { id:'ibtihalat', t:'الابتهالات', d:'ابتهالات المنشدين والمبتهلين', ic:'&#9834;' }
   ];
   var q = (renderHome.q || '').trim();
-  var html = '<div class="search homeq"><input id="gq" placeholder="دوّر على قارئ بالاسم فى كل الأقسام…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
-  /* كارت بصمة صوت واحد: النص سطر أول، وزرارين صغيرين كفوتر جواه */
-  html += '<div class="fpcard">' +
+  /* الترتيب المطلوب: كارت بصمة صوت، وبعده الزرارين، وبعده البحث، وبعده الكروت */
+  var html = '<div class="fpcard">' +
     '<div class="fpcard-top" data-fpopen="1">' +
       '<span class="fpb-ic">&#9835;</span><span class="fpb-t">بصمة صوت</span><span class="chev">&#8249;</span>' +
     '</div>' +
     '<div class="fpcard-d">سجّل ٢٠ ثانية والتطبيق يقولك التسجيل الأصلى وقسمه</div>' +
-    '<div class="fpb-acts">' +
-      '<button class="btn primary" data-fpgo="rec"><span class="ic">&#9673;</span> سجّل ٢٠ ثانية</button>' +
-      '<button class="btn ghost" data-fpgo="pick"><span class="ic">&#128206;</span> إرفاق ملف صوت</button>' +
-    '</div>' +
     '</div>';
+  html += '<div class="fphome">' +
+    '<button class="btn primary" data-fpgo="rec"><span class="ic">&#9673;</span> سجّل ٢٠ ثانية</button>' +
+    '<button class="btn ghost" data-fpgo="pick"><span class="ic">&#128206;</span> إرفاق ملف صوت</button>' +
+    '</div>';
+  html += '<div class="search homeq"><input id="gq" placeholder="دوّر على قارئ بالاسم فى كل الأقسام…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
   html += '<div id="gres"></div>';
   html += '<div class="menu"' + (q ? ' hidden' : '') + ' id="hmenu">';
   items.forEach(function(it){
@@ -1741,7 +1743,9 @@ function evRow(e){
         ? '<div class="evq evq-' + evQKey(e.quality) + '">' + esc(arD(e.quality)) + '</div>'
         : '<div class="evq evq-none">غير مقيسة</div>') +
       '<div class="evrow-d">' + fmtDur(e.duration_sec || 0) + '</div>' +
+      (e.size_bytes ? '<div class="evrow-s">' + fmtSize(e.size_bytes) + '</div>' : '') +
       (canStream(e) ? '<button class="evplay" data-act="evplay" aria-label="تشغيل">&#9654;</button>' : '') +
+      '<button class="evdlbtn" data-act="evdl" aria-label="تحميل">&#8681;</button>' +
       '<div class="evrow-x">&#8249;</div>' +
     '</div>' +
     '<div class="evrow-body" hidden></div>' +

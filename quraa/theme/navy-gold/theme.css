@@ -258,3 +258,13 @@ body{background-color:var(--q-bg);background-image:var(--q-pattern);background-s
   body{display:block}
   #app{min-height:100%}
 }
+
+/* حفلات: زرار تحميل صغير + الحجم فى الصف نفسه */
+.evrow-s{font-size:10.5px;color:var(--q-surface-muted);white-space:nowrap}
+.evdlbtn{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid var(--q-gold);background:rgba(0,0,0,.22);color:var(--q-gold);font-size:14px;line-height:1}
+.evdlbtn:active{background:var(--q-gold);color:var(--q-on-gold)}
+/* كارت بصمة صوت من غير الزرارين جواه */
+.fpcard{margin-bottom:8px}
+.fphome{margin:0 0 10px}
+.fphome .btn{min-height:38px}
