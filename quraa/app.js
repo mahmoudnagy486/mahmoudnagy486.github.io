@@ -174,12 +174,17 @@ function zipsReady(cb){
   var v0 = ZIPS_V;
   loadZips().then(function(){ if (ZIPS_V !== v0) cb(); }).catch(function(){});
 }
+/* بيطلّع الرابط بره التطبيق: intent مباشر لـ1DM لو موجود، وإلا external view
+   intent (openUrl) اللى 1DM بيلقطه، وإلا نافذة المتصفح فى نسخة الويب. */
 function sendTo1DM(url){
   if (!url) return false;
-  if (IS_APP && window.App && window.App.openDownloader){
-    try { if (window.App.openDownloader(url)) return true; } catch(e){}
-    try { if (window.App.openUrl){ window.App.openUrl(url); return true; } } catch(e){}
-    return false;
+  if (IS_APP && window.App){
+    if (window.App.openDownloader){
+      try { if (window.App.openDownloader(url)) return true; } catch(e){}
+    }
+    if (window.App.openUrl){
+      try { window.App.openUrl(url); return true; } catch(e){}
+    }
   }
   try { window.open(url, '_blank'); return true; } catch(e){ return false; }
 }
@@ -206,32 +211,23 @@ function openZip(slug, sec){
   var z = zipOf(slug, sec);
   if (!z || !z.parts || !z.parts.length) return;
   var parts = z.parts;
-  if (IS_APP && window.App && window.App.openDownloader){
-    var ok = false;
-    try { ok = window.App.openDownloader(parts[0].url); } catch(e){}
-    if (ok){
-      toast(parts.length > 1 ? ('بيتبعت على 1DM — ' + ar(parts.length) + ' أجزاء') : 'بيتبعت على 1DM…', 3000);
-      for (var i = 1; i < parts.length; i++){
-        (function(u, k){ setTimeout(function(){ try { window.App.openDownloader(u); } catch(e){} }, 1500 * k); })(parts[i].url, i);
-      }
+  var inApp = function(){
+    if (IS_APP){
+      /* تنزيل الأجزاء ورا بعض فى طابور التحميل */
+      parts.forEach(function(pt, i){
+        var key = 'zip_' + slug + '_p' + (i + 1);
+        dlEnqueue(key, pt.url, slug + '_part' + (i + 1) + '.zip', z.name ? (z.name + ' — جزء ' + ar(i + 1)) : ('جزء ' + ar(i + 1)));
+      });
+      toast(parts.length > 1 ? ('بينزل ' + ar(parts.length) + ' أجزاء — شوف شاشة التحميلات') : 'بينزل — شوف شاشة التحميلات', 3500);
       return;
     }
-    toast('1DM مش متسطب — بينزل جوه البرنامج', 3000);
-  }
-  if (IS_APP){
-    /* تنزيل الأجزاء ورا بعض فى طابور التحميل */
-    var base = slug;
     parts.forEach(function(pt, i){
-      var key = 'zip_' + base + '_p' + (i + 1);
-      dlEnqueue(key, pt.url, base + '_part' + (i + 1) + '.zip', z.name ? (z.name + ' — جزء ' + ar(i + 1)) : ('جزء ' + ar(i + 1)));
+      setTimeout(function(){ try { window.open(pt.url, '_blank'); } catch(e){} }, 800 * i);
     });
-    toast(parts.length > 1 ? ('بينزل ' + ar(parts.length) + ' أجزاء — شوف شاشة التحميلات') : 'بينزل — شوف شاشة التحميلات', 3500);
-    return;
-  }
-  parts.forEach(function(pt, i){
-    setTimeout(function(){ try { window.open(pt.url, '_blank'); } catch(e){} }, 800 * i);
-  });
-  toast(parts.length > 1 ? ('بيتحمّل من المتصفح — ' + ar(parts.length) + ' أجزاء') : 'بيتحمّل من المتصفح', 3000);
+    toast(parts.length > 1 ? ('بيتحمّل من المتصفح — ' + ar(parts.length) + ' أجزاء') : 'بيتحمّل من المتصفح', 3000);
+  };
+  dlChoice('تحميل: ' + (z.name || slug) + (parts.length > 1 ? ' — ' + ar(parts.length) + ' أجزاء' : ''),
+    inApp, parts.map(function(pt){ return pt.url; }));
 }
 
 var QVER = {};   /* نسخة كل قسم — مفتاح كسر الكاش */
@@ -720,10 +716,16 @@ function dlRestore(){
 
 function startDownload(rid, mid, n){
   var rec = reciterById(rid), m = moshafOf(rec, mid);
-  var url = m.server + surahFile(rid, mid, n);
+  var key = keyOf(rid, mid, n);
+  var url = srcUrl(m, n, false, surahFile(rid, mid, n));
+  var name = fileNameOf(rid, mid, n);
   if (!isOnline()){ toast('التحميل محتاج نت'); return; }
-  toast('بيتبعت على 1DM…', 2500);
-  if (!sendTo1DM(url)) toast('مش قادر أفتح 1DM — جرّب من المتصفح', 3000);
+  var st = (DLI[key] || {}).state;
+  if (st === 'running' || st === 'waiting'){ dlCancel(key); return; }   /* نفس الزرار بتوقف */
+  dlChoice('تحميل: ' + name, function(){
+    dlEnqueue(key, url, name, 'سورة ' + surahName(n));
+    toast('بينزل — شوف شاشة التحميلات', 2500);
+  }, url);
 }
 
 function webDownload(key, url){
@@ -2212,7 +2214,9 @@ function radioProgramsView(htmlHead){
         return '<div class="row" data-prog="' + esc(k) + '">' +
           pavHtml(name, 'pav-row') +
           '<div class="body"><div class="nm">' + esc(name) + '</div>' +
-          '<div class="meta">' + ar(map[k].length) + ' حلقة</div></div><div class="chev">&#8249;</div></div>';
+          '<div class="meta">' + ar(map[k].length) + ' حلقة</div></div>' +
+          zipBtn(k, 'radio') +
+          '<div class="chev">&#8249;</div></div>';
       }).join('');
       host.innerHTML = '<div class="hint" style="padding:2px 6px 8px">' + ar(keys.length) + ' برنامج · ' + ar(segs.length) + ' حلقة</div>' + rows;
       Array.prototype.forEach.call(host.querySelectorAll('[data-prog]'), function(el){
@@ -2333,7 +2337,9 @@ function renderMubtahilList(){
       list.map(function(x){
         return '<div class="row" data-mbt="' + esc(x.slug) + '">' + pavHtml(x.name, 'pav-row') +
           '<div class="body"><div class="nm">' + esc(x.name) + '</div>' +
-          '<div class="meta">' + ar(x.count || 0) + ' ابتهال</div></div><div class="chev">&#8249;</div></div>';
+          '<div class="meta">' + ar(x.count || 0) + ' ابتهال</div></div>' +
+          zipBtn(x.slug, 'radio') +
+          '<div class="chev">&#8249;</div></div>';
       }).join('');
     Array.prototype.forEach.call(host.querySelectorAll('[data-mbt]'), function(el){
       el.addEventListener('click', function(){ renderSection.rmin = el.getAttribute('data-mbt'); render(); });
@@ -2418,6 +2424,7 @@ function renderRadioGroup(){
         pavHtml(x.name, 'pav-row') +
         '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
         '<div class="meta">' + ar(x.count || 0) + ' تسجيل</div></div>' +
+        zipBtn(x.slug, 'radio') +
         '<div class="chev">&#8249;</div></div>';
     }, 24);
     wireRadioGroups();
@@ -3184,6 +3191,36 @@ function openSheet(title, items){
 }
 function closeSheet(){ $('#sheet').hidden = true; }
 
+/* كل زرار تحميل بيسأل: 1DM ولا المتصفح ولا جوه البرنامج.
+   الاتنين الأولانيين بيطلّعوا الرابط بره التطبيق (مش طابور التحميل)، والأجزاء
+   بتتسلّم بالترتيب. */
+function dlChoice(title, inApp, urls){
+  var list = [].concat(urls || []).filter(function(u){ return !!u; });
+  openSheet(title, [
+    { label:'تحميل بواسطة 1DM', fn: function(){ handOut(list, 'dm'); } },
+    { label:'تحميل من المتصفح', fn: function(){ handOut(list, 'browser'); } },
+    { label:'تحميل في البرنامج', fn: function(){ inApp(); } }
+  ]);
+}
+function openInBrowser(url){
+  if (IS_APP && window.App && window.App.openUrl){ try { window.App.openUrl(url); return true; } catch(e){} }
+  try { window.open(url, '_blank'); return true; } catch(e){ return false; }
+}
+function handOut(list, mode){
+  if (!list.length){ toast('مفيش رابط للتحميل'); return; }
+  var ok = 0;
+  list.forEach(function(u, i){
+    setTimeout(function(){
+      var done = (mode === 'dm') ? sendTo1DM(u) : openInBrowser(u);
+      if (done) ok++;
+      if (i === list.length - 1){
+        toast(ok ? (mode === 'dm' ? ('اتحوّل ' + ar(ok) + ' على 1DM') : ('اتفتح ' + ar(ok) + ' فى المتصفح'))
+                 : 'مش قادر أفتح الرابط', 3000);
+      }
+    }, 900 * i);
+  });
+}
+
 /* ---------------- events ---------------- */
 view.addEventListener('click', function(e){
   var fppl = e.target.closest('[data-fpplay]');
@@ -3198,7 +3235,9 @@ view.addEventListener('click', function(e){
   }
   var fpd2 = e.target.closest('[data-fpdl2]');
   if (fpd2 && FPS.res && FPS.res.url){
-    dlGeneric('fp_' + FPS.res.id, FPS.res.url, 'quraa-' + FPS.res.id + '.mp3');
+    dlChoice('تحميل المقطع', function(){
+      dlGeneric('fp_' + FPS.res.id, FPS.res.url, 'quraa-' + FPS.res.id + '.mp3');
+    }, FPS.res.url);
     return;
   }
   var fdel = e.target.closest('[data-fpdel]');
@@ -3254,8 +3293,9 @@ view.addEventListener('click', function(e){
           { label:'حذف من البرنامج', danger:true, fn:function(){ deleteKey('ev_' + ev.id); } }
         ]);
       } else {
-        toast('بيتبعت على 1DM…', 2500);
-        if (!sendTo1DM(ev.url)) toast('مش قادر أفتح 1DM — جرّب من المتصفح', 3000);
+        dlChoice('تحميل: ' + arD(evTitle(ev)), function(){
+          dlGeneric('ev_' + ev.id, ev.url, evFileName(ev), evPlayTitle(ev));
+        }, ev.url);
       }
       return;
     }
