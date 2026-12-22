@@ -234,8 +234,15 @@ function openZip(slug, sec){
   toast(parts.length > 1 ? ('بيتحمّل من المتصفح — ' + ar(parts.length) + ' أجزاء') : 'بيتحمّل من المتصفح', 3000);
 }
 
+var QVER = {};   /* نسخة كل قسم — مفتاح كسر الكاش */
+function vurl(url, key){
+  var v = QVER[key] || '0';
+  return url + (url.indexOf('?') > -1 ? '&' : '?') + 'v=' + encodeURIComponent(v);
+}
 function fetchJson(url, noBridge){
-  return fetch(url, { cache: 'default' }).then(function(r){
+  /* ملفات النسخة (الفهارس/الساعات/المقاطع) بتتقري من غير كاش عشان النسخة تبان فوراً */
+  var isVer = /(index|hours|segments|programs|generations)\.json(\?|$)/.test(url);
+  return fetch(url, { cache: isVer ? 'no-store' : 'default' }).then(function(r){
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
   }).catch(function(err){
@@ -312,6 +319,7 @@ function loadEventsIndex(sid){
     var list = (remote && remote.reciters) || (Array.isArray(remote) ? remote : []);
     list = list.map(normReciter).filter(function(x){ return x.slug && x.name; });
     if (remote && remote.version){
+      QVER[sid] = String(remote.version);
       var vk = 'qm_ver_' + sid;
       var oldv = '';
       try { oldv = localStorage.getItem(vk) || ''; } catch(e){}
@@ -351,7 +359,7 @@ function loadEventPage(slug, pageNo, sid){
   var st = evReciterState(slug, sid);
   if (st.loading) return Promise.resolve(st);
   st.loading = true;
-  var url = secState(sid).base + '/' + slug + '/page-' + pageNo + '.json';
+  var url = vurl(secState(sid).base + '/' + slug + '/page-' + pageNo + '.json', sid);
   var cacheKey = 'evp:v' + DATA_V + ':' + sid + ':' + slug + ':' + pageNo;
   return DB.get(cacheKey).then(function(hit){
     if (hit) return hit;
@@ -2290,6 +2298,7 @@ function renderRadioGroup(){
   /* groups loaded from json */
   var file = g === 'programs' ? 'programs.json' : (g === 'hours' ? 'hours.json' : null);
   if (g === 'ibtihalat'){
+    return renderMubtahilList();
     html += '<div id="secList"><div class="empty" style="padding:26px"><span class="spin"></span></div></div></div>';
     view.innerHTML = html;
     wireRadioGroups();
