@@ -388,3 +388,15 @@ main{padding-top:12px}
 
 /* قايمة الاقتراحات فوق الخانة لما الكيبورد يفتح على الموبايل */
 .sug.above{top:auto;bottom:calc(100% + 6px);border-bottom-width:1px;border-top:2px solid var(--q-gold)}
+
+/* ---------- صف المقطع: العنوان سطر لوحده والتحكم تحته ---------- */
+/* قبل كده العنوان كان بيتزاحم مع ٤ أزرار + ٣ شرائح على سطر واحد،
+   فكان بينضغط لحرفين فوق بعض. دلوقتى العنوان بياخد السطر كله. */
+.evrow-main{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;row-gap:7px;padding:11px 12px}
+.evrow-main .evrow-t{flex:1 0 100%;order:-1;min-width:0;white-space:normal;overflow:visible;
+  text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  font-size:14.5px;line-height:1.55;text-align:start;font-weight:600}
+.evrow-main .evq,.evrow-main .evrow-d,.evrow-main .evrow-s{flex:none}
+.evrow-main .evq{margin-inline-start:0}
+.evrow-main .evrow-x{margin-inline-start:auto}
+.evrow-main .evplay,.evrow-main .evdlbtn,.evrow-main .favbtn{flex:none}

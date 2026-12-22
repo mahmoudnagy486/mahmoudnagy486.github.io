@@ -1317,14 +1317,21 @@ function playNeighbor(dir){
 /* ---------------- navigation ---------------- */
 var stack = [{ v:'home' }];
 function cur(){ return stack[stack.length-1]; }
+function scrollTopReset(){
+  /* أى شاشة جديدة بتبدأ من أولها — الشاشة القديمة كانت ممكن تكون متسكرولة
+     فالمحتوى يبان تحت شريط الهيدر */
+  try { var m = document.querySelector('main'); if (m) m.scrollTop = 0; } catch(e){}
+  try { if (document.scrollingElement) document.scrollingElement.scrollTop = 0; } catch(e){}
+}
 function go(v, params){
   params = params || {};
   params.v = v;
   stack.push(params);
   render();
+  scrollTopReset();
 }
 function back(){
-  if (stack.length > 1){ stack.pop(); render(); return true; }
+  if (stack.length > 1){ stack.pop(); render(); scrollTopReset(); return true; }
   return false;
 }
 window.__back = function(){ return back(); };
@@ -1654,7 +1661,7 @@ function renderHome(){
     '<div id="gsug" class="sug" hidden></div></div>';
   html += '<div class="favrow"><button class="favgo" data-favgo="1"><span class="fstar">\u2605</span> المفضلة' +
     (favCount() ? ' <b>' + ar(favCount()) + '</b>' : '') + '</button>' +
-    '<button class="favgo newgo" data-newgo="1"><span class="fstar">\u2726</span> اللي اتضاف جديد</button>' +
+    '<button class="favgo newgo" data-newgo="1"><span class="fstar">\u2726</span> اللي اتضاف النهاردة</button>' +
     '<button class="favgo" data-followgo="1"><span class="fstar">\uFF0B</span> متابعاتى' +
     (followNewCount() ? ' <b>' + ar(followNewCount()) + '</b>' : '') + '</button></div>';
   html += '<div id="gres"></div>';
@@ -3539,56 +3546,118 @@ function newCutoff(days){
   d.setDate(d.getDate() - ((days || 7) - 1));
   return ymdLocal(d);
 }
+/* الشاشة: كل مقطع/تسجيل اتضاف النهاردة، مجموعة بالقسم، الأحدث الأول.
+   الفهارس بتقولنا مين القارئ اللى عليه إضافة النهاردة، وبعدين بنجيب أول صفحة
+   من كل واحد فيهم ونفلتر بالمقطع نفسه. السقف: ٢٤ قارئ لكل قسم، ٦ طلبات فى نفس
+   الوقت — عشان الموبايل ما يتخنقش. */
+var NEW_CAP = 6;        /* كام صف بيظهر لكل قسم */
+var NEW_FETCH_CAP = 24; /* كام قارئ بنجيب صفحاتهم لكل قسم */
+var NEW_PARALLEL = 6;
+function stripReciterPrefix(title, reciter){
+  var t = String(title || ''), r = String(reciter || '');
+  if (r && t.indexOf(r) === 0){
+    t = t.slice(r.length).replace(/^\s*[—\-–:]\s*/, '');
+  }
+  return t.trim() || String(title || '');
+}
+function fetchNewIndex(sid){
+  var st = secState(sid);
+  return fetchJson(st.base + '/index.json', true).then(function(j){
+    var list = (j && j.reciters) || (Array.isArray(j) ? j : []);
+    list = list.map(normReciter).filter(function(x){ return x.slug && x.name; });
+    return list.length ? list : (secIndex(sid) || []);
+  }).catch(function(){ return secIndex(sid) || []; });
+}
+function fetchNewPage(sid, slug){
+  var st = secState(sid);
+  return fetchJson(st.base + '/' + slug + '/page-1.json', true).then(function(d){
+    return (d && d.items) || [];
+  }).catch(function(){ return []; });
+}
+function poolRun(jobs, limit){
+  var i = 0, out = [];
+  function next(){
+    if (i >= jobs.length) return Promise.resolve();
+    var j = i++;
+    return jobs[j]().then(function(r){ out[j] = r; return next(); });
+  }
+  var lanes = [];
+  for (var k = 0; k < Math.min(limit, jobs.length); k++) lanes.push(next());
+  return Promise.all(lanes).then(function(){ return out; });
+}
 function renderNew(){
-  setTop('اللي اتضاف جديد', 'آخر ٧ أيام', true);
-  var cutoff = newCutoff(7);
-  view.innerHTML = '<div class="empty" style="padding:30px 16px"><span class="spin"></span>بنجهّز اللي اتضاف…</div>';
-  /* بنجيب فهرس كل قسم من السيرفر (صغير) عشان التواريخ تبقى حالّة، ولو النت قطع
-     بنرجع للنسخة المحفوظة. */
-  var fresh = NEW_SIDS.map(function(sid){
-    var st = secState(sid);
-    return fetchJson(st.base + '/index.json', true).then(function(j){
-      var list = (j && j.reciters) || (Array.isArray(j) ? j : []);
-      list = list.map(normReciter).filter(function(x){ return x.slug && x.name; });
-      return list.length ? list : null;
-    }).catch(function(){ return null; });
-  });
-  Promise.all(fresh).then(function(lists){
-    var c = cur(); if (c.v !== 'new') return;
-    var groups = [];
+  setTop('اللي اتضاف النهاردة', 'جديد النهاردة بس', true);
+  var today = ymdToday();
+  view.innerHTML = '<div class="empty" style="padding:30px 16px"><span class="spin"></span>بنجهّز جديد النهاردة…</div>';
+  Promise.all(NEW_SIDS.map(fetchNewIndex)).then(function(lists){
+    var plan = [];
     NEW_SIDS.forEach(function(sid, i){
-      var meta = secMeta(sid);
-      var src = lists[i] || [];
-      if (!src.length || !src.some(function(x){ return x.added_at; })) src = secIndex(sid) || src;
-      var idx = src.filter(function(x){ return x.added_at && x.added_at >= cutoff; });
-      if (!idx.length) return;
-      idx.sort(function(a, b){ return a.added_at < b.added_at ? 1 : (a.added_at > b.added_at ? -1 : 0); });
-      groups.push({ sid: sid, name: (meta && meta.t) || sid, items: idx });
+      var list = lists[i] || [];
+      var due = list.filter(function(x){ return x.added_at && x.added_at === today; });
+      if (!due.length) return;
+      plan.push({ sid: sid, name: (secMeta(sid) || {}).t || sid, due: due });
     });
-    var html = '';
-    if (!groups.length){
-      html = '<div class="empty" style="padding:26px 16px"><span class="big">\u2726</span>' +
-        'لسه مفيش جديد فى آخر ٧ أيام.<br><span style="font-size:.85em">أول ما يتضاف تسجيل جديد هيظهر هنا.</span></div>';
-      view.innerHTML = html;
+    if (!plan.length){
+      var c0 = cur(); if (c0.v !== 'new') return;
+      view.innerHTML = '<div class="empty" style="padding:26px 16px"><span class="big">\u2726</span>' +
+        'مفيش حاجة اتضافت النهاردة.<br><span style="font-size:.85em">أول ما ينزل جديد هيظهر هنا.</span></div>';
       return;
     }
-    groups.forEach(function(g){
-      html += '<div class="sec-title">' + esc(g.name) + ' — ' + ar(g.items.length) + '</div><div class="list">';
-      g.items.slice(0, NEW_CAP).forEach(function(x){
-        html += '<div class="row" data-evrec="' + esc(x.slug) + '" data-sid="' + esc(g.sid) + '">' +
-          pavHtml(x.name, 'pav-row') +
-          '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
-          '<div class="meta">' + ar(x.count || 0) + ' مقطع · ' + esc(arDate(x.added_at)) + '</div></div>' +
-          '<div class="chev">&#8249;</div></div>';
+    var jobs = [], keys = [];
+    plan.forEach(function(g){
+      g.due.slice(0, NEW_FETCH_CAP).forEach(function(x){
+        keys.push({ sid: g.sid, slug: x.slug, name: x.name });
+        jobs.push(function(){ return fetchNewPage(g.sid, x.slug); });
       });
-      html += '</div>';
-      if (g.items.length > NEW_CAP){
-        html += '<div class="hint" style="padding:6px 4px 10px"><button class="btn tiny" data-sec="' + esc(g.sid) + '">' +
-          'و' + ar(g.items.length - NEW_CAP) + ' كمان فى القسم &#8249;</button></div>';
-      }
     });
-    html += '<div style="height:104px"></div>';
-    view.innerHTML = html;
+    return poolRun(jobs, NEW_PARALLEL).then(function(pages){
+      var c = cur(); if (c.v !== 'new') return;
+      var bySid = {};
+      keys.forEach(function(k, i){
+        var items = (pages[i] || []).filter(function(e){ return e && e.added_at === today; });
+        if (!items.length) return;
+        (bySid[k.sid] = bySid[k.sid] || []).push({ k: k, items: items });
+      });
+      var html = '';
+      var totalSections = 0;
+      NEW_SIDS.forEach(function(sid){
+        var g = null;
+        for (var i = 0; i < plan.length; i++){ if (plan[i].sid === sid) g = plan[i]; }
+        if (!g) return;
+        var hits = bySid[sid] || [];
+        if (!hits.length) return;
+        var rows = [];
+        hits.forEach(function(h){
+          h.items.forEach(function(e){
+            rows.push({ e: e, slug: h.k.slug, name: h.k.name });
+          });
+        });
+        if (!rows.length) return;
+        totalSections++;
+        html += '<div class="sec-title">' + esc(g.name) + ' — ' + ar(rows.length) +
+          (g.due.length > NEW_FETCH_CAP ? ' (من أول ' + ar(NEW_FETCH_CAP) + ' قارئ)' : '') + '</div><div class="list">';
+        rows.slice(0, NEW_CAP).forEach(function(r){
+          var t = stripReciterPrefix(r.e.title, r.e.reciter || r.name);
+          html += '<div class="row" data-evrec="' + esc(r.slug) + '" data-sid="' + esc(sid) + '">' +
+            '<div class="body"><div class="nm">' + esc(t) + '</div>' +
+            '<div class="meta">' + esc(cleanName(r.e.reciter || r.name)) +
+            (r.e.duration_sec ? ' · ' + fmtDur(r.e.duration_sec) : '') + '</div></div>' +
+            '<div class="chev">&#8249;</div></div>';
+        });
+        html += '</div>';
+        if (rows.length > NEW_CAP){
+          html += '<div class="hint" style="padding:6px 4px 10px"><button class="btn tiny" data-sec="' + esc(sid) + '">' +
+            'و' + ar(rows.length - NEW_CAP) + ' كمان فى القسم &#8249;</button></div>';
+        }
+      });
+      if (!html){
+        html = '<div class="empty" style="padding:26px 16px"><span class="big">\u2726</span>' +
+          'مفيش حاجة اتضافت النهاردة.<br><span style="font-size:.85em">أول ما ينزل جديد هيظهر هنا.</span></div>';
+      } else {
+        html += '<div style="height:104px"></div>';
+      }
+      view.innerHTML = html;
+    });
   });
 }
 
