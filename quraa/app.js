@@ -362,6 +362,10 @@ function loadEventPage(slug, pageNo, sid){
     });
   }).then(function(data){
     var rawItems = ((data && data.items) || (Array.isArray(data) ? data : []));
+    if (sid === 'radio' && pageNo === 1){
+      var extra = radioApiItemsFor(slug);
+      if (extra.length){ var ids = {}; rawItems.forEach(function(x){ ids[x.id] = 1; }); rawItems = extra.filter(function(x){ return !ids[x.id]; }).concat(rawItems); }
+    }
     if (sid === 'events'){
       /* الابتهالات مكانها قسم الابتهالات مش الحفلات */
       rawItems = rawItems.filter(function(x){ return !/ابتهال/.test(String((x && (x.type || x.kind)) || '')); });
@@ -1776,6 +1780,91 @@ function renderLive(){
   return h + '</div>';
 }
 
+
+/* ---------------- مزامنة مباشرة من API الإذاعة ---------------- */
+var RADIO_API = 'https://API.misrquran.gov.eg/api';
+function radioApiPage(page){
+  var u = RADIO_API + '/QuraanRecordings/GetAll?pageSize=20&pageNumber=' + page + '&pioneerId=&recitationId=&narrationId=';
+  return fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+    .then(function(r){ return r.json(); })
+    .then(function(d){ return (d && d.data) || {}; });
+}
+function radioApiItem(r){
+  var nm = ((r.pioneer || {}).name || '').trim();
+  var t = String(r.title || r.details || '').trim();
+  if (t.indexOf(nm) === 0) t = t.slice(nm.length).replace(/^[\s\-—]+/, '');
+  var nar = ((r.narration || {}).name || '').trim();
+  if (nar && t.indexOf(nar) < 0) t = t + ' — ' + nar;
+  return { id: 'off_' + r.id, title: nm + ' — ' + t, reciter: nm, type: 'تسجيل إذاعي',
+           duration_sec: ((r.mediaService || {}).durationInSec || 0), size_bytes: 0,
+           quality: '', url: '', ref: String(((r.mediaService || {}).audioRef) || '') };
+}
+function radioApiSync(){
+  if (!isOnline()) return;
+  var st = secState('radio');
+  if (st.syncing) return;
+  var last = 0;
+  try { last = parseInt(localStorage.getItem('qm_radio_ts') || '0', 10); } catch(e){}
+  if (Date.now() - last < 600000) return;
+  st.syncing = 1;
+  try { localStorage.setItem('qm_radio_ts', String(Date.now())); } catch(e){}
+  radioApiPage(0).then(function(d0){
+    var total = d0.count || 0;
+    var known = 0;
+    try { known = parseInt(localStorage.getItem('qm_radio_count') || '0', 10); } catch(e){}
+    if (total && total === known){ st.syncing = 0; return; }
+    /* سحب أول ٥ صفحات (١٠٠ سجل) للجديد، والباقى بيوصله السحب الدورى */
+    var pages = [0, 1, 2, 3, 4], out = [];
+    return Promise.all(pages.map(function(n){ return radioApiPage(n).catch(function(){ return {}; }); })).then(function(res){
+      res.forEach(function(d){ (d.responseObject || []).forEach(function(r){ out.push(radioApiItem(r)); }); });
+      var by = {};
+      try { by = JSON.parse(localStorage.getItem('qm_radio_items') || '{}'); } catch(e){ by = {}; }
+      var slugOf = {};
+      (st.index || []).forEach(function(r){ slugOf[normReciter(r).name] = r.slug; });
+      out.forEach(function(it){
+        var slug = slugOf[it.reciter];
+        if (!slug){ slug = 'api' + String(it.reciter).replace(/\W/g, '').slice(0, 18); slugOf[it.reciter] = slug; }
+        (by[slug] = by[slug] || []).push(it);
+      });
+      try { localStorage.setItem('qm_radio_items', JSON.stringify(by)); localStorage.setItem('qm_radio_count', String(total)); } catch(e){}
+      radioApiResolve(by);
+      /* ضم الجديد لقايمة القراء */
+      var idx = st.index || [], seen = {};
+      idx.forEach(function(r){ seen[r.slug] = 1; });
+      Object.keys(by).forEach(function(slug){
+        if (seen[slug]) return;
+        var nm = (by[slug][0] || {}).reciter || slug;
+        idx.push({ slug: slug, name: nm, count: by[slug].length, gen: 'القرآن الكريم' });
+      });
+      /* الأعداد من الداتا المنشورة — الجديد بيتضم لصفحة القارئ وبيتخصم بالـid */
+      st.index = idx;
+      st.syncing = 0;
+      var c = cur(); if (c.v === 'section' && c.sid === 'radio') render();
+    });
+  }).catch(function(){ st.syncing = 0; });
+}
+
+function radioApiResolve(by){
+  var todo = [];
+  Object.keys(by).forEach(function(sl){ by[sl].forEach(function(it){ if (it.ref && !it.url && todo.length < 40) todo.push(it); }); });
+  if (!todo.length) return;
+  Promise.all(todo.map(function(it){
+    return fetch(RADIO_API + '/MediaService/GetVideoHlsUrl?videoRefno=' + encodeURIComponent(it.ref))
+      .then(function(r){ return r.json(); })
+      .then(function(d){ var u = ((d || {}).response || {}).video_url; if (u) it.url = u; })
+      .catch(function(){});
+  })).then(function(){
+    try { localStorage.setItem('qm_radio_items', JSON.stringify(by)); } catch(e){}
+    var c = cur(); if (c.v === 'section' && c.sid === 'radio') render();
+  });
+}
+function radioApiItemsFor(slug){
+  try {
+    var by = JSON.parse(localStorage.getItem('qm_radio_items') || '{}');
+    return (by[slug] || []).filter(function(x){ return x && x.url; });
+  } catch(e){ return []; }
+}
+
 function renderEventsSection(sid){
   sid = sid || 'events';
   CURSEC = sid;
@@ -1795,7 +1884,7 @@ function renderEventsSection(sid){
   var ph = sid === 'ruqyah' ? 'دوّر على قارئ أو رقية…'
     : (sid === 'ibtihalat' ? 'دوّر على منشد أو مبتهل…' : 'دوّر على قارئ…');
   html += '<div class="search"><input id="q" placeholder="' + ph + '" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
-  if (sid === 'radio' && !q) html += renderLive();
+  if (sid === 'radio' && !q){ html += renderLive(); radioApiSync(); }
   if (st.remoteMissing && !q){
     html += '<div class="empty" style="padding:26px 16px"><span class="big">&#9888;</span>' +
       'تسجيلات القسم ده لسه مش مرفوعة على السيرفر.<br><span style="font-size:.85em">القايمة جاهزة، والمقاطع هتفتح أول ما تترفع.</span></div>';
