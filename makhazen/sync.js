@@ -2,24 +2,27 @@
 (function () {
   var KEY = 'mk_game_v1';
   var CFG = 'makhazen.sync';
+  var SET = 'makhazen.settings';
   var PREFIX = 'MK1-';
 
   /* ---------- قراءة/كتابة حالة اللعبة ---------- */
   function readGame() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
   function writeGame(g) { try { localStorage.setItem(KEY, JSON.stringify(g)); } catch (e) { } }
+  function readSettings() { try { return JSON.parse(localStorage.getItem(SET) || '{}') || {}; } catch (e) { return {}; } }
+  function writeSettings(s) { try { localStorage.setItem(SET, JSON.stringify(s)); } catch (e) { } }
   function readCfg() { try { return JSON.parse(localStorage.getItem(CFG) || '{}') || {}; } catch (e) { return {}; } }
   function writeCfg(c) { try { localStorage.setItem(CFG, JSON.stringify(c)); } catch (e) { } }
 
   function payload() {
     var g = readGame();
-    var st = {};
-    try { st = JSON.parse(localStorage.getItem('makhazen.settings') || '{}') || {}; } catch (e) { }
+    var st = readSettings();
     return {
       v: 1,
       t: Date.now(),
       lq: g.lq || {},
       lv: g.lv || {},
       fin: g.fin || {},
+      lessons: g.lessons || {},
       certs: g.certs || [],
       xp: g.xp || 0,
       coins: g.coins || 0,
@@ -28,24 +31,25 @@
       gday: g.gday || '',
       gcount: g.gcount || 0,
       gtarget: g.gtarget || 3,
-      name: st.name || st.full || ''
+      name: st.name || st.full || '',
+      nameAt: +st.nameAt || 0
     };
   }
 
   function maxNum(a, b) { return Math.max(+a || 0, +b || 0); }
+  function obj(x) { return (x && typeof x === 'object') ? x : {}; }
 
-  /* دمج: الأحدث والأعلى بيفوز، والشهادات بتتجمع */
+  /* دمج متعاوض (الترتيب مش مهم) عشان الجهازين يوصلوا لنفس النتيجة */
   function merge(a, b) {
-    if (!a) return b;
-    if (!b) return a;
-    var out = {};
-    out.v = 1;
-    out.t = Date.now();
+    a = a || {}; b = b || {};
+    var out = { v: 1, t: Date.now() };
+    var k, id, x, y;
+
     out.lq = {};
-    var k, id;
-    for (k in (a.lq || {})) out.lq[k] = a.lq[k];
-    for (id in (b.lq || {})) {
-      var x = out.lq[id], y = b.lq[id];
+    var lqA = obj(a.lq), lqB = obj(b.lq);
+    for (id in lqA) out.lq[id] = lqA[id];
+    for (id in lqB) {
+      x = out.lq[id]; y = lqB[id];
       if (!x) { out.lq[id] = y; continue; }
       out.lq[id] = {
         pct: maxNum(x.pct, y.pct),
@@ -53,10 +57,12 @@
         passed: (x.passed || y.passed) ? 1 : 0
       };
     }
+
     out.lv = {};
-    for (k in (a.lv || {})) out.lv[k] = a.lv[k];
-    for (id in (b.lv || {})) {
-      var sa = out.lv[id] || {}, sb = b.lv[id] || {}, sm = {};
+    var lvA = obj(a.lv), lvB = obj(b.lv);
+    for (k in lvA) out.lv[k] = lvA[k];
+    for (id in lvB) {
+      var sa = obj(out.lv[id]), sb = obj(lvB[id]), sm = {};
       for (k in sa) sm[k] = sa[k];
       for (k in sb) {
         if (!sm[k]) { sm[k] = sb[k]; continue; }
@@ -64,46 +70,76 @@
       }
       out.lv[id] = sm;
     }
+
     out.fin = {};
-    for (k in (a.fin || {})) out.fin[k] = a.fin[k];
-    for (id in (b.fin || {})) {
-      var fa = out.fin[id], fb = b.fin[id];
+    var finA = obj(a.fin), finB = obj(b.fin);
+    for (k in finA) out.fin[k] = finA[k];
+    for (id in finB) {
+      var fa = out.fin[id], fb = finB[id];
       if (!fa) { out.fin[id] = fb; continue; }
       out.fin[id] = { stars: maxNum(fa.stars, fb.stars), pct: maxNum(fa.pct, fb.pct) };
     }
+
+    /* الدروس اللى اتفتحت: اتحاد */
+    out.lessons = {};
+    var lesA = obj(a.lessons), lesB = obj(b.lessons);
+    for (id in lesA) out.lessons[id] = lesA[id];
+    for (id in lesB) out.lessons[id] = lesB[id];
+
+    /* الشهادات: اتحاد من غير تكرار */
     var seen = {}, certs = [];
-    (a.certs || []).concat(b.certs || []).forEach(function (c) {
+    (Array.isArray(a.certs) ? a.certs : []).concat(Array.isArray(b.certs) ? b.certs : []).forEach(function (c) {
       if (!c) return;
       var r = c.ref || (c.secId + '|' + c.date);
       if (seen[r]) return;
       seen[r] = 1; certs.push(c);
     });
-    out.certs = certs;
+    out.certs = certs.sort(function (p, q) {
+      var rp = String(p.ref || (p.secId + '|' + p.date)), rq = String(q.ref || (q.secId + '|' + q.date));
+      return rp < rq ? -1 : (rp > rq ? 1 : 0);
+    });
+
     out.xp = maxNum(a.xp, b.xp);
     out.coins = maxNum(a.coins, b.coins);
     out.streak = maxNum(a.streak, b.streak);
     out.best = maxNum(a.best, b.best);
-    out.gday = (a.gday || '') > (b.gday || '') ? a.gday : b.gday;
-    out.gcount = out.gday === a.gday ? maxNum(a.gcount, b.gcount) : (b.gcount || 0);
+    out.gday = String(a.gday || '') > String(b.gday || '') ? a.gday : b.gday;
+    out.gcount = (a.gday === out.gday && b.gday === out.gday) ? maxNum(a.gcount, b.gcount) : (a.gday === out.gday ? maxNum(a.gcount, 0) : maxNum(b.gcount, 0));
     out.gtarget = b.gtarget || a.gtarget || 3;
-    out.name = a.name || b.name || '';
+
+    /* الاسم: الأحدث تعديلاً بيفوز، ولو مفيش تاريخ نختار نفس القيمة على الجهازين */
+    var na = +a.nameAt || 0, nb = +b.nameAt || 0;
+    var nmA = String(a.name || ''), nmB = String(b.name || '');
+    if (!nmA) { out.name = nmB; out.nameAt = nb; }
+    else if (!nmB) { out.name = nmA; out.nameAt = na; }
+    else if (nb > na) { out.name = nmB; out.nameAt = nb; }
+    else if (na > nb) { out.name = nmA; out.nameAt = na; }
+    else { out.name = nmA >= nmB ? nmA : nmB; out.nameAt = na; }
+
+    out.t = Math.max(+a.t || 0, +b.t || 0);
     return out;
+  }
+
+  function reloadApp() {
+    try { if (window.GAME && window.GAME.reload) window.GAME.reload(); } catch (e) { }
+    try { if (window.__MK && window.__MK.render) window.__MK.render(); } catch (e) { }
   }
 
   function apply(p) {
     if (!p || p.v !== 1) return false;
-    var g = readGame();
     var m = merge(payload(), p);
-    g.lq = m.lq; g.lv = m.lv; g.fin = m.fin; g.certs = m.certs;
+    var g = readGame();
+    g.lq = m.lq; g.lv = m.lv; g.fin = m.fin; g.lessons = m.lessons; g.certs = m.certs;
     g.xp = m.xp; g.coins = m.coins; g.streak = m.streak; g.best = m.best;
     g.gday = m.gday; g.gcount = m.gcount; g.gtarget = m.gtarget;
     writeGame(g);
-    if (m.name) {
-      try {
-        var st = JSON.parse(localStorage.getItem('makhazen.settings') || '{}') || {};
-        if (!st.name) { st.name = m.name; localStorage.setItem('makhazen.settings', JSON.stringify(st)); }
-      } catch (e) { }
+    var st = readSettings();
+    var curAt = +st.nameAt || 0;
+    if (m.name && m.name !== st.name && (+m.nameAt || 0) >= curAt) {
+      st.name = m.name; st.nameAt = m.nameAt || 0; writeSettings(st);
+      try { if (window.__MK && window.__MK.reloadSettings) window.__MK.reloadSettings(); } catch (e) { }
     }
+    reloadApp();
     return true;
   }
 
@@ -154,27 +190,30 @@
     var bytes = b64decode(body);
     var p = kind === 'z' ? gunzip(bytes).then(function (t) { return JSON.parse(t); })
       : Promise.resolve(JSON.parse(new TextDecoder().decode(bytes)));
-    return p.then(function (obj) {
-      if (!apply(obj)) throw new Error('البيانات مش سليمة');
+    return p.then(function (obj2) {
+      if (!apply(obj2)) throw new Error('البيانات مش سليمة');
       return true;
     });
   }
 
   /* ---------- المزامنة (تلقائية بالكامل طول ما فيه نت) ---------- */
   var API = null;
-  var GAP = 1500;              /* مسافة بسيطة بين الطلبات */
-  var PULL_EVERY = 120000;     /* سحب تلقائى كل دقيقتين */
+  var GAP = 1200;              /* مسافة بسيطة بين الطلبات */
+  var PULL_EVERY = 60000;      /* سحب تلقائى كل دقيقة */
   var STORE = 'https://jsonstorage.com/';
+  var DAY = 86400000;
 
   /* مخزن JSON مجانى من غير تسجيل: الكود = معرّف المخزن، والمفتاح بيتحفظ جواه
      عشان أى جهاز تانى بنفس الكود يقدر يكتب */
   function jsBackend() {
     function readBin(id) {
-      return fetch(STORE + id, { cache: 'no-store' }).then(function (r) {
-        if (r.status === 404 || r.status === 400) return null;
-        if (!r.ok) throw new Error('pull ' + r.status);
-        return r.json();
-      });
+      var u = STORE + id + '?t=' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+      return fetch(u, { cache: 'no-store', headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' } })
+        .then(function (r) {
+          if (r.status === 404 || r.status === 410 || r.status === 400) return null;
+          if (!r.ok) throw new Error('pull ' + r.status);
+          return r.json();
+        });
     }
     function putBin(id, key, body) {
       return fetch(STORE + id, {
@@ -213,6 +252,7 @@
         if (!cfg.key) { var e0 = new Error('no-key'); e0.nokey = 1; return Promise.reject(e0); }
         return putBin(c, cfg.key, JSON.stringify({ v: 1, k: cfg.key, p: p })).then(function (r) {
           if (r.status === 404) { var e = new Error('gone'); e.gone = 1; throw e; }
+          if (r.status === 403) { var e2 = new Error('key'); e2.keybad = 1; throw e2; }
           if (!r.ok) throw new Error('push ' + r.status);
           return true;
         });
@@ -231,8 +271,14 @@
     } catch (e) { }
   }
   function init() { setBackend(jsBackend()); }
+  function cleanCode(c) {
+    c = String(c || '').trim();
+    var m = c.match(/jsonstorage\.com\/([A-Za-z0-9_-]{4,})/);
+    if (m) c = m[1];
+    return c.replace(/\s+/g, '');
+  }
   function code() { return readCfg().code || ''; }
-  function setCode(c, locked) { var cfg = readCfg(); cfg.code = String(c || '').trim(); cfg.key = ''; cfg.locked = locked ? 1 : 0; cfg.made = 0; cfg.seen = 1; writeCfg(cfg); }
+  function setCode(c, locked) { var cfg = readCfg(); cfg.code = cleanCode(c); cfg.key = ''; cfg.locked = locked ? 1 : 0; cfg.made = 0; cfg.seen = 1; cfg.err = ''; cfg.dirty = 1; writeCfg(cfg); }
   function locked() { return !!readCfg().locked; }
   function hasCode() { return !!code(); }
   function available() { return !!API; }
@@ -252,59 +298,94 @@
   function notify(ok) {
     try { if (window.SYNC && window.SYNC.onchange) window.SYNC.onchange(ok); } catch (e) { }
   }
-  function refresh() {
-    try { if (window.__MK && window.__MK.render) window.__MK.render(); } catch (e) { }
+
+  var runningP = null;
+  function samePayload(a, b) {
+    if (!a || !b) return false;
+    function stab(x) {
+      if (Array.isArray(x)) return '[' + x.map(stab).join(',') + ']';
+      if (x && typeof x === 'object') {
+        var ks = Object.keys(x).sort();
+        return '{' + ks.map(function (k) { return JSON.stringify(k) + ':' + stab(x[k]); }).join(',') + '}';
+      }
+      return JSON.stringify(x);
+    }
+    function norm(x) {
+      var o = {};
+      for (var k in x) if (k !== 't') o[k] = x[k];
+      return stab(o);
+    }
+    return norm(a) === norm(b);
   }
 
-  var running = false;
+  /* أول مرة: بنعمل مخزن جديد والكود هو معرّفه — من غير أى زرار */
+  function createIdentity() {
+    return API.create(payload()).then(function (id) {
+      var cfg = readCfg(); cfg.last = Date.now(); cfg.lastPull = Date.now(); cfg.lastWrite = Date.now(); cfg.dirty = 0; cfg.fails = 0; cfg.err = ''; writeCfg(cfg);
+      notify(true);
+      return { ok: true, created: id };
+    });
+  }
+
   function syncNow(opts) {
     if (!API) return Promise.resolve({ ok: false, reason: 'no-backend' });
-    if (running) return Promise.resolve({ ok: false, reason: 'busy' });
-    var full = !opts || opts.full !== false;
+    if (runningP) return runningP;
     var cfg0 = readCfg();
-    if (full && cfg0.lastPull && Date.now() - cfg0.lastPull < 4000 && !cfg0.dirty) full = false;
-    running = true;
-
-    return spaced(function () {
-      /* أول مرة: بنعمل مخزن جديد والكود هو معرّفه — من غير أى زرار */
-      if (!code()) {
-        return API.create(payload()).then(function (id) {
-          var cfg = readCfg(); cfg.last = Date.now(); cfg.lastPull = Date.now(); cfg.dirty = 0; cfg.fails = 0; writeCfg(cfg);
-          running = false; notify(true); refresh();
-          return { ok: true, created: id };
+    runningP = spaced(function () {
+      if (!code()) return createIdentity();
+      var c = code();
+      return API.pull(c).then(function (remote) {
+        var cfg = readCfg();
+        cfg.lastPull = Date.now(); cfg.err = ''; writeCfg(cfg);
+        if (remote) apply(remote);
+        var merged = payload();
+        var changed = !remote || !samePayload(merged, remote);
+        var stale = Date.now() - (+cfg.lastWrite || 0) > DAY;   /* تجديد عمر المخزن */
+        if (!changed && !stale && !cfg.dirty) {
+          var c2 = readCfg(); c2.last = Date.now(); c2.dirty = 0; c2.fails = 0; writeCfg(c2);
+          notify(true);
+          return { ok: true, pushed: false, merged: !!remote };
+        }
+        return API.push(c, merged).then(function () {
+          var c3 = readCfg(); c3.last = Date.now(); c3.lastWrite = Date.now(); c3.dirty = 0; c3.fails = 0; c3.err = ''; writeCfg(c3);
+          notify(true);
+          return { ok: true, pushed: true, merged: !!remote };
         });
-      }
-      var c = code(), pulled = false;
-      var pre = full ? API.pull(c).then(function (remote) {
-        var cfg = readCfg(); cfg.lastPull = Date.now(); writeCfg(cfg);
-        if (remote) { pulled = true; if (apply(remote)) refresh(); }
-      }) : Promise.resolve();
-      return pre.then(function () {
-        var c0 = readCfg();
-        if (pulled && !c0.dirty) {
-          c0.last = Date.now(); writeCfg(c0);
-          running = false; notify(true);
-          return { ok: true, pushed: false };
-        }
-        return API.push(c, payload());
-      }).then(function () {
-        var cfg = readCfg(); cfg.last = Date.now(); cfg.dirty = 0; cfg.fails = 0; writeCfg(cfg);
-        running = false; notify(true);
-        return { ok: true };
       }).catch(function (e) {
-        var cfg = readCfg(); cfg.dirty = 1; cfg.fails = (+cfg.fails || 0) + 1; writeCfg(cfg);
-        running = false; notify(false);
-        /* المخزن انتهى أو الكود مش موجود: بنعمل مخزن جديد بكود جديد */
-        if (e && (e.gone || e.nokey) && !pulled && full && !readCfg().locked) {
-          return API.create(payload()).then(function (id) {
-            var c2 = readCfg(); c2.last = Date.now(); c2.dirty = 0; c2.fails = 0; writeCfg(c2);
-            notify(true); refresh();
-            return { ok: true, created: id };
-          }).catch(function () { return { ok: false, reason: String((e && e.message) || e) }; });
+        var cfg = readCfg();
+        var msg = String((e && e.message) || e);
+        /* المخزن مش موجود (انتهت صلاحيته أو الكود غلط) */
+        if (e && (e.gone || (msg === 'pull 404'))) {
+          if (cfg.key) {                      /* الجهاز صاحب الحساب: يعمل مخزن جديد بكود جديد */
+            return createIdentity().then(function (r) {
+              var c4 = readCfg(); c4.recreated = 1; c4.err = 'recreated'; writeCfg(c4);
+              notify(false);
+              return { ok: true, recreated: r.created };
+            });
+          }
+          cfg.err = 'missing'; cfg.dirty = 1; writeCfg(cfg);
+          notify(false);
+          return { ok: false, reason: 'missing' };
         }
-        return { ok: false, reason: String((e && e.message) || e) };
+        cfg.dirty = 1; cfg.fails = (+cfg.fails || 0) + 1; cfg.err = msg; writeCfg(cfg);
+        notify(false);
+        return { ok: false, reason: msg };
       });
     });
+    var p = runningP;
+    var done = function () { if (runningP === p) runningP = null; };
+    p.then(done, done);
+    return p;
+  }
+
+  /* ربط الجهاز بكود جهاز تانى: بنقرا بيانات الكود وندمجها ونرفع المدموج */
+  function link(c) {
+    c = cleanCode(c);
+    if (!c) return Promise.resolve({ ok: false, reason: 'empty' });
+    var cfg = readCfg();
+    cfg.code = c; cfg.key = ''; cfg.made = 0; cfg.seen = 1; cfg.locked = 0; cfg.joined = 1; cfg.dirty = 1; cfg.err = ''; cfg.fails = 0;
+    writeCfg(cfg);
+    return syncNow({ full: true });
   }
 
   /* مزامنة تلقائية هادية بعد أى تقدم جديد */
@@ -313,12 +394,12 @@
     if (!API) return;
     var cfg = readCfg(); cfg.dirty = 1; writeCfg(cfg);
     clearTimeout(tmr);
-    tmr = setTimeout(function () { syncNow({ full: false }); }, ms || 6000);
+    tmr = setTimeout(function () { syncNow({ full: false }); }, ms || 5000);
   }
   setInterval(function () {
     var cfg = readCfg();
     if (cfg.dirty && navigator.onLine !== false) syncNow({ full: true });
-  }, 30000);
+  }, 20000);
   setInterval(function () {
     if (document.visibilityState === 'hidden') return;
     if (navigator.onLine === false) return;
@@ -334,10 +415,13 @@
     exportCode: exportCode, importCode: importCode,
     setBackend: setBackend, newCode: newCode,
     code: code, setCode: setCode, hasCode: hasCode, available: available,
-    syncNow: syncNow,
+    syncNow: syncNow, link: link,
     last: function () { return readCfg().last || 0; },
-    fresh: function () { var c = readCfg(); return !!c.made && !c.seen && !c.locked; },
+    fresh: function () { var c = readCfg(); return !!c.made && !c.seen; },
     locked: locked,
+    joined: function () { return !!readCfg().joined; },
+    recreated: function () { return !!readCfg().recreated; },
+    error: function () { return readCfg().err || ''; },
     markSeen: function () { var c = readCfg(); c.seen = 1; writeCfg(c); },
     dirty: function () { return !!readCfg().dirty; }
   };

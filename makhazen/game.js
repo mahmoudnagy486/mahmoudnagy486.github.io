@@ -633,7 +633,22 @@
     }
   }, true);
 
+  /* بعد المزامنة: نعيد تحميل الحالة من التخزين جوه نفس الكائن G */
+  function reload() {
+    var n = ls(K, null) || {};
+    var k;
+    for (k in G) if (Object.prototype.hasOwnProperty.call(G, k)) delete G[k];
+    for (k in DEF) G[k] = (n && (k in n)) ? n[k] : DEF[k];
+    if (typeof G.lv !== 'object' || !G.lv) G.lv = {};
+    if (typeof G.fin !== 'object' || !G.fin) G.fin = {};
+    if (typeof G.lessons !== 'object' || !G.lessons) G.lessons = {};
+    if (typeof G.lq !== 'object' || !G.lq) G.lq = {};
+    G.certs = G.certs || [];
+    return G;
+  }
+
   window.GAME = {
+    reload: reload,
     isUnlocked: function (id) { return lessonUnlockedById(id); },
     toast: function (t) { toastMsg(t); },
     homeHtml: homeHtml, stageHtml: stageHtml, resultHtml: resultHtml, paintBar: paintBar,
