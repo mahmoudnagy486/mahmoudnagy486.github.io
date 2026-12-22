@@ -1140,7 +1140,54 @@ AU.addEventListener('error', function(){
 });
 
 /* إغلاق كامل: يوقف الصوت، يقفل المشغل، ويقفل إشعار التشغيل فى الخلفية */
+/* ---------------- مؤقت النوم ---------------- */
+var SLEEP_T = { end: 0, iv: 0 };
+function sleepLeftSec(){ return SLEEP_T.end ? Math.max(0, Math.round((SLEEP_T.end - Date.now()) / 1000)) : 0; }
+function sleepPaint(){
+    var lab = document.getElementById('plSleepL');
+    if (!lab) return;
+    var n = sleepLeftSec();
+    if (!n){ lab.hidden = true; lab.textContent = ''; return; }
+    var m = Math.floor(n / 60), sec = n % 60;
+    lab.hidden = false;
+    lab.textContent = '\u23F1 ' + ar(m) + ':' + (sec < 10 ? '٠' : '') + ar(sec);
+}
+function sleepClear(){
+    if (SLEEP_T.iv){ clearInterval(SLEEP_T.iv); SLEEP_T.iv = 0; }
+    SLEEP_T.end = 0;
+    try { AU.volume = 1; } catch(e){}
+    sleepPaint();
+}
+function sleepSet(mins){
+    sleepClear();
+    if (!mins) return;
+    SLEEP_T.end = Date.now() + mins * 60000;
+    SLEEP_T.iv = setInterval(function(){
+        var n = sleepLeftSec();
+        if (n <= 0){
+            sleepClear();
+            try { AU.pause(); } catch(e){}
+            closePlayback();
+            toast('مؤقت النوم خلص — وقفنا التشغيل', 3000);
+            return;
+        }
+        try { AU.volume = n <= 8 ? Math.max(0, n / 8) : 1; } catch(e){}
+        sleepPaint();
+    }, 1000);
+    sleepPaint();
+    toast('مؤقت النوم: ' + ar(mins) + ' دقيقة', 2500);
+}
+function sleepMenu(){
+    var cur = sleepLeftSec();
+    openSheet('مؤقت النوم' + (cur ? ' — فاضل ' + ar(Math.ceil(cur / 60)) + ' دقيقة' : ''), [
+        { label:'١٥ دقيقة', fn:function(){ sleepSet(15); } },
+        { label:'٣٠ دقيقة', fn:function(){ sleepSet(30); } },
+        { label:'٦٠ دقيقة', fn:function(){ sleepSet(60); } },
+        { label: cur ? 'إلغاء المؤقت' : 'بدون مؤقت', danger: !!cur, fn:function(){ sleepClear(); } }
+    ]);
+}
 function closePlayback(skipNative){
+  sleepClear();
   clearStall();
   detachHls();
   PLAY = { key:null, mode:null, cap:0, start:0, label:'' };
@@ -3523,6 +3570,8 @@ $('#nightBtn').addEventListener('click', function(){ S.dark = !S.dark; saveS(); 
 $('#sheetClose').addEventListener('click', closeSheet);
 $('.sheet-bg').addEventListener('click', closeSheet);
 $('#plClose').addEventListener('click', function(){ closePlayback(); });
+var _plSleep = document.getElementById('plSleep');
+if (_plSleep) _plSleep.addEventListener('click', function(){ sleepMenu(); });
 $('#plPlay').addEventListener('click', function(){
   /* لو الصوت اتفصل والمشغل لسه مفتوح: نرجّع المصدر بدل ما الزرار يبقى ميت */
   if (!AU.src && PLAY && PLAY.direct){ try { armSrc(PLAY.direct, true); } catch(e){} }
