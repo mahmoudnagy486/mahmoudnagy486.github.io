@@ -2249,18 +2249,22 @@ function ibtihalatSegView(){
 
 
 /* ---- الابتهالات: قايمة مبتهلين، وتحت كل مبتهل ابتهالاته باسم الابتهال ---- */
-function renderMubtahilList(){
-  CURSEC = 'ibtihalat';
+/* embed = جوه قسم الإذاعة: التابات والهيدر بتفضل موجودة، والقايمة بتتحط فى #secList
+   اللى القسم راسمه. من غير embed بتشتغل كقسم الابتهالات المستقل من الرئيسية. */
+function renderMubtahilList(embed){
+  CURSEC = embed ? 'radio' : 'ibtihalat';
   var q = (renderSection.q || '').trim();
-  var html = '<div class="search"><input id="q" placeholder="دوّر على منشد أو مبتهل…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
-  html += '<div id="secList"><div class="empty" style="padding:26px"><span class="spin"></span></div></div>';
-  view.innerHTML = html;
-  var qi = document.getElementById('q');
-  if (qi){
-    qi.addEventListener('input', function(){
-      renderSection.q = qi.value; var pos = qi.selectionStart; render();
-      var n = document.getElementById('rq'); if (n){ n.focus(); try { n.setSelectionRange(pos, pos); } catch(e){} }
-    });
+  if (!embed){
+    var html = '<div class="search"><input id="q" placeholder="دوّر على منشد أو مبتهل…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
+    html += '<div id="secList"><div class="empty" style="padding:26px"><span class="spin"></span></div></div>';
+    view.innerHTML = html;
+    var qi = document.getElementById('q');
+    if (qi){
+      qi.addEventListener('input', function(){
+        renderSection.q = qi.value; var pos = qi.selectionStart; render();
+        var n = document.getElementById('q'); if (n){ n.focus(); try { n.setSelectionRange(pos, pos); } catch(e){} }
+      });
+    }
   }
   var st = secState('ibtihalat');
   var open = renderSection.rmin || '';
@@ -2401,18 +2405,11 @@ function renderRadioGroup(){
   /* groups loaded from json */
   var file = g === 'programs' ? 'programs.json' : (g === 'hours' ? 'hours.json' : null);
   if (g === 'ibtihalat'){
-    return renderMubtahilList();
+    /* جوه الإذاعة: نفس التابات والهيدر، والقايمة تحتيهم — مفيش شاشة لوحدها */
     html += '<div id="secList"><div class="empty" style="padding:26px"><span class="spin"></span></div></div></div>';
     view.innerHTML = html;
     wireRadioGroups();
-    loadSegs().then(function(){
-      var host = document.getElementById('secList');
-      if (!host) return;
-      var segs = segsFor('ibtihalat').slice().sort(function(a,b){ var da=String(a.date).split('-').reverse().join(''), db=String(b.date).split('-').reverse().join(''); if (da!==db) return db.localeCompare(da); return (b.start||0)-(a.start||0); });
-      if (!segs.length){ host.innerHTML = '<div class="empty" style="padding:26px">مفيش ابتهالات متسجلة من الإذاعة لحد دلوقتى</div>'; return; }
-      host.innerHTML = '<div class="hint" style="padding:2px 6px 8px">' + ar(segs.length) + ' ابتهال من الإذاعة</div>' + segs.map(segRow).join('');
-      wireSegs(host);
-    });
+    renderMubtahilList(true);
     return;
   }
   html += '<div id="secList"><div class="empty" style="padding:26px"><span class="spin"></span></div></div></div>';
@@ -2462,7 +2459,9 @@ function wireRadioGroups(){
   }
   Array.prototype.forEach.call(view.querySelectorAll('[data-rg]'), function(el){
     el.addEventListener('click', function(){
-      renderSection.rg = el.getAttribute('data-rg');
+      var g = el.getAttribute('data-rg');
+      if (g !== renderSection.rg){ renderSection.rmin = ''; }
+      renderSection.rg = g;
       render();
     });
   });
