@@ -3447,25 +3447,45 @@ function followBtn(sid, slug, name, secName){
     ' data-f-name="' + esc(name || '') + '" data-f-sec="' + esc(secName || '') + '">' +
     (on ? '\u2713 متابع' : '\uFF0B تابع') + '</button>';
 }
-function idxItem(sid, slug){
+/* بنلاقى القارئ فى الفهرس: بالـ slug الأول، ولو مالقيش بالاسم.
+   سلاجات قسم المقاطع بتتغيّر (s000 كان قارئ تانى الصبح)، فالاسم هو الثابت. */
+function idxFind(sid, slug, name){
   var list = secIndex(sid) || [];
-  for (var i = 0; i < list.length; i++){ if (list[i].slug === slug) return list[i]; }
-  return null;
+  var nn = pnorm(name || ''), byName = null;
+  for (var i = 0; i < list.length; i++){
+    if (slug && list[i].slug === slug) return list[i];
+    if (!byName && nn && pnorm(list[i].name || '') === nn) byName = list[i];
+  }
+  return byName;
 }
-function followIsNew(sid, slug){
-  var it = idxItem(sid, slug);
-  if (!it || !it.added_at) return false;
+function followResolve(k){
+  if (!S.follow) S.follow = {};
+  var f = S.follow[k] || {};
+  var parts = String(k).split(':');
+  var sid = f.sid || parts[0], slug = f.slug || parts[1];
+  var it = idxFind(sid, slug, f.name);
+  if (it && it.slug && it.slug !== slug){
+    /* الاسم لقاه بسلاج جديد: بننقل المتابعة للمفتاح الجديد */
+    delete S.follow[k];
+    f.slug = it.slug;
+    if (!f.name) f.name = it.name || '';
+    var nk = followKey(sid, it.slug);
+    S.follow[nk] = f;
+    followSave();
+    return { key: nk, sid: sid, slug: it.slug, name: f.name, item: it };
+  }
+  return { key: k, sid: sid, slug: (it && it.slug) || slug, name: f.name || (it && it.name) || slug, item: it };
+}
+function followIsNew(k){
+  var r = followResolve(k);
+  if (!r.item || !r.item.added_at) return false;
   var base = S.prevOpen || S.lastOpen || '';
   if (!base) return false;
-  return it.added_at > base;
+  return r.item.added_at > base;
 }
 function followNewCount(){
   var n = 0;
-  Object.keys(S.follow || {}).forEach(function(k){
-    var f = S.follow[k] || {};
-    var parts = k.split(':');
-    if (followIsNew(f.sid || parts[0], f.slug || parts[1])) n++;
-  });
+  Object.keys(S.follow || {}).forEach(function(k){ if (followIsNew(k)) n++; });
   return n;
 }
 function renderFollow(){
@@ -3478,12 +3498,10 @@ function renderFollow(){
   }
   var rows = keys.map(function(k){
     var f = S.follow[k] || {};
-    var parts = k.split(':');
-    var sid = f.sid || parts[0], slug = f.slug || parts[1];
-    var it = idxItem(sid, slug);
-    return { k: k, sid: sid, slug: slug, name: f.name || (it && it.name) || slug,
-             secName: f.secName || (secMeta(sid) || {}).t || '', count: (it && it.count) || 0,
-             added_at: (it && it.added_at) || '', isNew: followIsNew(sid, slug) };
+    var r = followResolve(k);
+    return { k: r.key, sid: r.sid, slug: r.slug, name: r.name || (r.item && r.item.name) || r.slug,
+             secName: f.secName || (secMeta(r.sid) || {}).t || '', count: (r.item && r.item.count) || 0,
+             added_at: (r.item && r.item.added_at) || '', isNew: followIsNew(r.key) };
   });
   rows.sort(function(a, b){ return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0) || (a.added_at < b.added_at ? 1 : -1); });
   var html = '<div class="hint" style="padding:2px 4px 10px">' + ar(rows.length) + ' قارئ فى المتابعة</div><div class="list">';
