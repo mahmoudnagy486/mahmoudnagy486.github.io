@@ -2167,13 +2167,14 @@ function renderMubtahilList(){
   var open = renderSection.rmin || '';
   var ready = st.index && st.index.length ? Promise.resolve(st.index) : fetchJson(st.base + '/index.json').then(function(d){
     st.index = (d && d.reciters) || [];
+    if (d && d.version) QVER['ibtihalat'] = String(d.version);
     return st.index;
   });
   ready.then(function(idx){
     var host = document.getElementById('secList');
     if (!host) return;
     if (open){
-      fetchJson(st.base + '/' + open + '/page-1.json').then(function(d){
+      fetchJson(vurl(st.base + '/' + open + '/page-1.json', 'ibtihalat')).then(function(d){
         var items = (d && d.items) || [];
         var who = '';
         for (var i = 0; i < idx.length; i++){ if (idx[i].slug === open) who = idx[i].name; }
