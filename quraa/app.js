@@ -1256,7 +1256,8 @@ function setTop(title, sub, showBack){
   $('#backBtn').hidden = !showBack;
   /* هيرو كبير فى الرئيسية وصغير (compact) فى شاشات الأقسام */
   var tb = document.getElementById('topbar');
-  if (tb) tb.classList.toggle('compact', !!showBack);
+  var cv = (typeof cur === 'function' && cur()) ? cur().v : 'home';
+  if (tb) tb.classList.toggle('compact', !!showBack || cv !== 'home');
 }
 
 /* ---------------- views ---------------- */
@@ -1291,6 +1292,9 @@ function render(){
     else if (s.v === 'fp') renderFp();
     else if (s.v === 'downloads') renderDownloads();
     else if (s.v === 'settings') renderSettings();
+    /* الهيرو الكبير للرئيسية بس — أى شاشة داخلية تاخد هيدر صغير */
+    var _tb = document.getElementById('topbar');
+    if (_tb) _tb.classList.toggle('compact', s.v !== 'home');
     updateFpBar();
   } catch(err){
     try { console.log('render error: ' + (err && err.message)); } catch(e){}
@@ -1388,8 +1392,10 @@ function paintSug(qq){
   try {
     var stripEl = document.querySelector('.strip');
     var top = box.getBoundingClientRect().top;
-    var limit = (stripEl ? stripEl.getBoundingClientRect().top : window.innerHeight) - top - 8;
+    var limit = (stripEl ? stripEl.getBoundingClientRect().top : window.innerHeight) - top;
     box.style.maxHeight = Math.max(120, Math.round(limit)) + 'px';
+    /* القايمة بتوصل لشريط «كتاب الله» بالظبط — مفيش صفحة بتبان من تحتها */
+    if (box.scrollHeight >= limit) box.style.height = Math.round(limit) + 'px';
   } catch(e){}
 }
 function closeSug(){ var b = document.getElementById('gsug'); if (b){ b.hidden = true; b.innerHTML = ''; } }

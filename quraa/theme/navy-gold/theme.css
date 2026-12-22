@@ -315,3 +315,16 @@ body{background-color:var(--q-bg);background-image:var(--q-pattern);background-s
 #tabs .tab .ti{font-size:0;line-height:0;width:20px;height:20px;display:block;margin:0 auto 2px}
 #tabs .tab .ti svg{width:20px;height:20px;display:block;opacity:.95}
 #tabs .tab.active .ti svg{opacity:1}
+
+/* القايمة مصمتة لآخر الشريط */
+.sug{border-radius:0 0 0 0}
+
+/* كروت الإعدادات: مفيش فراغ فوق أول سطر */
+.card{padding:12px}
+.card h3{margin:0 0 6px;font-size:14px;color:var(--q-gold)}
+.card > .line{padding:9px 0}
+.card > .line:first-of-type{padding-top:2px}
+.card > .line + .line{border-top:1px solid var(--q-line)}
+.line .lbl{font-size:13.5px;color:var(--q-surface-ink)}
+.line .hint{font-size:11.5px;color:var(--q-surface-muted)}
+.sizes button,.swatches .sw{border-radius:9px}
