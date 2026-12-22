@@ -126,7 +126,7 @@ function downloadAll(slug, sec, rid){
       var items = (d && d.items) || [];
       items.forEach(function(x){
         if (x && x.url && !DL['ev_' + x.id]){
-          dlGeneric('ev_' + x.id, x.url, evFileName(x));
+          dlGeneric('ev_' + x.id, x.url, evFileName(x), evPlayTitle(x));
           total++;
         }
       });
@@ -459,13 +459,13 @@ function loadDownloaded(){
 }
 
 /* ---------------- generic download/preview (events) ---------------- */
-function dlGeneric(key, url, fileName){
+function dlGeneric(key, url, fileName, title){
   if (!isOnline()){ toast('التحميل محتاج نت — المقاطع المحمّلة بتشتغل أوف لاين'); return; }
   if (dlStateOf(key) === 'running'){ dlPause(key); return; }
   if (dlStateOf(key) === 'paused'){ dlResume(key); return; }
   if (PROG[key] !== undefined){ dlCancel(key); return; }
   PROG[key] = 0; paintDownload(key);
-  dlEnqueue(key, url, fileName, '');
+  dlEnqueue(key, url, fileName, title || '');
 }
 function streamUrl(u){
   /* المتصفح: الرابط المباشر (archive.org بيدعمه وبيحوّل لوحده).
@@ -1958,6 +1958,11 @@ function renderDownloads(){
     } catch(e2){}
   }
 }
+function evLabelFor(key){
+  if (!key || key.indexOf('ev_') !== 0) return '';
+  var e = evById(key.slice(3));
+  return e ? evPlayTitle(e) : '';
+}
 function renderDownloadsInner(){
   setTop('التحميلات', 'المقاطع اللى نزّلتها جوه البرنامج', false);
   dlRestore();
@@ -1973,7 +1978,7 @@ function renderDownloadsInner(){
     act.forEach(function(k){
       var d = DLI[k] || {};
       var st = d.state;
-      var nm = (DLMETA[k] && DLMETA[k].title) || k;
+      var nm = (DLMETA[k] && DLMETA[k].title) || evLabelFor(k) || k;
       var label = st === 'running' ? 'بينزل' : st === 'paused' ? 'متوقف' : st === 'waiting' ? 'فى الطابور' : 'فشل';
       qhtml += '<div class="qrow" data-qkey="' + k + '" style="padding:10px 0;border-top:1px solid var(--line)">' +
         '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center">' +
@@ -2389,11 +2394,11 @@ view.addEventListener('click', function(e){
       if (act === 'evprev') prevGeneric('ev_' + ev.id, ev.url, evPlayTitle(ev), arD(evFacts(ev)), ev.start || 0);
       else if (DL['ev_' + ev.id]) {
         openSheet(arD(evTitle(ev)), [
-          { label:'تشغيل من البرنامج', fn:function(){ playLocalKey('ev_' + ev.id, ev.reciter, ev.title || ev.type || ''); } },
+          { label:'تشغيل من البرنامج', fn:function(){ playLocalKey('ev_' + ev.id, evPlayTitle(ev), arD(evFacts(ev))); } },
           { label:'حفظ فى الموبايل', fn:function(){ saveKeyToPhone('ev_' + ev.id, evFileName(ev)); } },
           { label:'حذف من البرنامج', danger:true, fn:function(){ deleteKey('ev_' + ev.id); } }
         ]);
-      } else dlGeneric('ev_' + ev.id, ev.url, evFileName(ev));
+      } else dlGeneric('ev_' + ev.id, ev.url, evFileName(ev), evPlayTitle(ev));
       return;
     }
     if (act === 'checkUpd'){ checkUpdate(); return; }
