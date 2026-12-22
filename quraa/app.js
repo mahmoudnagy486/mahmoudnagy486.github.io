@@ -2140,6 +2140,71 @@ function ibtihalatSegView(){
   });
 }
 
+
+/* ---- الابتهالات: قايمة مبتهلين، وتحت كل مبتهل ابتهالاته باسم الابتهال ---- */
+function renderMubtahilList(){
+  CURSEC = 'ibtihalat';
+  var q = (renderSection.q || '').trim();
+  var html = '<div class="search"><input id="q" placeholder="دوّر على منشد أو مبتهل…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
+  html += '<div id="secList"><div class="empty" style="padding:26px"><span class="spin"></span></div></div>';
+  view.innerHTML = html;
+  var qi = document.getElementById('q');
+  if (qi){
+    qi.addEventListener('input', function(){
+      renderSection.q = qi.value; var pos = qi.selectionStart; render();
+      var n = document.getElementById('q'); if (n){ n.focus(); try { n.setSelectionRange(pos, pos); } catch(e){} }
+    });
+  }
+  var st = secState('ibtihalat');
+  var open = renderSection.rmin || '';
+  var ready = st.index && st.index.length ? Promise.resolve(st.index) : fetchJson(st.base + '/index.json').then(function(d){
+    st.index = (d && d.reciters) || [];
+    return st.index;
+  });
+  ready.then(function(idx){
+    var host = document.getElementById('secList');
+    if (!host) return;
+    if (open){
+      fetchJson(st.base + '/' + open + '/page-1.json').then(function(d){
+        var items = (d && d.items) || [];
+        var who = '';
+        for (var i = 0; i < idx.length; i++){ if (idx[i].slug === open) who = idx[i].name; }
+        var rows = items.map(function(it){
+          return '<div class="row" data-ibt="' + esc(it.id) + '">' +
+            '<span class="lplay">&#9654;</span><div class="body">' +
+            '<div class="nm">' + esc(it.title || '') + '</div>' +
+            '<div class="meta">' + esc(fmtSize(it.size_bytes || 0)) + '</div></div></div>';
+        }).join('');
+        host.innerHTML = '<div class="row" data-ibtback="1" style="margin-bottom:6px"><div class="body">' +
+          '<div class="nm">' + esc(who || open) + '</div>' +
+          '<div class="meta">' + ar(items.length) + ' ابتهال — دوس للرجوع</div></div></div>' + rows;
+        Array.prototype.forEach.call(host.querySelectorAll('[data-ibt]'), function(el){
+          el.addEventListener('click', function(){
+            var id = el.getAttribute('data-ibt');
+            var it = items.filter(function(x){ return x.id === id; })[0];
+            if (it && it.url){ playSegment({ id: it.id, title: it.title, url: it.url, start: 0, end: it.duration_sec || 0, from: '', to: '', date: '' }); }
+          });
+        });
+        var back = host.querySelector('[data-ibtback]');
+        if (back) back.addEventListener('click', function(){ renderSection.rmin = ''; render(); });
+      }).catch(function(){ host.innerHTML = '<div class="empty" style="padding:26px">مفيش ابتهالات للمبتهل ده</div>'; });
+      return;
+    }
+    var list = idx.filter(function(x){ return !q || (x.name || '').indexOf(q) > -1; });
+    if (!list.length){ host.innerHTML = '<div class="empty" style="padding:26px">' + (q ? 'مفيش مبتهل بالاسم ده' : 'مفيش مبتهلين') + '</div>'; return; }
+    var total = 0; list.forEach(function(x){ total += (x.count || 0); });
+    host.innerHTML = '<div class="hint" style="padding:2px 6px 8px">' + ar(list.length) + ' مبتهل · ' + ar(total) + ' ابتهال</div>' +
+      list.map(function(x){
+        return '<div class="row" data-mbt="' + esc(x.slug) + '">' + pavHtml(x.name, 'pav-row') +
+          '<div class="body"><div class="nm">' + esc(x.name) + '</div>' +
+          '<div class="meta">' + ar(x.count || 0) + ' ابتهال</div></div><div class="chev">&#8249;</div></div>';
+      }).join('');
+    Array.prototype.forEach.call(host.querySelectorAll('[data-mbt]'), function(el){
+      el.addEventListener('click', function(){ renderSection.rmin = el.getAttribute('data-mbt'); render(); });
+    });
+  }).catch(function(){});
+}
+
 function radioGroup(){ return renderSection.rg || 'quran'; }
 function radioGroupChips(){
   var g = radioGroup(), h = '<div class="gchips rgroups">';
@@ -2289,7 +2354,7 @@ function renderEventsSection(sid){
   sid = sid || 'events';
   CURSEC = sid;
   if (sid === 'radio'){ return renderRadioGroup(); }
-  if (sid === 'ibtihalat'){ return ibtihalatSegView(); }
+  if (sid === 'ibtihalat'){ return renderMubtahilList(); }
   var q = (renderSection.q || '').trim();
   var st = secState(sid);
   if (!st.index.length && !st.tried && isOnline()){
