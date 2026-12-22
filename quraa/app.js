@@ -2284,7 +2284,7 @@ function renderMubtahilList(){
           return '<div class="row" data-ibt="' + esc(it.id) + '">' +
             '<span class="lplay">&#9654;</span><div class="body">' +
             '<div class="nm">' + esc(it.title || '') + '</div>' +
-            '<div class="meta">' + esc(fmtSize(it.size_bytes || 0)) + '</div></div></div>';
+            '<div class="meta">' + esc(it.size_bytes ? fmtSize(it.size_bytes) : (it.duration_sec ? fmtDur(it.duration_sec) : '')) + '</div></div></div>';
         }).join('');
         host.innerHTML = '<div class="row" data-ibtback="1" style="margin-bottom:6px"><div class="body">' +
           '<div class="nm">' + esc(who || open) + '</div>' +
