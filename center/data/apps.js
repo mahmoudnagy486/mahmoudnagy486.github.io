@@ -109,6 +109,20 @@ window.APPS = [
     webUrl: "https://mahmoudnagy486.github.io/microsoft/",
     webLabel: "فتح التطبيق"
   },
+  {
+    name: "شدّ",
+    kind: "صحة",
+    icon: "assets/shadd-icon-192.png",
+    description: "تمارين كيجل بتوقيت مضبوط: ٦ برامج من أول مرة للتمرين الكامل، جلسات بعدّاد ثواني، تذكير يومي، ومتابعة سلسلة وتقدّم.",
+    version: "1.0.0",
+    versionCode: 1,
+    updated: "2026-12-22",
+    sizeBytes: 272317,
+    downloadUrl: "https://mahmoudnagy486.github.io/apps/kegel/kegel-latest.apk",
+    downloadLabel: "تحميل",
+    webUrl: "https://mahmoudnagy486.github.io/apps/kegel/",
+    webLabel: "فتح التطبيق"
+  }
 ];
 
 window.KEYS_FILE = {
