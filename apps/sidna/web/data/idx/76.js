@@ -1,0 +1,1 @@
+window.IDXSH=window.IDXSH||{};window.IDXSH["76"]={"v":"v\u0648\u0627\u0644\u0633\u0639\u0647","o":"AAAAAAIAAAA=","p":"xiM="};

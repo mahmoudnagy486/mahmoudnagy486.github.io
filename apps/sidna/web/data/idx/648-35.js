@@ -1,0 +1,1 @@
+window.IDXSH=window.IDXSH||{};window.IDXSH["648-35"]={"v":"\u06485","o":"AAAAAAMAAAA=","p":"gbsC"};

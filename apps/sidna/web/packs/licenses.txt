@@ -1,0 +1,4 @@
+Tafsir: Quranpedia.net, https://quranpedia.net/dumps, source book dump version 2026-08-10. Quranpedia data license: https://quranpedia.net/dumps/LICENSE.md . Selected verse mappings and HTML-to-text conversion; not an official Quranpedia build.
+Arabic Wiktionary contributors: https://ar.wiktionary.org/ ; Arabic Wiktionary dump https://dumps.wikimedia.org/arwiktionary/latest/arwiktionary-latest-pages-articles.xml.bz2 ; definitions shortened/markup extracted. CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/ .
+islamlab contributors: https://huggingface.co/datasets/islamlab/arabic-lexicons ; extracted and shortened entries in packs/dict-classical, CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/ .
+muotaz/m3ajim contributors: https://huggingface.co/datasets/muotaz/m3ajim ; extracted and shortened definitions from the seven classical dictionaries only, packs/dict-lexicons, CC BY-NC 4.0 https://creativecommons.org/licenses/by-nc/4.0/ .

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>المكتبة الشاملة</title>
+<link rel="stylesheet" href="style.css">
+<link rel="preload" href="fonts/Amiri-Regular.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+<header id="topbar">
+  <button id="backBtn" class="icon" hidden aria-label="رجوع">›</button>
+  <div id="title">المكتبة الشاملة</div>
+  <button id="savedBtn" class="icon" aria-label="المحفوظات">★</button>
+  <button id="srcBtn" class="icon" aria-label="المصادر">ⓘ</button>
+  <button id="modeBtn" class="icon" aria-label="الوضع الليلي أو النهاري">☾</button>
+  <button id="setBtn" class="icon" aria-label="الإعدادات">⚙</button>
+</header>
+<main id="view"><div class="homewrap shelf"></div></main>
+<div id="ovlroot"></div>
+<div id="loading" hidden><div class="spinner"></div><span>جارٍ التحميل…</span></div>
+
+<script>
+// Offline prayer times. No network, no dependency.
+// Egyptian General Authority of Survey: fajr 19.5, isha 17.5, asr factor 1 (Shafi'i).
+var METHODS = {
+  egypt:  { name: 'الهيئة المصرية العامة للمساحة', fajr: 19.5, isha: 17.5, asr: 1 },
+  umm:    { name: 'أم القرى (٩٠ دقيقة بعد المغرب)', fajr: 18.5, isha: 90, asr: 1, ishaMinutes: 90 },
+  mwl:    { name: 'رابطة العالم الإسلامي', fajr: 18, isha: 17, asr: 1 },
+  karachi:{ name: 'كراتشي', fajr: 18, isha: 18, asr: 1 },
+  dubai:  { name: 'دبي', fajr: 18.2, isha: 18.2, asr: 1 },
+  turkey: { name: 'تركيا', fajr: 18, isha: 17, asr: 1 }
+};
+function dsin(d){ return Math.sin(d*Math.PI/180); }
+function dcos(d){ return Math.cos(d*Math.PI/180); }
+function dtan(d){ return Math.tan(d*Math.PI/180); }
+function darcsin(x){ return Math.asin(x)*180/Math.PI; }
+function darccos(x){ return Math.acos(x)*180/Math.PI; }
+function darctan2(y,x){ var r=Math.atan2(y,x)*180/Math.PI; return r; }
+function fixAngle(a){ a=a-360*Math.floor(a/360); return a<0?a+360:a; }
+function fixHour(a){ a=a-24*Math.floor(a/24); return a<0?a+24:a; }
+
+// Julian day for a UTC date
+function julian(y,m,d){
+  if (m<=2){ y-=1; m+=12; }
+  var A=Math.floor(y/100), B=2-A+Math.floor(A/4);
+  return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5;
+}
+// sun position (declination, equation of time) for a given julian day + fraction
+function sunPosition(jd){
+  var D = jd - 2451545.0;
+  var g = fixAngle(357.529 + 0.98560028*D);
+  var q = fixAngle(280.459 + 0.98564736*D);
+  var L = fixAngle(q + 1.915*dsin(g) + 0.020*dsin(2*g));
+  var e = 23.439 - 0.00000036*D;
+  var RA = fixHour(darctan2(dcos(e)*dsin(L), dcos(L))/15);
+  var eqt = q/15 - RA;                      // equation of time in hours
+  if (eqt > 12) eqt -= 24; if (eqt < -12) eqt += 24;
+  var decl = darcsin(dsin(e)*dsin(L));
+  return { decl: decl, eqt: eqt };
+}
+// hour angle (hours) at which the sun reaches altitude `alt` (degrees)
+function hourAngle(alt, lat, decl){
+  var c = (dsin(alt) - dsin(lat)*dsin(decl)) / (dcos(lat)*dcos(decl));
+  if (c > 1 || c < -1) return null;         // never reaches that altitude
+  return darccos(c)/15;
+}
+function asrAngle(factor, lat, decl){
+  // arccot(factor + tan|lat-decl|): the sun's altitude at العصر
+  return darctan2(1, factor + dtan(Math.abs(lat-decl)));
+}
+/* timesFor(dateObj, lat, lng, tzOffsetHours, methodKey) -> {fajr,sunrise,dhuhr,asr,maghrib,isha} in decimal hours (local) */
+function timesFor(y, mo, dy, lat, lng, tz, methodKey){
+  var M = METHODS[methodKey] || METHODS.egypt;
+  var jd = julian(y, mo, dy) - lng/(15*24);
+  var sp = sunPosition(jd);
+  var noon = 12 + tz - lng/15 - sp.eqt;
+  var out = { method: M.name };
+  var ha = hourAngle(-0.833, lat, sp.decl);
+  out.sunrise = ha === null ? null : noon - ha;
+  out.maghrib = ha === null ? null : noon + ha;
+  out.dhuhr   = noon;                        // solar noon, no offset
+  var af = asrAngle(M.asr, lat, sp.decl);
+  var haA = hourAngle(af, lat, sp.decl);
+  out.asr = haA === null ? null : noon + haA;
+  var haF = hourAngle(-M.fajr, lat, sp.decl);
+  out.fajr = haF === null ? null : noon - haF;
+  if (M.ishaMinutes) out.isha = out.maghrib === null ? null : out.maghrib + M.ishaMinutes/60;
+  else { var haI = hourAngle(-M.isha, lat, sp.decl); out.isha = haI === null ? null : noon + haI; }
+  return out;
+}
+function hm(h){ if (h===null||h===undefined) return '—'; h=fixHour(h); var m=Math.round(h*60); var hh=Math.floor(m/60), mm=m%60; if(mm===60){hh++;mm=0;} return (hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm; }
+window.PRAY={timesFor:timesFor, hm:hm, METHODS:METHODS};
+
+</script>
+<script>
+window.TREE={"topics":[{"name":"العلم","n":270},{"name":"الطهارة","n":2958},{"name":"الصلاة","n":7493},{"name":"الزكاة والصدقة","n":1337},{"name":"الصيام","n":1583},{"name":"الحج والعمرة","n":3632},{"name":"الدعاء والذكر","n":1169},{"name":"القرآن والتفسير","n":1550},{"name":"الفتن وأشراط الساعة","n":787},{"name":"الآخرة","n":2399},{"name":"السيرة والفضائل","n":2903},{"name":"الجهاد","n":1939},{"name":"السياسة والإمارة","n":387},{"name":"الحدود والديات","n":2250},{"name":"القضاء والشهادات","n":481},{"name":"المعاملات","n":3722},{"name":"النكاح والأسرة","n":2857},{"name":"الطعام والشراب","n":864},{"name":"اللباس والزينة","n":1429},{"name":"الطب والرقى","n":412},{"name":"الأخلاق والآداب","n":2336},{"name":"العقيدة والتوحيد","n":2081},{"name":"متفرقات","n":4713}],"topicBooks":{"0":[{"id":"bukhari","title":"صحيح البخاري","n":76},{"id":"muslim","title":"صحيح مسلم","n":30},{"id":"abudawud","title":"سنن أبي داود","n":28},{"id":"tirmidhi","title":"جامع الترمذي","n":43},{"id":"malik","title":"موطأ مالك","n":1},{"id":"mishkat","title":"مشكاة المصابيح","n":75},{"id":"riyad","title":"رياض الصالحين","n":17}],"1":[{"id":"bukhari","title":"صحيح البخاري","n":210},{"id":"muslim","title":"صحيح مسلم","n":301},{"id":"abudawud","title":"سنن أبي داود","n":390},{"id":"tirmidhi","title":"جامع الترمذي","n":148},{"id":"nasai","title":"سنن النسائي","n":449},{"id":"ibnmajah","title":"سنن ابن ماجه","n":400},{"id":"malik","title":"موطأ مالك","n":113},{"id":"darimi","title":"سنن الدارمي","n":510},{"id":"bulugh","title":"بلوغ المرام","n":179},{"id":"mishkat","title":"مشكاة المصابيح","n":258}],"2":[{"id":"bukhari","title":"صحيح البخاري","n":762},{"id":"muslim","title":"صحيح مسلم","n":902},{"id":"abudawud","title":"سنن أبي داود","n":1069},{"id":"tirmidhi","title":"جامع الترمذي","n":395},{"id":"nasai","title":"سنن النسائي","n":1386},{"id":"ibnmajah","title":"سنن ابن ماجه","n":766},{"id":"malik","title":"موطأ مالك","n":335},{"id":"darimi","title":"سنن الدارمي","n":419},{"id":"bulugh","title":"بلوغ المرام","n":461},{"id":"mishkat","title":"مشكاة المصابيح","n":921},{"id":"riyad","title":"رياض الصالحين","n":76},{"id":"shamail","title":"الشمائل المحمدية","n":1}],"3":[{"id":"bukhari","title":"صحيح البخاري","n":112},{"id":"muslim","title":"صحيح مسلم","n":231},{"id":"abudawud","title":"سنن أبي داود","n":306},{"id":"tirmidhi","title":"جامع الترمذي","n":65},{"id":"nasai","title":"سنن النسائي","n":200},{"id":"ibnmajah","title":"سنن ابن ماجه","n":62},{"id":"malik","title":"موطأ مالك","n":71},{"id":"darimi","title":"سنن الدارمي","n":59},{"id":"bulugh","title":"بلوغ المرام","n":51},{"id":"mishkat","title":"مشكاة المصابيح","n":180}],"4":[{"id":"bukhari","title":"صحيح البخاري","n":123},{"id":"muslim","title":"صحيح مسلم","n":285},{"id":"abudawud","title":"سنن أبي داود","n":194},{"id":"tirmidhi","title":"جامع الترمذي","n":127},{"id":"nasai","title":"سنن النسائي","n":345},{"id":"ibnmajah","title":"سنن ابن ماجه","n":145},{"id":"malik","title":"موطأ مالك","n":60},{"id":"darimi","title":"سنن الدارمي","n":98},{"id":"bulugh","title":"بلوغ المرام","n":58},{"id":"mishkat","title":"مشكاة المصابيح","n":148}],"5":[{"id":"bukhari","title":"صحيح البخاري","n":376},{"id":"muslim","title":"صحيح مسلم","n":755},{"id":"abudawud","title":"سنن أبي داود","n":381},{"id":"tirmidhi","title":"جامع الترمذي","n":230},{"id":"nasai","title":"سنن النسائي","n":653},{"id":"ibnmajah","title":"سنن ابن ماجه","n":318},{"id":"malik","title":"موطأ مالك","n":284},{"id":"darimi","title":"سنن الدارمي","n":208},{"id":"bulugh","title":"بلوغ المرام","n":74},{"id":"mishkat","title":"مشكاة المصابيح","n":339},{"id":"riyad","title":"رياض الصالحين","n":14}],"6":[{"id":"bukhari","title":"صحيح البخاري","n":106},{"id":"muslim","title":"صحيح مسلم","n":127},{"id":"tirmidhi","title":"جامع الترمذي","n":244},{"id":"ibnmajah","title":"سنن ابن ماجه","n":66},{"id":"adab","title":"الأدب المفرد","n":135},{"id":"mishkat","title":"مشكاة المصابيح","n":360},{"id":"riyad","title":"رياض الصالحين","n":131}],"7":[{"id":"bukhari","title":"صحيح البخاري","n":599},{"id":"muslim","title":"صحيح مسلم","n":40},{"id":"abudawud","title":"سنن أبي داود","n":55},{"id":"tirmidhi","title":"جامع الترمذي","n":496},{"id":"malik","title":"موطأ مالك","n":52},{"id":"darimi","title":"سنن الدارمي","n":196},{"id":"mishkat","title":"مشكاة المصابيح","n":112}],"8":[{"id":"bukhari","title":"صحيح البخاري","n":83},{"id":"muslim","title":"صحيح مسلم","n":177},{"id":"abudawud","title":"سنن أبي داود","n":99},{"id":"tirmidhi","title":"جامع الترمذي","n":112},{"id":"ibnmajah","title":"سنن ابن ماجه","n":175},{"id":"mishkat","title":"مشكاة المصابيح","n":141}],"9":[{"id":"bukhari","title":"صحيح البخاري","n":148},{"id":"muslim","title":"صحيح مسلم","n":419},{"id":"abudawud","title":"سنن أبي داود","n":153},{"id":"tirmidhi","title":"جامع الترمذي","n":385},{"id":"nasai","title":"سنن النسائي","n":272},{"id":"ibnmajah","title":"سنن ابن ماجه","n":447},{"id":"malik","title":"موطأ مالك","n":59},{"id":"bulugh","title":"بلوغ المرام","n":66},{"id":"mishkat","title":"مشكاة المصابيح","n":450}],"10":[{"id":"bukhari","title":"صحيح البخاري","n":1086},{"id":"muslim","title":"صحيح مسلم","n":554},{"id":"tirmidhi","title":"جامع الترمذي","n":408},{"id":"malik","title":"موطأ مالك","n":40},{"id":"mishkat","title":"مشكاة المصابيح","n":538},{"id":"riyad","title":"رياض الصالحين","n":277}],"11":[{"id":"bukhari","title":"صحيح البخاري","n":387},{"id":"muslim","title":"صحيح مسلم","n":182},{"id":"abudawud","title":"سنن أبي داود","n":311},{"id":"tirmidhi","title":"جامع الترمذي","n":136},{"id":"nasai","title":"سنن النسائي","n":174},{"id":"ibnmajah","title":"سنن ابن ماجه","n":129},{"id":"malik","title":"موطأ مالك","n":54},{"id":"darimi","title":"سنن الدارمي","n":139},{"id":"bulugh","title":"بلوغ المرام","n":63},{"id":"mishkat","title":"مشكاة المصابيح","n":273},{"id":"riyad","title":"رياض الصالحين","n":91}],"12":[{"id":"muslim","title":"صحيح مسلم","n":266},{"id":"mishkat","title":"مشكاة المصابيح","n":121}],"13":[{"id":"bukhari","title":"صحيح البخاري","n":201},{"id":"muslim","title":"صحيح مسلم","n":385},{"id":"abudawud","title":"سنن أبي داود","n":312},{"id":"tirmidhi","title":"جامع الترمذي","n":123},{"id":"nasai","title":"سنن النسائي","n":665},{"id":"ibnmajah","title":"سنن ابن ماجه","n":227},{"id":"malik","title":"موطأ مالك","n":56},{"id":"darimi","title":"سنن الدارمي","n":120},{"id":"bulugh","title":"بلوغ المرام","n":57},{"id":"mishkat","title":"مشكاة المصابيح","n":94},{"id":"shamail","title":"الشمائل المحمدية","n":10}],"14":[{"id":"bukhari","title":"صحيح البخاري","n":149},{"id":"muslim","title":"صحيح مسلم","n":28},{"id":"abudawud","title":"سنن أبي داود","n":70},{"id":"tirmidhi","title":"جامع الترمذي","n":76},{"id":"ibnmajah","title":"سنن ابن ماجه","n":67},{"id":"malik","title":"موطأ مالك","n":55},{"id":"bulugh","title":"بلوغ المرام","n":36}],"15":[{"id":"bukhari","title":"صحيح البخاري","n":689},{"id":"muslim","title":"صحيح مسلم","n":426},{"id":"abudawud","title":"سنن أبي داود","n":374},{"id":"tirmidhi","title":"جامع الترمذي","n":160},{"id":"nasai","title":"سنن النسائي","n":332},{"id":"ibnmajah","title":"سنن ابن ماجه","n":271},{"id":"malik","title":"موطأ مالك","n":151},{"id":"darimi","title":"سنن الدارمي","n":685},{"id":"adab","title":"الأدب المفرد","n":46},{"id":"bulugh","title":"بلوغ المرام","n":253},{"id":"mishkat","title":"مشكاة المصابيح","n":335}],"16":[{"id":"bukhari","title":"صحيح البخاري","n":278},{"id":"muslim","title":"صحيح مسلم","n":584},{"id":"abudawud","title":"سنن أبي داود","n":267},{"id":"tirmidhi","title":"جامع الترمذي","n":268},{"id":"nasai","title":"سنن النسائي","n":367},{"id":"ibnmajah","title":"سنن ابن ماجه","n":245},{"id":"malik","title":"موطأ مالك","n":182},{"id":"darimi","title":"سنن الدارمي","n":124},{"id":"adab","title":"الأدب المفرد","n":27},{"id":"bulugh","title":"بلوغ المرام","n":222},{"id":"mishkat","title":"مشكاة المصابيح","n":293}],"17":[{"id":"bukhari","title":"صحيح البخاري","n":141},{"id":"abudawud","title":"سنن أبي داود","n":137},{"id":"tirmidhi","title":"جامع الترمذي","n":78},{"id":"ibnmajah","title":"سنن ابن ماجه","n":171},{"id":"malik","title":"موطأ مالك","n":18},{"id":"darimi","title":"سنن الدارمي","n":79},{"id":"bulugh","title":"بلوغ المرام","n":44},{"id":"mishkat","title":"مشكاة المصابيح","n":135},{"id":"riyad","title":"رياض الصالحين","n":51},{"id":"shamail","title":"الشمائل المحمدية","n":10}],"18":[{"id":"bukhari","title":"صحيح البخاري","n":185},{"id":"muslim","title":"صحيح مسلم","n":204},{"id":"abudawud","title":"سنن أبي داود","n":220},{"id":"tirmidhi","title":"جامع الترمذي","n":76},{"id":"nasai","title":"سنن النسائي","n":339},{"id":"ibnmajah","title":"سنن ابن ماجه","n":107},{"id":"malik","title":"موطأ مالك","n":37},{"id":"adab","title":"الأدب المفرد","n":19},{"id":"mishkat","title":"مشكاة المصابيح","n":198},{"id":"riyad","title":"رياض الصالحين","n":35},{"id":"shamail","title":"الشمائل المحمدية","n":9}],"19":[{"id":"bukhari","title":"صحيح البخاري","n":130},{"id":"abudawud","title":"سنن أبي داود","n":49},{"id":"tirmidhi","title":"جامع الترمذي","n":53},{"id":"ibnmajah","title":"سنن ابن ماجه","n":114},{"id":"malik","title":"موطأ مالك","n":19},{"id":"adab","title":"الأدب المفرد","n":47}],"20":[{"id":"bukhari","title":"صحيح البخاري","n":325},{"id":"muslim","title":"صحيح مسلم","n":303},{"id":"abudawud","title":"سنن أبي داود","n":502},{"id":"tirmidhi","title":"جامع الترمذي","n":183},{"id":"ibnmajah","title":"سنن ابن ماجه","n":170},{"id":"malik","title":"موطأ مالك","n":81},{"id":"darimi","title":"سنن الدارمي","n":75},{"id":"adab","title":"الأدب المفرد","n":170},{"id":"bulugh","title":"بلوغ المرام","n":133},{"id":"riyad","title":"رياض الصالحين","n":394}],"21":[{"id":"bukhari","title":"صحيح البخاري","n":622},{"id":"muslim","title":"صحيح مسلم","n":579},{"id":"abudawud","title":"سنن أبي داود","n":261},{"id":"tirmidhi","title":"جامع الترمذي","n":90},{"id":"nasai","title":"سنن النسائي","n":234},{"id":"malik","title":"موطأ مالك","n":27},{"id":"darimi","title":"سنن الدارمي","n":18},{"id":"bulugh","title":"بلوغ المرام","n":23},{"id":"mishkat","title":"مشكاة المصابيح","n":227}],"22":[{"id":"bukhari","title":"صحيح البخاري","n":489},{"id":"muslim","title":"صحيح مسلم","n":681},{"id":"abudawud","title":"سنن أبي داود","n":98},{"id":"tirmidhi","title":"جامع الترمذي","n":157},{"id":"nasai","title":"سنن النسائي","n":352},{"id":"ibnmajah","title":"سنن ابن ماجه","n":465},{"id":"malik","title":"موطأ مالك","n":132},{"id":"darimi","title":"سنن الدارمي","n":27},{"id":"adab","title":"الأدب المفرد","n":880},{"id":"bulugh","title":"بلوغ المرام","n":47},{"id":"mishkat","title":"مشكاة المصابيح","n":121},{"id":"riyad","title":"رياض الصالحين","n":810},{"id":"shamail","title":"الشمائل المحمدية","n":372},{"id":"nawawi40","title":"الأربعون النووية","n":42},{"id":"qudsi40","title":"الأربعون القدسية","n":40}]},"books":[{"id":"bukhari","title":"صحيح البخاري","author":"الإمام محمد بن إسماعيل البخاري","n":7277},{"id":"muslim","title":"صحيح مسلم","author":"الإمام مسلم بن الحجاج","n":7459},{"id":"abudawud","title":"سنن أبي داود","author":"الإمام أبو داود السجستاني","n":5276},{"id":"tirmidhi","title":"جامع الترمذي","author":"الإمام أبو عيسى الترمذي","n":4053},{"id":"nasai","title":"سنن النسائي","author":"الإمام أحمد بن شعيب النسائي","n":5768},{"id":"ibnmajah","title":"سنن ابن ماجه","author":"الإمام محمد بن يزيد ابن ماجه","n":4345},{"id":"malik","title":"موطأ مالك","author":"الإمام مالك بن أنس","n":1827},{"id":"darimi","title":"سنن الدارمي","author":"الإمام عبد الله الدارمي","n":2757},{"id":"adab","title":"الأدب المفرد","author":"الإمام محمد بن إسماعيل البخاري","n":1324},{"id":"bulugh","title":"بلوغ المرام","author":"الحافظ ابن حجر العسقلاني","n":1767},{"id":"mishkat","title":"مشكاة المصابيح","author":"الخطيب التبريزي","n":5319},{"id":"riyad","title":"رياض الصالحين","author":"الإمام يحيى بن شرف النووي","n":1896},{"id":"shamail","title":"الشمائل المحمدية","author":"الإمام أبو عيسى الترمذي","n":402},{"id":"nawawi40","title":"الأربعون النووية","author":"الإمام يحيى بن شرف النووي","n":42},{"id":"qudsi40","title":"الأربعون القدسية","author":"أحاديث قدسية","n":40}],"total":49552};
+</script>
+<script>
+/* a notification can ask for a page before the app has booted: queue it, never lose it */
+window.__dlQ = [];
+window.__openDeep = function (k, a, b, item) {
+  window.__dlQ.push([k, a, b, item]);
+  try { if (window.__dlDrain) window.__dlDrain(); } catch (e) { }
+};
+</script>
+<script src="app-core.js"></script>
+<script>
+/* النسخة المحفوظة من التطبيق تكمل لو ملف المحتوى مش موجود. */
+if (typeof prayerStrip !== 'function') document.write('<script src="app.js"><\/script>');
+</script>
+<script>
+/* عامل الخدمة: يخزّن الخطوط ويسند التطبيق لو النت قطع. ما بيأثرش على تحديث المحتوى. */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () { });
+  });
+}
+</script>
+</body>
+</html>

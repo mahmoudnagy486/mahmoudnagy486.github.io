@@ -1,14 +1,27 @@
 {
  "app": "المكتبة الشاملة",
- "current": "14.187",
+ "current": "14.188",
  "updated": "2026-12-22",
  "prev": {
-  "version": "14.186",
-  "url": "https://mahmoudnagy486.github.io/apps/sidna/sidna-al-nabi-14.186.apk",
-  "bytes": 34010195,
-  "sha256": "dd409a85d1d42a357065b047594a0ba35d5da3985256ae15e332948e243c4954"
+  "version": "14.187",
+  "url": "https://mahmoudnagy486.github.io/apps/sidna/sidna-al-nabi-14.187.apk",
+  "bytes": 34018387,
+  "sha256": "b8b916e7b75dd13d2fdcec8be0d1a6ee3348a84bf33291d1a72e7cbf1295ae2d"
  },
  "versions": [
+  {
+   "v": "14.188",
+   "code": 319,
+   "size": 34018387,
+   "sha256": "148013068c27f24305f2fd7dcdcc92e7e3769047dc060eac75bfdc9abc0bf0ab",
+   "url": "https://mahmoudnagy486.github.io/apps/sidna/sidna-al-nabi.apk",
+   "notes": [
+    "التطبيق بقى يجيب واجهته ومحتواه من الموقع عند الفتح، فأي إصلاح في الواجهة بيوصل بمجرد ما تفتح التطبيق، من غير تحميل APK ولا تثبيت.",
+    "لو النت مقطوع، التطبيق بيفتح من النسخة المحفوظة جوّاه زي ما هو.",
+    "التحديث الكامل (APK) بقى للحاجات الأصلية بس، وهو موجود برضه من جوّه التطبيق لو احتاجه يومًا."
+   ],
+   "date": "2026-12-22"
+  },
   {
    "v": "14.187",
    "code": 318,
@@ -44,15 +57,6 @@
    "size": 33686697,
    "sha256": "19ef3ea0c6d533e851bfba99cfb7b846dfe63a2591ad9cab15f57c2d12f04899",
    "url": "https://mahmoudnagy486.github.io/apps/sidna/sidna-al-nabi-14.184.apk",
-   "web": "https://sirat-packs.surge.sh/",
-   "date": "2026-12-19"
-  },
-  {
-   "v": "14.178",
-   "code": 308,
-   "size": 27081770,
-   "sha256": "bd50295d9a99c47aac04bf0bf5652dbaf96a5527193bfae5329a91c42d666ac2",
-   "url": "https://sirat-packs.surge.sh/hadith/al-maktaba-14.178.apk",
    "web": "https://sirat-packs.surge.sh/",
    "date": "2026-12-19"
   }
