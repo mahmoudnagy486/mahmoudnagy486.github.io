@@ -288,6 +288,33 @@ def verify(url):
         return r.status == 200 and "audio" in (r.headers.get("Content-Type") or "")
 
 
+
+def _slugify_ar(name):
+    """سلاج ASCII لآيتم archive.org: حروف وأرقام، وإلا بصمة قصيرة من الاسم."""
+    s = re.sub(r"[^A-Za-z0-9]+", "-", (name or "")).strip("-").lower()
+    if not s:
+        import hashlib
+        s = "p" + hashlib.md5((name or "").encode("utf-8")).hexdigest()[:8]
+    return s[:60]
+
+
+def item_id_for(kind, it):
+    """آيتم واحد لكل برنامج (أو لكل قارئ في حالة تلاوات الإذاعة).
+
+    archive.org بحدد إنشاء الآيتمات الجديدة، مش الملفات جوه الآيتم، فنجمع
+    عشرات المقاطع في آيتم واحد: إنشاء واحد وملفات كتير.
+    """
+    if kind == "programs":
+        return "quraa-radio-" + _slugify_ar(it.get("program") or "program")
+    return "quraa-radio-quran-" + _slugify_ar(it.get("reciter") or "quran")
+
+
+def item_title_for(kind, it):
+    if kind == "programs":
+        return (it.get("program") or "").strip() or "برامج إذاعة القرآن الكريم"
+    return "تلاوات إذاعة القرآن الكريم — " + (it.get("reciter") or "").strip()
+
+
 def stage_copy(args):
     plan = read_json(os.path.join(WORK, "plan.json"))
     if not plan:
@@ -296,19 +323,22 @@ def stage_copy(args):
     failed = read_json(os.path.join(WORK, "failed.json"), {}) or {}
     todo = [("quran", x) for x in plan["quran"]] + [("programs", x) for x in plan["episodes"]]
     todo = [t for t in todo if t[1]["ref"] not in done and failed.get(t[1]["ref"], 0) < 2]
-    # الأقصر الأول: الدورة تخلص حاجة كاملة بدل ما تقطع مقطع طويل
-    todo.sort(key=lambda t: t[1].get("duration_sec") or 10**9)
+    # الأولوية: ابتهالات الإذاعة (عشان قسم الابتهالات يتعمر بأسماء أصحابها)،
+    # وبعدها الأقصر: الدورة تخلص حاجة كاملة بدل ما تقطع مقطع طويل.
+    IBT = re.compile(r"ابتهال|تسابيح|أمسيات|امسيات")
+    todo.sort(key=lambda t: (0 if (t[0] == "programs" and IBT.search(t[1].get("program") or "")) else 1,
+                             t[1].get("duration_sec") or 10**9))
     print("محتاج نسخ: %d مقطع" % len(todo))
     for kind, it in todo[: args.limit]:
         ref = it["ref"]
-        ident = "quraa-radio-%s-%s" % ("quran" if kind == "quran" else "ep", ref)
+        ident = item_id_for(kind, it)
         mp3 = os.path.join(WORK, "audio", ref + ".mp3")
         os.makedirs(os.path.dirname(mp3), exist_ok=True)
         try:
             if not it.get("duration_sec"):
                 raise RuntimeError("مدة غير معروفة")
             download(ref, mp3, it.get("duration_sec") or 0)
-            ia_put(ident, mp3, {"title": it["title"][:200], "identifier": ident})
+            ia_put(ident, mp3, {"title": item_title_for(kind, it)[:200], "identifier": ident})
             url = "https://archive.org/download/%s/%s" % (ident, urllib.parse.quote(os.path.basename(mp3)))
             if not verify(url):
                 print("  ✗ %s: الملف مرفوع بس مش بيتحمّل" % ref)
@@ -438,6 +468,45 @@ def stage_build(args):
         idx["version"] = time.strftime("%Y-%m-%d") + "-r"
         write_json(idx_path, idx)
     print("اتضاف %d تسجيل قرآن" % added)
+
+    # ---- ابتهالات الإذاعة: مبتهل -> ابتهالاته باسم الابتهال ----
+    IBT = re.compile(r"ابتهال|تسابيح|أمسيات|امسيات")
+    mub = {}
+    for it in plan.get("episodes", []):
+        c = copied.get(it["ref"])
+        if not c or not IBT.search(it.get("program") or ""):
+            continue
+        name = (it.get("host") or "").strip()
+        if not name or "مقرؤة" in name or "مادة" in name:
+            name = (it.get("guest") or "").strip()
+        name = re.sub(r"^(المبتهل|الشيخ|القارئ)\s*/?\s*", "", name).strip()
+        if not name or "مقرؤة" in name:
+            continue
+        slug = slug_for(name, "ibt-")
+        rec = mub.setdefault(slug, {"slug": slug, "name": name, "items": []})
+        rec["items"].append({
+            "id": "ep_" + it["api_id"],
+            "title": it["title"],
+            "reciter": name,
+            "type": "ابتهال إذاعي",
+            "place": "إذاعة القرآن الكريم",
+            "duration_sec": it["duration_sec"],
+            "size_bytes": 0,
+            "url": c["url"],
+            "section": "radio",
+            "group": "ibtihalat",
+        })
+    if mub:
+        out = {"version": time.strftime("%Y-%m-%d") + "-i", "count": 0, "mubtahilin": []}
+        for slug, rec in mub.items():
+            items = rec["items"]
+            write_json(os.path.join(DATA, "radio", "ibtihal", slug, "page-1.json"),
+                       {"total": len(items), "page": 1, "items": items})
+            out["mubtahilin"].append({"slug": slug, "name": rec["name"], "count": len(items)})
+            out["count"] += len(items)
+        out["mubtahilin"].sort(key=lambda x: -x["count"])
+        write_json(os.path.join(DATA, "radio", "ibtihal.json"), out)
+        print("ابتهالات الإذاعة: %d مبتهل، %d ابتهال" % (len(out["mubtahilin"]), out["count"]))
 
 
 def main():
