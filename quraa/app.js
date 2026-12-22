@@ -125,6 +125,11 @@ function loadZips(force){
   return ZIPS_P;
 }
 function downloadAll(slug, sec, rid){
+  var z = zipOf(slug, sec, rid);
+  if (z){ openZip(slug, sec); return; }
+  toast('الملف المضغوط بيتجهز — هيظهر هنا أول ما يخلص', 3500);
+}
+function downloadAllOld(slug, sec, rid){
   if (!isOnline()){ toast('التحميل محتاج نت — المقاطع المحمّلة بتشتغل أوف لاين'); return; }
   var sid = sec || CURSEC || 'moshaf';
   if (/^moshaf_/.test(slug || '') && rid != null){
@@ -132,40 +137,51 @@ function downloadAll(slug, sec, rid){
     if (!rec){ toast('مش لاقى القارئ ده'); return; }
     var full = rec.moshafs.filter(function(m){ return (m.count || 0) >= 114; });
     if (!full.length){ toast('القارئ ده مش عنده مصحف كامل'); return; }
-    var cnt = 0;
+    var urls = [];
     full.forEach(function(m){
-      for (var n = 1; n <= 114; n++){
-        var k = keyOf(rid, m.mid, n);
-        if (DL[k]) continue;
-        startDownload(rid, m.mid, n);
-        cnt++;
-      }
+      for (var n = 1; n <= 114; n++) urls.push(m.server + surahFile(rid, m.mid, n));
     });
-    toast('بيتحمّل ' + ar(cnt) + ' سورة — شوف شاشة التحميلات', 3500);
+    pushTo1DM(urls, rec.name);
     return;
   }
-  toast('بيجهّز قايمة التحميل…', 2500);
+  toast('بيجهّز قايمة المقاطع…', 2500);
   var base = secState(sid).base + '/' + slug;
-  var page = 1, total = 0;
+  var page = 1, urls = [];
   var step = function(){
     fetchJson(base + '/page-' + page + '.json').then(function(d){
       var items = (d && d.items) || [];
-      items.forEach(function(x){
-        if (x && x.url && !DL['ev_' + x.id]){
-          DLTITLES['ev_' + x.id] = evPlayTitle(x);
-          dlGeneric('ev_' + x.id, x.url, evFileName(x), evPlayTitle(x));
-          total++;
-        }
-      });
-      if (items.length >= 300 && page < 80){ page++; setTimeout(step, 400); }
-      else toast('بيتحمّل ' + ar(total) + ' مقطع — شوف شاشة التحميلات', 3500);
-    }).catch(function(){ toast('مش قادر أجيب قايمة القارئ ده'); });
+      items.forEach(function(x){ if (x && x.url) urls.push(x.url); });
+      if (items.length >= 300 && page < 80){ page++; setTimeout(step, 300); }
+      else pushTo1DM(urls, '');
+    }).catch(function(){ if (urls.length) pushTo1DM(urls, ''); else toast('مش قادر أجيب قايمة القارئ ده'); });
+  };
+  step();
+}
+/* بيبعت الروابط لـ1DM واحد ورا التانى بفاصل بسيط (مش ١١٤ intent فى لحظة) */
+function pushTo1DM(urls, name){
+  if (!urls || !urls.length){ toast('مفيش مقاطع'); return; }
+  var i = 0, ok = 0;
+  toast('بيتبعت ' + ar(urls.length) + ' مقطع على 1DM…', 3500);
+  var step = function(){
+    if (i >= urls.length){ toast('اتبعت ' + ar(ok) + ' من ' + ar(urls.length) + ' على 1DM', 4000); return; }
+    var u = urls[i++];
+    if (sendTo1DM(u)) ok++;
+    setTimeout(step, 900);
   };
   step();
 }
 function zipsReady(cb){
   var v0 = ZIPS_V;
   loadZips().then(function(){ if (ZIPS_V !== v0) cb(); }).catch(function(){});
+}
+function sendTo1DM(url){
+  if (!url) return false;
+  if (IS_APP && window.App && window.App.openDownloader){
+    try { if (window.App.openDownloader(url)) return true; } catch(e){}
+    try { if (window.App.openUrl){ window.App.openUrl(url); return true; } } catch(e){}
+    return false;
+  }
+  try { window.open(url, '_blank'); return true; } catch(e){ return false; }
 }
 function zipOf(slug, sec, rid){
   if (!ZIPS) return null;
@@ -181,7 +197,7 @@ function zipOf(slug, sec, rid){
 }
 function zipBtn(slug, sec, rid){
   var z = zipOf(slug, sec, rid);
-  if (!z) return '<button class="btn zipbtn" data-dlall="' + esc(slug) + '" data-dlsec="' + esc(sec || '') + '" data-dlrid="' + (rid != null ? rid : '') + '"><span class="ic">&#8681;</span>تحميل الكل</button>';
+  if (!z) return '<button class="btn zipbtn soon" data-zipsoon="1" disabled><span class="ic">&#8681;</span>الملف المضغوط بيتجهز</button>';
   var sz = z.size ? ' · ' + fmtSize(z.size) : '';
   var np = (z.parts && z.parts.length > 1) ? ' · ' + ar(z.parts.length) + ' أجزاء' : '';
   return '<button class="btn zipbtn" data-zip="' + esc(slug) + '" data-zsec="' + esc(sec || '') + '"><span class="ic">&#8681;</span>ZIP' + np + sz + '</button>';
@@ -295,6 +311,21 @@ function loadEventsIndex(sid){
   return fetchJson(st.base + '/index.json').then(function(remote){
     var list = (remote && remote.reciters) || (Array.isArray(remote) ? remote : []);
     list = list.map(normReciter).filter(function(x){ return x.slug && x.name; });
+    if (remote && remote.version){
+      var vk = 'qm_ver_' + sid;
+      var oldv = '';
+      try { oldv = localStorage.getItem(vk) || ''; } catch(e){}
+      if (oldv !== String(remote.version)){
+        try {
+          localStorage.setItem(vk, String(remote.version));
+          var pref = 'evp:v' + DATA_V + ':' + sid + ':';
+          for (var li = localStorage.length - 1; li >= 0; li--){
+            var kk = localStorage.key(li);
+            if (kk && kk.indexOf(pref) === 0) localStorage.removeItem(kk);
+          }
+        } catch(e){}
+      }
+    }
     if (list.length){
       var changed = !sameIndex(st.index, list);
       st.index = list;
@@ -649,15 +680,10 @@ function dlRestore(){
 
 function startDownload(rid, mid, n){
   var rec = reciterById(rid), m = moshafOf(rec, mid);
-  var key = keyOf(rid, mid, n);
   var url = m.server + surahFile(rid, mid, n);
-  if (dlStateOf(key) === 'running'){ dlPause(key); return; }
-  if (dlStateOf(key) === 'paused'){ dlResume(key); return; }
-  if (PROG[key] !== undefined){ dlCancel(key); return; }
-  if (!isOnline()){ toast('التحميل محتاج نت — المقاطع المحمّلة بتشتغل أوف لاين'); return; }
-  PROG[key] = 0;
-  paintDownload(key);
-  dlEnqueue(key, url, fileNameOf(rid, mid, n), 'سورة ' + surahName(n) + ' — ' + rec.name);
+  if (!isOnline()){ toast('التحميل محتاج نت'); return; }
+  toast('بيتبعت على 1DM…', 2500);
+  if (!sendTo1DM(url)) toast('مش قادر أفتح 1DM — جرّب من المتصفح', 3000);
 }
 
 function webDownload(key, url){
@@ -1722,6 +1748,34 @@ function paintExtra(sid, title){
     loadEventsIndex(sid).then(draw).catch(function(){ host.innerHTML = ''; });
   } else draw();
 }
+
+/* ---------------- بث مباشر ---------------- */
+var LIVE_STREAMS = [
+  { name: 'إذاعة القرآن الكريم من القاهرة', sub: 'بث مباشر · القاهرة', url: 'https://stream.radiojar.com/8s5u5tpdtwzuv' }
+];
+function playLive(name, sub, url){
+  if (!isOnline()){ toast('البث المباشر محتاج نت'); return; }
+  PLAY = { key:'live:' + url, mode:'live', cap:0, start:0, skipped:true, retried:false, triedAlt:false, direct:url, label:'بث مباشر', t0:Date.now() };
+  window.__audioStart = null;
+  try { AU.pause(); } catch(e){}
+  AU.src = url;
+  var pr = AU.play(); if (pr && pr.catch) pr.catch(function(){ setTimeout(function(){ try { AU.play(); } catch(e){} }, 400); });
+  var sk = $('#plSeek'); if (sk) sk.classList.add('noseek');
+  var pp = $('#plPlay'); if (pp) pp.innerHTML = '&#10074;&#10074;';
+  showPlayer(name, sub || 'بث مباشر', 'لايف');
+  toast('بث مباشر: ' + name, 2000);
+}
+function renderLive(){
+  var h = '<div class="livebar"><div class="lvt">&#9679; بث مباشر</div>';
+  LIVE_STREAMS.forEach(function(x, i){
+    h += '<div class="lrow" data-live="' + esc(x.url) + '" data-lname="' + esc(x.name) + '" data-lsub="' + esc(x.sub) + '">' +
+      '<span class="lplay">&#9654;</span>' +
+      '<span class="lbody"><span class="lnm">' + esc(x.name) + '</span><span class="lsub">' + esc(x.sub) + '</span></span>' +
+      '<span class="llive">لايف</span></div>';
+  });
+  return h + '</div>';
+}
+
 function renderEventsSection(sid){
   sid = sid || 'events';
   CURSEC = sid;
@@ -1741,6 +1795,7 @@ function renderEventsSection(sid){
   var ph = sid === 'ruqyah' ? 'دوّر على قارئ أو رقية…'
     : (sid === 'ibtihalat' ? 'دوّر على منشد أو مبتهل…' : 'دوّر على قارئ…');
   html += '<div class="search"><input id="q" placeholder="' + ph + '" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
+  if (sid === 'radio' && !q) html += renderLive();
   if (st.remoteMissing && !q){
     html += '<div class="empty" style="padding:26px 16px"><span class="big">&#9888;</span>' +
       'تسجيلات القسم ده لسه مش مرفوعة على السيرفر.<br><span style="font-size:.85em">القايمة جاهزة، والمقاطع هتفتح أول ما تترفع.</span></div>';
@@ -1758,6 +1813,9 @@ function renderEventsSection(sid){
     html += '<div class="list" id="secList"></div>';
   }
   view.innerHTML = html;
+  Array.prototype.forEach.call(view.querySelectorAll('[data-live]'), function(el){
+    el.addEventListener('click', function(){ playLive(el.getAttribute('data-lname'), el.getAttribute('data-lsub'), el.getAttribute('data-live')); });
+  });
   var host = document.getElementById('secList');
   if (host) paintList(host, idx, function(x){
     if (x.local) return '<div class="row" data-go="reciter" data-short="1" data-rid="' + x.local + '">' +
@@ -2476,7 +2534,10 @@ view.addEventListener('click', function(e){
           { label:'حفظ فى الموبايل', fn:function(){ saveKeyToPhone('ev_' + ev.id, evFileName(ev)); } },
           { label:'حذف من البرنامج', danger:true, fn:function(){ deleteKey('ev_' + ev.id); } }
         ]);
-      } else dlGeneric('ev_' + ev.id, ev.url, evFileName(ev), evPlayTitle(ev));
+      } else {
+        toast('بيتبعت على 1DM…', 2500);
+        if (!sendTo1DM(ev.url)) toast('مش قادر أفتح 1DM — جرّب من المتصفح', 3000);
+      }
       return;
     }
     if (act === 'evplaylocal'){
