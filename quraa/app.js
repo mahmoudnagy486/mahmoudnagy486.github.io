@@ -2075,16 +2075,44 @@ function loadBios(){
     .catch(function(){ BIOS = {}; return BIOS; });
   return BIOS_P;
 }
+/* مطابقة النبذة: بالـ slug الأول، وبعده الاسم. سلاجات ابتهالات الإذاعة
+   بتبقى «ibt_» + الاسم من غير مسافات، فبنشيل البادئة والمسافات ونقارن. */
+function bioCompact(v){ return pnorm(v || '').replace(/\s+/g, ''); }
 function bioFor(slug, name){
   if (!BIOS) return null;
   if (slug && BIOS[slug]) return BIOS[slug];
-  var nk = pnorm(name || '');
-  if (!nk) return null;
+  var bare = String(slug || '').replace(/^ibt_/, '');
+  if (bare && BIOS[bare]) return BIOS[bare];
+  var nk = bioCompact(name || ''), sk = bioCompact(bare);
+  if (!nk && !sk) return null;
   var hit = null;
   Object.keys(BIOS).forEach(function(k){
-    if (!hit && pnorm((BIOS[k] || {}).name || '') === nk) hit = BIOS[k];
+    if (hit) return;
+    var b = BIOS[k] || {};
+    var bk = bioCompact(b.name || ''), kk = bioCompact(k);
+    if ((nk && (bk === nk || kk === nk)) || (sk && (bk === sk || kk === sk))) hit = b;
   });
+  /* آخر محاولة: اسم النبذة مختصر (زي «الشيخ طوبار» لـ«نصر الدين طوبار»)،
+     فبنقبل لو الاسم المختصر هو آخر جزء من اسم القارئ ومعاه ٥ حروف على الأقل */
+  if (!hit && nk.length >= 5){
+    Object.keys(BIOS).forEach(function(k){
+      if (hit) return;
+      var b = BIOS[k] || {};
+      var bk = bioCompact(b.name || '');
+      if (bk && bk.length >= 5 && nk.length > bk.length && nk.slice(-bk.length) === bk) hit = b;
+    });
+  }
   return hit;
+}
+/* سطر نبذة قصير يتحط جنب اسم القارئ فى القوايم */
+function bioLine(slug, name){
+  var b = bioFor(slug, name);
+  if (!b) return '';
+  var t = String(b.known_for || '').trim();
+  if (!t && b.birth_year) t = 'مولود ' + ar(b.birth_year);
+  if (!t) return '';
+  if (t.length > 70) t = t.slice(0, 68).replace(/[\s،,]+$/, '') + '…';
+  return '<div class="meta bioline">' + esc(t) + '</div>';
 }
 function bioHtml(slug, name){
   var b = bioFor(slug, name);
@@ -2658,6 +2686,7 @@ function ibtihalatSegView(){
    مكتبة المبتهلين (data/ibtihalat) عن طريق مسار الأقسام العادى. */
 function renderMubtahilList(){
   CURSEC = 'radio';
+  if (!BIOS) loadBios().then(function(){ var c = cur(); if (c.v === 'section') render(); });
   var q = (renderSection.q || '').trim();
   var st = secState('ibtihalat');
   var open = renderSection.rmin || '';
@@ -2705,7 +2734,7 @@ function renderMubtahilList(){
       list.map(function(x){
         return '<div class="row" data-mbt="' + esc(x.slug) + '">' + pavHtml(x.name, 'pav-row') +
           '<div class="body"><div class="nm">' + esc(x.name) + '</div>' +
-          '<div class="meta">' + ar(x.count || 0) + ' ابتهال</div></div>' +
+          '<div class="meta">' + ar(x.count || 0) + ' ابتهال</div>' + bioLine(x.slug, x.name) + '</div>' +
           zipBtn(x.slug, 'radio') +
           '<div class="chev">&#8249;</div></div>';
       }).join('');
@@ -2777,6 +2806,7 @@ function clearQChip(q){
     '<button class="btn tiny" data-clearq="1">امسح الفلتر &#10005;</button></div>';
 }
 function renderRadioGroup(){
+  if (!BIOS) loadBios().then(function(){ var c = cur(); if (c.v === 'section') render(); });
   var sid = 'radio', g = radioGroup();
   var st = secState('radio');
   var rq = (renderSection.q || '').trim();
@@ -2799,7 +2829,7 @@ function renderRadioGroup(){
       return '<div class="row" data-evrec="' + esc(x.slug) + '" data-sid="radio">' +
         pavHtml(x.name, 'pav-row') +
         '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
-        '<div class="meta">' + ar(x.count || 0) + ' تسجيل</div></div>' +
+        '<div class="meta">' + ar(x.count || 0) + ' تسجيل</div>' + bioLine(x.slug, x.name) + '</div>' +
         zipBtn(x.slug, 'radio') + favBtn('rec:radio:' + x.slug, {kind:'rec', name:x.name, slug:x.slug, sid:'radio', secName:'تسجيلات إذاعة القرآن الكريم'}) +
         '<div class="chev">&#8249;</div></div>';
     }, 24);
@@ -2888,6 +2918,7 @@ function wireRadioGroups(){
 
 function renderEventsSection(sid){
   sid = sid || 'events';
+  if (!BIOS) loadBios().then(function(){ var c = cur(); if (c.v === 'section') render(); });
   CURSEC = sid;
   if (sid === 'radio'){ return renderRadioGroup(); }
   /* قسم الابتهالات من الرئيسية = مكتبة المبتهلين (data/ibtihalat) وصفحاتها.
@@ -2941,7 +2972,7 @@ function renderEventsSection(sid){
     return '<div class="row" data-evrec="' + esc(x.slug) + '" data-sid="' + esc(sid) + '">' +
       pavHtml(x.name, 'pav-row') +
       '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
-      '<div class="meta">' + ar(x.count || 0) + ' مقطع</div></div>' +
+      '<div class="meta">' + ar(x.count || 0) + ' مقطع</div>' + bioLine(x.slug, x.name) + '</div>' +
       zipBtn(x.slug, sid) +
       '<div class="chev">&#8249;</div></div>';
   }, 24);
