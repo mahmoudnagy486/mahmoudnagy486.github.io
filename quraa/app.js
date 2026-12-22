@@ -563,7 +563,7 @@ function prevGeneric(key, url, title, sub, start){
   window.__audioStart = null;
   rangeProbe(url);
   armSrc(url);
-  var pr = AU.play(); if (pr && pr.catch) pr.catch(function(){});
+  playGuarded();
   $('#plSeek').classList.add('noseek');
   $('#plPlay').innerHTML = '&#10074;&#10074;';
   showPlayer(title, sub, 'بيحمّل…');
@@ -1057,7 +1057,9 @@ AU.addEventListener('waiting', function(){
   }
 });
 AU.addEventListener('stalled', function(){ if (PLAY.key) $('#plBadge').textContent = 'بيحمّل…'; });
-AU.addEventListener('ended', function(){ $('#plPlay').innerHTML = '&#9654;'; });
+AU.addEventListener('ended', function(){ paintPlayBtn(); });
+AU.addEventListener('play', function(){ paintPlayBtn(); });
+AU.addEventListener('pause', function(){ paintPlayBtn(); });
 AU.addEventListener('error', function(){
   if (!PLAY.key) return;
   if (!PLAY.triedAlt && PLAY.mode === 'preview' && PLAY.rid){
@@ -1088,12 +1090,31 @@ function closePlayback(skipNative){
   PLAY = { key:null, mode:null, cap:0, start:0, label:'' };
   try { AU.pause(); } catch(e){}
   try { AU.removeAttribute('src'); AU.__warm = ''; AU.load(); } catch(e){}
+  try { if (WARMAU){ WARMAU.removeAttribute('src'); WARMAU.__warm = ''; WARMAU.load(); } } catch(e){}
   var pp = $('#plPlay'); if (pp) pp.innerHTML = '&#9654;';
   var sk = $('#plSeek'); if (sk){ sk.value = 0; sk.classList.remove('noseek'); }
   var cu = $('#plCur'); if (cu) cu.textContent = fmtDur(0);
   var pl = $('#player'); if (pl) pl.hidden = true;
   try { if (navigator.mediaSession) navigator.mediaSession.playbackState = 'none'; } catch(e){}
   if (!skipNative && IS_APP && window.App && window.App.mediaStop){ try { window.App.mediaStop(); } catch(e){} }
+}
+
+/* زرار التشغيل بيعكس حالة الصوت الحقيقية — سواء اتغيّرت من الشاشة أو من إشعار الخلفية */
+function paintPlayBtn(){
+  var b = $('#plPlay'); if (!b) return;
+  b.innerHTML = AU.paused ? '&#9654;' : '&#10074;&#10074;';
+  b.setAttribute('aria-label', AU.paused ? 'تشغيل' : 'إيقاف مؤقت');
+}
+/* كل مسارات التشغيل بتمر من هنا: لو التشغيل اترفض، الشاشة تقول الحقيقة بدل ما تفضل "بيحمّل…" */
+function playGuarded(){
+  var pr = null;
+  try { pr = AU.play(); } catch(e){}
+  if (pr && pr.catch) pr.catch(function(){
+    if (!PLAY.key) return;
+    var b = $('#plBadge'); if (b) b.textContent = 'دوس \u25B6 للتشغيل';
+    paintPlayBtn();
+  });
+  return pr;
 }
 
 function showPlayer(title, sub, badge){
@@ -1137,7 +1158,7 @@ function playPreview(rid, mid, n){
   window.__audioStart = null;
   rangeProbe(url);
   armSrc(url);
-  var pr = AU.play(); if (pr && pr.catch) pr.catch(function(){});
+  playGuarded();
   $('#plSeek').classList.add('noseek');
   $('#plPlay').innerHTML = '&#10074;&#10074;';
   showPlayer(rec.name + ' — سورة ' + surahName(n),
@@ -1330,8 +1351,20 @@ function mediaSync(playing, title, sub){
 }
 window.__media = function(cmd){
   try {
-    if (cmd === 'play'){ var p = AU.play(); if (p && p.catch) p.catch(function(){}); var b = $('#plPlay'); if (b) b.innerHTML = '&#10074;&#10074;'; mediaSync(true, LAST_META.t, LAST_META.s); }
-    else if (cmd === 'pause' || cmd === 'stop'){ closePlayback(true); }
+    if (cmd === 'play'){
+      if (!AU.src && PLAY && PLAY.direct){ try { armSrc(PLAY.direct, true); } catch(e){} }
+      if (!AU.src) return;                       /* مفيش حاجة نكمّلها */
+      if ($('#player').hidden && LAST_META.t) showPlayer(LAST_META.t, LAST_META.s, PLAY.label || 'تشغيل');
+      playGuarded();
+      paintPlayBtn();
+      mediaSync(true, LAST_META.t, LAST_META.s);
+    }
+    else if (cmd === 'pause'){                    /* إيقاف مؤقت: الصوت بس، والمشغل يفضل مفتوح */
+      try { AU.pause(); } catch(e){}
+      paintPlayBtn();
+      mediaSync(false, LAST_META.t, LAST_META.s);
+    }
+    else if (cmd === 'stop'){ closePlayback(); }   /* إغلاق كامل: بيقفل الإشعار كمان */
     else if (cmd === 'next'){ var n = $('#plNext'); if (n) n.click(); }
     else if (cmd === 'prev'){ var pr = $('#plPrev'); if (pr) pr.click(); }
   } catch(e){}
@@ -1651,17 +1684,21 @@ function preconnect(u){
     document.head.appendChild(l);
   } catch(e){}
 }
-/* بنجيب أول بايتات المقطع قبل ما المستخدم يدوس تشغيل — البث التدريجى يبدأ فورًا */
+/* بنجيب أول بايتات المقطع قبل ما المستخدم يدوس تشغيل — البث التدريجى يبدأ فورًا.
+   التسخين على عنصر صوت منفصل: عمره ما بيلمس AU، عشان المقطع اللى بيتسمع مايفصلش
+   لما تفتح تفاصيل مقطع تانى أو تتنقل بين الشاشات. */
+var WARMAU = null;
 function warmClip(url){
   if (!url || !isOnline()) return;
   preconnect(url);
   try {
     var s = streamUrl(url);
     if (AU.__warm === s) return;
-    AU.__warm = s;
-    /* preload بيتظبط قبل src مرة واحدة — تغييره بعد كده بيخلى WebView يقطع الطلب ويبدأه من الأول */
-    try { AU.preload = 'auto'; } catch(e){}
-    AU.src = s;
+    if (PLAY.key) return;   /* فيه تشغيل مفتوح: ممنوع أى حاجة تلمس الصوت */
+    if (!WARMAU){ WARMAU = new Audio(); WARMAU.preload = 'auto'; }
+    if (WARMAU.__warm === s) return;
+    WARMAU.__warm = s;
+    WARMAU.src = s;
     if (window.App && window.App.warmStream){ try { window.App.warmStream(url); } catch(e){} }
   } catch(e){}
 }
@@ -2018,7 +2055,7 @@ function playSegment(it){
   armSrc(it.url, true);
   /* نبدأ من أول المقطع قبل التشغيل: أول طلب بيجيب مكان المقطع نفسه بدل ما يبدأ من أول الساعة */
   if ((it.start || 0) > 0){ try { AU.currentTime = it.start; } catch(e){} }
-  var pr = AU.play(); if (pr && pr.catch) pr.catch(function(){});
+  playGuarded();
   var sk = $('#plSeek'); if (sk) sk.classList.remove('noseek');
   var pp = $('#plPlay'); if (pp) pp.innerHTML = '&#10074;&#10074;';
   showPlayer(it.title, arTimeRange(it.from, it.to) + ' · ' + arDM(it.date), 'بيحمّل…');
@@ -3125,10 +3162,13 @@ $('#sheetClose').addEventListener('click', closeSheet);
 $('.sheet-bg').addEventListener('click', closeSheet);
 $('#plClose').addEventListener('click', function(){ closePlayback(); });
 $('#plPlay').addEventListener('click', function(){
+  /* لو الصوت اتفصل والمشغل لسه مفتوح: نرجّع المصدر بدل ما الزرار يبقى ميت */
+  if (!AU.src && PLAY && PLAY.direct){ try { armSrc(PLAY.direct, true); } catch(e){} }
   if (!AU.src) return;
   /* جوه البرنامج: إيقاف = وقف الصوت بس والنافذة تفضل مفتوحة */
-  if (AU.paused){ AU.play(); this.innerHTML = '&#10074;&#10074;'; }
-  else { AU.pause(); this.innerHTML = '&#9654;'; mediaSync(false, LAST_META.t, LAST_META.s); }
+  if (AU.paused){ playGuarded(); }
+  else { AU.pause(); mediaSync(false, LAST_META.t, LAST_META.s); }
+  paintPlayBtn();
 });
 $('#plSeek').addEventListener('input', function(){
   if (!AU.duration) return;
@@ -3154,7 +3194,7 @@ function verCmp(a, b){
   }
   return 0;
 }
-var UPDATE_URLS = ['https://mahmoudnagy486.github.io/quraa/version.json', 'https://mahmoudnagy486.github.io/quraa/version.json'];
+var UPDATE_URLS = ['https://mahmoudnagy486.github.io/quraa/version.json', 'https://sirat-apps3.surge.sh/quraa/version.json'];
 var UPD = null;            /* {version, code, url} لما يبقى فيه تحديث */
 var UPD_TRIED = false;
 function checkUpdateSilent(){
