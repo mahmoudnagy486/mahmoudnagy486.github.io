@@ -434,8 +434,11 @@ window.addEventListener('online', function(){ offlineBanner(); toast('رجعت �
 window.addEventListener('offline', function(){ offlineBanner(); });
 
 /* ---------------- settings ---------------- */
-var S = { dark:false, theme:'t-zumurrud', fs:17, pv:30 };
+var S = { dark:false, theme:'t-zumurrud', fs:17, pv:30, follow:{}, lastOpen:'', prevOpen:'' };
 try { var raw = localStorage.getItem('qm_settings'); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e){}
+if (!S.follow || typeof S.follow !== 'object') S.follow = {};
+/* آخر مرة فتح البرنامج: بنحفظ اللى قبلها عشان نعرف إيه اللى نزل بعدها */
+(function(){ var _t = ymdLocal(new Date()); if (S.lastOpen !== _t){ S.prevOpen = S.lastOpen || _t; S.lastOpen = _t; saveS(); } })();
 function saveS(){ try{ localStorage.setItem('qm_settings', JSON.stringify(S)); }catch(e){} }
 function applyLook(){
   document.body.className = S.theme + (S.dark ? ' dark' : '');
@@ -1371,6 +1374,7 @@ function render(){
     else if (s.v === 'settings') renderSettings();
     else if (s.v === 'fav') renderFav();
     else if (s.v === 'new') renderNew();
+    else if (s.v === 'follow') renderFollow();
     /* الهيرو الكبير للرئيسية بس — أى شاشة داخلية تاخد هيدر صغير */
     var _tb = document.getElementById('topbar');
     if (_tb) _tb.classList.toggle('compact', s.v !== 'home');
@@ -1650,7 +1654,9 @@ function renderHome(){
     '<div id="gsug" class="sug" hidden></div></div>';
   html += '<div class="favrow"><button class="favgo" data-favgo="1"><span class="fstar">\u2605</span> المفضلة' +
     (favCount() ? ' <b>' + ar(favCount()) + '</b>' : '') + '</button>' +
-    '<button class="favgo newgo" data-newgo="1"><span class="fstar">\u2726</span> اللي اتضاف جديد</button></div>';
+    '<button class="favgo newgo" data-newgo="1"><span class="fstar">\u2726</span> اللي اتضاف جديد</button>' +
+    '<button class="favgo" data-followgo="1"><span class="fstar">\uFF0B</span> متابعاتى' +
+    (followNewCount() ? ' <b>' + ar(followNewCount()) + '</b>' : '') + '</button></div>';
   html += '<div id="gres"></div>';
   html += '<div class="menu"' + (q ? ' hidden' : '') + ' id="hmenu">';
   items.forEach(function(it){
@@ -2115,7 +2121,8 @@ function renderEventsReciter(slug, sid){
     }
   }
   var html = '<div class="rhead rh-pav">' + pavHtml(name, 'pav-big') + '<div class="rh-body"><h2>' + esc(name) + '</h2>' +
-    '<div class="sub">' + (mosHead || secMeta(sid).t) + '</div></div>' + zipBtn(slug, sid) + '</div>' + bioHtml(slug, meta ? meta.name : name) + segHtml;
+    '<div class="sub">' + (mosHead || secMeta(sid).t) + '</div></div>' +
+    followBtn(sid, slug, meta ? meta.name : name, secMeta(sid).t) + zipBtn(slug, sid) + '</div>' + bioHtml(slug, meta ? meta.name : name) + segHtml;
   if (!st.items.length){
     /* صفحة رجعت فاضية من غير خطأ = القسم فاضى فعلًا، مش تحميل شغال */
     var emptyMsg = st.error ? esc(st.error) : (st.page ? 'مفيش مقاطع فى القسم ده لسه' : 'بيحمّل…');
@@ -3419,10 +3426,84 @@ function favToggle(k, meta){
   render();
 }
 function favCount(){ return Object.keys(QFAV).length; }
+/* ---------------- متابعة القراء ---------------- */
+/* «تابع» = قايمة محلية فى الجهاز. القارئ بيبقى عليه جديد لما أحدث added_at
+   بتاعه يبقى بعد آخر مرة المستخدم فتح فيها البرنامج. */
+function ymdToday(){ return ymdLocal(new Date()); }
+function followKey(sid, slug){ return String(sid || 'events') + ':' + String(slug || ''); }
+function followHas(k){ return !!(S.follow && S.follow[k]); }
+function followSave(){ saveS(); }
+function followToggle(k, meta){
+  if (!k) return;
+  if (!S.follow) S.follow = {};
+  if (S.follow[k]){ delete S.follow[k]; toast('مش بتتابعه خلاص', 1800); }
+  else { S.follow[k] = meta || {}; toast('بقيت بتتابعه — هيظهرلك الجديد أول ما ينزل', 2200); }
+  followSave(); render();
+}
+function followBtn(sid, slug, name, secName){
+  var k = followKey(sid, slug);
+  var on = followHas(k);
+  return '<button class="btn ghost slim fbtn' + (on ? ' on' : '') + '" data-follow="' + esc(k) + '"' +
+    ' data-f-name="' + esc(name || '') + '" data-f-sec="' + esc(secName || '') + '">' +
+    (on ? '\u2713 متابع' : '\uFF0B تابع') + '</button>';
+}
+function idxItem(sid, slug){
+  var list = secIndex(sid) || [];
+  for (var i = 0; i < list.length; i++){ if (list[i].slug === slug) return list[i]; }
+  return null;
+}
+function followIsNew(sid, slug){
+  var it = idxItem(sid, slug);
+  if (!it || !it.added_at) return false;
+  var base = S.prevOpen || S.lastOpen || '';
+  if (!base) return false;
+  return it.added_at > base;
+}
+function followNewCount(){
+  var n = 0;
+  Object.keys(S.follow || {}).forEach(function(k){
+    var f = S.follow[k] || {};
+    var parts = k.split(':');
+    if (followIsNew(f.sid || parts[0], f.slug || parts[1])) n++;
+  });
+  return n;
+}
+function renderFollow(){
+  setTop('متابعاتى', 'الجديد من القراء اللى بتتابعهم', true);
+  var keys = Object.keys(S.follow || {});
+  if (!keys.length){
+    view.innerHTML = '<div class="empty" style="padding:26px 16px"><span class="big">\uFF0B</span>' +
+      'لسه مش بتتابع حد.<br><span style="font-size:.85em">افتح أى قارئ ودوس «تابع» — وأول ما ينزلله جديد هتلاقيه هنا.</span></div>';
+    return;
+  }
+  var rows = keys.map(function(k){
+    var f = S.follow[k] || {};
+    var parts = k.split(':');
+    var sid = f.sid || parts[0], slug = f.slug || parts[1];
+    var it = idxItem(sid, slug);
+    return { k: k, sid: sid, slug: slug, name: f.name || (it && it.name) || slug,
+             secName: f.secName || (secMeta(sid) || {}).t || '', count: (it && it.count) || 0,
+             added_at: (it && it.added_at) || '', isNew: followIsNew(sid, slug) };
+  });
+  rows.sort(function(a, b){ return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0) || (a.added_at < b.added_at ? 1 : -1); });
+  var html = '<div class="hint" style="padding:2px 4px 10px">' + ar(rows.length) + ' قارئ فى المتابعة</div><div class="list">';
+  rows.forEach(function(r){
+    html += '<div class="row" data-evrec="' + esc(r.slug) + '" data-sid="' + esc(r.sid) + '">' +
+      pavHtml(r.name, 'pav-row') +
+      '<div class="body"><div class="nm">' + esc(cleanName(r.name)) +
+      (r.isNew ? ' <span style="background:var(--q-gold);color:#1b2340;font-size:10.5px;font-weight:800;border-radius:8px;padding:1px 6px;margin-inline-start:6px">جديد</span>' : '') + '</div>' +
+      '<div class="meta">' + esc(r.secName) + (r.added_at ? ' · ' + esc(arDate(r.added_at)) : '') + '</div></div>' +
+      '<button class="btn ghost slim" style="flex:0 0 auto;align-self:center;padding:7px 12px;height:auto;min-height:0;font-size:12px" data-unfollow="' + esc(r.k) + '">شيل</button>' +
+      '<div class="chev">&#8249;</div></div>';
+  });
+  html += '</div><div style="height:104px"></div>';
+  view.innerHTML = html;
+}
+
 /* ---------------- اللي اتضاف جديد ---------------- */
 /* بنعتمد على added_at اللى جاي مع بيانات كل قسم — مفيش تواريخ مصطنعة:
    أى قسم مش باعت added_at بيتخطى، وأى تاريخ مش فى آخر ٧ أيام مبيظهرش. */
-var NEW_SIDS = ['events', 'radio', 'ibtihalat', 'short', 'ruqyah'];
+var NEW_SIDS = ['events', 'moshaf', 'radio', 'ibtihalat', 'short', 'ruqyah'];
 var NEW_CAP = 6;
 function ymdLocal(d){
   var m = d.getMonth() + 1, dd = d.getDate();
@@ -3618,6 +3699,15 @@ view.addEventListener('click', function(e){
   }
   if (e.target.closest('[data-favgo]')){ go('fav'); return; }
   if (e.target.closest('[data-newgo]')){ go('new'); return; }
+  if (e.target.closest('[data-followgo]')){ go('follow'); return; }
+  var uf = e.target.closest('[data-unfollow]');
+  if (uf){ followToggle(uf.getAttribute('data-unfollow')); return; }
+  var fb = e.target.closest('[data-follow]');
+  if (fb){
+    var fk = fb.getAttribute('data-follow'), fp = fk.split(':');
+    followToggle(fk, { sid: fp[0], slug: fp[1], name: fb.getAttribute('data-f-name') || '', secName: fb.getAttribute('data-f-sec') || '' });
+    return;
+  }
   if (e.target.closest('[data-favplay]')){
     var pk = e.target.closest('[data-favplay]').getAttribute('data-favplay');
     var pm = QFAV[pk] || {};
