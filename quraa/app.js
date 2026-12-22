@@ -2267,18 +2267,40 @@ function renderMubtahilList(){
   var q = (renderSection.q || '').trim();
   var st = secState('ibtihalat');
   var open = renderSection.rmin || '';
-  /* المصدر: تسجيلات الإذاعة بس (radio/ibtihal.json) — ممنوع نملأ القسم من
-     مكتبة الابتهالات الخارجية (حفلات وتسجيلات مش من الإذاعة). */
-  var ready = fetchJson(vurl(secState('radio').base + '/ibtihal.json', 'radio')).then(function(d){
-    st.rad = (d && d.mubtahilin) || [];
-    if (d && d.version) QVER['radio'] = String(d.version);
-    return st.rad;
-  }).catch(function(){ st.rad = []; return []; });
+  /* مصدرين منفصلين:
+     - جوه قسم الإذاعة (embed): مقاطع الإذاعة بس — radio/ibtihal.json.
+     - القسم المستقل من الرئيسية: مكتبة الابتهالات — data/ibtihalat.
+     ممنوع يختلطوا. */
+  var ibtBase = embed ? (secState('radio').base + '/ibtihal') : SECBASE.ibtihalat;
+  var ready = embed
+    ? fetchJson(vurl(secState('radio').base + '/ibtihal.json', 'radio')).then(function(d){
+        st.rad = (d && d.mubtahilin) || [];
+        if (d && d.version) QVER['radio'] = String(d.version);
+        return st.rad;
+      }).catch(function(){ st.rad = []; return []; })
+    : fetchJson(SECBASE.ibtihalat + '/index.json').then(function(d){
+        st.rad = ((d && (d.reciters || d.mubtahilin)) || []).map(function(x){
+          return { slug: x.slug, name: x.name, count: x.count || 0 };
+        });
+        if (d && d.version) QVER['ibtihalat'] = String(d.version);
+        return st.rad;
+      }).catch(function(){ st.rad = []; return []; });
   ready.then(function(idx){
     var host = document.getElementById('secList');
     if (!host) return;
     if (open){
-      fetchJson(vurl(secState('radio').base + '/ibtihal/' + open + '/page-1.json', 'radio')).then(function(d){
+      var ibtKey = embed ? 'radio' : 'ibtihalat';
+      var ibtAcc = [];
+      var loadIbtPage = function(n){
+        return fetchJson(vurl(ibtBase + '/' + open + '/page-' + n + '.json', ibtKey)).then(function(dd){
+          var got = (dd && dd.items) || [];
+          var tot = (dd && dd.total) || 0;
+          ibtAcc = ibtAcc.concat(got);
+          if (got.length && tot && ibtAcc.length < tot && n < 20) return loadIbtPage(n + 1);
+          return { items: ibtAcc, total: Math.max(tot || 0, ibtAcc.length) };
+        });
+      };
+      loadIbtPage(1).then(function(d){
         var items = (d && d.items) || [];
         var total = (d && d.total) || items.length;
         var who = '';
