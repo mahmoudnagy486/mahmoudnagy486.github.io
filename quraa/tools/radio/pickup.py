@@ -1,0 +1,368 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+سحب مكتبة الإذاعة من API إذاعة القرآن الكريم الرسمية (misrquran.gov.eg)،
+نسخ الصوت على حساب archive.org بتاع صاحب التطبيق، وبناء ملفات الداتا
+اللي التطبيق بيقراها.
+
+مراحل التشغيل (كل مرحلة لوحدها):
+  fetch   : تنزيل قوايم البرامج والحلقات وتسجيلات القرآن من الـAPI
+  plan    : مقارنة اللي في الـAPI باللي في الداتا المنشورة، وتحديد الجديد
+  copy    : تنزيل الصوت من مصدر الإذاعة ورفعه نسخة على archive.org (محتاج مفاتيح)
+  build   : كتابة ملفات الداتا (سور باسم السورة، وربطها بالقارئ أو المبتهل)
+
+مفيش أي رابط خارجي بيتكتب في الداتا: كل مقطع لازم يكون نسخة على حساب
+archive.org بتاع التطبيق، والمرحلة copy هي اللي بتعمل النسخة دي.
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import urllib.parse
+import urllib.request
+
+API = "https://API.misrquran.gov.eg/api"
+UA = "Mozilla/5.0 (compatible; quraa-radio/1.0)"
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # quraa/
+DATA = os.path.join(ROOT, "data")
+WORK = os.environ.get("QURAA_WORK", "/tmp/quraa-radio")
+
+# ---------------------------------------------------------------- helpers
+
+
+def http_json(url, method="GET", body=None, tries=3):
+    """طلب JSON من الـAPI مع إعادة محاولة."""
+    last = None
+    for i in range(tries):
+        try:
+            data = json.dumps(body or {}).encode() if method == "POST" else None
+            req = urllib.request.Request(url, data=data, method=method)
+            req.add_header("User-Agent", UA)
+            req.add_header("Referer", "https://misrquran.gov.eg/")
+            req.add_header("Origin", "https://misrquran.gov.eg")
+            if data:
+                req.add_header("Content-Type", "application/json")
+            with urllib.request.urlopen(req, timeout=45) as r:
+                return json.load(r)
+        except Exception as e:  # noqa: BLE001
+            last = e
+            time.sleep(1.5 * (i + 1))
+    raise RuntimeError("request failed: %s (%s)" % (url, last))
+
+
+def read_json(path, default=None):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return default
+
+
+def write_json(path, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, path)
+
+
+def norm(s):
+    """تطبيع عربي بسيط للمقارنة (همزات، تشكيل، ة/ه، ى/ي)."""
+    s = (s or "").replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ٱ", "ا")
+    s = re.sub(r"[\u064B-\u065F\u0670\u0640]", "", s)
+    return re.sub(r"\s+", " ", s.replace("ة", "ه").replace("ى", "ي")).strip()
+
+
+TITLES = ("الشيخ", "القارئ", "القارىء", "د", "دكتور", "فضيلة", "الاستاذ", "الأستاذ")
+
+
+def person_key(name):
+    """اسم الشخص من غير ألقابه، عشان نطابق أسماء الـAPI بأسماء الداتا."""
+    n = norm(name)
+    for t in TITLES:
+        n = re.sub(r"^" + re.escape(norm(t)) + r"\s+", "", n)
+    return n
+
+
+def slug_for(name, prefix="off"):
+    """نفس نمط السلاجات الموجودة: off + الاسم من غير مسافات."""
+    return prefix + re.sub(r"\s+", "", (name or "").strip())
+
+
+def load_surahs():
+    """أسماء السور الـ١١٤ من ملف الفهرس اللي التطبيق بيستخدمه."""
+    raw = open(os.path.join(DATA, "index.js"), encoding="utf-8").read()
+    m = re.search(r'"surahs":\[(.*?)\]', raw)
+    return [x.strip('"') for x in m.group(1).split(",")]
+
+
+# ---------------------------------------------------------------- fetch
+
+
+def stage_fetch(args):
+    os.makedirs(WORK, exist_ok=True)
+    print("• برامج الإذاعة…")
+    progs = http_json(API + "/Programs/GetAll?pageSize=500&pageNumber=0").get("data") or []
+    print("  %d برنامج" % len(progs))
+
+    print("• حلقات كل برنامج…")
+    episodes = {}
+    for p in progs:
+        pid = p["id"]
+        got, page = [], 1
+        while True:
+            url = "%s/Episodes/GetAllEpisodes?firstItemId=%s&&first=&second=&pageSize=100&pageNumber=%d" % (API, pid, page)
+            d = http_json(url)
+            items = ((d.get("response") or {}).get("data")) or []
+            if not items:
+                break
+            got += items
+            if len(got) >= (d.get("count") or 0):
+                break
+            page += 1
+            if page > 80:
+                break
+        episodes[pid] = got
+        print("  %-45s %4d" % (p.get("title", "")[:45], len(got)))
+
+    print("• تسجيلات القرآن في الإذاعة…")
+    recs, page = [], 0
+    while True:
+        url = "%s/QuraanRecordings/GetAll?pageSize=100&pageNumber=%d&pioneerId=&recitationId=&narrationId=" % (API, page)
+        d = http_json(url, method="POST", body={})
+        items = ((d.get("data") or {}).get("responseObject")) or []
+        if not items:
+            break
+        recs += items
+        page += 1
+        if page > 80:
+            break
+    print("  %d تسجيل" % len(recs))
+
+    write_json(os.path.join(WORK, "cache.json"), {"programs": progs, "episodes": episodes, "recordings": recs})
+    print("اتحفظ في %s" % os.path.join(WORK, "cache.json"))
+
+
+# ---------------------------------------------------------------- plan
+
+
+def existing_refs():
+    """كل الـrefs والـids الموجودة في الداتا المنشورة (عشان مفيش تكرار)."""
+    refs, ids = set(), set()
+    for base, _dirs, files in os.walk(os.path.join(DATA, "radio")):
+        for f in files:
+            if not f.endswith(".json"):
+                continue
+            d = read_json(os.path.join(base, f))
+            items = (d or {}).get("items") or []
+            for it in items:
+                if it.get("ref"):
+                    refs.add(str(it["ref"]))
+                if it.get("id"):
+                    ids.add(it["id"])
+    seg = read_json(os.path.join(DATA, "radio", "segments.json"), {}) or {}
+    for it in seg.get("items") or []:
+        ids.add(it.get("id"))
+    return refs, ids
+
+
+def stage_plan(args):
+    cache = read_json(os.path.join(WORK, "cache.json"))
+    if not cache:
+        sys.exit("محتاج تشغّل المرحلة fetch الأول")
+    refs, ids = existing_refs()
+    surahs = load_surahs()
+    snorm = [(i + 1, s, norm(s)) for i, s in enumerate(surahs)]
+
+    def surah_of(title):
+        t = norm(title)
+        found = [n for n, s, sn in snorm if sn and sn in t]
+        return found[0] if found else None
+
+    new_quran = []
+    for r in cache["recordings"]:
+        ref = str((r.get("mediaService") or {}).get("audioRef") or "")
+        if not ref or ref in refs:
+            continue
+        new_quran.append({
+            "api_id": r["id"],
+            "ref": ref,
+            "reciter": ((r.get("pioneer") or {}).get("name") or "").strip(),
+            "title": (r.get("title") or "").strip(),
+            "narration": ((r.get("narration") or {}).get("name") or "").strip(),
+            "duration_sec": (r.get("mediaService") or {}).get("durationInSec") or 0,
+            "surah": surah_of(r.get("title") or ""),
+        })
+
+    new_eps = []
+    for p in cache["programs"]:
+        pid = p["id"]
+        for e in cache["episodes"].get(pid, []):
+            eid = "ep_" + e["id"]
+            if eid in ids:
+                continue
+            new_eps.append({
+                "api_id": e["id"],
+                "program": (p.get("title") or "").strip(),
+                "title": (e.get("title") or "").strip(),
+                "host": (e.get("host") or "").strip(),
+                "date": (e.get("date") or "")[:10],
+                "duration_sec": (e.get("mediaService") or {}).get("durationInSec") or 0,
+                "ref": str((e.get("mediaService") or {}).get("audioRef") or ""),
+                "surah": surah_of(e.get("title") or ""),
+            })
+
+    plan = {"quran": new_quran, "episodes": new_eps}
+    write_json(os.path.join(WORK, "plan.json"), plan)
+    hrs_q = sum(x["duration_sec"] for x in new_quran) / 3600.0
+    hrs_e = sum(x["duration_sec"] for x in new_eps) / 3600.0
+    print("جديد: %d تسجيل قرآن (%.0f ساعة) + %d حلقة برامج (%.0f ساعة)" % (len(new_quran), hrs_q, len(new_eps), hrs_e))
+    print("تقدير الحجم على ١٢٨ ك.ب/ث: %.0f جيجا" % ((hrs_q + hrs_e) * 3600 * 128000 / 8 / 1e9))
+    print("خطط في %s" % os.path.join(WORK, "plan.json"))
+
+
+# ---------------------------------------------------------------- copy
+
+
+def hls_url(ref):
+    d = http_json("%s/MediaService/GetVideoHlsUrl?videoRefno=%s" % (API, urllib.parse.quote(str(ref))))
+    return ((d.get("response") or {}).get("video_url")) or ""
+
+
+def ia_put(identifier, path, meta):
+    """رفع ملف على archive.org بالـS3 API (محتاج IA_ACCESS_KEY و IA_SECRET_KEY)."""
+    access = os.environ.get("IA_ACCESS_KEY")
+    secret = os.environ.get("IA_SECRET_KEY")
+    if not access or not secret:
+        raise RuntimeError("مفيش مفاتيح archive.org (IA_ACCESS_KEY / IA_SECRET_KEY)")
+    url = "https://s3.us.archive.org/%s/%s" % (identifier, urllib.parse.quote(os.path.basename(path)))
+    size = os.path.getsize(path)
+    req = urllib.request.Request(url, method="PUT")
+    req.add_header("Authorization", "LOW %s:%s" % (access, secret))
+    req.add_header("x-archive-auto-make-bucket", "1")
+    req.add_header("x-archive-meta-mediatype", "audio")
+    req.add_header("x-archive-meta-collection", "opensource_audio")
+    for k, v in meta.items():
+        req.add_header("x-archive-meta-" + k, v)
+    req.add_header("Content-Type", "audio/mpeg")
+    req.add_header("Content-Length", str(size))
+    with open(path, "rb") as f:
+        with urllib.request.urlopen(req, timeout=600) as r:
+            return r.status
+
+
+def download(ref, out):
+    """تنزيل صوت من مصدر الإذاعة (HLS) وتحويله mp3."""
+    url = hls_url(ref)
+    if not url:
+        raise RuntimeError("مفيش رابط صوت للمرجع %s" % ref)
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", url, "-vn", "-ac", "1", "-c:a", "libmp3lame", "-b:a", "64k", out]
+    subprocess.run(cmd, check=True)
+    return out
+
+
+def verify(url):
+    """التأكد إن الرابط ٢٠٠ وصوته حقيقي مش صفحة HTML."""
+    req = urllib.request.Request(url, method="HEAD")
+    req.add_header("User-Agent", UA)
+    with urllib.request.urlopen(req, timeout=45) as r:
+        return r.status == 200 and "audio" in (r.headers.get("Content-Type") or "")
+
+
+def stage_copy(args):
+    plan = read_json(os.path.join(WORK, "plan.json"))
+    if not plan:
+        sys.exit("محتاج تشغّل المرحلة plan الأول")
+    done = read_json(os.path.join(WORK, "copied.json"), {}) or {}
+    todo = [("quran", x) for x in plan["quran"]] + [("programs", x) for x in plan["episodes"]]
+    todo = [t for t in todo if t[1]["ref"] not in done]
+    print("محتاج نسخ: %d مقطع" % len(todo))
+    for kind, it in todo[: args.limit]:
+        ref = it["ref"]
+        ident = "quraa-radio-%s-%s" % (kind[:-1], ref)
+        mp3 = os.path.join(WORK, "audio", ref + ".mp3")
+        os.makedirs(os.path.dirname(mp3), exist_ok=True)
+        try:
+            download(ref, mp3)
+            ia_put(ident, mp3, {"title": it["title"][:200], "identifier": ident})
+            url = "https://archive.org/download/%s/%s" % (ident, urllib.parse.quote(os.path.basename(mp3)))
+            if not verify(url):
+                print("  ✗ %s: الملف مرفوع بس مش بيتحمّل" % ref)
+                continue
+            done[ref] = {"identifier": ident, "url": url, "kind": kind, "api_id": it["api_id"]}
+            print("  ✓ %s" % ref)
+        except Exception as e:  # noqa: BLE001
+            print("  ✗ %s: %s" % (ref, e))
+        finally:
+            if os.path.exists(mp3):
+                os.remove(mp3)
+        write_json(os.path.join(WORK, "copied.json"), done)
+
+
+# ---------------------------------------------------------------- build
+
+
+def stage_build(args):
+    """بناء ملفات الداتا من المقاطع اللي اترفعت خلاص (نسخ archive.org)."""
+    plan = read_json(os.path.join(WORK, "plan.json")) or {}
+    copied = read_json(os.path.join(WORK, "copied.json")) or {}
+    idx_path = os.path.join(DATA, "radio", "index.json")
+    idx = read_json(idx_path) or {"groups": [], "reciters": []}
+    by_name = {person_key(r["name"]): r for r in idx.get("reciters", [])}
+
+    added = 0
+    pages = {}
+    for it in plan.get("quran", []):
+        c = copied.get(it["ref"])
+        if not c:
+            continue
+        name = it["reciter"]
+        key = person_key(name)
+        rec = by_name.get(key)
+        if not rec:
+            rec = {"slug": slug_for(name), "name": name, "count": 0, "gen": "القرآن الكريم"}
+            idx.setdefault("reciters", []).append(rec)
+            by_name[key] = rec
+        slug = rec["slug"]
+        page = pages.setdefault(slug, read_json(os.path.join(DATA, "radio", slug, "page-1.json")) or {"total": 0, "page": 1, "items": []})
+        page["items"].append({
+            "id": "off_" + it["api_id"],
+            "title": name + " — " + it["title"],
+            "reciter": name,
+            "type": "تسجيل إذاعي",
+            "narration": it["narration"],
+            "duration_sec": it["duration_sec"],
+            "size_bytes": 0,
+            "quality": "",
+            "url": c["url"],
+            "ref": it["ref"],
+            "src": "misrquran",
+            "section": "radio",
+            "surah": it["surah"] or "",
+        })
+        page["total"] = len(page["items"])
+        rec["count"] = page["total"]
+        added += 1
+
+    for slug, page in pages.items():
+        write_json(os.path.join(DATA, "radio", slug, "page-1.json"), page)
+
+    if added:
+        idx["version"] = time.strftime("%Y-%m-%d") + "-r"
+        write_json(idx_path, idx)
+    print("اتضاف %d تسجيل قرآن" % added)
+
+
+def main():
+    ap = argparse.ArgumentParser(description="مكتبة الإذاعة: سحب، تخطيط، نسخ على archive.org، بناء الداتا")
+    ap.add_argument("stage", choices=["fetch", "plan", "copy", "build"])
+    ap.add_argument("--limit", type=int, default=5, help="أقصى عدد مقاطع في دورة النسخ الواحدة")
+    args = ap.parse_args()
+    {"fetch": stage_fetch, "plan": stage_plan, "copy": stage_copy, "build": stage_build}[args.stage](args)
+
+
+if __name__ == "__main__":
+    main()
