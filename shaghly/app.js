@@ -2,20 +2,20 @@
 (function () {
   'use strict';
 
-  var REMOTE_DATA = 'https://mahmoudnagy486.github.io/shagly/jobs.json';
-  var REMOTE_VERSION = 'https://mahmoudnagy486.github.io/shagly/app/version.json';
-  var APK_URL = 'https://mahmoudnagy486.github.io/shagly/app/shaghly.apk';
-  var VERSION_URL = 'https://mahmoudnagy486.github.io/shagly/app/version.json';
+  var REMOTE_DATA = 'https://mahmoudnagy486.github.io/shaghly/jobs.json';
+  var REMOTE_VERSION = 'https://mahmoudnagy486.github.io/shaghly/app/version.json';
+  var APK_URL = 'https://mahmoudnagy486.github.io/shaghly/app/shaghly.apk';
+  var VERSION_URL = 'https://mahmoudnagy486.github.io/shaghly/app/version.json';
   var LS_SET = 'shaghly.settings.v1';
   var LS_CACHE = 'shaghly.cache.v1';
   var LS_SAVED = 'shaghly.saved.v1';
   var LS_APPLIED = 'shaghly.applied.v1';
-  var REMOTE_APPLIED = 'https://mahmoudnagy486.github.io/shagly/applied.json';
-  var REMOTE_TASKS = 'https://mahmoudnagy486.github.io/shagly/freelance.json';
-  var REMOTE_ACCOUNTS = 'https://mahmoudnagy486.github.io/shagly/accounts.json';
+  var REMOTE_APPLIED = 'https://mahmoudnagy486.github.io/shaghly/applied.json';
+  var REMOTE_TASKS = 'https://mahmoudnagy486.github.io/shaghly/freelance.json';
+  var REMOTE_ACCOUNTS = 'https://mahmoudnagy486.github.io/shaghly/accounts.json';
   var LS_TASKS = 'shaghly.tasks.v1';
   var LS_ACCOUNTS = 'shaghly.accounts.v1';
-  var REMOTE_APPLIED_JS = 'https://mahmoudnagy486.github.io/shagly/applied.js';
+  var REMOTE_APPLIED_JS = 'https://mahmoudnagy486.github.io/shaghly/applied.js';
 
   var state = {
     tab: 'arab',
