@@ -260,11 +260,11 @@ def ia_put(identifier, path, meta):
 
 
 def download(ref, out):
-    """تنزيل صوت من مصدر الإذاعة (HLS) وتحويله mp3."""
+    """تنزيل صوت المقطع من الإذاعة كما هو (الصوت أصلاً mp3، فبننسخه من غير تحويل عشان السرعة والجودة)."""
     url = hls_url(ref)
     if not url:
         raise RuntimeError("مفيش رابط صوت للمرجع %s" % ref)
-    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", url, "-vn", "-ac", "1", "-c:a", "libmp3lame", "-b:a", "64k", out]
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", url, "-vn", "-c:a", "copy", out]
     subprocess.run(cmd, check=True)
     return out
 
