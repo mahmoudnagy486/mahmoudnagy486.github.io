@@ -1171,6 +1171,7 @@ function sleepSet(mins){
             toast('مؤقت النوم خلص — وقفنا التشغيل', 3000);
             return;
         }
+        /* تلاشى الصوت فى آخر ٨ ثوانى */
         try { AU.volume = n <= 8 ? Math.max(0, n / 8) : 1; } catch(e){}
         sleepPaint();
     }, 1000);
@@ -1339,6 +1340,7 @@ function render(){
     else if (s.v === 'fp') renderFp();
     else if (s.v === 'downloads') renderDownloads();
     else if (s.v === 'settings') renderSettings();
+    else if (s.v === 'fav') renderFav();
     /* الهيرو الكبير للرئيسية بس — أى شاشة داخلية تاخد هيدر صغير */
     var _tb = document.getElementById('topbar');
     if (_tb) _tb.classList.toggle('compact', s.v !== 'home');
@@ -1594,6 +1596,8 @@ function renderHome(){
     '</div>';
   html += '<div class="searchwrap"><div class="search homeq"><input id="gq" placeholder="دوّر على قارئ بالاسم فى كل الأقسام…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>' +
     '<div id="gsug" class="sug" hidden></div></div>';
+  html += '<div class="favrow"><button class="favgo" data-favgo="1"><span class="fstar">\u2605</span> المفضلة' +
+    (favCount() ? ' <b>' + ar(favCount()) + '</b>' : '') + '</button></div>';
   html += '<div id="gres"></div>';
   html += '<div class="menu"' + (q ? ' hidden' : '') + ' id="hmenu">';
   items.forEach(function(it){
@@ -1769,6 +1773,7 @@ function eventsHomeBlock(){
         '<div class="mono">' + esc((x.name || '').charAt(0)) + '</div>' +
         '<div class="body"><div class="nm">' + esc(x.name) + '</div>' +
         '<div class="meta">' + ar(x.count || 0) + ' مقطع' + (x.years ? ' · ' + esc(x.years) : '') + '</div></div>' +
+        favBtn('rec:' + (CURSEC || 'events') + ':' + x.slug, {kind:'rec', name:x.name, slug:x.slug, sid:(CURSEC || 'events'), secName:''}) +
         '<div class="chev">&#8249;</div></div>';
     });
     html += '</div>';
@@ -1842,6 +1847,7 @@ function evRow(e){
       (e.size_bytes ? '<div class="evrow-s">' + fmtSize(e.size_bytes) + '</div>' : '') +
       (canStream(e) ? '<button class="evplay" data-act="evplay" aria-label="تشغيل">&#9654;</button>' : '') +
       '<button class="evdlbtn" data-act="evdl" aria-label="تحميل">&#8681;</button>' +
+      favBtn('clip:' + (e.section || '') + ':' + e.id, {kind:'clip', t:arD(evTitle(e)), s:fmtDur(e.duration_sec||0), u:e.url, sid:e.section||''}) +
       '<div class="evrow-x">&#8249;</div>' +
     '</div>' +
     '<div class="evrow-body" hidden></div>' +
@@ -2112,7 +2118,7 @@ function renderSection(sid){
           pavHtml(r.name, 'pav-row') +
           '<div class="body"><div class="nm">' + esc(cleanName(r.name)) + '</div>' +
           '<div class="meta">' + ar(full.length) + ' مصحف · ' + fmtMB(mb) + '</div></div>' +
-          zipBtn('moshaf_' + r.id, 'moshaf', r.id) +
+          zipBtn('moshaf_' + r.id, 'moshaf', r.id) + favBtn('rec:moshaf:' + r.id, {kind:'rec', name:r.name, slug:'', sid:'moshaf', secName:'المصحف الكامل'}) +
           '<div class="chev">&#8249;</div></div>';
       }, 20);
     });
@@ -2150,7 +2156,7 @@ function paintExtra(sid, title){
         '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
         '<div class="meta">' + (isMos ? ar(x.surahs || x.count || 0) + ' سورة' + ((x.surahs || 0) >= 114 ? ' · مصحف كامل' : '')
                                   : ar(x.count || 0) + ' مقطع') + '</div></div>' +
-        zipBtn(x.slug, sid) +
+        zipBtn(x.slug, sid) + favBtn('rec:' + sid + ':' + x.slug, {kind:'rec', name:x.name, slug:x.slug, sid:sid, secName:secMeta(sid).t}) +
         '<div class="chev">&#8249;</div></div>';
     });
     h += '</div>';
@@ -2546,7 +2552,7 @@ function renderRadioGroup(){
         pavHtml(x.name, 'pav-row') +
         '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
         '<div class="meta">' + ar(x.count || 0) + ' تسجيل</div></div>' +
-        zipBtn(x.slug, 'radio') +
+        zipBtn(x.slug, 'radio') + favBtn('rec:radio:' + x.slug, {kind:'rec', name:x.name, slug:x.slug, sid:'radio', secName:'تسجيلات إذاعة القرآن الكريم'}) +
         '<div class="chev">&#8249;</div></div>';
     }, 24);
     wireRadioGroups();
@@ -3291,6 +3297,61 @@ function renderSettings(){
   view.innerHTML = html;
 }
 
+/* ---------------- المفضلة والنجوم ---------------- */
+var QFAV = {};
+try { QFAV = JSON.parse(localStorage.getItem('q_fav') || '{}') || {}; } catch(e){ QFAV = {}; }
+function favSave(){ try { localStorage.setItem('q_fav', JSON.stringify(QFAV)); } catch(e){} }
+function favHas(k){ return !!QFAV[k]; }
+function favBtn(k, meta){
+  meta = meta || {};
+  var attrs = '';
+  Object.keys(meta).forEach(function(mk){ if (meta[mk] !== undefined && meta[mk] !== null) attrs += ' data-fav-' + mk + '="' + esc(String(meta[mk])) + '"'; });
+  return '<button class="favbtn' + (favHas(k) ? ' on' : '') + '" data-fav="' + esc(k) + '"' + attrs + ' aria-label="مفضلة">' +
+    (favHas(k) ? '\u2605' : '\u2606') + '</button>';
+}
+function favToggle(k, meta){
+  if (!k) return;
+  if (QFAV[k]){ delete QFAV[k]; toast('اتشال من المفضلة', 1800); }
+  else { QFAV[k] = meta || {}; toast('اتضاف للمفضلة', 1800); }
+  favSave();
+  render();
+}
+function favCount(){ return Object.keys(QFAV).length; }
+function renderFav(){
+  setTop('المفضلة', 'اللى علّمت عليه بنجمة', false);
+  var keys = Object.keys(QFAV);
+  var recs = keys.filter(function(k){ return (QFAV[k] || {}).kind === 'rec'; });
+  var clips = keys.filter(function(k){ return (QFAV[k] || {}).kind === 'clip'; });
+  var html = '<div class="favhead"><span class="hint">' + ar(keys.length) + ' فى المفضلة</span></div>';
+  if (!keys.length){
+    view.innerHTML = html + '<div class="empty" style="padding:26px 16px"><span class="big">\u2606</span>' +
+      'لسه مفيش حاجة فى المفضلة.<br><span style="font-size:.85em">دوس النجمة جنب أى قارئ أو مقطع.</span></div>';
+    return;
+  }
+  if (recs.length){
+    html += '<div class="sec-title">قراء ومبتهلين — ' + ar(recs.length) + '</div><div class="list">';
+    recs.forEach(function(k){
+      var m = QFAV[k] || {};
+      html += '<div class="row" data-go="evreciter" data-slug="' + esc(m.slug || '') + '" data-sid="' + esc(m.sid || 'events') + '">' +
+        pavHtml(m.name || '', 'pav-row') +
+        '<div class="body"><div class="nm">' + esc(cleanName(m.name || '')) + '</div>' +
+        '<div class="meta">' + esc(m.secName || '') + '</div></div>' + favBtn(k) + '</div>';
+    });
+    html += '</div>';
+  }
+  if (clips.length){
+    html += '<div class="sec-title">مقاطع — ' + ar(clips.length) + '</div><div class="list">';
+    clips.forEach(function(k){
+      var m = QFAV[k] || {};
+      html += '<div class="row" data-favplay="' + esc(k) + '">' +
+        '<span class="pav pav-row"><b>\u266b</b></span>' +
+        '<div class="body"><div class="nm">' + esc(arD(m.t || '')) + '</div>' +
+        '<div class="meta">' + esc(m.s || '') + '</div></div>' + favBtn(k) + '</div>';
+    });
+    html += '</div>';
+  }
+  view.innerHTML = html;
+}
 /* ---------------- sheet ---------------- */
 function openSheet(title, items){
   $('#sheetTitle').textContent = title;
@@ -3366,6 +3427,26 @@ function handOut(list, mode){
 
 /* ---------------- events ---------------- */
 view.addEventListener('click', function(e){
+  var fb = e.target.closest('[data-fav]');
+  if (fb){
+    e.stopPropagation();
+    var fk = fb.getAttribute('data-fav');
+    var fm = { kind: fb.getAttribute('data-fav-kind') || 'rec',
+               name: fb.getAttribute('data-fav-name') || '', t: fb.getAttribute('data-fav-t') || '',
+               s: fb.getAttribute('data-fav-s') || '', u: fb.getAttribute('data-fav-u') || '',
+               slug: fb.getAttribute('data-fav-slug') || '', sid: fb.getAttribute('data-fav-sid') || '',
+               secName: fb.getAttribute('data-fav-secName') || '' };
+    favToggle(fk, fm);
+    return;
+  }
+  if (e.target.closest('[data-favgo]')){ go('fav'); return; }
+  if (e.target.closest('[data-favplay]')){
+    var pk = e.target.closest('[data-favplay]').getAttribute('data-favplay');
+    var pm = QFAV[pk] || {};
+    if (pm.u) prevGeneric(pk, pm.u, pm.t || '', pm.s || '', 0);
+    return;
+  }
+
   var fppl = e.target.closest('[data-fpplay]');
   if (fppl && FPS.res && FPS.res.url){
     playFull('fp_' + FPS.res.id, FPS.res.url, arD(FPS.res.reciter + ' — ' + evTitle({title:FPS.res.title||'',reciter:FPS.res.reciter||''})), '');

@@ -335,3 +335,15 @@ body{background-color:var(--q-bg);background-image:var(--q-pattern);background-s
 .plsleep:active{background:var(--q-gold);color:var(--q-on-gold)}
 .plsleep-l{font-size:11px;font-weight:700;color:var(--q-gold);white-space:nowrap;flex:none;
   padding:2px 6px;border-radius:7px;border:1px solid rgba(233,197,121,.45);background:rgba(233,197,121,.10)}
+
+/* التوست: شريط صغير فوق الشريط السفلى مش فوق الشاشة */
+#toast{position:fixed;inset-inline:auto;left:50%;transform:translateX(-50%);top:auto;bottom:132px;
+  max-width:min(360px,86vw);padding:9px 16px;border-radius:12px;background:var(--q-surface-a);
+  border:1px solid var(--q-gold);color:var(--q-ink);font-size:12.5px;box-shadow:0 8px 20px rgba(0,0,0,.45);
+  text-align:center;z-index:60}
+/* نجمة المفضلة */
+.favbtn{width:30px;height:30px;flex:none;border-radius:50%;border:1px solid var(--q-line);
+  background:rgba(0,0,0,.18);color:var(--q-gold);font-size:15px;line-height:1;display:grid;place-items:center}
+.favbtn.on{border-color:var(--q-gold);background:rgba(233,197,121,.16)}
+.favbtn:active{transform:scale(.94)}
+.favhead{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
