@@ -278,7 +278,8 @@ function normReciter(x){
     surahs: x.surahs || 0,
     years: x.years || '',
     local: x.local || 0,
-    gen: (x.gen && x.gen !== 'غير محدد') ? x.gen : 'المعاصرين'
+    gen: (x.gen && x.gen !== 'غير محدد') ? x.gen : 'المعاصرين',
+    added_at: x.added_at || x.addedAt || ''
   };
 }
 function normEvent(x, fallbackId){
@@ -1369,6 +1370,7 @@ function render(){
     else if (s.v === 'downloads') renderDownloads();
     else if (s.v === 'settings') renderSettings();
     else if (s.v === 'fav') renderFav();
+    else if (s.v === 'new') renderNew();
     /* الهيرو الكبير للرئيسية بس — أى شاشة داخلية تاخد هيدر صغير */
     var _tb = document.getElementById('topbar');
     if (_tb) _tb.classList.toggle('compact', s.v !== 'home');
@@ -1647,7 +1649,8 @@ function renderHome(){
   html += '<div class="searchwrap"><div class="search homeq"><input id="gq" placeholder="دوّر على قارئ بالاسم فى كل الأقسام…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>' +
     '<div id="gsug" class="sug" hidden></div></div>';
   html += '<div class="favrow"><button class="favgo" data-favgo="1"><span class="fstar">\u2605</span> المفضلة' +
-    (favCount() ? ' <b>' + ar(favCount()) + '</b>' : '') + '</button></div>';
+    (favCount() ? ' <b>' + ar(favCount()) + '</b>' : '') + '</button>' +
+    '<button class="favgo newgo" data-newgo="1"><span class="fstar">\u2726</span> اللي اتضاف جديد</button></div>';
   html += '<div id="gres"></div>';
   html += '<div class="menu"' + (q ? ' hidden' : '') + ' id="hmenu">';
   items.forEach(function(it){
@@ -3416,6 +3419,81 @@ function favToggle(k, meta){
   render();
 }
 function favCount(){ return Object.keys(QFAV).length; }
+/* ---------------- اللي اتضاف جديد ---------------- */
+/* بنعتمد على added_at اللى جاي مع بيانات كل قسم — مفيش تواريخ مصطنعة:
+   أى قسم مش باعت added_at بيتخطى، وأى تاريخ مش فى آخر ٧ أيام مبيظهرش. */
+var NEW_SIDS = ['events', 'radio', 'ibtihalat', 'short', 'ruqyah'];
+var NEW_CAP = 6;
+function ymdLocal(d){
+  var m = d.getMonth() + 1, dd = d.getDate();
+  return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd;
+}
+var AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function arDate(ymd){
+  var p = String(ymd || '').split('-');
+  if (p.length < 3) return '';
+  var m = parseInt(p[1], 10), d = parseInt(p[2], 10);
+  if (!m || !d) return '';
+  return ar(d) + ' ' + (AR_MONTHS[m - 1] || '');
+}
+function newCutoff(days){
+  var d = new Date();
+  d.setDate(d.getDate() - ((days || 7) - 1));
+  return ymdLocal(d);
+}
+function renderNew(){
+  setTop('اللي اتضاف جديد', 'آخر ٧ أيام', true);
+  var cutoff = newCutoff(7);
+  view.innerHTML = '<div class="empty" style="padding:30px 16px"><span class="spin"></span>بنجهّز اللي اتضاف…</div>';
+  /* بنجيب فهرس كل قسم من السيرفر (صغير) عشان التواريخ تبقى حالّة، ولو النت قطع
+     بنرجع للنسخة المحفوظة. */
+  var fresh = NEW_SIDS.map(function(sid){
+    var st = secState(sid);
+    return fetchJson(st.base + '/index.json', true).then(function(j){
+      var list = (j && j.reciters) || (Array.isArray(j) ? j : []);
+      list = list.map(normReciter).filter(function(x){ return x.slug && x.name; });
+      return list.length ? list : null;
+    }).catch(function(){ return null; });
+  });
+  Promise.all(fresh).then(function(lists){
+    var c = cur(); if (c.v !== 'new') return;
+    var groups = [];
+    NEW_SIDS.forEach(function(sid, i){
+      var meta = secMeta(sid);
+      var src = lists[i] || [];
+      if (!src.length || !src.some(function(x){ return x.added_at; })) src = secIndex(sid) || src;
+      var idx = src.filter(function(x){ return x.added_at && x.added_at >= cutoff; });
+      if (!idx.length) return;
+      idx.sort(function(a, b){ return a.added_at < b.added_at ? 1 : (a.added_at > b.added_at ? -1 : 0); });
+      groups.push({ sid: sid, name: (meta && meta.t) || sid, items: idx });
+    });
+    var html = '';
+    if (!groups.length){
+      html = '<div class="empty" style="padding:26px 16px"><span class="big">\u2726</span>' +
+        'لسه مفيش جديد فى آخر ٧ أيام.<br><span style="font-size:.85em">أول ما يتضاف تسجيل جديد هيظهر هنا.</span></div>';
+      view.innerHTML = html;
+      return;
+    }
+    groups.forEach(function(g){
+      html += '<div class="sec-title">' + esc(g.name) + ' — ' + ar(g.items.length) + '</div><div class="list">';
+      g.items.slice(0, NEW_CAP).forEach(function(x){
+        html += '<div class="row" data-evrec="' + esc(x.slug) + '" data-sid="' + esc(g.sid) + '">' +
+          pavHtml(x.name, 'pav-row') +
+          '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
+          '<div class="meta">' + ar(x.count || 0) + ' مقطع · ' + esc(arDate(x.added_at)) + '</div></div>' +
+          '<div class="chev">&#8249;</div></div>';
+      });
+      html += '</div>';
+      if (g.items.length > NEW_CAP){
+        html += '<div class="hint" style="padding:6px 4px 10px"><button class="btn tiny" data-sec="' + esc(g.sid) + '">' +
+          'و' + ar(g.items.length - NEW_CAP) + ' كمان فى القسم &#8249;</button></div>';
+      }
+    });
+    html += '<div style="height:104px"></div>';
+    view.innerHTML = html;
+  });
+}
+
 function renderFav(){
   setTop('المفضلة', 'اللى علّمت عليه بنجمة', false);
   var keys = Object.keys(QFAV);
@@ -3539,6 +3617,7 @@ view.addEventListener('click', function(e){
     return;
   }
   if (e.target.closest('[data-favgo]')){ go('fav'); return; }
+  if (e.target.closest('[data-newgo]')){ go('new'); return; }
   if (e.target.closest('[data-favplay]')){
     var pk = e.target.closest('[data-favplay]').getAttribute('data-favplay');
     var pm = QFAV[pk] || {};
