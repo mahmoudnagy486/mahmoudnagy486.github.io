@@ -1486,9 +1486,16 @@ function renderHome(){
   ];
   var q = (renderHome.q || '').trim();
   var html = '<div class="search homeq"><input id="gq" placeholder="دوّر على قارئ بالاسم فى كل الأقسام…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
-  html += '<div class="fphome">' +
-    '<button class="btn primary" data-fpgo="rec"><span class="ic">&#9673;</span> سجّل ٢٠ ثانية</button>' +
-    '<button class="btn ghost" data-fpgo="pick"><span class="ic">&#128206;</span> إرفاق ملف صوت</button>' +
+  /* كارت بصمة صوت واحد: النص سطر أول، وزرارين صغيرين كفوتر جواه */
+  html += '<div class="fpcard">' +
+    '<div class="fpcard-top" data-fpopen="1">' +
+      '<span class="fpb-ic">&#9835;</span><span class="fpb-t">بصمة صوت</span><span class="chev">&#8249;</span>' +
+    '</div>' +
+    '<div class="fpcard-d">سجّل ٢٠ ثانية والتطبيق يقولك التسجيل الأصلى وقسمه</div>' +
+    '<div class="fpb-acts">' +
+      '<button class="btn primary" data-fpgo="rec"><span class="ic">&#9673;</span> سجّل ٢٠ ثانية</button>' +
+      '<button class="btn ghost" data-fpgo="pick"><span class="ic">&#128206;</span> إرفاق ملف صوت</button>' +
+    '</div>' +
     '</div>';
   html += '<div id="gres"></div>';
   html += '<div class="menu"' + (q ? ' hidden' : '') + ' id="hmenu">';
@@ -3414,6 +3421,7 @@ view.addEventListener('click', function(e){
   if (sw){ S.theme = sw.getAttribute('data-theme'); saveS(); applyLook(); render(); return; }
   var fsb = e.target.closest('[data-fs]');
   if (fsb){ S.fs = parseInt(fsb.getAttribute('data-fs'), 10); saveS(); applyLook(); render(); return; }
+  if (e.target.closest('[data-fpopen]')){ go('fp'); return; }
   var fg = e.target.closest('[data-fpgo]');
   if (fg){
     var what = fg.getAttribute('data-fpgo');

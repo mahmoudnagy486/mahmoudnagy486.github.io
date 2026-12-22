@@ -224,3 +224,37 @@ input[type=range]{accent-color:var(--q-gold) !important}
 #player #plClose{background:rgba(0,0,0,.22) !important;color:var(--q-gold) !important;
   border:1px solid var(--q-line) !important;border-radius:50%;width:34px;height:34px;font-size:14px}
 #player #plSeek{background:rgba(255,255,255,.18);height:4px;border-radius:3px}
+
+/* كارت بصمة صوت + زراريه (فوتر جوه الكارت) */
+.fpcard{background:linear-gradient(180deg,var(--q-surface-a),var(--q-surface-b));border:1px solid var(--q-gold);
+  border-radius:14px;padding:9px 12px 8px;margin:0 0 10px;color:var(--q-ink)}
+.fpcard-top{display:flex;align-items:center;gap:8px;cursor:pointer}
+.fpcard-top .fpb-ic{color:var(--q-gold);font-size:15px;line-height:1}
+.fpcard-top .fpb-t{font-size:14px;font-weight:700;color:var(--q-surface-ink);white-space:nowrap}
+.fpcard-top .chev{margin-inline-start:auto;color:var(--q-gold);opacity:.8}
+.fpcard-d{font-size:11.5px;color:var(--q-surface-muted);margin-top:2px;line-height:1.35}
+.fpb-acts{display:flex;gap:7px;margin-top:7px}
+.fpb-acts .btn{flex:1;justify-content:center;text-align:center;padding:7px 6px;font-size:11.5px;
+  border-radius:10px;min-height:34px;line-height:1.2}
+.fpb-acts .btn .ic{font-size:.95em;opacity:.9}
+.fpb-acts .btn.primary{background:var(--q-grad-gold) !important;color:var(--q-on-gold) !important;
+  border:1px solid var(--q-gold-dark) !important;background-image:var(--q-grad-gold) !important;font-weight:700}
+.fpb-acts .btn.ghost{background:rgba(0,0,0,.22) !important;color:var(--q-gold-light) !important;border:1px solid var(--q-gold) !important}
+
+/* ---------- قشرة التطبيق: عمود بعرض موبايل فى النص على الشاشات الواسعة ---------- */
+html{background:var(--q-bg)}
+body{background-color:var(--q-bg);background-image:var(--q-pattern);background-size:56px 56px}
+#app{
+  width:100%;max-width:430px;margin-inline:auto;height:100%;
+  box-shadow:0 0 0 1px rgba(233,197,121,.16), 0 18px 60px rgba(0,0,0,.55);
+  background-color:var(--q-bg);background-image:var(--q-pattern);background-size:56px 56px;
+  overflow:hidden;
+}
+/* الشيت والتوست والشريط كمان جوه نفس العمود */
+.sheet-wrap{max-width:430px;margin-inline:auto;inset-inline:0}
+.sheet-wrap .sheet{max-width:430px}
+#toast{max-width:430px;margin-inline:auto}
+@media (min-width:431px){
+  body{display:block}
+  #app{min-height:100%}
+}
