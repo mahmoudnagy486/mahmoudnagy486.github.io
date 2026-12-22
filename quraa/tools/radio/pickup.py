@@ -243,8 +243,9 @@ def ia_put(identifier, path, meta):
     if not access or not secret:
         raise RuntimeError("مفيش مفاتيح archive.org (IA_ACCESS_KEY / IA_SECRET_KEY)")
     url = "https://s3.us.archive.org/%s/%s" % (identifier, urllib.parse.quote(os.path.basename(path)))
-    size = os.path.getsize(path)
-    req = urllib.request.Request(url, method="PUT")
+    with open(path, "rb") as f:
+        payload = f.read()
+    req = urllib.request.Request(url, data=payload, method="PUT")
     req.add_header("Authorization", "LOW %s:%s" % (access, secret))
     req.add_header("x-archive-auto-make-bucket", "1")
     req.add_header("x-archive-meta-mediatype", "audio")
@@ -253,7 +254,6 @@ def ia_put(identifier, path, meta):
         # هيدرات HTTP بتتبعت latin-1، فبنمرّر بايتات UTF-8 زي ما هي عشان العربي ما يكسرش
         req.add_header("x-archive-meta-" + k, str(v).encode("utf-8").decode("latin-1"))
     req.add_header("Content-Type", "audio/mpeg")
-    req.add_header("Content-Length", str(size))
     with open(path, "rb") as f:
         with urllib.request.urlopen(req, timeout=600) as r:
             return r.status
@@ -268,12 +268,16 @@ def download(ref, out, duration=0):
     url = hls_url(ref)
     if not url:
         raise RuntimeError("مفيش رابط صوت للمرجع %s" % ref)
-    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", url, "-vn"]
+    base = ["ffmpeg", "-y", "-loglevel", "error", "-i", url, "-vn"]
     if duration:
-        cmd += ["-t", str(int(duration) + 2)]
-    cmd += ["-c:a", "copy", out]
-    subprocess.run(cmd, check=True)
-    return out
+        base += ["-t", str(int(duration) + 2)]
+    # الأول: نسخ الصوت كما هو (أسرع بكتير). لو المصدر مش mp3 صافي، نحوله ٦٤ ك.ب مونو.
+    try:
+        subprocess.run(base + ["-c:a", "copy", out], check=True, capture_output=True)
+        return out
+    except subprocess.CalledProcessError:
+        subprocess.run(base + ["-ac", "1", "-c:a", "libmp3lame", "-b:a", "64k", out], check=True)
+        return out
 
 
 def verify(url):
@@ -312,7 +316,11 @@ def stage_copy(args):
             done[ref] = {"identifier": ident, "url": url, "kind": kind, "api_id": it["api_id"]}
             print("  ✓ %s" % ref)
         except Exception as e:  # noqa: BLE001
-            print("  ✗ %s: %s" % (ref, e))
+            msg = str(e)
+            print("  ✗ %s: %s" % (ref, msg))
+            if "503" in msg or "Slow Down" in msg:
+                print("  ⏸ archive.org بيرفض الرفع دلوقتي (rate limit) — بنوقف الدورة بدل ما نلف")
+                break
             failed[ref] = failed.get(ref, 0) + 1
             write_json(os.path.join(WORK, "failed.json"), failed)
         finally:

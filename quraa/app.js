@@ -2172,7 +2172,7 @@ function renderMubtahilList(){
   var open = renderSection.rmin || '';
   /* المصدر: تسجيلات الإذاعة بس (radio/ibtihal.json) — ممنوع نملأ القسم من
      مكتبة الابتهالات الخارجية (حفلات وتسجيلات مش من الإذاعة). */
-  var ready = fetchJson(vurl(st.base + '/ibtihal.json', 'radio')).then(function(d){
+  var ready = fetchJson(vurl(secState('radio').base + '/ibtihal.json', 'radio')).then(function(d){
     st.rad = (d && d.mubtahilin) || [];
     if (d && d.version) QVER['radio'] = String(d.version);
     return st.rad;
