@@ -2272,7 +2272,7 @@ function renderMubtahilList(){
     var host = document.getElementById('secList');
     if (!host) return;
     if (open){
-      fetchJson(vurl(secState('radio').base + '/' + open + '/page-1.json', 'radio')).then(function(d){
+      fetchJson(vurl(secState('radio').base + '/ibtihal/' + open + '/page-1.json', 'radio')).then(function(d){
         var items = (d && d.items) || [];
         var total = (d && d.total) || items.length;
         var who = '';
