@@ -1233,6 +1233,50 @@ function paintGlobal(qq){
   }
   host.innerHTML = html;
 }
+
+/* ---------------- تنزيل وتثبيت التحديث جوه التطبيق ---------------- */
+var APK_DL = { running: false, pct: 0 };
+function updBarEl(){ return document.querySelector('.updbar'); }
+function paintUpdBar(){
+  var el = updBarEl();
+  if (!el) return;
+  var t = el.querySelector('.upd-t');
+  var go = el.querySelector('.upd-go');
+  if (!t || !go) return;
+  if (APK_DL.running){
+    t.innerHTML = '<b>بينزّل التحديث… ' + ar(APK_DL.pct) + '٪</b><span>استنى لحد ما يخلص ويفتح التثبيت</span>';
+    go.textContent = ar(APK_DL.pct) + '٪';
+  } else {
+    t.innerHTML = '<b>فيه تحديث جديد' + (UPD && UPD.version ? ' — ' + ar(UPD.version) : '') + '</b>' +
+      '<span>دوس هنا تنزّل النسخة الجديدة' + (UPD && UPD.size ? ' (' + fmtSize(UPD.size) + ')' : '') + '</span>';
+    go.textContent = 'نزّل';
+  }
+}
+function startApkUpdate(){
+  if (!UPD || !UPD.url) return;
+  if (APK_DL.running) { toast('التنزيل شغال — ' + ar(APK_DL.pct) + '٪', 2000); return; }
+  if (IS_APP && window.App && window.App.downloadApk){
+    APK_DL.running = true; APK_DL.pct = 0;
+    paintUpdBar();
+    try { window.App.downloadApk(UPD.url); }
+    catch(e){ APK_DL.running = false; paintUpdBar(); toast('مش قادر أبدأ التنزيل', 3000); }
+    return;
+  }
+  window.open(UPD.url, '_blank');
+}
+window.__apk = function(pct, done, err){
+  if (pct >= 0){ APK_DL.pct = pct; if (!done && !err) APK_DL.running = true; }
+  if (err){ APK_DL.running = false; paintUpdBar(); toast(err, 4000); return; }
+  if (done){
+    APK_DL.running = false;
+    paintUpdBar();
+    toast('خلص التنزيل — بيفتح التثبيت', 3000);
+    try { if (window.App && window.App.installApk) window.App.installApk(); } catch(e){}
+    return;
+  }
+  paintUpdBar();
+};
+
 function renderHome(){
   setTop('قراء مصر', 'القرآن الكريم — تسجيلات القراء المصريين', false);
   if (UPD){
@@ -3056,11 +3100,7 @@ document.addEventListener('click', function(e){
   var up = e.target && e.target.closest ? e.target.closest('[data-upd]') : null;
   if (up && UPD && UPD.url){
     e.preventDefault(); e.stopPropagation();
-    toast('بينزّل النسخة ' + ar(UPD.version || '') + '…', 3000);
-    try {
-      if (IS_APP && window.App && window.App.openUrl) window.App.openUrl(UPD.url);
-      else window.open(UPD.url, '_blank');
-    } catch(err){ try { window.open(UPD.url, '_blank'); } catch(e2){} }
+    startApkUpdate();
     return;
   }
   var b = e.target && e.target.closest ? e.target.closest('[data-zip]') : null;
