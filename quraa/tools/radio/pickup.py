@@ -424,6 +424,48 @@ def stage_hours(args):
     print("أرشيف البث: اتضاف %d ساعة (إجمالي %d)" % (added, len(d["items"])))
 
 
+
+# ---------------------------------------------------------------- mirror
+
+
+def stage_mirror(args):
+    """نسخ تسجيلات الإذاعة الموجودة (اللي بتشاور على سيرفر الإذاعة) على archive.org."""
+    cool = read_json(os.path.join(WORK, "cooldown.json"), {}) or {}
+    if cool.get("until", 0) > time.time():
+        print("cooldown حتى %s — مفيش رفع في الدورة دي" % time.strftime("%H:%M", time.localtime(cool["until"])))
+        return
+    plan = read_json(os.path.join(WORK, "mirror_plan.json")) or []
+    done = read_json(os.path.join(WORK, "mirrored.json"), {}) or {}
+    todo = [x for x in plan if x["ref"] not in done]
+    print("للمرايا: %d من %d" % (len(todo), len(plan)))
+    n = 0
+    for it in todo[: args.limit]:
+        ref = it["ref"]
+        ident = "quraa-radio-quran-" + _slugify_ar(it.get("reciter") or "quran")
+        mp3 = os.path.join(WORK, "audio", "m_" + ref + ".mp3")
+        os.makedirs(os.path.dirname(mp3), exist_ok=True)
+        try:
+            download(ref, mp3, it.get("duration_sec") or 0)
+            ia_put(ident, mp3, {"title": item_title_for("quran", {"reciter": it.get("reciter")}), "identifier": ident})
+            url = "https://archive.org/download/%s/%s" % (ident, urllib.parse.quote(os.path.basename(mp3)))
+            if not verify(url):
+                raise RuntimeError("الملف مرفوع بس مش بيتحمّل")
+            done[ref] = {"identifier": ident, "url": url, "page": it.get("slug"), "id": it.get("id")}
+            write_json(os.path.join(WORK, "mirrored.json"), done)
+            n += 1
+            print("  ok %s" % ref)
+        except Exception as e:  # noqa: BLE001
+            msg = str(e)
+            print("  fail %s: %s" % (ref, msg))
+            if "503" in msg or "Slow Down" in msg:
+                write_json(os.path.join(WORK, "cooldown.json"), {"until": time.time() + 20 * 60})
+                break
+        finally:
+            if os.path.exists(mp3):
+                os.remove(mp3)
+    print("اتنسخ %d" % n)
+
+
 # ---------------------------------------------------------------- build
 
 
@@ -519,11 +561,11 @@ def stage_build(args):
 
 def main():
     ap = argparse.ArgumentParser(description="مكتبة الإذاعة: سحب، تخطيط، نسخ على archive.org، بناء الداتا")
-    ap.add_argument("stage", choices=["fetch", "plan", "copy", "build", "hours"])
+    ap.add_argument("stage", choices=["fetch", "plan", "copy", "build", "hours", "mirror"])
     ap.add_argument("--limit", type=int, default=5, help="أقصى عدد مقاطع في دورة النسخ الواحدة")
     ap.add_argument("--days", type=int, default=2, help="عدد أيام أرشيف البث اللي نفحصها")
     args = ap.parse_args()
-    {"fetch": stage_fetch, "plan": stage_plan, "copy": stage_copy, "build": stage_build, "hours": stage_hours}[args.stage](args)
+    {"fetch": stage_fetch, "plan": stage_plan, "copy": stage_copy, "build": stage_build, "hours": stage_hours, "mirror": stage_mirror}[args.stage](args)
 
 
 if __name__ == "__main__":
