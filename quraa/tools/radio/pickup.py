@@ -301,7 +301,7 @@ def stage_copy(args):
     print("محتاج نسخ: %d مقطع" % len(todo))
     for kind, it in todo[: args.limit]:
         ref = it["ref"]
-        ident = "quraa-radio-%s-%s" % (kind[:-1], ref)
+        ident = "quraa-radio-%s-%s" % ("quran" if kind == "quran" else "ep", ref)
         mp3 = os.path.join(WORK, "audio", ref + ".mp3")
         os.makedirs(os.path.dirname(mp3), exist_ok=True)
         try:
