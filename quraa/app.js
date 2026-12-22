@@ -241,7 +241,7 @@ function vurl(url, key){
 }
 function fetchJson(url, noBridge){
   /* ملفات النسخة (الفهارس/الساعات/المقاطع) بتتقري من غير كاش عشان النسخة تبان فوراً */
-  var isVer = /(index|hours|segments|programs|generations)\.json(\?|$)/.test(url);
+  var isVer = /(index|hours|segments|programs|generations|ibtihal)\.json(\?|$)/.test(url);
   return fetch(url, { cache: isVer ? 'no-store' : 'default' }).then(function(r){
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
