@@ -1438,14 +1438,31 @@ function paintSug(qq){
       '<span class="sugn">' + esc(x.name) + '</span><span class="sugs">' + esc(x.sec) + '</span></div>';
   }).join('');
   box.hidden = false;
-  /* ما ينفعش القايمة تنزل على شريط «كتاب الله» — بنقصّها على قد المساحة */
+  /* على الموبايل الكيبورد بيغطى اللى تحت الخانة، فالقايمة بتفتح فوقها.
+     بنعرف إن الكيبورد مفتوح من فرق ارتفاع visualViewport. */
   try {
-    var stripEl = document.querySelector('.strip');
-    var top = box.getBoundingClientRect().top;
-    var limit = (stripEl ? stripEl.getBoundingClientRect().top : window.innerHeight) - top;
-    box.style.maxHeight = Math.max(120, Math.round(limit)) + 'px';
-    /* القايمة بتوصل لشريط «كتاب الله» بالظبط — مفيش صفحة بتبان من تحتها */
-    if (box.scrollHeight >= limit) box.style.height = Math.round(limit) + 'px';
+    var vv = window.visualViewport;
+    var kbUp = !!(vv && (window.innerHeight - vv.height) > 120);
+    box.classList.toggle('above', kbUp);
+    box.style.height = '';
+    if (kbUp){
+      var fitAbove = function(){
+        var inp = document.getElementById('gq');
+        if (!inp) return;
+        var room = inp.getBoundingClientRect().top - 8;
+        var vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+        box.style.maxHeight = Math.max(120, Math.round(Math.min(room, vh - 8))) + 'px';
+      };
+      fitAbove();
+      setTimeout(fitAbove, 80);
+      setTimeout(fitAbove, 240);
+    } else {
+      var stripEl = document.querySelector('.strip');
+      var top = box.getBoundingClientRect().top;
+      var limit = (stripEl ? stripEl.getBoundingClientRect().top : window.innerHeight) - top;
+      box.style.maxHeight = Math.max(120, Math.round(limit)) + 'px';
+      if (box.scrollHeight >= limit) box.style.height = Math.round(limit) + 'px';
+    }
   } catch(e){}
 }
 function closeSug(){ var b = document.getElementById('gsug'); if (b){ b.hidden = true; b.innerHTML = ''; } }

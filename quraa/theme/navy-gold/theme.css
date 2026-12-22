@@ -374,9 +374,17 @@ main{padding-top:12px}
 .favgo b{color:var(--q-on-gold);background:var(--q-gold);border-radius:7px;padding:0 6px;font-size:11px}
 
 /* كروت الأقسام تملأ المساحة المتاحة بعد شيل الهيرو */
-.homeview{display:flex;flex-direction:column}
-/* الكروت بحجمها الطبيعى، والشبكة بتتوسّط المساحة الفاضلة — مفيش تمدد ولا إطار مشدود */
-.homeview #hmenu{margin-block:0;margin-top:6px;gap:12px}
-.homeview #hmenu .mitem{height:152px}
-.homeview #hmenu .mico{width:60px;height:60px;background-size:60px 60px}
-.homeview #hmenu .mt{font-size:14px}
+.homeview{display:flex;flex-direction:column;height:100%;justify-content:space-between}
+/* الشبكة بتاخد المساحة الفاضلة، والإطار مرسوم بـclip-path عشان يتمدد من غير تشويه */
+.homeview #hmenu{flex:0 0 auto;gap:12px;margin:0}
+.homeview #hmenu .mitem{height:212px;background:transparent;border:0;border-radius:0;overflow:visible}
+.homeview #hmenu .mitem::before{content:'';position:absolute;inset:0;background:var(--q-gold);z-index:0;
+  clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 14px),0 14px)}
+.homeview #hmenu .mitem::after{content:'';position:absolute;inset:1.5px;background:var(--q-grad-card);z-index:1;
+  clip-path:polygon(13px 0,calc(100% - 13px) 0,100% 13px,100% calc(100% - 13px),calc(100% - 13px) 100%,13px 100%,0 calc(100% - 13px),0 13px)}
+.homeview #hmenu .mico{width:76px;height:76px;background-size:76px 76px;position:relative;z-index:2}
+.homeview #hmenu .mbody{position:relative;z-index:2;flex:0 0 auto}
+.homeview #hmenu .mt{font-size:15px}
+
+/* قايمة الاقتراحات فوق الخانة لما الكيبورد يفتح على الموبايل */
+.sug.above{top:auto;bottom:calc(100% + 6px);border-bottom-width:1px;border-top:2px solid var(--q-gold)}
