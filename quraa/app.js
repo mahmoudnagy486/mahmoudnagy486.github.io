@@ -1896,7 +1896,6 @@ function evRow(e){
   var ttl = evLtr(arD(String(e.surah || '').trim() || evTitle(e)));
   return '<div class="evrow' + (isDl ? ' hasdl' : '') + '" data-ev="' + esc(e.id) + '" data-key="' + esc(key) + '">' +
     '<div class="evrow-main">' +
-      pavHtml(e.reciter, 'pav-clip') +
       '<div class="evrow-t" dir="' + evDir(ttl) + '">' + esc(ttl) +
         (e.__dup ? ' <span class="evdup">\u2068(نسخة ' + ar(e.__dup) + ')\u2069</span>' : '') + '</div>' +
       (e.quality && e.quality_measured !== false && String(e.quality) !== 'unknown'
@@ -2087,7 +2086,7 @@ function bioHtml(slug, name){
   if (b.death_year) bits.push('توفى ' + ar(b.death_year));
   var h = '<div class="biocard">';
   h += '<div class="bioh">نبذة</div>';
-  if (b.name) h += '<div class="bion">' + esc(b.name) + '</div>';
+  if (b.name && pnorm(b.name) !== pnorm(name || '')) h += '<div class="bion">' + esc(b.name) + '</div>';
   if (b.known_for) h += '<div class="biot">' + esc(b.known_for) + '</div>';
   if (bits.length) h += '<div class="biom">' + bits.join(' · ') + '</div>';
   return h + '</div>';
@@ -3443,7 +3442,7 @@ function followToggle(k, meta){
 function followBtn(sid, slug, name, secName){
   var k = followKey(sid, slug);
   var on = followHas(k);
-  return '<button class="btn ghost slim fbtn' + (on ? ' on' : '') + '" data-follow="' + esc(k) + '"' +
+  return '<button class="btn ghost slim fbtn' + (on ? ' on' : '') + '" style="flex:0 0 auto;align-self:center;padding:8px 12px;height:auto;min-height:0;font-size:12.5px" data-follow="' + esc(k) + '"' +
     ' data-f-name="' + esc(name || '') + '" data-f-sec="' + esc(secName || '') + '">' +
     (on ? '\u2713 متابع' : '\uFF0B تابع') + '</button>';
 }
