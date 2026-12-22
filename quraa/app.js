@@ -1865,9 +1865,157 @@ function radioApiItemsFor(slug){
   } catch(e){ return []; }
 }
 
+
+/* ---------------- مجموعات قسم الإذاعة ---------------- */
+var RGROUPS = [
+  { id: 'quran', name: 'القرآن الكريم' },
+  { id: 'programs', name: 'البرامج' },
+  { id: 'ibtihalat', name: 'الابتهالات' },
+  { id: 'hours', name: 'أرشيف البث' }
+];
+function radioGroup(){ return renderSection.rg || 'quran'; }
+function radioGroupChips(){
+  var g = radioGroup(), h = '<div class="gchips rgroups">';
+  RGROUPS.forEach(function(x){
+    h += '<button class="gchip' + (g === x.id ? ' on' : '') + '" data-rg="' + x.id + '">' + x.name + '</button>';
+  });
+  return h + '</div>';
+}
+
+/* ---- تنسيق الوقت بالعربى ---- */
+var AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function arNum(n){ return ar(n); }
+function arClock(h24){
+  var h = h24 % 12; if (h === 0) h = 12;
+  return arNum(h);
+}
+function arDayPart(h24){
+  if (h24 === 0 || h24 === 12) return 'بالليل';
+  if (h24 < 12) return 'الصبح';
+  if (h24 < 17) return 'الضهر';
+  if (h24 < 20) return 'المغرب';
+  return 'بالليل';
+}
+function parseClock(t){
+  var m = String(t || '').match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?/i);
+  if (!m) return null;
+  var h = parseInt(m[1], 10), mi = parseInt(m[2], 10), mer = (m[3] || '').toUpperCase();
+  if (mer === 'PM' && h < 12) h += 12;
+  if (mer === 'AM' && h === 12) h = 0;
+  return { h: h, m: mi, mer: mer };
+}
+function arTimeShort(t){
+  var c = parseClock(t);
+  if (!c) return String(t || '');
+  var suf = c.h < 12 ? 'ص' : 'م';
+  return arNum(c.h % 12 === 0 ? 12 : c.h % 12) + ':' + (c.m < 10 ? '٠' + arNum(c.m) : arNum(c.m)) + ' ' + suf;
+}
+function arTimeRange(a, b){
+  var ca = parseClock(a), cb = parseClock(b);
+  if (!ca || !cb) return String((a || '') + ' — ' + (b || ''));
+  var same = (ca.h < 12) === (cb.h < 12);
+  var sa = arNum(ca.h % 12 === 0 ? 12 : ca.h % 12) + ':' + (ca.m < 10 ? '٠' + arNum(ca.m) : arNum(ca.m));
+  var sb = arNum(cb.h % 12 === 0 ? 12 : cb.h % 12) + ':' + (cb.m < 10 ? '٠' + arNum(cb.m) : arNum(cb.m));
+  var suf = cb.h < 12 ? 'ص' : 'م';
+  return sa + ' – ' + sb + ' ' + suf;
+}
+function arArchiveTitle(name, date){
+  var c = parseClock(name);
+  var d = String(date || '').split('-');
+  var day = d[0] ? arNum(parseInt(d[0], 10)) : '';
+  var mon = d[1] ? (AR_MONTHS[parseInt(d[1], 10) - 1] || '') : '';
+  if (!c) return 'تسجيل الساعة · ' + day + ' ' + mon;
+  return 'تسجيل الساعة ' + arClock(c.h) + ' ' + arDayPart(c.h) + ' · ' + day + ' ' + mon;
+}
+
+function renderRadioGroup(){
+  var sid = 'radio', g = radioGroup();
+  var st = secState('radio');
+  var html = '<div class="rgwrap">';
+  html += '<div class="search"><input id="q" placeholder="دوّر على شيخ أو برنامج…" value=""><span class="mag">&#9906;</span></div>';
+  html += renderLive();
+  html += radioGroupChips();
+  if (g === 'quran'){
+    var idx = st.index || [];
+    var total = 0; idx.forEach(function(x){ total += (x.count || 0); });
+    html += '<div class="hint" style="padding:2px 4px 8px">' + ar(idx.length) + ' قارئ · ' + ar(total) + ' تسجيل</div>';
+    html += '<div class="list" id="secList"></div></div>';
+    view.innerHTML = html;
+    var host = document.getElementById('secList');
+    if (host) paintList(host, idx, function(x){
+      return '<div class="row" data-evrec="' + esc(x.slug) + '" data-sid="radio">' +
+        pavHtml(x.name, 'pav-row') +
+        '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
+        '<div class="meta">' + ar(x.count || 0) + ' تسجيل</div></div>' +
+        '<div class="chev">&#8249;</div></div>';
+    }, 24);
+    wireRadioGroups();
+    return;
+  }
+  /* groups loaded from json */
+  var file = g === 'programs' ? 'programs.json' : (g === 'hours' ? 'hours.json' : null);
+  if (g === 'ibtihalat'){
+    html += '<div class="list" id="secList"></div></div>';
+    view.innerHTML = html;
+    var h2 = document.getElementById('secList');
+    var ii = (window.IDX_SNAP && window.IDX_SNAP.ibtihalat) || [];
+    if (h2) paintList(h2, ii, function(x){
+      return '<div class="row" data-evrec="' + esc(x.slug) + '" data-sid="ibtihalat">' +
+        pavHtml(x.name, 'pav-row') +
+        '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
+        '<div class="meta">' + ar(x.count || 0) + ' مقطع</div></div>' +
+        '<div class="chev">&#8249;</div></div>';
+    }, 24);
+    wireRadioGroups();
+    return;
+  }
+  html += '<div id="secList"><div class="empty" style="padding:26px"><span class="spin"></span></div></div></div>';
+  view.innerHTML = html;
+  wireRadioGroups();
+  fetchJson(secState('radio').base + '/' + file).then(function(d){
+    var items = (d && d.items) || [];
+    var host = document.getElementById('secList');
+    if (!host) return;
+    if (!items.length){ host.innerHTML = '<div class="empty" style="padding:26px">مفيش حاجة هنا لسه</div>'; return; }
+    var rows = '';
+    items.forEach(function(it, i){
+      if (g === 'programs'){
+        rows += '<div class="row" data-prog="' + i + '"><div class="body" style="flex:1">' +
+          '<div class="nm">' + esc(it.title || '') + '</div>' +
+          '<div class="meta">' + esc(arTimeRange(it.from, it.to)) + '</div></div></div>';
+      } else {
+        var mb = it.size_mb ? ar(Math.round(it.size_mb)) + ' ميجا' : '';
+        var arcTitle = arArchiveTitle(it.hour || it.name || '', it.date || '');
+        rows += '<div class="row" data-arc="' + esc(it.url) + '" data-arcname="' + esc(arcTitle) + '">' +
+          '<span class="lplay">&#9654;</span><div class="body" style="flex:1">' +
+          '<div class="nm">' + esc(arcTitle) + '</div>' +
+          '<div class="meta">' + mb + '</div></div></div>';
+      }
+    });
+    host.innerHTML = rows;
+    Array.prototype.forEach.call(host.querySelectorAll('[data-arc]'), function(el){
+      el.addEventListener('click', function(){
+        playFull('arc:' + el.getAttribute('data-arc'), el.getAttribute('data-arc'), el.getAttribute('data-arcname'), 'أرشيف الإذاعة');
+      });
+    });
+  }).catch(function(){ var host = document.getElementById('secList'); if (host) host.innerHTML = '<div class="empty" style="padding:26px">مش قادر أجيب القايمة</div>'; });
+}
+function wireRadioGroups(){
+  Array.prototype.forEach.call(view.querySelectorAll('[data-rg]'), function(el){
+    el.addEventListener('click', function(){
+      renderSection.rg = el.getAttribute('data-rg');
+      render();
+    });
+  });
+  Array.prototype.forEach.call(view.querySelectorAll('[data-live]'), function(el){
+    el.addEventListener('click', function(){ playLive(el.getAttribute('data-lname'), el.getAttribute('data-lsub'), el.getAttribute('data-live')); });
+  });
+}
+
 function renderEventsSection(sid){
   sid = sid || 'events';
   CURSEC = sid;
+  if (sid === 'radio'){ return renderRadioGroup(); }
   var q = (renderSection.q || '').trim();
   var st = secState(sid);
   if (!st.index.length && !st.tried && isOnline()){
