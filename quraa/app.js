@@ -1352,6 +1352,40 @@ function globalCounts(nq){
     return { sid:c.sid, t:c.t, ic:c.ic, unit:c.unit, n:n, q:(hits.length === 1 ? hits[0].name : '') };
   });
 }
+/* اقتراحات الأسماء تحت خانة البحث فى الرئيسية: اسم + القسم، وبتقفل
+   لما يختار أو يفضّى الخانة. بتظهر فوق المحتوى من غير ما تزقّ الصفحة. */
+function sugHits(qq){
+  var nq = pnorm(qq);
+  if (!nq) return [];
+  var seen = {}, out = [];
+  var push = function(name, sec){
+    var k = pnorm(name);
+    if (!k || seen[k]) return;
+    seen[k] = 1;
+    out.push({ name: cleanName(name), raw: name, sec: sec });
+  };
+  IDX.reciters.forEach(function(r){
+    if (pnorm(r.name).indexOf(nq) > -1) push(r.name, 'المصحف الكامل');
+  });
+  GSEC_ORDER.forEach(function(p){
+    (secIndex(p[0]) || []).forEach(function(x){
+      if (pnorm(x.name || '').indexOf(nq) > -1) push(x.name, p[1]);
+    });
+  });
+  return out.slice(0, 24);
+}
+function paintSug(qq){
+  var box = document.getElementById('gsug');
+  if (!box) return;
+  var list = sugHits(qq);
+  if (!list.length || !String(qq || '').trim()){ box.hidden = true; box.innerHTML = ''; return; }
+  box.innerHTML = list.map(function(x){
+    return '<div class="sugrow" data-sug="' + esc(x.raw) + '">' +
+      '<span class="sugn">' + esc(x.name) + '</span><span class="sugs">' + esc(x.sec) + '</span></div>';
+  }).join('');
+  box.hidden = false;
+}
+function closeSug(){ var b = document.getElementById('gsug'); if (b){ b.hidden = true; b.innerHTML = ''; } }
 function paintGlobal(qq){
   var host = $('#gres');
   if (!host) return;
@@ -1498,7 +1532,8 @@ function renderHome(){
     '<button class="btn primary" data-fpgo="rec"><span class="ic">&#9673;</span> سجّل ٢٠ ثانية</button>' +
     '<button class="btn ghost" data-fpgo="pick"><span class="ic">&#128206;</span> إرفاق ملف صوت</button>' +
     '</div>';
-  html += '<div class="search homeq"><input id="gq" placeholder="دوّر على قارئ بالاسم فى كل الأقسام…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
+  html += '<div class="searchwrap"><div class="search homeq"><input id="gq" placeholder="دوّر على قارئ بالاسم فى كل الأقسام…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>' +
+    '<div id="gsug" class="sug" hidden></div></div>';
   html += '<div id="gres"></div>';
   html += '<div class="menu"' + (q ? ' hidden' : '') + ' id="hmenu">';
   items.forEach(function(it){
@@ -1516,6 +1551,7 @@ function renderHome(){
       var pos = qi.selectionStart;
       var menu = $('#hmenu');
       if (menu) menu.hidden = !!qi.value.trim();
+      paintSug(qi.value);
       paintGlobal(qi.value);
       var n = $('#gq');
       if (n){ n.focus(); try{ n.setSelectionRange(pos, pos); }catch(e){} }
@@ -3425,6 +3461,17 @@ view.addEventListener('click', function(e){
   if (sw){ S.theme = sw.getAttribute('data-theme'); saveS(); applyLook(); render(); return; }
   var fsb = e.target.closest('[data-fs]');
   if (fsb){ S.fs = parseInt(fsb.getAttribute('data-fs'), 10); saveS(); applyLook(); render(); return; }
+  var sug = e.target.closest('[data-sug]');
+  if (sug){
+    var val = sug.getAttribute('data-sug') || '';
+    var gi = document.getElementById('gq');
+    if (gi){ gi.value = val; }
+    renderHome.q = val;
+    closeSug();
+    var mn = document.getElementById('hmenu'); if (mn) mn.hidden = true;
+    paintGlobal(val);
+    return;
+  }
   if (e.target.closest('[data-fpopen]')){ go('fp'); return; }
   var fg = e.target.closest('[data-fpgo]');
   if (fg){
