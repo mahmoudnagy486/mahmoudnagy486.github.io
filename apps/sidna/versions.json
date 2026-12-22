@@ -1,14 +1,22 @@
 {
  "app": "المكتبة الشاملة",
- "current": "14.185",
+ "current": "14.186",
  "updated": "2026-12-22",
  "prev": {
-  "version": "14.178",
-  "url": "https://mahmoudnagy486.github.io/apps/sidna/prev/sidna-al-nabi-14.178.apk",
-  "bytes": 27081770,
-  "sha256": "bd50295d9a99c47aac04bf0bf5652dbaf96a5527193bfae5329a91c42d666ac2"
+  "version": "14.184",
+  "url": "https://mahmoudnagy486.github.io/apps/sidna/sidna-al-nabi-14.184.apk",
+  "bytes": 33686697,
+  "sha256": "19ef3ea0c6d533e851bfba99cfb7b846dfe63a2591ad9cab15f57c2d12f04899"
  },
  "versions": [
+  {
+   "v": "14.186",
+   "code": 317,
+   "size": 34010195,
+   "sha256": "dd409a85d1d42a357065b047594a0ba35d5da3985256ae15e332948e243c4954",
+   "url": "https://mahmoudnagy486.github.io/apps/sidna/sidna-al-nabi.apk",
+   "date": "2026-12-22"
+  },
   {
    "v": "14.185",
    "code": 316,

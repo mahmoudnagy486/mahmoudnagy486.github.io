@@ -1300,3 +1300,10 @@ html[data-mode="night"]{--gw1:#5EEAD4;--gw2:#A5B4FC;--gw3:#FDA4AF;--gw4:#BEF264}
 .appupd-b{font:inherit;font-size:.86em;border:1px solid var(--accent);color:var(--accent);background:transparent;
   border-radius:9px;padding:6px 12px;white-space:nowrap}
 .adbnav.off{opacity:.4}
+
+/* ===== المحفوظات: كل صف فيه نجمة تشيله، وزرار الحفظ في شاشة الحديث ===== */
+.savedrow{position:relative;padding-inline-start:40px}
+.savedrow .favdel{position:absolute;inset-inline-start:4px;top:12px;background:none;border:0;padding:4px 8px;
+  font-size:19px;line-height:1;color:var(--accent);cursor:pointer}
+.savedrow .favdel:active{opacity:.55}
+.t-actions button.onsave{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:700}

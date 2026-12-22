@@ -7055,10 +7055,37 @@ function renderList(docs, label, bk, si, babTitle) {
 }
 
 var SAVED = JSON.parse(localStorage.getItem('saved') || '[]');
-function toggleSave(d) {
-  var i = SAVED.indexOf(d);
-  if (i < 0) SAVED.push(d); else SAVED.splice(i, 1);
-  localStorage.setItem('saved', JSON.stringify(SAVED));
+/* ===== المحفوظات =====
+   زرار «حفظ ★» في شاشة الحديث كان بيتنده من غير ما يكون موجود في الشاشة،
+   فمكانش فيه حاجة بتتحفظ أبدًا وقائمة المحفوظات تفضل فاضية على طول.
+   وكل حديث محفوظ بياخد معاه لقطة من اسم الكتاب ورقمه ومطلعه، فالقائمة
+   تفتح وتشتغل ولو مفيش نت أو ملفات الكتاب لسه ما نزلتش. */
+var SAVEDINFO = {};
+try { SAVEDINFO = JSON.parse(localStorage.getItem('saved_info') || '{}') || {}; } catch (e) { SAVEDINFO = {}; }
+function savedInfoWrite() { try { localStorage.setItem('saved_info', JSON.stringify(SAVEDINFO)); } catch (e) { } }
+function savedHas(d) {
+  for (var i = 0; i < SAVED.length; i++) if (+SAVED[i] === +d) return true;
+  return false;
+}
+/* رقم الحديث زي ما هو في الكتاب: «٨a» بتتقرا في العربية «٨أ» */
+function savedNum(n) {
+  return String(n == null ? '' : n).replace(/a$/, '\u0623').replace(/b$/, '\u0628').replace(/c$/, '\u062c');
+}
+function toggleSave(d, info) {
+  var k = +d, i;
+  for (i = 0; i < SAVED.length; i++) {
+    if (+SAVED[i] === k) {
+      SAVED.splice(i, 1); delete SAVEDINFO[k]; delete SAVEDINFO[d];
+      try { localStorage.setItem('saved', JSON.stringify(SAVED)); } catch (e) { }
+      savedInfoWrite();
+      return false;
+    }
+  }
+  SAVED.push(k);
+  if (info) SAVEDINFO[k] = info;
+  try { localStorage.setItem('saved', JSON.stringify(SAVED)); } catch (e) { }
+  savedInfoWrite();
+  return true;
 }
 
 
@@ -7293,7 +7320,9 @@ function hadithView(d) {
 
     html += gradeLineHTML(d);
     var acts = [];
-    acts.push('<button id="copyBtn" data-own-copy="1">نسخ</button>', '<button id="simBtn">أحاديث متشابهة</button>',
+    acts.push('<button id="copyBtn" data-own-copy="1">نسخ</button>',
+      '<button id="saveBtn" data-own-save="1"' + (savedHas(d) ? ' class="onsave"' : '') + '>' + (savedHas(d) ? 'محفوظ ★' : 'حفظ ★') + '</button>',
+      '<button id="simBtn">أحاديث متشابهة</button>',
       '<button id="shareBtn" data-own-share="1">مشاركة كصورة</button>');
     var cols = acts.length === 4 ? 2 : acts.length;
     html += '<div class="t-actions" style="grid-template-columns:repeat(' + cols + ',1fr)">' + acts.join('') + '</div></div>';
@@ -7385,14 +7414,40 @@ function hadithView(d) {
     var shb = document.getElementById('shareBtn');
     if (shb) shb.onclick = function () { shareImageBtn(shb); };
     var svb = document.getElementById('saveBtn');
-    if (svb) svb.onclick = function () { toggleSave(d); this.textContent = SAVED.indexOf(d) >= 0 ? 'محفوظ ★' : 'حفظ ★'; };
+    if (svb) svb.onclick = function () {
+      var on = toggleSave(d, { t: bk.title, n: NUMS[d] || HNO[d] || d, o: openingOf(full, 110).t, g: g ? g[0] : '' });
+      this.textContent = on ? 'محفوظ ★' : 'حفظ ★';
+      this.className = on ? 'onsave' : '';
+    };
   });
 }
 
 function savedView() {
   setTitle('المحفوظات'); setBack(true);
-  if (!SAVED.length) { view.innerHTML = '<div class="hint">لا يوجد شيء محفوظ بعد.</div>'; return; }
-  renderList(SAVED.slice().reverse(), ar(SAVED.length) + ' محفوظ');
+  var ids = SAVED.slice().reverse();
+  var html = screenHead('المحفوظات', ids.length
+    ? ar(ids.length) + (ids.length === 1 ? ' حديث محفوظ' : ' أحاديث محفوظة') + ' · دوس على النجمة تشيله'
+    : '');
+  if (!ids.length) {
+    view.innerHTML = html + '<div class="hint">مفيش حاجة محفوظة لسه.<br>افتح أي حديث ودوس «حفظ ★» وهو هيظهر هنا.</div>';
+    return;
+  }
+  ids.forEach(function (d) {
+    var m = SAVEDINFO[d] || SAVEDINFO[+d] || {};
+    html += '<div class="row hrow savedrow" data-sdoc="' + d + '">' +
+      '<div class="href"><span>' + esc(m.t || 'حديث') + ' · حديث ' + esc(ar(savedNum(m.n || d))) + '</span>' +
+      (m.g ? '<span class="grade">' + esc(m.g) + '</span>' : '') + '</div>' +
+      (m.o ? '<div class="hopen">«' + esc(m.o) + '…»</div>' : '') +
+      '<button type="button" class="favdel" data-favdel="' + d + '" aria-label="شيل من المحفوظات">★</button>' +
+      '</div>';
+  });
+  view.innerHTML = html;
+  view.onclick = function (e) {
+    var del = e.target.closest ? e.target.closest('[data-favdel]') : null;
+    if (del) { e.preventDefault(); e.stopPropagation(); toggleSave(+del.getAttribute('data-favdel')); savedView(); return; }
+    var rw = e.target.closest ? e.target.closest('[data-sdoc]') : null;
+    if (rw) push(function () { hadithView(+rw.getAttribute('data-sdoc')); }, 'حديث');
+  };
 }
 
 
