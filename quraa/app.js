@@ -1382,6 +1382,7 @@ function render(){
     else if (s.v === 'settings') renderSettings();
     else if (s.v === 'fav') renderFav();
     else if (s.v === 'new') renderNew();
+    else if (s.v === 'archour') renderArchour(s);
     else if (s.v === 'follow') renderFollow();
     /* الهيرو الكبير للرئيسية بس — أى شاشة داخلية تاخد هيدر صغير */
     var _tb = document.getElementById('topbar');
@@ -2273,6 +2274,113 @@ function paintExtra(sid, title){
   } else draw();
 }
 
+/* ---------------- تفاصيل ساعة من الأرشيف ---------------- */
+/* كل ساعة مسجّلة ليها مقاطع فى segments.json (اسم البرنامج، من/إلى، وبداية ونهاية
+   بالثانية جوه ملف الساعة). الضغط على الساعة بيعرض اللى اتذاع فيها بالترتيب. */
+function hourTo24(h){
+  var m = String(h || '').match(/(\d{1,2}):(\d{2})/);
+  if (!m) return 0;
+  var hh = parseInt(m[1], 10);
+  if (/PM/i.test(h) && hh < 12) hh += 12;
+  if (!/PM/i.test(h) && hh === 12) hh = 0;
+  return hh;
+}
+function hourSegments(date, hour, url){
+  var out = (SEGS || []).filter(function(x){
+    if (url && x.url === url) return true;
+    return date && hour && x.date === date && (x.hour === hour || x.hour === hour + '.mp3');
+  });
+  out.sort(function(a, b){ return (a.start || 0) - (b.start || 0); });
+  return out;
+}
+function renderArchour(p){
+  var title = p.name || (p.hour ? ('تسجيل الساعة ' + arClock(hourTo24(p.hour)) + ' ' + arDayPart(hourTo24(p.hour))) : 'تسجيل من الأرشيف');
+  var hourAr = p.hour ? ('الساعة ' + arClock(hourTo24(p.hour)) + ' ' + arDayPart(hourTo24(p.hour))) : '';
+  setTop(title, [arDM(p.date), hourAr].filter(Boolean).join(' · '), true);
+  view.innerHTML = '<div class="empty" style="padding:26px 16px"><span class="spin"></span>بجيب تفاصيل الساعة…</div>';
+  var st = secState('radio');
+  var hoursP = fetchJson(st.base + '/hours.json').catch(function(){ return null; });
+  var segsP = loadSegs().catch(function(){ return []; });
+  Promise.all([hoursP, segsP]).then(function(res){
+    var c = cur(); if (c.v !== 'archour') return;
+    var hours = (res[0] && res[0].items) || [];
+    var item = null;
+    for (var i = 0; i < hours.length; i++){
+      if (p.url && hours[i].url === p.url){ item = hours[i]; break; }
+      if (!item && p.date && p.hour && hours[i].date === p.date && hours[i].hour === p.hour) item = hours[i];
+    }
+    /* البرامج بتيجى جوه الساعة نفسها (item.programs). لو مش موجودة بنجرّب
+       المقاطع القديمة، ولو الاتنين مش موجودين بنقول «غير محدد» بصراحة. */
+    var progs = (item && item.programs) || [];
+    var rowsData = progs.map(function(x, k){
+      return { id: 'hp_' + (item && item.id ? item.id : p.date + '_' + p.hour) + '_' + k,
+               title: x.title || x.prog || 'غير محدد',
+               from: x.from || '', to: x.to || '',
+               start: (x.start_sec !== undefined ? x.start_sec : x.start) || 0,
+               end: (x.end_sec !== undefined ? x.end_sec : x.end) || 0,
+               desc: x.description || '',
+               url: (item && item.url) || p.url,
+               date: (item && item.date) || p.date };
+    });
+    if (!rowsData.length){
+      rowsData = hourSegments(p.date, p.hour, p.url).map(function(x){
+        return { id: x.id, title: x.title || x.prog || 'غير محدد', from: x.from || '', to: x.to || '',
+                 start: x.start || 0, end: x.end || 0, desc: '', url: x.url || p.url, date: x.date || p.date };
+      });
+    }
+    var dur = (item && item.duration_sec) || 0;
+    var sizeMb = (item && item.size_mb) || p.size || '';
+    var html = '<div class="card" style="padding:12px 14px">' +
+      '<div class="line" style="display:block;border:0;padding:0"><div class="lbl">' + esc(title) + '</div>' +
+      '<div class="hint" style="margin-top:4px">' +
+        [esc(arDM((item && item.date) || p.date)), hourAr,
+         dur ? fmtDur(dur) : '', sizeMb ? esc(arD(String(sizeMb))) + ' ميجا' : ''].filter(Boolean).join(' · ') + '</div></div>' +
+      '<div class="fphome" style="margin-top:10px">' +
+      '<button class="btn primary" data-arcplay="1"><span class="ic">&#9654;</span> شغّل الساعة</button>' +
+      (rowsData.length ? '<button class="btn ghost" data-arcall="1">شغّل من أول برنامج</button>' : '') +
+      '</div></div>';
+    if (!rowsData.length){
+      html += '<div class="sec-title">اللى اتذاع فيها — غير محدد</div>' +
+        '<div class="empty" style="padding:22px 16px"><span class="big">&#9834;</span>' +
+        'الساعة متسجلة، بس مفيش جدول برامج ليها.</div>';
+    } else {
+      html += '<div class="sec-title">اللى اتذاع فيها — ' + ar(rowsData.length) + '</div><div class="list" id="hourList">';
+      rowsData.forEach(function(x){
+        html += '<div class="row" data-hseg="' + esc(x.id) + '">' +
+          '<span class="lplay">&#9654;</span><div class="body" style="flex:1">' +
+          '<div class="nm">' + esc(x.title) + '</div>' +
+          '<div class="meta">' + esc(arTimeRange(x.from, x.to)) + '</div>' +
+          (x.desc ? '<div class="meta" style="opacity:.8">' + esc(x.desc) + '</div>' : '') +
+          '</div></div>';
+      });
+      html += '</div>';
+    }
+    html += '<div style="height:104px"></div>';
+    view.innerHTML = html;
+    var byId = {};
+    rowsData.forEach(function(x){ byId[x.id] = x; });
+    Array.prototype.forEach.call(view.querySelectorAll('[data-hseg]'), function(el){
+      el.addEventListener('click', function(){
+        var it = byId[el.getAttribute('data-hseg')];
+        if (!it) return;
+        playSegment({ id: it.id, url: it.url, start: it.start, end: it.end, from: it.from, to: it.to,
+                      date: it.date, title: it.title });
+      });
+    });
+    Array.prototype.forEach.call(view.querySelectorAll('[data-arcplay]'), function(b){
+      b.addEventListener('click', function(){
+        playFull('arc:' + p.url, p.url, p.name || title, 'أرشيف الإذاعة');
+      });
+    });
+    Array.prototype.forEach.call(view.querySelectorAll('[data-arcall]'), function(b){
+      b.addEventListener('click', function(){
+        var it = rowsData[0];
+        if (it) playSegment({ id: it.id, url: it.url, start: it.start, end: it.end, from: it.from, to: it.to, date: it.date, title: it.title });
+      });
+    });
+  });
+}
+
 /* ---------------- بث مباشر ---------------- */
 /* البث المباشر: المصدر الرسمى للإذاعة (HLS على https) الأول، وبعده ريلاى
    radiojar. ريلاى radiojar بيرجّع redirect على http وده WebView أندرويد بيمنعه،
@@ -2732,7 +2840,9 @@ function renderRadioGroup(){
       } else {
         var mb = it.size_mb ? ar(Math.round(it.size_mb)) + ' ميجا' : '';
         var arcTitle = arArchiveTitle(it.hour || it.name || '', it.date || '');
-        rows += '<div class="row" data-arc="' + esc(it.url) + '" data-arcname="' + esc(arcTitle) + '">' +
+        rows += '<div class="row" data-arc="' + esc(it.url) + '" data-arcname="' + esc(arcTitle) + '"' +
+          ' data-arcdate="' + esc(it.date || '') + '" data-archour="' + esc(it.hour || '') + '"' +
+          ' data-arcsize="' + esc(String(it.size_mb || '')) + '">' +
           '<span class="lplay">&#9654;</span><div class="body" style="flex:1">' +
           '<div class="nm">' + esc(arcTitle) + '</div>' +
           '<div class="meta">' + mb + '</div></div></div>';
@@ -2741,7 +2851,14 @@ function renderRadioGroup(){
     host.innerHTML = rows;
     Array.prototype.forEach.call(host.querySelectorAll('[data-arc]'), function(el){
       el.addEventListener('click', function(){
-        playFull('arc:' + el.getAttribute('data-arc'), el.getAttribute('data-arc'), el.getAttribute('data-arcname'), 'أرشيف الإذاعة');
+        /* الضغط على الساعة بيفتح تفاصيلها: اللى اتذاع فيها برنامج برنامج */
+        go('archour', {
+          url: el.getAttribute('data-arc'),
+          name: el.getAttribute('data-arcname') || '',
+          date: el.getAttribute('data-arcdate') || '',
+          hour: el.getAttribute('data-archour') || '',
+          size: el.getAttribute('data-arcsize') || ''
+        });
       });
     });
   }).catch(function(){ var host = document.getElementById('secList'); if (host) host.innerHTML = '<div class="empty" style="padding:26px">مش قادر أجيب القايمة</div>'; });
