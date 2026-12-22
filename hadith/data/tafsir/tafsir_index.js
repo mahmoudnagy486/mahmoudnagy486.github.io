@@ -1,0 +1,1 @@
+window.TAFSIRIDX={"surahs":[{"n":1,"name":"الفاتحة","ayat":7,"treated":7,"partial":false},{"n":2,"name":"البقرة","ayat":286,"treated":3,"partial":true},{"n":108,"name":"الكوثر","ayat":3,"treated":3,"partial":false}],"boundary":{"surah":33,"ayah":63}};

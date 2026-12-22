@@ -1,0 +1,314 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>استشارة — شفاء</title><meta name="description" content="شفاء — استشارة بالأعراض"><meta name="theme-color" content="#0e6b52">
+<link rel="stylesheet" href="app.css"><script src="theme.js"></script><script src="topbar.js"></script><script src="updcheck.js"></script>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png"><script src="./appver.js"></script><script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("./sw.js",{scope:"./"})})}</script>
+</head><body><div class="screen">
+<div class="dhdr"><a class="iconbtn" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></a>
+<div><div class="t" id="hdr">اسألني زي الدكتور</div><div class="sub" id="sub">اكتب اللي حاسس بيه وأنا أسألك سؤالين</div></div></div>
+<div class="scroll">
+  <div class="ask" id="askbox"><input id="q" placeholder="مثال: كحة وحرارة" autocomplete="off"><button id="go">ابدأ</button></div>
+  <div id="faname"></div>
+  <div id="stage"></div>
+  <div id="faout"></div>
+  <div id="disout"></div>
+  <a class="row" id="faall" href="firstaid.html" style="margin-top:12px"><div class="tx"><h4>إسعافات أولية — كل الحالات</h4><div class="use">لو حصل حاجة مستعجلة دلوقتي</div></div><div class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></div></a>
+  <div class="footnote" id="foot">كل الأسئلة والاختيارات من بيانات الأمراض نفسها. مش تشخيص، والدكتور هو اللي يشخص.</div>
+</div></div>
+<script src="firstaid.js"></script>
+<script src="fa-consult.js"></script>
+<script src="searchdata.js"></script>
+<script src="extra-dis.js"></script>
+<script src="flow.js"></script>
+<script>
+(function(){
+var stage=document.getElementById('stage'), hdr=document.getElementById('hdr'), sub=document.getElementById('sub');
+var foot=document.getElementById('foot'), askbox=document.getElementById('askbox');
+var catName={}; (window.SHAFA_DIS||[]).forEach(function(d){});
+var state={cands:[],answers:[],step:0,max:2,q:'',clear:false};
+var CATS={resp:'التنفسي',gut:'المعدة والهضم',head:'الصداع والصداع النصفي',fever:'الحرارة والالتهاب',emerg:'طوارئ وتسمم',skin:'الحساسية والجلد',msk:'العظام والعضلات',heart:'الضغط والقلب',diab:'السكر',sleep:'النوم والأعصاب',mouth:'الأسنان والفم',eye:'العين والأذن',women:'النساء والحمل',kids:'الأطفال',blood:'الأنيميا والمناعة',urinary:'الكلى والمسالك',rectum:'الشرج والمستقيم'};
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function full(id){for(var i=0;i<SHAFA_DIS.length;i++) if(SHAFA_DIS[i].id===id) return SHAFA_DIS[i]; return null}
+function flagScreen(f){
+ hdr.textContent='الأقرب للي وصفته'; sub.textContent='مش تشخيص';
+ stage.innerHTML='<div class="flag"><div class="t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4l9 16H3L12 4Z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg>الأعراض دي محتاجة دكتور فورًا</div>'+
+ '<p>في كلامك علامة خطر (<b>'+esc(f)+'</b>). دي مش حاجة تتعالج في البيت — روح أقرب طوارئ أو اتصل بالإسعاف 123. ومش هنقترح أي علاج هنا.</p>'+
+ (function(){var H=window.SHAFA_FLAGHELP||{},h=H[f]||null;return h?'<ul>'+h.a.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':''})()+'</div>'+
+ '<a class="cta emg" href="tel:123">اتصل بالإسعاف 123</a>';
+ foot.textContent='لما تظهر علامة خطر، التطبيق بيوقف ومش بيقترح علاج.';
+}
+function qnorm(s){return normTag(s)}
+var HEAD={};
+'وجع حراره سخونه كحه طفحه حكه هرش صداع دوخه دوار اسهال ترجيع استفراغ ورم انتفاخ تنميل نزيف مغص بلغم رشح عطس صفير ضيق نهجان خفقان رعشه عرق جفاف قشور حبوب بثور تقرح قرحه بحه شخير طنين زغلله خدر شد تشنج سعال حرقان وخز الم ضربات رفه حصوه كيس فتق ناسور شرخ دمل خراج قرصه لسعه ضربه كدمه تورم قيح صديد شحوب اصفرار زرقه رعاف غازات حموضه تخمه كتمه لخمه زورمه قلاع لحميه جحوظ اسوداد تشقق تقشر بقع حساسيه هرشه دوالي عروق جرح خدش'.split(' ').forEach(function(h){HEAD[h]=1});
+var QRAW={
+'ضيق في الصدر مع المجهود':'بيجيلك ضيق في النفس لما تعمل مجهود؟',
+'تشنج حراره':'التشنج بيحصل مع حرارة؟',
+'تشنج السمانه':'بيجيلك شد وتشنج في السمانة؟',
+'شد في الرقبه':'عندك شد في رقبتك؟',
+'صداع من التعب':'بيجيلك صداع لما تتعب؟',
+'كحه من البرد':'الكحة بتيجي مع البرد؟',
+'حرقان البول':'عندك حرقان في البول؟',
+'حكه في الجلد':'جلدك بيحك؟',
+'هرش في الجسم':'جسمك كله بيهرش؟',
+'دوخه لما اقوم':'بتحس بدوخة لما تقوم من مكانك؟',
+'وجع في الضهر':'وجع في ضهرك؟',
+'صداع مع ضغط':'عندك صداع مع ضغط؟',
+'مش قادر انام':'مش قادر تنام؟',
+'مش قادر انام من النفس':'مش قادر تنام من ضيق النفس؟',
+'مش بينام بالليل':'مش بتنام بالليل؟',
+'مش قادر اعمل حاجه':'حاسس إنك مش قادر تعمل أي حاجة؟',
+'مش قادر اتحكم':'مش قادر تتحكم في البول أو البراز؟',
+'مش بدخل الحمام':'مش بتدخل الحمام خالص؟',
+'مش فاكر':'بتنسى حاجات كتير؟',
+'مش حاسس بحاجه':'مش حاسس بحاجة في جسمك؟',
+'مش بقدر اروح الحمام حمل':'مش قادرة تروحي الحمام؟',
+'مش بيحصل حمل':'بيحصل حمل ومش بيكمل؟',
+'مش بينام':'مش بينام؟',
+'نوم متقطع':'نومك متقطع؟',
+'نوم مش مريح':'بتصحى مش مرتاح؟',
+'نوم متلخبط':'نومك ملخبط؟',
+'ارق':'عندك أرق ومش بتنـام كويس؟',
+'بنام متاخر':'بتنام متأخر؟',
+'بصحي بالليل':'بتصحى في نص الليل؟',
+'صحيان بدري':'بتصحى بدري ومش بترجع تنام؟',
+'صحيت بدري ومش عارف انام':'بتصحى بدري ومش بترجع تنام؟',
+'كوابيس':'بتشوف كوابيس؟',
+'تعب':'حاسس بتعب طول الوقت؟',
+'تعب مزمن':'حاسس بتعب مزمن؟',
+'تعب مستمر':'حاسس بتعب مستمر؟',
+'تعبان دايما':'حاسس إنك تعبان على طول؟',
+'تعبان بعد الجيم':'بتتعب بسرعة بعد الجيم؟',
+'تعبان معدتي':'معدتك تعبانة؟',
+'ارهاق':'حاسس بإرهاق على طول؟',
+'خمول':'حاسس بخمول؟',
+'خمول وزياده وزن':'حاسس بخمول مع زيادة في الوزن؟',
+'تعرق بالليل':'بتعرق بالليل؟',
+'تعرق ليلي':'بتعرق بغزارة في الليل؟',
+'عرق بارد':'بيطلعلك عرق بارد؟',
+'عرق كتير':'بتعرق كتير من غير مجهود؟',
+'عرق غزير':'عرقك غزير؟',
+'فرط التعرق':'بتعرق أكتر من الطبيعي؟',
+'ايدي بتعرق':'إيدك بتعرق كتير؟',
+'رعشه':'عندك رعشة في إيدك؟',
+'رعشه في الايد':'إيدك بترتعش؟',
+'رعشه في الرجلين بالليل':'رجليك بترتعش بالليل؟',
+'رعشه من التوتر':'بترتعش لما تتوتر؟',
+'رجفه مع حراره':'عندك رجفة مع حرارة؟',
+'قلبي بيرف':'قلبك بيرف بسرعة؟',
+'قلبي بيدق بسرعه من الخوف':'قلبك بيدق بسرعة من الخوف؟',
+'خفقان':'حاسس بخفقان في القلب؟',
+'خفقان غير منتظم':'ضربات قلبك مش منتظمة؟',
+'ضربات قلب سريعه':'ضربات قلبك سريعة؟',
+'نبض متلخبط':'نبضك ملخبط؟',
+'نبض في الراس':'حاسس بنبض في راسك؟',
+'مش قادر اتنفس':'مش قادر تتنفس؟',
+'نفسي بيتعب':'نفسك بيتعب بسرعة؟',
+'ضيق نفس مفاجي':'بيجيك ضيق نفس مفاجئ؟',
+'ضيق نفس من التوتر':'بيجيك ضيق نفس لما تتوتر؟',
+'انقطاع النفس':'بيوقف نفسك وانته نايم؟',
+'مخنوق':'حاسس إنك مخنوق؟',
+'نفسي وحش':'حاسس إن نفسيتك وحشة؟',
+'نفسي وحشه':'حاسس إن نفسيتك وحشة؟',
+'مزاج وحش':'مزاجك وحش على طول؟',
+'مزاج عالي':'مزاجك بيطلع قوي بشكل غريب؟',
+'حزن مستمر':'حاسس بحزن مستمر؟',
+'قلق':'عندك قلق طول الوقت؟',
+'خوف':'عندك خوف من غير سبب واضح؟',
+'خوف مفاجي':'بيجيك خوف مفاجئ؟',
+'نوبه هلع':'بتجيلك نوبات هلع؟',
+'فقدان الاهتمام':'بقيت مش مهتم بحاجة؟',
+'افكار متكرره':'بتجيلك أفكار متكررة مش عارف توقفها؟',
+'وسواس قهري':'عندك وسواس قهري؟',
+'مش بينام':'مش بينام؟',
+'البيبي بيعيط':'البيبي بيعيط كتير؟',
+'بيبي بيعيط':'البيبي بيعيط كتير؟',
+'بيبي مش بيسكت':'البيبي مش بيسكت بالرضاعة ولا بالحضن؟',
+'بيبي بيكح':'البيبي بيكح؟',
+'البيبي مش بيزيد':'البيبي وزنه مش بيزيد؟',
+'البيبي مش بيمسك':'البيبي مش بيمسك الحاجة بإيده؟',
+'البيبي مش بيعمل حمام':'البيبي مش بيعمل حمام؟',
+'البيبي تعبان':'حاسس إن البيبي تعبان؟',
+'البيبي مش بيسمع':'شاكك إن البيبي مش بيسمع؟',
+'طفل بيرمي':'الطفل بيرمي اللي في إيده؟',
+'الطفل بيبول في السرير':'الطفل بيبول في السرير بالليل؟',
+'الطفل بيتعب من اللبن':'الطفل بيتعب بعد اللبن؟',
+'الطفل بيرجع':'الطفل بيرجع اللبن؟',
+'الطفل بيصحي من الوجع':'الطفل بيصحى من الوجع؟',
+'الطفل عنده زور':'زور الطفل بيوجعه؟',
+'الطفل مش بيبرز':'الطفل مش بيبرز؟',
+'زغطة البيبي':'البيبي عنده زغطة كتير؟',
+'حازوقة':'بتجيلك حازوقة كتير؟',
+'حازوقه مستمره':'الحازوقة عندك مستمرة؟',
+'فقدان وعي':'فقدت الوعي؟',
+'فقدان وعي لحظي':'حصل إنك فقدت الوعي لحظة؟',
+'بقي ريحته وحشه':'ريحة نفسك وحشة؟',
+'ريحه وحشه':'ريحتك وحشة؟',
+'مشاكل الرضاعة':'عندك مشكلة في الرضاعة؟',
+'نفسي ازيد اللبن':'عايزة تزودي اللبن؟',
+'رغبه في الحك':'عندك رغبة إنك تحك في جلدك؟',
+'حاجه لتحريك الرجلين':'حاسس إنك لازم تحرك رجليك؟',
+'كلام متلخبط':'كلامك بيتلخبط؟',
+'ذاكرتي ضعيفه':'ذاكرتك ضعيفة؟',
+'نسيان':'بتنسى كتير؟',
+'نسيان وتركيز ضعيف':'بتنسى ومش قادر تركز؟'
+};
+var QMAP={}; for(var _k in QRAW)QMAP[normTag(_k)]=QRAW[_k];
+function qtext(tag){
+ var t=normTag(tag);
+ if(QMAP[t])return QMAP[t];
+ if(/(^|\s)(انا|وانا|عندي|عندى|مش|مفيش|بقدر|بعمل|بحس|بقالي|بيا|بيحصلي|بتعب|بصحى|بروح|بدخل|بيحصل)(\s|$)/.test(t))return '';
+ if(t.indexOf(' انا ') > -1 || t.indexOf(' وانا ') > -1)return '';
+ var w=t.split(' ');
+ if(w.length>3)return '';
+ if(HEAD[w[0]])return (window.SHAFA_CHILD?'الطفل عنده ':'عندك ')+tag+'؟';
+ return '';
+}
+var QSTOP={'في':1,'من':1,'على':1,'مع':1,'و':1,'او':1,'ال':1,'عندي':1,'حاسس':1,'مش':1,'بعد':1,'قبل':1,'عند':1};
+var BODY={};
+'صدر ضهر ظهر رقبه بطن راس عين عيني ودن ودني زور رجل رجلي رجليه ايد ايدي ايدين كتف كتفي ركبه ركبتي كعب سن سنان ضرس ضروس لثه معده صباع صوابع كوع رسغ فخد فخدي سمانه سمانتي كبد كلي كليتي مثانه رحم ثدي شرج طيز مرفق كتف كتفي صدرك بطنك راسك عينك'.split(' ').forEach(function(h){BODY[h]=1});
+function qtoks(x){return normTag(x).split(' ').filter(function(t){return t&&!QSTOP[t]}).map(function(t){return t.replace(/^ال/,'')})}
+function nextQ(cands,q){
+ var qtk=qtoks(q||''), t={};
+ window.SHAFA_CHILD=/(ابني|بنتي|البيبي|بيبي|طفلي|الطفل|الرضيع|رضيع|المولود|مولود)/.test(normTag(q||''));
+ cands.slice(0,2).forEach(function(x){x.kw.forEach(function(k){(t[k]=t[k]||{})[x.id]=1})});
+ var best=null,bs=0,bq='';
+ for(var k in t){var qq=qtext(k); if(!qq)continue;
+  var n=Object.keys(t[k]).length,o=cands.length-n; if(!n||!o)continue;
+  var kt=qtoks(k), ov=kt.filter(function(x){return qtk.indexOf(x)>-1}).length;
+  if(!ov)continue;
+  var badPart=kt.filter(function(x){return BODY[x]&&qtk.indexOf(x)<0}).length;
+  if(badPart)continue;
+  var verb=(' '+normTag(q||'')+' ').indexOf(' '+normTag(k)+' ')>-1;
+  var s=Math.min(n,o)*10+k.split(' ').length*2+Math.min(k.length,12)*0.3+ov*4-(verb?18:0);
+  if(s>bs){bs=s;best=k;bq=qq}}
+ return best?{tag:best,q:bq}:null;
+}
+function applyTag(cands,tag,yes){var t=normTag(tag);return cands.filter(function(x){var has=x.kw.some(function(k){return k===t});return yes?has:!has})}
+function normTag(s){return String(s).toLowerCase().replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\u0621-\u064Aa-z0-9\s]/g,' ').replace(/\s+/g,' ').trim()}
+function splitOf(c,tag){var y=applyTag(c,tag,true),nn=applyTag(c,tag,false);return {y:y,n:nn,worst:Math.max(y.length,nn.length)}}
+function ask(){
+ if(state.step>=state.max||state.cands.length<2){return result()}
+ var pick=nextQ(state.cands,state.q);
+ if(!pick){return result()}
+ var tag=pick.tag;
+ var sp=splitOf(state.cands,tag);
+ // لو السؤال مش هيقسّم الاحتمالات، مش هسأله
+ if(!sp.y.length||!sp.n.length||sp.worst>=state.cands.length){return result()}
+ state.step++;
+ window.SHAFA_HOLD=true; window.SHAFA_NOQ=true;
+ var faall=document.getElementById('faall'); if(faall)faall.style.display='none';
+ if(window.SHAFA_FA_RENDER)window.SHAFA_FA_RENDER();
+ var pct=Math.round(state.step/state.max*100);
+ stage.innerHTML='<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+  '<div class="q"><span class="qn">سؤال '+state.step+' من '+state.max+'</span>'+
+  '<div class="qt">'+esc(pick.q)+'</div>'+
+  '<button class="opt" data-a="1">أيوه</button><button class="opt" data-a="0">لأ</button></div>';
+ [].forEach.call(stage.querySelectorAll('.opt'),function(b){
+  b.onclick=function(){
+   var yes=b.getAttribute('data-a')==='1';
+   state.answers.push({tag:tag,yes:yes});
+   state.cands=applyTag(state.cands,tag,yes);
+   if(!state.cands.length){return noMatch()}
+   ask();
+  };
+ });
+}
+function result(){
+ window.SHAFA_HOLD=false; window.SHAFA_NOQ=!!(state.clear||state.answers.length);
+ var faall2=document.getElementById('faall'); if(faall2)faall2.style.display='';
+ if(window.SHAFA_FA_RENDER)window.SHAFA_FA_RENDER();
+ var n=state.cands.length, ans=state.answers.length;
+ var nc=(n===1?'احتمال':(n===2?'احتمالين':(n<=10?n+' احتمالات':n+' احتمال')));
+ var lead=(ans===0?'وصفك واضح كفاية — دي أقرب '+nc+' للي بتحس بيه، ومحتاجش أسألك أكتر.':
+  (ans===1?'سألتك سؤال واحد، ودي أقرب '+nc+' للي بتحس بيه.':
+  (ans===2?'سألتك سؤالين، ودي أقرب '+nc+' للي بتحس بيه.':
+  'سألتك '+ans+' أسئلة، ودي أقرب '+nc+' للي بتحس بيه.')));
+ var top=state.cands[0];
+ var d=full(top.id)||{name:top.name,dr:[],hb:[],doc:'',cat:top.cat};
+ var h='<div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg><p>'+lead+'</p></div>'+
+ '<div class="res"><b>'+esc(d.name)+'</b><span class="c">'+esc(CATS[d.cat]||'')+'</span>'+
+ '<div class="u"><b>اللي غالبًا بيستخدم:</b><br>'+(d.dr.slice(0,3).map(function(x){return '<i>'+esc(x)+'</i>'}).join(''))+(d.hb.slice(0,2).map(function(x){return '<i>'+esc(x)+'</i>'}).join(''))+'</div>'+
+ '<div class="d"><b>إمتى تروح لدكتور:</b> '+esc(d.doc)+'</div>'+
+ '<a class="btn" href="dis-'+top.id+'.html" style="margin-top:8px">افتح صفحة '+esc(d.name)+'</a></div>';
+ if(state.cands.length>1){
+  h+='<div class="slabel" style="margin-top:14px"><h2>حالات تانية ممكن تكون قريبة</h2></div>'+
+  state.cands.slice(1,5).map(function(c){
+   var dd=full(c.id)||{name:c.name};
+   return '<a class="row" href="dis-'+c.id+'.html"><div class="tx"><h4>'+esc(dd.name)+'</h4></div><div class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></div></a>';
+  }).join('');
+ }
+ h+='<div class="note warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 4l9 16H3L12 4Z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg><p>دي احتمالات مش تشخيص، والتطبيق مش بيوصف دوا. الدكتور أو الصيدلي هو اللي يحدد الدوا والجرعة.</p></div>'+
+ '<a class="cta" href="inter.html" style="margin-bottom:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="9" width="18" height="6" rx="3"/><path d="M12 9v6"/></svg>بتاخد أدوية إيه؟ — جدول التعارضات</a>'+
+ '<a class="btn" href="index.html">ابدأ من الأول</a>';
+ stage.innerHTML=h;
+}
+function noMatch(){
+ stage.innerHTML='<div class="note warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg><p>الإجابات دي مش بترجّح حاجة. جرّب تكتب الأعراض من الأول، أو اختار من الأقسام.</p></div><a class="cta" href="inter.html" style="margin-bottom:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="9" width="18" height="6" rx="3"/><path d="M12 9v6"/></svg>بتاخد أدوية إيه؟ — جدول التعارضات</a><a class="btn" href="index.html">ارجع للأقسام</a>';
+ foot.textContent='مفيش تطابق قسري — الأفضل نرجع نوصف من الأول.';
+}
+function nameTokens(x){return normTag(x).split(' ').filter(Boolean).map(function(t){return t.replace(/^ال/,'')})}
+function isClear(q){
+ try{
+  var S=window.SHAFA_SEARCH; if(!S)return false;
+  var r=S(q); var top=r&&r.list&&r.list[0]; if(!top)return false;
+  var nq=normTag(q), qt=nq.split(' ');
+  var nt=nameTokens(top.c.n);
+  var nameHit=nt.length>1&&nt.every(function(t){return qt.indexOf(t)>-1});
+  var nqw=' '+nq+' ', nq2=' '+nq.replace(/ و/g,' ')+' ';
+  var hits=(top.c.kw||[]).filter(function(k){var nk=normTag(k);return nk&&(nqw.indexOf(' '+nk+' ')>-1||nq2.indexOf(' '+nk+' ')>-1)}).length;
+  return nameHit||hits>=2;
+ }catch(e){return false}
+}
+function start(){
+ var q=document.getElementById('q').value.trim();
+ if(!q) return;
+ var f=shafaFlow.isFlag(q);
+ if(f) return flagScreen(f);
+ state.cands=shafaFlow.rank(q); state.step=0; state.answers=[]; state.q=q;
+ if(state.cands.length){var _t0=state.cands[0].score||1;state.cands=state.cands.filter(function(x){return (x.score||0)>=_t0*0.45}).slice(0,5);}
+ hdr.textContent='اسألني زي الدكتور'; sub.textContent='عشان أقرّب للي عندك';
+ window.SHAFA_HOLD=false; window.SHAFA_NOQ=false;
+ var clear=isClear(q);
+ if(!state.cands.length){ window.SHAFA_NOQ=clear; if(window.SHAFA_FA_RENDER)window.SHAFA_FA_RENDER(); return noMatch(); }
+ // لو الوصف واضح ومؤكد، نرد على طول من غير أسئلة
+ state.clear=clear;
+ if(clear){ window.SHAFA_NOQ=true; return result(); }
+ ask();
+}
+document.getElementById('go').onclick=start;
+// deep-link for testing: ?q=...&auto=1 answers «أيوه» حتى النتيجة
+(function(){
+ var p=new URLSearchParams(location.search);
+ if(p.get('q')){document.getElementById('q').value=p.get('q');start();
+  if(p.get('auto')==='1'){var idle=0;var t=setInterval(function(){var b=document.querySelector('.opt[data-a="1"],.faq-opt[data-y="1"]');if(b){idle=0;b.click()}else{idle++;if(idle>4)clearInterval(t)}},120)}
+ }
+})();
+document.getElementById('q').addEventListener('keydown',function(e){if(e.key==='Enter')start()});
+})();
+</script><script src="firstaid.js"></script>
+<script>
+(function(){
+var FA=window.SHAFA_FA||{cases:[]},C=FA.cases;
+var q=document.getElementById("q"),stage=document.getElementById("stage");
+if(!q||!stage)return;
+var box=document.createElement("div");box.id="fabox";
+stage.parentNode.insertBefore(box,stage);
+function norm(s){return String(s||"").toLowerCase().replace(/[\u064B-\u0652\u0670\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[^\u0621-\u064Aa-z0-9\s]/g," ").replace(/\s+/g," ").trim()}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
+function upd(){
+ var nq=norm(q.value); if(nq.length<2){box.innerHTML="";return}
+ function hasWord(h,n){return (' '+h+' ').indexOf(' '+n+' ')>-1}
+ var hits=C.filter(function(c){var n=norm(c.n); if(n===nq||hasWord(n,nq))return true; for(var i=0;i<c.kw.length;i++){var k=norm(c.kw[i]); if(k&&(k===nq||hasWord(k,nq)||hasWord(nq,k)))return true} return false});
+ hits.sort(function(a,b){return b.danger-a.danger});
+ if(window.SHAFA_HOLD||document.querySelector('#faname .q')||document.querySelector('#stage .q')){box.innerHTML="";return}
+ if(!hits.length){box.innerHTML="";return}
+ var h="<div class=\"note\" style=\"margin-top:10px;border:1px dashed var(--red);background:var(--redsoft)\"><p><b>إسعافات أولية للحالة دي:</b></p><div>";
+ hits.slice(0,4).forEach(function(c){h+="<a class=\"btn mt8\" style=\"display:block\" href=\"fa-"+c.id+".html\">"+esc(c.n)+(c.danger?" — خطر":"")+"</a>"});
+ h+="</div></div>"; box.innerHTML=h;
+}
+q.addEventListener("input",upd);
+var g=document.getElementById("go"); if(g) g.addEventListener("click",function(){setTimeout(upd,30)});
+setTimeout(upd,200);
+})();
+</script>
+</body></html>

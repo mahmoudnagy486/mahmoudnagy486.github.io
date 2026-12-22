@@ -1,0 +1,25 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>أدويتي — شفاء</title><meta name="description" content="شفاء — أدويتي"><meta name="theme-color" content="#0e6b52">
+<link rel="stylesheet" href="app.css"><script src="theme.js"></script><script src="topbar.js"></script><script src="updcheck.js"></script>
+<link rel="manifest" href="pwa-manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><script src="appver.js"></script><script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("./sw.js",{scope:"./"})})}</script>
+</head><body class="myd"><div class="screen">
+<div class="dhdr"><a class="iconbtn" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></a>
+<div><div class="t">أدويتي</div><div class="sub" id="sub">الأدوية اللي بتاخدها — من غير أعراض</div></div></div>
+<div class="scroll">
+
+  <div class="ask" id="askbox">
+    <input id="q" type="search" placeholder="اكتب اسم الدوا: بنادول، كونكور، أوجمنتين…" autocomplete="off" aria-label="اكتب اسم الدوا">
+    <button id="go" type="button">ضيف</button>
+  </div>
+  <div id="sug"></div>
+  <div class="chips" id="chips"></div>
+
+  <div id="out"></div>
+
+  <div class="footnote" id="foot">الأدوية بتتسجّل على جهازك بس. دي تنبيهات مش وصفة — الصيدلي أو الدكتور هو اللي يقرر.</div>
+</div></div>
+<script src="searchdata.js"></script>
+<script src="drugs.js"></script><script src="catalog-meta.js"></script><script src="catalog-1.js"></script><script src="catalog-2.js"></script><script src="catalog-3.js"></script>
+<script src="ddinter.js"></script>
+<script src="dd_expl.js"></script>
+<script src="mydrugs.js"></script></body></html>

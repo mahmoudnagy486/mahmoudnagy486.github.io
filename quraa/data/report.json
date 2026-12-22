@@ -1,0 +1,36 @@
+{
+ "sections": {
+  "radio": {
+   "reciters_before": 240,
+   "reciters_after": 236,
+   "merged": 4,
+   "clips_removed": 0,
+   "clips_after": 2650
+  },
+  "ibtihalat": {
+   "reciters_before": 10,
+   "reciters_after": 10,
+   "merged": 0,
+   "clips_removed": 0,
+   "clips_after": 1555
+  },
+  "ruqyah": {
+   "reciters_before": 11,
+   "reciters_after": 11,
+   "merged": 0,
+   "clips_removed": 0,
+   "clips_after": 11
+  },
+  "events": {
+   "reciters_before": 275,
+   "reciters_after": 269,
+   "merged": 6,
+   "clips_removed": 4151,
+   "clips_after": 34049
+  }
+ },
+ "merged_entries": 10,
+ "dup_clips_removed": 0,
+ "titles_fixed": 5415,
+ "cross_section_removed": 4151
+}
