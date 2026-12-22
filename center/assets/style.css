@@ -609,10 +609,13 @@ body {
 .grid > .card:first-child .card-name { font-size: 1.7rem; }
 .grid > .card:first-child .card-mark { width: 74px; height: 74px; }
 .grid > .card:first-child .card-desc { font-size: 1.05rem; }
-/* الكارت الكبير: نفس نسبة رقم النسخة للاسم اللي في الكروت التانية (.88rem على اسم 1.02rem)
-   — من غير كده الأرقام العربية الصغيرة (١ ٥ ٢) بتتقري كأنها خربشة. */
-.grid > .card:first-child .card-version { font-size: 1.4rem; font-weight: 600; color: var(--ink); }
+/* الكارت الكبير: نفس نسبة رقم النسخة للاسم اللي في الكروت التانية (.88rem على اسم 1.02rem) */
+.grid > .card:first-child .card-version { font-size: 1.4rem; font-weight: 700; color: var(--ink); }
 .grid > .card:first-child .card-meta { font-size: 1rem; }
+/* أرقام النسخة والكود والتاريخ بخط نسخي واضح: Tajawal بيرسم ١ ٢ ٥ كانها حروف (١٢ارا) */
+.grid > .card:first-child .card-version,
+.grid > .card:first-child .card-meta,
+.grid > .card:first-child .card-size { font-family: "Amiri", "Noto Naskh Arabic", serif; }
 @media (max-width: 640px) {
   .grid > .card:first-child { padding: 20px; }
   .grid > .card:first-child .card-name { font-size: 1.35rem; }
