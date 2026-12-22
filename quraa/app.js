@@ -2259,23 +2259,12 @@ function ibtihalatSegView(){
 
 
 /* ---- الابتهالات: قايمة مبتهلين، وتحت كل مبتهل ابتهالاته باسم الابتهال ---- */
-/* embed = جوه قسم الإذاعة: التابات والهيدر بتفضل موجودة، والقايمة بتتحط فى #secList
-   اللى القسم راسمه. من غير embed بتشتغل كقسم الابتهالات المستقل من الرئيسية. */
-function renderMubtahilList(embed){
-  CURSEC = embed ? 'radio' : 'ibtihalat';
+/* ابتهالات الإذاعة بس (data/radio/ibtihal.json) — بتترسم جوه جروب الابتهالات فى قسم
+   الإذاعة، والتابات والهيدر بتوع القسم فاضلين. قسم الابتهالات من الرئيسية بيعرض
+   مكتبة المبتهلين (data/ibtihalat) عن طريق مسار الأقسام العادى. */
+function renderMubtahilList(){
+  CURSEC = 'radio';
   var q = (renderSection.q || '').trim();
-  if (!embed){
-    var html = '<div class="search"><input id="q" placeholder="دوّر على منشد أو مبتهل…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
-    html += '<div id="secList"><div class="empty" style="padding:26px"><span class="spin"></span></div></div>';
-    view.innerHTML = html;
-    var qi = document.getElementById('q');
-    if (qi){
-      qi.addEventListener('input', function(){
-        renderSection.q = qi.value; var pos = qi.selectionStart; render();
-        var n = document.getElementById('q'); if (n){ n.focus(); try { n.setSelectionRange(pos, pos); } catch(e){} }
-      });
-    }
-  }
   var st = secState('ibtihalat');
   var open = renderSection.rmin || '';
   /* المصدر: تسجيلات الإذاعة بس (radio/ibtihal.json) — ممنوع نملأ القسم من
@@ -2419,7 +2408,7 @@ function renderRadioGroup(){
     html += '<div id="secList"><div class="empty" style="padding:26px"><span class="spin"></span></div></div></div>';
     view.innerHTML = html;
     wireRadioGroups();
-    renderMubtahilList(true);
+    renderMubtahilList();
     return;
   }
   html += '<div id="secList"><div class="empty" style="padding:26px"><span class="spin"></span></div></div></div>';
@@ -2484,7 +2473,8 @@ function renderEventsSection(sid){
   sid = sid || 'events';
   CURSEC = sid;
   if (sid === 'radio'){ return renderRadioGroup(); }
-  if (sid === 'ibtihalat'){ return renderMubtahilList(); }
+  /* قسم الابتهالات من الرئيسية = مكتبة المبتهلين (data/ibtihalat) وصفحاتها.
+     ابتهالات الإذاعة (data/radio/ibtihal.json) مكانها جروب الابتهالات جوه الإذاعة بس. */
   var q = (renderSection.q || '').trim();
   var st = secState(sid);
   if (!st.index.length && !st.tried && isOnline()){
