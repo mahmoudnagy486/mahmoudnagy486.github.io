@@ -2451,6 +2451,15 @@ function renderRadioGroup(){
   }).catch(function(){ var host = document.getElementById('secList'); if (host) host.innerHTML = '<div class="empty" style="padding:26px">مش قادر أجيب القايمة</div>'; });
 }
 function wireRadioGroups(){
+  var qi = document.getElementById('q');
+  if (qi && !qi.__wired){
+    qi.__wired = 1;
+    qi.addEventListener('input', function(){
+      renderSection.q = qi.value; var pos = qi.selectionStart; render();
+      var n = document.getElementById('q');
+      if (n){ n.focus(); try { n.setSelectionRange(pos, pos); } catch(e){} }
+    });
+  }
   Array.prototype.forEach.call(view.querySelectorAll('[data-rg]'), function(el){
     el.addEventListener('click', function(){
       renderSection.rg = el.getAttribute('data-rg');
