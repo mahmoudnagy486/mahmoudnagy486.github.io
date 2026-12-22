@@ -611,7 +611,7 @@ body {
 .grid > .card:first-child .card-desc { font-size: 1.05rem; }
 /* الكارت الكبير: نفس نسبة رقم النسخة للاسم اللي في الكروت التانية (.88rem على اسم 1.02rem)
    — من غير كده الأرقام العربية الصغيرة (١ ٥ ٢) بتتقري كأنها خربشة. */
-.grid > .card:first-child .card-version { font-size: 1.4rem; }
+.grid > .card:first-child .card-version { font-size: 1.4rem; font-weight: 600; color: var(--ink); }
 .grid > .card:first-child .card-meta { font-size: 1rem; }
 @media (max-width: 640px) {
   .grid > .card:first-child { padding: 20px; }
