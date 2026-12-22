@@ -2093,6 +2093,11 @@ function radioProgramsView(htmlHead){
     var host = document.getElementById('secList');
     if (!host) return;
     var segs = segsFor('programs');
+    /* برامج القرآن والابتهال مش برامج: التلاوة تروح للقارئ باسم السورة، والابتهال للمبتهل.
+       وبنستبعدها هنا لحد ما تتنسخ وتتوزع على أصحابها. */
+    var NOTPROG = /المجود|المرتل|الختمة|تقدمه التلاوه|^ابتهال$|تسابيح/;
+    var moved = segs.filter(function(it){ return NOTPROG.test(String(it.prog || it.title || '')); }).length;
+    segs = segs.filter(function(it){ return !NOTPROG.test(String(it.prog || it.title || '')); });
     if (!cur){
       var map = {};
       segs.forEach(function(it){ var k = it.prog || it.title; (map[k] = map[k] || []).push(it); });
@@ -2165,16 +2170,18 @@ function renderMubtahilList(){
   }
   var st = secState('ibtihalat');
   var open = renderSection.rmin || '';
-  var ready = st.index && st.index.length ? Promise.resolve(st.index) : fetchJson(st.base + '/index.json').then(function(d){
-    st.index = (d && d.reciters) || [];
-    if (d && d.version) QVER['ibtihalat'] = String(d.version);
-    return st.index;
-  });
+  /* المصدر: تسجيلات الإذاعة بس (radio/ibtihal.json) — ممنوع نملأ القسم من
+     مكتبة الابتهالات الخارجية (حفلات وتسجيلات مش من الإذاعة). */
+  var ready = fetchJson(vurl(st.base + '/ibtihal.json', 'radio')).then(function(d){
+    st.rad = (d && d.mubtahilin) || [];
+    if (d && d.version) QVER['radio'] = String(d.version);
+    return st.rad;
+  }).catch(function(){ st.rad = []; return []; });
   ready.then(function(idx){
     var host = document.getElementById('secList');
     if (!host) return;
     if (open){
-      fetchJson(vurl(st.base + '/' + open + '/page-1.json', 'ibtihalat')).then(function(d){
+      fetchJson(vurl(secState('radio').base + '/' + open + '/page-1.json', 'radio')).then(function(d){
         var items = (d && d.items) || [];
         var who = '';
         for (var i = 0; i < idx.length; i++){ if (idx[i].slug === open) who = idx[i].name; }
@@ -2200,7 +2207,7 @@ function renderMubtahilList(){
       return;
     }
     var list = idx.filter(function(x){ return !q || (x.name || '').indexOf(q) > -1; });
-    if (!list.length){ host.innerHTML = '<div class="empty" style="padding:26px">' + (q ? 'مفيش مبتهل بالاسم ده' : 'مفيش مبتهلين') + '</div>'; return; }
+    if (!list.length){ host.innerHTML = '<div class="empty" style="padding:26px">' + (q ? 'مفيش مبتهل بالاسم ده' : 'لسه مفيش ابتهالات إذاعة مربوطة بأسماء المبتهلين.<br><span style="font-size:.85em">الابتهالات اللي اتقالت في الإذاعة بتتضاف باسم صاحبها أول ما تتنسخ.</span>') + '</div>'; return; }
     var total = 0; list.forEach(function(x){ total += (x.count || 0); });
     host.innerHTML = '<div class="hint" style="padding:2px 6px 8px">' + ar(list.length) + ' مبتهل · ' + ar(total) + ' ابتهال</div>' +
       list.map(function(x){
