@@ -6,8 +6,6 @@
 <title>قراء مصر</title>
 <link rel="icon" href="favicon.png">
 <link rel="stylesheet" href="app.css?v=60e6ab80">
-<link rel="stylesheet" href="theme/navy-gold/tokens.css?v=1">
-<link rel="stylesheet" href="theme/navy-gold/theme.css?v=18">
 <link rel="preconnect" href="https://elamal.zahcode.online" crossorigin>
 <link rel="dns-prefetch" href="https://elamal.zahcode.online">
 <link rel="preconnect" href="https://stream.radiojar.com" crossorigin>
@@ -20,12 +18,13 @@
     <div id="titleWrap"><h1 id="pageTitle">قراء مصر</h1><span id="pageSub"></span></div>
     <button id="nightBtn" class="icon-btn" aria-label="الوضع الليلي"></button>
   </header>
+  <button id="fpBar" hidden><span class="fpb-ic">&#9835;</span><span class="fpb-t">بصمة صوت</span><span class="fpb-d">سجّل ٢٠ ثانية والتطبيق يقولك التسجيل الأصلى وقسمه</span><span class="chev">&#8249;</span></button>
   <main id="view"></main>
   <div id="player" hidden>
     <div class="pl-top">
       <span id="plBadge" class="pl-badge">معاينة</span>
       <div class="pl-meta"><b id="plTitle"></b><small id="plSub"></small></div>
-      <span id="plSleepL" class="plsleep-l" hidden></span><button id="plSleep" class="plsleep" aria-label="مؤقت النوم" title="مؤقت النوم">&#9201;</button><button id="plClose" class="icon-btn" aria-label="إغلاق">&#10005;</button>
+      <button id="plClose" class="icon-btn" aria-label="إغلاق">&#10005;</button>
     </div>
     <div class="pl-row">
       <button id="plPlay" class="pl-play" aria-label="تشغيل"></button>
@@ -34,11 +33,10 @@
       <span id="plDur" class="pl-time">٠:٠٠</span>
     </div>
   </div>
-  <div class="strip"><div class="plaque"><span>كتاب الله .. حياة القلوب</span></div></div>
   <nav id="tabs">
-    <button data-tab="home" class="tab active"><span class="ti"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20"><path d="M4 11.2L12 4.4l8 6.8V20H4z" fill="currentColor"/><path d="M9.6 20v-5.6h4.8V20z" fill="rgba(0,0,0,.35)"/></svg></span>الرئيسية</button>
-    <button data-tab="downloads" class="tab"><span class="ti"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20"><path d="M12 3.4v10.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7.6 9.6L12 14l4.4-4.4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.4 18.4h15.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>التحميلات</button>
-    <button data-tab="settings" class="tab"><span class="ti"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z" fill="currentColor"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.9 1.9M16.7 16.7l1.9 1.9M18.6 5.4l-1.9 1.9M7.3 16.7l-1.9 1.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>الإعدادات</button>
+    <button data-tab="home" class="tab active"><span class="ti">&#9680;</span>الرئيسية</button>
+    <button data-tab="downloads" class="tab"><span class="ti">&#8681;</span>التحميلات</button>
+    <button data-tab="settings" class="tab"><span class="ti">&#9881;</span>الإعدادات</button>
   </nav>
 </div>
 <div id="sheet" class="sheet-wrap" hidden>
@@ -51,12 +49,12 @@
 </div>
 <div id="toast" class="toast" hidden></div>
 <script src="data/index.js?v=2b84341e"></script>
-<script src="data/indexes.js?v=20261222d"></script>
+<script src="data/indexes.js"></script>
 <script src="data/gen.js"></script>
 <script src="data/events.js?v=02c5e302"></script>
 <script src="people/people.js"></script>
 <script src="fp.js"></script>
 <script src="version.js?v=686abfd7"></script>
-  <script src="app.js?v=3a49390e"></script>
+  <script src="app.js?v=15c57cf5"></script>
 </body>
 </html>

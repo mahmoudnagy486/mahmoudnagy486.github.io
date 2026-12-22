@@ -40,6 +40,7 @@ var SECBASE = {
   ruqyah: 'https://mahmoudnagy486.github.io/quraa/data/ruqyah',
   ibtihalat: 'https://mahmoudnagy486.github.io/quraa/data/ibtihalat',
   moshaf: 'https://mahmoudnagy486.github.io/quraa/data/moshaf',
+  ayat: 'https://mahmoudnagy486.github.io/quraa/data/ayat',
   moshaf_long: 'https://mahmoudnagy486.github.io/quraa/data/moshaf_long',
   short: 'https://mahmoudnagy486.github.io/quraa/data/short'
 };
@@ -200,8 +201,6 @@ function zipOf(slug, sec, rid){
   return null;
 }
 function zipBtn(slug, sec, rid){
-  /* حفلات ملهاش ملف مضغوط خالص — كل مقطع بيتحمّل لوحده */
-  if (sec === 'events') return '';
   var z = zipOf(slug, sec, rid);
   if (!z) return '<button class="btn zipbtn soon" data-zipsoon="1" disabled><span class="ic">&#8681;</span>الملف المضغوط بيتجهز</button>';
   var sz = z.size ? ' · ' + fmtSize(z.size) : '';
@@ -227,9 +226,8 @@ function openZip(slug, sec){
     });
     toast(parts.length > 1 ? ('بيتحمّل من المتصفح — ' + ar(parts.length) + ' أجزاء') : 'بيتحمّل من المتصفح', 3000);
   };
-  var totalBytes = z.size || parts.reduce(function(a, pt){ return a + (pt.size || 0); }, 0);
-  dlChoice('تحميل: ' + (z.name || slug),
-    inApp, parts.map(function(pt){ return pt.url; }), { bytes: totalBytes, parts: parts.length });
+  dlChoice('تحميل: ' + (z.name || slug) + (parts.length > 1 ? ' — ' + ar(parts.length) + ' أجزاء' : ''),
+    inApp, parts.map(function(pt){ return pt.url; }));
 }
 
 var QVER = {};   /* نسخة كل قسم — مفتاح كسر الكاش */
@@ -278,8 +276,7 @@ function normReciter(x){
     surahs: x.surahs || 0,
     years: x.years || '',
     local: x.local || 0,
-    gen: (x.gen && x.gen !== 'غير محدد') ? x.gen : 'المعاصرين',
-    added_at: x.added_at || x.addedAt || ''
+    gen: (x.gen && x.gen !== 'غير محدد') ? x.gen : 'المعاصرين'
   };
 }
 function normEvent(x, fallbackId){
@@ -434,11 +431,8 @@ window.addEventListener('online', function(){ offlineBanner(); toast('رجعت �
 window.addEventListener('offline', function(){ offlineBanner(); });
 
 /* ---------------- settings ---------------- */
-var S = { dark:false, theme:'t-zumurrud', fs:17, pv:30, follow:{}, lastOpen:'', prevOpen:'' };
+var S = { dark:false, theme:'t-zumurrud', fs:17, pv:30 };
 try { var raw = localStorage.getItem('qm_settings'); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e){}
-if (!S.follow || typeof S.follow !== 'object') S.follow = {};
-/* آخر مرة فتح البرنامج: بنحفظ اللى قبلها عشان نعرف إيه اللى نزل بعدها */
-(function(){ var _t = ymdLocal(new Date()); if (S.lastOpen !== _t){ S.prevOpen = S.lastOpen || _t; S.lastOpen = _t; saveS(); } })();
 function saveS(){ try{ localStorage.setItem('qm_settings', JSON.stringify(S)); }catch(e){} }
 function applyLook(){
   document.body.className = S.theme + (S.dark ? ' dark' : '');
@@ -1057,7 +1051,7 @@ AU.addEventListener('timeupdate', function(){
 });
 AU.addEventListener('loadedmetadata', function(){
   if (PLAY.mode === 'preview') $('#plDur').textContent = fmtDur(PLAY.cap);
-  else $('#plDur').textContent = isFinite(AU.duration) ? fmtDur(AU.duration) : 'مباشر';
+  else $('#plDur').textContent = fmtDur(AU.duration);
 });
 
 /* skip the silent intro only after playback has actually started — seeking during
@@ -1144,55 +1138,7 @@ AU.addEventListener('error', function(){
 });
 
 /* إغلاق كامل: يوقف الصوت، يقفل المشغل، ويقفل إشعار التشغيل فى الخلفية */
-/* ---------------- مؤقت النوم ---------------- */
-var SLEEP_T = { end: 0, iv: 0 };
-function sleepLeftSec(){ return SLEEP_T.end ? Math.max(0, Math.round((SLEEP_T.end - Date.now()) / 1000)) : 0; }
-function sleepPaint(){
-    var lab = document.getElementById('plSleepL');
-    if (!lab) return;
-    var n = sleepLeftSec();
-    if (!n){ lab.hidden = true; lab.textContent = ''; return; }
-    var m = Math.floor(n / 60), sec = n % 60;
-    lab.hidden = false;
-    lab.textContent = '\u23F1 ' + ar(m) + ':' + (sec < 10 ? '٠' : '') + ar(sec);
-}
-function sleepClear(){
-    if (SLEEP_T.iv){ clearInterval(SLEEP_T.iv); SLEEP_T.iv = 0; }
-    SLEEP_T.end = 0;
-    try { AU.volume = 1; } catch(e){}
-    sleepPaint();
-}
-function sleepSet(mins){
-    sleepClear();
-    if (!mins) return;
-    SLEEP_T.end = Date.now() + mins * 60000;
-    SLEEP_T.iv = setInterval(function(){
-        var n = sleepLeftSec();
-        if (n <= 0){
-            sleepClear();
-            try { AU.pause(); } catch(e){}
-            closePlayback();
-            toast('مؤقت النوم خلص — وقفنا التشغيل', 3000);
-            return;
-        }
-        /* تلاشى الصوت فى آخر ٨ ثوانى */
-        try { AU.volume = n <= 8 ? Math.max(0, n / 8) : 1; } catch(e){}
-        sleepPaint();
-    }, 1000);
-    sleepPaint();
-    toast('مؤقت النوم: ' + ar(mins) + ' دقيقة', 2500);
-}
-function sleepMenu(){
-    var cur = sleepLeftSec();
-    openSheet('مؤقت النوم' + (cur ? ' — فاضل ' + ar(Math.ceil(cur / 60)) + ' دقيقة' : ''), [
-        { label:'١٥ دقيقة', fn:function(){ sleepSet(15); } },
-        { label:'٣٠ دقيقة', fn:function(){ sleepSet(30); } },
-        { label:'٦٠ دقيقة', fn:function(){ sleepSet(60); } },
-        { label: cur ? 'إلغاء المؤقت' : 'بدون مؤقت', danger: !!cur, fn:function(){ sleepClear(); } }
-    ]);
-}
 function closePlayback(skipNative){
-  sleepClear();
   clearStall();
   detachHls();
   PLAY = { key:null, mode:null, cap:0, start:0, label:'' };
@@ -1204,7 +1150,7 @@ function closePlayback(skipNative){
   var cu = $('#plCur'); if (cu) cu.textContent = fmtDur(0);
   var pl = $('#player'); if (pl) pl.hidden = true;
   try { if (navigator.mediaSession) navigator.mediaSession.playbackState = 'none'; } catch(e){}
-  if (!skipNative && !MEDIA_ECHO && IS_APP && window.App && window.App.mediaStop){ try { window.App.mediaStop(); } catch(e){} }
+  if (!skipNative && IS_APP && window.App && window.App.mediaStop){ try { window.App.mediaStop(); } catch(e){} }
 }
 
 /* زرار التشغيل بيعكس حالة الصوت الحقيقية — سواء اتغيّرت من الشاشة أو من إشعار الخلفية */
@@ -1287,51 +1233,17 @@ function playLocal(rid, mid, n){
   showPlayer(rec.name + ' — سورة ' + surahName(n), m.label + ' · ' + fmtSize(DL[key] || 0), 'من البرنامج');
 }
 
-/* التالى/السابق من إشعار الخلفية: نروح للسورة اللى بعدها أو اللى قبلها عند نفس القارئ */
-function neighborOf(dir){
-  if (!PLAY || !PLAY.key) return null;
-  var p = String(PLAY.key).split('_');
-  if (p.length < 3) return null;
-  var rid = parseInt(p[0], 10), mid = parseInt(p[1], 10), n = parseInt(p[2], 10);
-  if (!rid || !mid || !n) return null;
-  var data = RECS[rid];
-  if (!data) return null;
-  var has = function(num){
-    var ok = false;
-    data.surahs.forEach(function(r){ if (r[0] === num) r[1].forEach(function(x){ if (x[0] === mid) ok = true; }); });
-    return ok;
-  };
-  for (var num = n + dir; num >= 1 && num <= 114; num += dir){
-    if (has(num)) return { rid:rid, mid:mid, n:num };
-  }
-  return null;
-}
-function playNeighbor(dir){
-  var nb = neighborOf(dir);
-  if (!nb) return false;
-  if (PLAY.mode === 'preview') playPreview(nb.rid, nb.mid, nb.n);
-  else playFullSurah(nb.rid, nb.mid, nb.n);
-  return true;
-}
-
 /* ---------------- navigation ---------------- */
 var stack = [{ v:'home' }];
 function cur(){ return stack[stack.length-1]; }
-function scrollTopReset(){
-  /* أى شاشة جديدة بتبدأ من أولها — الشاشة القديمة كانت ممكن تكون متسكرولة
-     فالمحتوى يبان تحت شريط الهيدر */
-  try { var m = document.querySelector('main'); if (m) m.scrollTop = 0; } catch(e){}
-  try { if (document.scrollingElement) document.scrollingElement.scrollTop = 0; } catch(e){}
-}
 function go(v, params){
   params = params || {};
   params.v = v;
   stack.push(params);
   render();
-  scrollTopReset();
 }
 function back(){
-  if (stack.length > 1){ stack.pop(); render(); scrollTopReset(); return true; }
+  if (stack.length > 1){ stack.pop(); render(); return true; }
   return false;
 }
 window.__back = function(){ return back(); };
@@ -1340,10 +1252,6 @@ function setTop(title, sub, showBack){
   $('#pageTitle').textContent = title;
   $('#pageSub').textContent = sub || '';
   $('#backBtn').hidden = !showBack;
-  /* هيرو كبير فى الرئيسية وصغير (compact) فى شاشات الأقسام */
-  var tb = document.getElementById('topbar');
-  var cv = (typeof cur === 'function' && cur()) ? cur().v : 'home';
-  if (tb) tb.classList.toggle('compact', !!showBack || cv !== 'home');
 }
 
 /* ---------------- views ---------------- */
@@ -1369,7 +1277,6 @@ function safeView(msg, backTo){
 }
 function render(){
   var s = cur();
-  try { view.classList.toggle('homeview', s.v === 'home'); } catch(e){}
   try {
     if (s.v === 'home') renderHome();
     else if (s.v === 'reciter') renderReciter(s.rid);
@@ -1379,12 +1286,6 @@ function render(){
     else if (s.v === 'fp') renderFp();
     else if (s.v === 'downloads') renderDownloads();
     else if (s.v === 'settings') renderSettings();
-    else if (s.v === 'fav') renderFav();
-    else if (s.v === 'new') renderNew();
-    else if (s.v === 'follow') renderFollow();
-    /* الهيرو الكبير للرئيسية بس — أى شاشة داخلية تاخد هيدر صغير */
-    var _tb = document.getElementById('topbar');
-    if (_tb) _tb.classList.toggle('compact', s.v !== 'home');
     updateFpBar();
   } catch(err){
     try { console.log('render error: ' + (err && err.message)); } catch(e){}
@@ -1393,7 +1294,7 @@ function render(){
 }
 
 var GSEC_ORDER = [ ['radio','تسجيلات إذاعة القرآن الكريم'], ['events','الحفلات والنوادر'],
-                   ['ibtihalat','الابتهالات'], ['ruqyah','الرقية الشرعية'] ];
+                   ['ayat','آيات'], ['ibtihalat','الابتهالات'], ['ruqyah','الرقية الشرعية'] ];
 function ensureIndexes(){
   var jobs = [];
   GSEC_ORDER.forEach(function(p){
@@ -1420,107 +1321,13 @@ function globalHits(nq){
   });
   return out;
 }
-/* كروت الأقسام الستة فى نتايج البحث: كل قسم وعدد مقاطع القارئ فيه (صفر لو
-   مفيش) — من نفس فهارس الأقسام، فالأرقام ما تقدرش تختلف عن اللى القسم بيعرضه. */
-var GCARDS = [
-  { sid:'moshaf',    t:'المصحف الكامل', ic:'&#9770;', unit:'مصحف' },
-  { sid:'radio',     t:'تسجيلات إذاعة القرآن الكريم', ic:'&#9834;', unit:'مقطع' },
-  { sid:'events',    t:'الحفلات والنوادر', ic:'&#9835;', unit:'مقطع' },
-  { sid:'short',     t:'مقاطع قصيرة', ic:'&#9834;', unit:'مقطع' },
-  { sid:'ruqyah',    t:'الرقية الشرعية', ic:'&#65018;', unit:'مقطع' },
-  { sid:'ibtihalat', t:'الابتهالات', ic:'&#9834;', unit:'مقطع' }
-];
-function globalCounts(nq, raw){
-  return GCARDS.map(function(c){
-    if (c.sid === 'moshaf'){
-      var ms = IDX.reciters.filter(function(r){
-        return pnorm(r.name).indexOf(nq) > -1 && r.moshafs.some(function(m){ return m.count >= 114; });
-      });
-      var full = 0;
-      ms.forEach(function(r){ full += r.moshafs.filter(function(m){ return m.count >= 114; }).length; });
-      return { sid:c.sid, t:c.t, ic:c.ic, unit:c.unit, n:full, q:(ms.length === 1 ? ms[0].name : (raw || '')) };
-    }
-    var idx = secIndex(c.sid) || [];
-    var hits = idx.filter(function(x){ return pnorm(x.name).indexOf(nq) > -1; });
-    var n = 0; hits.forEach(function(x){ n += (x.count || 0); });
-    return { sid:c.sid, t:c.t, ic:c.ic, unit:c.unit, n:n, q:(hits.length === 1 ? hits[0].name : (raw || '')) };
-  });
-}
-/* اقتراحات الأسماء تحت خانة البحث فى الرئيسية: اسم + القسم، وبتقفل
-   لما يختار أو يفضّى الخانة. بتظهر فوق المحتوى من غير ما تزقّ الصفحة. */
-function sugHits(qq){
-  var nq = pnorm(qq);
-  if (!nq) return [];
-  var seen = {}, out = [];
-  var push = function(name, sec){
-    var k = pnorm(name);
-    if (!k || seen[k]) return;
-    seen[k] = 1;
-    out.push({ name: cleanName(name), raw: name, sec: sec });
-  };
-  IDX.reciters.forEach(function(r){
-    if (pnorm(r.name).indexOf(nq) > -1) push(r.name, 'المصحف الكامل');
-  });
-  GSEC_ORDER.forEach(function(p){
-    (secIndex(p[0]) || []).forEach(function(x){
-      if (pnorm(x.name || '').indexOf(nq) > -1) push(x.name, p[1]);
-    });
-  });
-  return out.slice(0, 24);
-}
-function paintSug(qq){
-  var box = document.getElementById('gsug');
-  if (!box) return;
-  var list = sugHits(qq);
-  if (!list.length || !String(qq || '').trim()){ box.hidden = true; box.innerHTML = ''; return; }
-  box.innerHTML = list.map(function(x){
-    return '<div class="sugrow" data-sug="' + esc(x.raw) + '">' +
-      '<span class="sugn">' + esc(x.name) + '</span><span class="sugs">' + esc(x.sec) + '</span></div>';
-  }).join('');
-  box.hidden = false;
-  /* على الموبايل الكيبورد بيغطى اللى تحت الخانة، فالقايمة بتفتح فوقها.
-     بنعرف إن الكيبورد مفتوح من فرق ارتفاع visualViewport. */
-  try {
-    var vv = window.visualViewport;
-    var kbUp = !!(vv && (window.innerHeight - vv.height) > 120);
-    box.classList.toggle('above', kbUp);
-    box.style.height = '';
-    if (kbUp){
-      var fitAbove = function(){
-        var inp = document.getElementById('gq');
-        if (!inp) return;
-        var room = inp.getBoundingClientRect().top - 8;
-        var vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
-        box.style.maxHeight = Math.max(120, Math.round(Math.min(room, vh - 8))) + 'px';
-      };
-      fitAbove();
-      setTimeout(fitAbove, 80);
-      setTimeout(fitAbove, 240);
-    } else {
-      var stripEl = document.querySelector('.strip');
-      var top = box.getBoundingClientRect().top;
-      var limit = (stripEl ? stripEl.getBoundingClientRect().top : window.innerHeight) - top;
-      box.style.maxHeight = Math.max(120, Math.round(limit)) + 'px';
-      if (box.scrollHeight >= limit) box.style.height = Math.round(limit) + 'px';
-    }
-  } catch(e){}
-}
-function closeSug(){ var b = document.getElementById('gsug'); if (b){ b.hidden = true; b.innerHTML = ''; } }
 function paintGlobal(qq){
   var host = $('#gres');
   if (!host) return;
   var nq = pnorm(qq);
   if (!nq){ host.innerHTML = ''; return; }
   var groups = globalHits(nq);
-  var cards = globalCounts(nq, qq);
-  var html = '<div class="menu gcards">';
-  cards.forEach(function(c){
-    html += '<div class="mitem" data-sec="' + c.sid + '"' + (c.q ? ' data-q="' + esc(c.q) + '"' : '') + '>' +
-      '<div class="mico">' + c.ic + '</div>' +
-      '<div class="mbody"><div class="mt">' + c.t + '</div><div class="md">' + ar(c.n) + ' ' + c.unit + '</div></div>' +
-      '<div class="chev">&#8249;</div></div>';
-  });
-  html += '</div>';
+  var html = '';
   if (!groups.length){
     html = '<div class="empty" style="padding:22px 14px"><span class="big">&#9906;</span>' +
       'مفيش قارئ بالاسم ده فى الأقسام' + (isOnline() ? '' : '<br><span style="font-size:.85em">محتاج نت علشان الأدوار التانية</span>') + '</div>';
@@ -1589,9 +1396,7 @@ window.__apk = function(pct, done, err){
 
 
 /* ---------------- تشغيل فى الخلفية (إشعار + MediaSession) ---------------- */
-var MEDIA_ECHO = false;   /* بننفّذ أمر جاي من الإشعار: مش هنبعته تانى لنفس المكان */
 function mediaSync(playing, title, sub){
-  if (MEDIA_ECHO) return;
   if (!IS_APP || !window.App) return;
   try {
     if (playing && window.App.mediaStart) window.App.mediaStart(title || 'قراء مصر', sub || '');
@@ -1599,8 +1404,6 @@ function mediaSync(playing, title, sub){
   } catch(e){}
 }
 window.__media = function(cmd){
-  var echo = (cmd === 'play' || cmd === 'pause' || cmd === 'stop');
-  if (echo) MEDIA_ECHO = true;
   try {
     if (cmd === 'play'){
       if (!AU.src && PLAY && PLAY.direct){ try { armSrc(PLAY.direct, true); } catch(e){} }
@@ -1616,10 +1419,9 @@ window.__media = function(cmd){
       mediaSync(false, LAST_META.t, LAST_META.s);
     }
     else if (cmd === 'stop'){ closePlayback(); }   /* إغلاق كامل: بيقفل الإشعار كمان */
-    else if (cmd === 'next'){ if (!playNeighbor(1)){ var n = $('#plNext'); if (n) n.click(); } }
-    else if (cmd === 'prev'){ if (!playNeighbor(-1)){ var pr = $('#plPrev'); if (pr) pr.click(); } }
+    else if (cmd === 'next'){ var n = $('#plNext'); if (n) n.click(); }
+    else if (cmd === 'prev'){ var pr = $('#plPrev'); if (pr) pr.click(); }
   } catch(e){}
-  MEDIA_ECHO = false;
 };
 var LAST_META = { t: '', s: '' };
 function mediaMeta(title, sub){ LAST_META.t = title || LAST_META.t; LAST_META.s = sub || LAST_META.s; return LAST_META; }
@@ -1642,28 +1444,16 @@ function renderHome(){
     { id:'radio',  t:'تسجيلات إذاعة القرآن الكريم', d:'كل اللى اتسجل فى الإذاعة', ic:'&#9834;' },
     { id:'events', t:'الحفلات والنوادر', d:'حفلات ونوادر وتسجيلات نادرة', ic:'&#9835;' },
     { id:'short', t:'مقاطع قصيرة', d:'آيات فردية ومقاطع قصيرة من الحفلات والإذاعة', ic:'&#9834;' },
+    { id:'ayat',  t:'آيات', d:'آيات المصحف المعلم — تشغيل مباشر من الشبكة', ic:'&#9773;' },
     { id:'ruqyah', t:'الرقية الشرعية', d:'رقية بالقرآن والأدعية النبوية', ic:'&#65018;' },
     { id:'ibtihalat', t:'الابتهالات', d:'ابتهالات المنشدين والمبتهلين', ic:'&#9834;' }
   ];
   var q = (renderHome.q || '').trim();
-  /* الترتيب المطلوب: كارت بصمة صوت، وبعده الزرارين، وبعده البحث، وبعده الكروت */
-  var html = '<div class="fpcard">' +
-    '<div class="fpcard-top" data-fpopen="1">' +
-      '<span class="fpb-ic">&#9835;</span><span class="fpb-t">بصمة صوت</span><span class="chev">&#8249;</span>' +
-    '</div>' +
-    '<div class="fpcard-d">سجّل ٢٠ ثانية والتطبيق يقولك التسجيل الأصلى وقسمه</div>' +
-    '</div>';
+  var html = '<div class="search homeq"><input id="gq" placeholder="دوّر على قارئ بالاسم فى كل الأقسام…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
   html += '<div class="fphome">' +
     '<button class="btn primary" data-fpgo="rec"><span class="ic">&#9673;</span> سجّل ٢٠ ثانية</button>' +
     '<button class="btn ghost" data-fpgo="pick"><span class="ic">&#128206;</span> إرفاق ملف صوت</button>' +
     '</div>';
-  html += '<div class="searchwrap"><div class="search homeq"><input id="gq" placeholder="دوّر على قارئ بالاسم فى كل الأقسام…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>' +
-    '<div id="gsug" class="sug" hidden></div></div>';
-  html += '<div class="favrow"><button class="favgo" data-favgo="1"><span class="fstar">\u2605</span> المفضلة' +
-    (favCount() ? ' <b>' + ar(favCount()) + '</b>' : '') + '</button>' +
-    '<button class="favgo newgo" data-newgo="1"><span class="fstar">\u2726</span> اللي اتضاف النهاردة</button>' +
-    '<button class="favgo" data-followgo="1"><span class="fstar">\uFF0B</span> متابعاتى' +
-    (followNewCount() ? ' <b>' + ar(followNewCount()) + '</b>' : '') + '</button></div>';
   html += '<div id="gres"></div>';
   html += '<div class="menu"' + (q ? ' hidden' : '') + ' id="hmenu">';
   items.forEach(function(it){
@@ -1681,7 +1471,6 @@ function renderHome(){
       var pos = qi.selectionStart;
       var menu = $('#hmenu');
       if (menu) menu.hidden = !!qi.value.trim();
-      paintSug(qi.value);
       paintGlobal(qi.value);
       var n = $('#gq');
       if (n){ n.focus(); try{ n.setSelectionRange(pos, pos); }catch(e){} }
@@ -1782,7 +1571,7 @@ function evTitle(e){
 function evById(id, sid){
   if (id === null || id === undefined) return null;
   var found = null;
-  var secs = sid ? [sid] : ['events', 'radio', 'ruqyah', 'ibtihalat', 'short', 'moshaf', 'moshaf_long'];
+  var secs = sid ? [sid] : ['events', 'radio', 'ruqyah', 'ibtihalat', 'short', 'ayat', 'moshaf', 'moshaf_long'];
   secs.forEach(function(s){
     if (found) return;
     secState(s).list.forEach(function(x){ if (!found && String(x.id) === String(id)) found = x; });
@@ -1839,7 +1628,6 @@ function eventsHomeBlock(){
         '<div class="mono">' + esc((x.name || '').charAt(0)) + '</div>' +
         '<div class="body"><div class="nm">' + esc(x.name) + '</div>' +
         '<div class="meta">' + ar(x.count || 0) + ' مقطع' + (x.years ? ' · ' + esc(x.years) : '') + '</div></div>' +
-        favBtn('rec:' + (CURSEC || 'events') + ':' + x.slug, {kind:'rec', name:x.name, slug:x.slug, sid:(CURSEC || 'events'), secName:''}) +
         '<div class="chev">&#8249;</div></div>';
     });
     html += '</div>';
@@ -1903,16 +1691,14 @@ function evRow(e){
   var ttl = evLtr(arD(String(e.surah || '').trim() || evTitle(e)));
   return '<div class="evrow' + (isDl ? ' hasdl' : '') + '" data-ev="' + esc(e.id) + '" data-key="' + esc(key) + '">' +
     '<div class="evrow-main">' +
+      pavHtml(e.reciter, 'pav-clip') +
       '<div class="evrow-t" dir="' + evDir(ttl) + '">' + esc(ttl) +
         (e.__dup ? ' <span class="evdup">\u2068(نسخة ' + ar(e.__dup) + ')\u2069</span>' : '') + '</div>' +
       (e.quality && e.quality_measured !== false && String(e.quality) !== 'unknown'
         ? '<div class="evq evq-' + evQKey(e.quality) + '">' + esc(arD(e.quality)) + '</div>'
         : '<div class="evq evq-none">غير مقيسة</div>') +
       '<div class="evrow-d">' + fmtDur(e.duration_sec || 0) + '</div>' +
-      (e.size_bytes ? '<div class="evrow-s">' + fmtSize(e.size_bytes) + '</div>' : '') +
       (canStream(e) ? '<button class="evplay" data-act="evplay" aria-label="تشغيل">&#9654;</button>' : '') +
-      '<button class="evdlbtn" data-act="evdl" aria-label="تحميل">&#8681;</button>' +
-      favBtn('clip:' + (e.section || '') + ':' + e.id, {kind:'clip', t:arD(evTitle(e)), s:fmtDur(e.duration_sec||0), u:e.url, sid:e.section||''}) +
       '<div class="evrow-x">&#8249;</div>' +
     '</div>' +
     '<div class="evrow-body" hidden></div>' +
@@ -2064,41 +1850,6 @@ function paintList(host, items, rowFn, chunk){
   step();
 }
 
-/* ---------------- نبذة القارئ (data/bios.json) ---------------- */
-var BIOS = null, BIOS_P = null;
-function loadBios(){
-  if (BIOS_P) return BIOS_P;
-  BIOS_P = fetchJson('data/bios.json?v=1').then(function(d){ BIOS = d || {}; return BIOS; })
-    .catch(function(){ BIOS = {}; return BIOS; });
-  return BIOS_P;
-}
-function bioFor(slug, name){
-  if (!BIOS) return null;
-  if (slug && BIOS[slug]) return BIOS[slug];
-  var nk = pnorm(name || '');
-  if (!nk) return null;
-  var hit = null;
-  Object.keys(BIOS).forEach(function(k){
-    if (!hit && pnorm((BIOS[k] || {}).name || '') === nk) hit = BIOS[k];
-  });
-  return hit;
-}
-function bioHtml(slug, name){
-  var b = bioFor(slug, name);
-  if (!b) return '';
-  var bits = [];
-  if (b.birth_year) bits.push('مولود ' + ar(b.birth_year));
-  if (b.birth_place) bits.push(esc(b.birth_place));
-  if (b.school) bits.push(esc(b.school));
-  if (b.death_year) bits.push('توفى ' + ar(b.death_year));
-  var h = '<div class="biocard">';
-  h += '<div class="bioh">نبذة</div>';
-  if (b.name && pnorm(b.name) !== pnorm(name || '')) h += '<div class="bion">' + esc(b.name) + '</div>';
-  if (b.known_for) h += '<div class="biot">' + esc(b.known_for) + '</div>';
-  if (bits.length) h += '<div class="biom">' + bits.join(' · ') + '</div>';
-  return h + '</div>';
-}
-
 function renderEventsReciter(slug, sid){
   sid = sid || 'events';
   CURSEC = sid;
@@ -2109,7 +1860,6 @@ function renderEventsReciter(slug, sid){
   var st = evReciterState(slug, sid);
   if (!st.page && !st.loading) loadEventPage(slug, 1, sid).then(function(){ render(); });
   zipsReady(function(){ var c = cur(); if (c.v === 'evreciter' && c.slug === slug) render(); });
-  if (!BIOS) loadBios().then(function(){ var c = cur(); if (c.v === 'evreciter' && c.slug === slug) render(); });
   var eq = (renderEventsReciter.q || '').trim();
   var mosHead = '';
   if (sid === 'moshaf' || sid === 'moshaf_long'){
@@ -2127,8 +1877,7 @@ function renderEventsReciter(slug, sid){
     }
   }
   var html = '<div class="rhead rh-pav">' + pavHtml(name, 'pav-big') + '<div class="rh-body"><h2>' + esc(name) + '</h2>' +
-    '<div class="sub">' + (mosHead || secMeta(sid).t) + '</div></div>' +
-    followBtn(sid, slug, meta ? meta.name : name, secMeta(sid).t) + zipBtn(slug, sid) + '</div>' + bioHtml(slug, meta ? meta.name : name) + segHtml;
+    '<div class="sub">' + (mosHead || secMeta(sid).t) + '</div></div>' + zipBtn(slug, sid) + '</div>' + segHtml;
   if (!st.items.length){
     /* صفحة رجعت فاضية من غير خطأ = القسم فاضى فعلًا، مش تحميل شغال */
     var emptyMsg = st.error ? esc(st.error) : (st.page ? 'مفيش مقاطع فى القسم ده لسه' : 'بيحمّل…');
@@ -2168,6 +1917,7 @@ function renderEventsReciter(slug, sid){
 function secMeta(sid){
   if (sid === 'moshaf') return { t:'المصحف الكامل', d:'مصاحف كاملة — مرتل · مجود · قراءات' };
   if (sid === 'short') return { t:'مقاطع قصيرة', d:'آيات فردية ومقاطع قصيرة من الحفلات والإذاعة — المصاحف الكاملة بتفضل كاملة' };
+  if (sid === 'ayat') return { t:'آيات', d:'آيات المصحف المعلم — تشغيل مباشر من الشبكة' };
   if (sid === 'radio') return { t:'تسجيلات إذاعة القرآن الكريم', d:'كل اللى اتسجل فى الإذاعة' };
   if (sid === 'events') return { t:'الحفلات والنوادر', d:'حفلات ونوادر وتسجيلات نادرة' };
   if (sid === 'ruqyah') return { t:'الرقية الشرعية', d:'رقية بالقرآن والأدعية النبوية' };
@@ -2176,10 +1926,8 @@ function secMeta(sid){
 }
 function renderSection(sid){
   var meta = secMeta(sid);
-  /* قسم مش معروف (اتشال أو اتغيّر اسمه) — نرجع للرئيسية بدل صفحة فاضية */
-  if (!meta.t && sid !== 'moshaf_long'){ back(); return; }
   setTop(meta.t, meta.d, true);
-  if (sid === 'events' || sid === 'radio' || sid === 'ruqyah' || sid === 'ibtihalat' || sid === 'short') return renderEventsSection(sid);
+  if (sid === 'events' || sid === 'radio' || sid === 'ruqyah' || sid === 'ibtihalat' || sid === 'short' || sid === 'ayat') return renderEventsSection(sid);
   var q = (renderSection.q || '').trim();
   var rowsAll = (sid === 'moshaf' ? IDX.reciters.filter(function(r){ return r.moshafs.some(function(m){ return m.count >= 114; }); }) : [])
     .filter(function(r){ return !q || r.name.indexOf(q) > -1; });
@@ -2189,7 +1937,6 @@ function renderSection(sid){
   if (gfm && !presM[gfm]) gfm = '';
   var rows = gfm ? rowsAll.filter(function(r){ return genOf(r.name) === gfm; }) : rowsAll;
   var html = '<div class="search"><input id="q" placeholder="دوّر على قارئ…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
-  html += clearQChip(q);
   if (!rows.length){
     html += '<div class="empty" style="padding:26px 16px"><span class="big">&#9834;</span>' +
       (q ? 'مفيش قارئ بالاسم ده' : 'بنجهّز تسجيلات القسم ده.<br><span style="font-size:.85em">هتظهر هنا أول ما توصل.</span>') + '</div>';
@@ -2221,7 +1968,7 @@ function renderSection(sid){
           pavHtml(r.name, 'pav-row') +
           '<div class="body"><div class="nm">' + esc(cleanName(r.name)) + '</div>' +
           '<div class="meta">' + ar(full.length) + ' مصحف · ' + fmtMB(mb) + '</div></div>' +
-          zipBtn('moshaf_' + r.id, 'moshaf', r.id) + favBtn('rec:moshaf:' + r.id, {kind:'rec', name:r.name, slug:'', sid:'moshaf', secName:'المصحف الكامل'}) +
+          zipBtn('moshaf_' + r.id, 'moshaf', r.id) +
           '<div class="chev">&#8249;</div></div>';
       }, 20);
     });
@@ -2239,7 +1986,7 @@ function renderSection(sid){
 }
 /* بلوك إضافى جوه المصحف الكامل (مصاحف جديدة أو آيات) */
 function paintExtra(sid, title){
-  var host = document.getElementById(sid === 'moshaf_long' ? 'extraLong' : 'extraMoshaf');
+  var host = document.getElementById(sid === 'ayat' ? 'extraAyat' : (sid === 'moshaf_long' ? 'extraLong' : 'extraMoshaf'));
   if (!host) return;
   var st = secState(sid);
   var draw = function(){
@@ -2259,7 +2006,7 @@ function paintExtra(sid, title){
         '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
         '<div class="meta">' + (isMos ? ar(x.surahs || x.count || 0) + ' سورة' + ((x.surahs || 0) >= 114 ? ' · مصحف كامل' : '')
                                   : ar(x.count || 0) + ' مقطع') + '</div></div>' +
-        zipBtn(x.slug, sid) + favBtn('rec:' + sid + ':' + x.slug, {kind:'rec', name:x.name, slug:x.slug, sid:sid, secName:secMeta(sid).t}) +
+        zipBtn(x.slug, sid) +
         '<div class="chev">&#8249;</div></div>';
     });
     h += '</div>';
@@ -2272,20 +2019,46 @@ function paintExtra(sid, title){
 }
 
 /* ---------------- بث مباشر ---------------- */
+/* البث المباشر: المصدر الرسمى للإذاعة (HLS على https) الأول، وبعده ريلاى
+   radiojar. ريلاى radiojar بيرجّع redirect على http وده WebView أندرويد بيمنعه،
+   فمكانه احتياطى بس. */
 var LIVE_STREAMS = [
-  { name: 'إذاعة القرآن الكريم من القاهرة', sub: 'بث مباشر · القاهرة', url: 'https://stream.radiojar.com/8s5u5tpdtwzuv' }
+  { name: 'إذاعة القرآن الكريم من القاهرة', sub: 'بث مباشر · القاهرة', url: 'https://service.webvideocore.net/CL1olYogIrDWvwqiIKK7eCxOS4PStqG9DuEjAr2ZjZQtvS3d4y9r0cvRhvS17SGN/a_7a4vuubc6mo8.m3u8' },
+  { name: 'إذاعة القرآن الكريم من القاهرة', sub: 'بث مباشر · القاهرة (مصدر بديل)', url: 'https://stream.radiojar.com/8s5u5tpdtwzuv' }
 ];
 function playLive(name, sub, url){
   if (!isOnline()){ toast('البث المباشر محتاج نت'); return; }
+  if (!url) url = LIVE_STREAMS[0].url;
+  var idx = 0;
+  for (var i = 0; i < LIVE_STREAMS.length; i++){ if (LIVE_STREAMS[i].url === url) idx = i; }
   PLAY = { key:'live:' + url, mode:'live', cap:0, start:0, skipped:true, retried:false, triedAlt:false, direct:url, label:'بث مباشر', t0:Date.now() };
   window.__audioStart = null;
   try { AU.pause(); } catch(e){}
-  AU.src = url;
-  var pr = AU.play(); if (pr && pr.catch) pr.catch(function(){ setTimeout(function(){ try { AU.play(); } catch(e){} }, 400); });
+  if (isHls(url)){
+    armHls(url, true);                 /* البث الرسمى HLS — بيتشغل بـhls.js */
+  } else {
+    detachHls();
+    AU.src = url;
+    var pr = AU.play(); if (pr && pr.catch) pr.catch(function(){ setTimeout(function(){ try { AU.play(); } catch(e){} }, 400); });
+  }
   var sk = $('#plSeek'); if (sk) sk.classList.add('noseek');
   var pp = $('#plPlay'); if (pp) pp.innerHTML = '&#10074;&#10074;';
   showPlayer(name, sub || 'بث مباشر', 'لايف');
   toast('بث مباشر: ' + name, 2000);
+  /* لو مفيش صوت خلال ٨ ثوانى: جرّب المصدر التانى، ولو الاتنين فشلوا قول للمستخدم */
+  try { clearTimeout(window.__liveWD); } catch(e){}
+  window.__liveWD = setTimeout(function(){
+    if (!PLAY || PLAY.mode !== 'live') return;
+    var playing = AU && !AU.paused && AU.currentTime > 0;
+    if (playing) return;
+    var next = LIVE_STREAMS[(idx + 1) % LIVE_STREAMS.length];
+    if (next && next.url !== url){
+      toast('البث مش بيشتغل — بنجرب مصدر تاني', 2500);
+      playLive(next.name, next.sub, next.url);
+    } else {
+      toast('البث المباشر مش راضي يشتغل دلوقتي — جرّب تاني بعد شوية', 3500);
+    }
+  }, 8000);
 }
 function renderLive(){
   var h = '<div class="livebar"><div class="lvt">&#9679; بث مباشر</div>';
@@ -2633,26 +2406,18 @@ function arArchiveTitle(name, date){
   return 'تسجيل الساعة ' + arClock(c.h) + ' ' + arDayPart(c.h) + ' · ' + day + ' ' + mon;
 }
 
-function clearQChip(q){
-  if (!q) return '';
-  return '<div class="hint qchip" style="padding:2px 4px 8px;display:flex;align-items:center;gap:8px">' +
-    '<span>مفلتر على «' + esc(q) + '»</span>' +
-    '<button class="btn tiny" data-clearq="1">امسح الفلتر &#10005;</button></div>';
-}
 function renderRadioGroup(){
   var sid = 'radio', g = radioGroup();
   var st = secState('radio');
-  var rq = (renderSection.q || '').trim();
   var html = '<div class="rgwrap">';
   html += '<div class="search"><input id="rq" placeholder="دوّر على شيخ أو برنامج…" value="' + esc(renderSection.q || '') + '"><span class="mag">&#9906;</span></div>';
-  html += clearQChip(rq);
   html += renderLive();
   html += radioGroupChips();
   if (IS_APP && window.App && window.App.warmStream && LIVE_STREAMS[0]) {
     try { window.App.warmStream(LIVE_STREAMS[0].url); } catch(e){}
   }
   if (g === 'quran'){
-    var idx = (st.index || []).filter(function(x){ return !rq || (x.name || '').indexOf(rq) > -1; });
+    var idx = st.index || [];
     var total = 0; idx.forEach(function(x){ total += (x.count || 0); });
     html += '<div class="hint" style="padding:2px 4px 8px">' + ar(idx.length) + ' قارئ · ' + ar(total) + ' تسجيل</div>';
     html += '<div class="list" id="secList"></div></div>';
@@ -2663,7 +2428,7 @@ function renderRadioGroup(){
         pavHtml(x.name, 'pav-row') +
         '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
         '<div class="meta">' + ar(x.count || 0) + ' تسجيل</div></div>' +
-        zipBtn(x.slug, 'radio') + favBtn('rec:radio:' + x.slug, {kind:'rec', name:x.name, slug:x.slug, sid:'radio', secName:'تسجيلات إذاعة القرآن الكريم'}) +
+        zipBtn(x.slug, 'radio') +
         '<div class="chev">&#8249;</div></div>';
     }, 24);
     wireRadioGroups();
@@ -2688,12 +2453,9 @@ function renderRadioGroup(){
   }
   fetchJson(secState('radio').base + '/' + file).then(function(d){
     var items = (d && d.items) || [];
-    if (rq) items = items.filter(function(it){
-      return String((it.title || it.name || it.hour || '')).indexOf(rq) > -1;
-    });
     var host = document.getElementById('secList');
     if (!host) return;
-    if (!items.length){ host.innerHTML = '<div class="empty" style="padding:26px">' + (rq ? 'مفيش حاجة بالاسم ده' : 'مفيش حاجة هنا لسه') + '</div>'; return; }
+    if (!items.length){ host.innerHTML = '<div class="empty" style="padding:26px">مفيش حاجة هنا لسه</div>'; return; }
     var rows = '';
     items.forEach(function(it, i){
       if (g === 'programs'){
@@ -2762,7 +2524,6 @@ function renderEventsSection(sid){
   var ph = sid === 'ruqyah' ? 'دوّر على قارئ أو رقية…'
     : (sid === 'ibtihalat' ? 'دوّر على منشد أو مبتهل…' : 'دوّر على قارئ…');
   html += '<div class="search"><input id="q" placeholder="' + ph + '" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
-  html += clearQChip(q);
   if (sid === 'radio' && !q){ html += renderLive(); radioApiSync(); }
   if (st.remoteMissing && !q){
     html += '<div class="empty" style="padding:26px 16px"><span class="big">&#9888;</span>' +
@@ -3387,6 +3148,11 @@ function renderSettings(){
   ];
   var html = '';
   html += '<div class="card"><h3>الشكل</h3>' +
+    '<div class="line"><div><div class="lbl">الوضع الليلى</div><div class="hint">خلفية غامقة للنظر بالليل</div></div>' +
+    '<button class="switch' + (S.dark ? ' on' : '') + '" data-set="dark"><b></b></button></div>' +
+    '<div class="line" style="display:block"><div class="lbl" style="margin-bottom:9px">الثيم</div><div class="swatches">' +
+    themes.map(function(t){ return '<button class="sw' + (S.theme === t.id ? ' on' : '') + '" data-theme="' + t.id + '" style="background:' + t.c + '"><i>' + (S.theme === t.id ? '&#10003;' : '') + '</i></button>'; }).join('') +
+    '</div></div>' +
     '<div class="line" style="display:block"><div class="lbl" style="margin-bottom:9px">مدة المعاينة</div><div class="sizes">' +
     [[30,'٣٠ ثانية'],[45,'٤٥ ثانية'],[60,'دقيقة']].map(function(x){ return '<button class="' + (S.pv === x[0] ? 'on' : '') + '" data-pv="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
     '</div></div>' +
@@ -3412,290 +3178,6 @@ function renderSettings(){
   view.innerHTML = html;
 }
 
-/* ---------------- المفضلة والنجوم ---------------- */
-var QFAV = {};
-try { QFAV = JSON.parse(localStorage.getItem('q_fav') || '{}') || {}; } catch(e){ QFAV = {}; }
-function favSave(){ try { localStorage.setItem('q_fav', JSON.stringify(QFAV)); } catch(e){} }
-function favHas(k){ return !!QFAV[k]; }
-function favBtn(k, meta){
-  meta = meta || {};
-  var attrs = '';
-  Object.keys(meta).forEach(function(mk){ if (meta[mk] !== undefined && meta[mk] !== null) attrs += ' data-fav-' + mk + '="' + esc(String(meta[mk])) + '"'; });
-  return '<button class="favbtn' + (favHas(k) ? ' on' : '') + '" data-fav="' + esc(k) + '"' + attrs + ' aria-label="مفضلة">' +
-    (favHas(k) ? '\u2605' : '\u2606') + '</button>';
-}
-function favToggle(k, meta){
-  if (!k) return;
-  if (QFAV[k]){ delete QFAV[k]; toast('اتشال من المفضلة', 1800); }
-  else { QFAV[k] = meta || {}; toast('اتضاف للمفضلة', 1800); }
-  favSave();
-  render();
-}
-function favCount(){ return Object.keys(QFAV).length; }
-/* ---------------- متابعة القراء ---------------- */
-/* «تابع» = قايمة محلية فى الجهاز. القارئ بيبقى عليه جديد لما أحدث added_at
-   بتاعه يبقى بعد آخر مرة المستخدم فتح فيها البرنامج. */
-function ymdToday(){ return ymdLocal(new Date()); }
-function followKey(sid, slug){ return String(sid || 'events') + ':' + String(slug || ''); }
-function followHas(k){ return !!(S.follow && S.follow[k]); }
-function followSave(){ saveS(); }
-function followToggle(k, meta){
-  if (!k) return;
-  if (!S.follow) S.follow = {};
-  if (S.follow[k]){ delete S.follow[k]; toast('مش بتتابعه خلاص', 1800); }
-  else { S.follow[k] = meta || {}; toast('بقيت بتتابعه — هيظهرلك الجديد أول ما ينزل', 2200); }
-  followSave(); render();
-}
-function followBtn(sid, slug, name, secName){
-  var k = followKey(sid, slug);
-  var on = followHas(k);
-  return '<button class="btn ghost slim fbtn' + (on ? ' on' : '') + '" style="flex:0 0 auto;align-self:center;padding:8px 12px;height:auto;min-height:0;font-size:12.5px" data-follow="' + esc(k) + '"' +
-    ' data-f-name="' + esc(name || '') + '" data-f-sec="' + esc(secName || '') + '">' +
-    (on ? '\u2713 متابع' : '\uFF0B تابع') + '</button>';
-}
-/* بنلاقى القارئ فى الفهرس: بالـ slug الأول، ولو مالقيش بالاسم.
-   سلاجات قسم المقاطع بتتغيّر (s000 كان قارئ تانى الصبح)، فالاسم هو الثابت. */
-function idxFind(sid, slug, name){
-  var list = secIndex(sid) || [];
-  var nn = pnorm(name || ''), byName = null;
-  for (var i = 0; i < list.length; i++){
-    if (slug && list[i].slug === slug) return list[i];
-    if (!byName && nn && pnorm(list[i].name || '') === nn) byName = list[i];
-  }
-  return byName;
-}
-function followResolve(k){
-  if (!S.follow) S.follow = {};
-  var f = S.follow[k] || {};
-  var parts = String(k).split(':');
-  var sid = f.sid || parts[0], slug = f.slug || parts[1];
-  var it = idxFind(sid, slug, f.name);
-  if (it && it.slug && it.slug !== slug){
-    /* الاسم لقاه بسلاج جديد: بننقل المتابعة للمفتاح الجديد */
-    delete S.follow[k];
-    f.slug = it.slug;
-    if (!f.name) f.name = it.name || '';
-    var nk = followKey(sid, it.slug);
-    S.follow[nk] = f;
-    followSave();
-    return { key: nk, sid: sid, slug: it.slug, name: f.name, item: it };
-  }
-  return { key: k, sid: sid, slug: (it && it.slug) || slug, name: f.name || (it && it.name) || slug, item: it };
-}
-function followIsNew(k){
-  var r = followResolve(k);
-  if (!r.item || !r.item.added_at) return false;
-  var base = S.prevOpen || S.lastOpen || '';
-  if (!base) return false;
-  return r.item.added_at > base;
-}
-function followNewCount(){
-  var n = 0;
-  Object.keys(S.follow || {}).forEach(function(k){ if (followIsNew(k)) n++; });
-  return n;
-}
-function renderFollow(){
-  setTop('متابعاتى', 'الجديد من القراء اللى بتتابعهم', true);
-  var keys = Object.keys(S.follow || {});
-  if (!keys.length){
-    view.innerHTML = '<div class="empty" style="padding:26px 16px"><span class="big">\uFF0B</span>' +
-      'لسه مش بتتابع حد.<br><span style="font-size:.85em">افتح أى قارئ ودوس «تابع» — وأول ما ينزلله جديد هتلاقيه هنا.</span></div>';
-    return;
-  }
-  var rows = keys.map(function(k){
-    var f = S.follow[k] || {};
-    var r = followResolve(k);
-    return { k: r.key, sid: r.sid, slug: r.slug, name: r.name || (r.item && r.item.name) || r.slug,
-             secName: f.secName || (secMeta(r.sid) || {}).t || '', count: (r.item && r.item.count) || 0,
-             added_at: (r.item && r.item.added_at) || '', isNew: followIsNew(r.key) };
-  });
-  rows.sort(function(a, b){ return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0) || (a.added_at < b.added_at ? 1 : -1); });
-  var html = '<div class="hint" style="padding:2px 4px 10px">' + ar(rows.length) + ' قارئ فى المتابعة</div><div class="list">';
-  rows.forEach(function(r){
-    html += '<div class="row" data-evrec="' + esc(r.slug) + '" data-sid="' + esc(r.sid) + '">' +
-      pavHtml(r.name, 'pav-row') +
-      '<div class="body"><div class="nm">' + esc(cleanName(r.name)) +
-      (r.isNew ? ' <span style="background:var(--q-gold);color:#1b2340;font-size:10.5px;font-weight:800;border-radius:8px;padding:1px 6px;margin-inline-start:6px">جديد</span>' : '') + '</div>' +
-      '<div class="meta">' + esc(r.secName) + (r.added_at ? ' · ' + esc(arDate(r.added_at)) : '') + '</div></div>' +
-      '<button class="btn ghost slim" style="flex:0 0 auto;align-self:center;padding:7px 12px;height:auto;min-height:0;font-size:12px" data-unfollow="' + esc(r.k) + '">شيل</button>' +
-      '<div class="chev">&#8249;</div></div>';
-  });
-  html += '</div><div style="height:104px"></div>';
-  view.innerHTML = html;
-}
-
-/* ---------------- اللي اتضاف جديد ---------------- */
-/* بنعتمد على added_at اللى جاي مع بيانات كل قسم — مفيش تواريخ مصطنعة:
-   أى قسم مش باعت added_at بيتخطى، وأى تاريخ مش فى آخر ٧ أيام مبيظهرش. */
-var NEW_SIDS = ['events', 'moshaf', 'radio', 'ibtihalat', 'short', 'ruqyah'];
-var NEW_CAP = 6;
-function ymdLocal(d){
-  var m = d.getMonth() + 1, dd = d.getDate();
-  return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd;
-}
-var AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-function arDate(ymd){
-  var p = String(ymd || '').split('-');
-  if (p.length < 3) return '';
-  var m = parseInt(p[1], 10), d = parseInt(p[2], 10);
-  if (!m || !d) return '';
-  return ar(d) + ' ' + (AR_MONTHS[m - 1] || '');
-}
-function newCutoff(days){
-  var d = new Date();
-  d.setDate(d.getDate() - ((days || 7) - 1));
-  return ymdLocal(d);
-}
-/* الشاشة: كل مقطع/تسجيل اتضاف النهاردة، مجموعة بالقسم، الأحدث الأول.
-   الفهارس بتقولنا مين القارئ اللى عليه إضافة النهاردة، وبعدين بنجيب أول صفحة
-   من كل واحد فيهم ونفلتر بالمقطع نفسه. السقف: ٢٤ قارئ لكل قسم، ٦ طلبات فى نفس
-   الوقت — عشان الموبايل ما يتخنقش. */
-var NEW_CAP = 6;        /* كام صف بيظهر لكل قسم */
-var NEW_FETCH_CAP = 24; /* كام قارئ بنجيب صفحاتهم لكل قسم */
-var NEW_PARALLEL = 6;
-function stripReciterPrefix(title, reciter){
-  var t = String(title || ''), r = String(reciter || '');
-  if (r && t.indexOf(r) === 0){
-    t = t.slice(r.length).replace(/^\s*[—\-–:]\s*/, '');
-  }
-  return t.trim() || String(title || '');
-}
-function fetchNewIndex(sid){
-  var st = secState(sid);
-  return fetchJson(st.base + '/index.json', true).then(function(j){
-    var list = (j && j.reciters) || (Array.isArray(j) ? j : []);
-    list = list.map(normReciter).filter(function(x){ return x.slug && x.name; });
-    return list.length ? list : (secIndex(sid) || []);
-  }).catch(function(){ return secIndex(sid) || []; });
-}
-function fetchNewPage(sid, slug){
-  var st = secState(sid);
-  return fetchJson(st.base + '/' + slug + '/page-1.json', true).then(function(d){
-    return (d && d.items) || [];
-  }).catch(function(){ return []; });
-}
-function poolRun(jobs, limit){
-  var i = 0, out = [];
-  function next(){
-    if (i >= jobs.length) return Promise.resolve();
-    var j = i++;
-    return jobs[j]().then(function(r){ out[j] = r; return next(); });
-  }
-  var lanes = [];
-  for (var k = 0; k < Math.min(limit, jobs.length); k++) lanes.push(next());
-  return Promise.all(lanes).then(function(){ return out; });
-}
-function renderNew(){
-  setTop('اللي اتضاف النهاردة', 'جديد النهاردة بس', true);
-  var today = ymdToday();
-  view.innerHTML = '<div class="empty" style="padding:30px 16px"><span class="spin"></span>بنجهّز جديد النهاردة…</div>';
-  Promise.all(NEW_SIDS.map(fetchNewIndex)).then(function(lists){
-    var plan = [];
-    NEW_SIDS.forEach(function(sid, i){
-      var list = lists[i] || [];
-      var due = list.filter(function(x){ return x.added_at && x.added_at === today; });
-      if (!due.length) return;
-      plan.push({ sid: sid, name: (secMeta(sid) || {}).t || sid, due: due });
-    });
-    if (!plan.length){
-      var c0 = cur(); if (c0.v !== 'new') return;
-      view.innerHTML = '<div class="empty" style="padding:26px 16px"><span class="big">\u2726</span>' +
-        'مفيش حاجة اتضافت النهاردة.<br><span style="font-size:.85em">أول ما ينزل جديد هيظهر هنا.</span></div>';
-      return;
-    }
-    var jobs = [], keys = [];
-    plan.forEach(function(g){
-      g.due.slice(0, NEW_FETCH_CAP).forEach(function(x){
-        keys.push({ sid: g.sid, slug: x.slug, name: x.name });
-        jobs.push(function(){ return fetchNewPage(g.sid, x.slug); });
-      });
-    });
-    return poolRun(jobs, NEW_PARALLEL).then(function(pages){
-      var c = cur(); if (c.v !== 'new') return;
-      var bySid = {};
-      keys.forEach(function(k, i){
-        var items = (pages[i] || []).filter(function(e){ return e && e.added_at === today; });
-        if (!items.length) return;
-        (bySid[k.sid] = bySid[k.sid] || []).push({ k: k, items: items });
-      });
-      var html = '';
-      var totalSections = 0;
-      NEW_SIDS.forEach(function(sid){
-        var g = null;
-        for (var i = 0; i < plan.length; i++){ if (plan[i].sid === sid) g = plan[i]; }
-        if (!g) return;
-        var hits = bySid[sid] || [];
-        if (!hits.length) return;
-        var rows = [];
-        hits.forEach(function(h){
-          h.items.forEach(function(e){
-            rows.push({ e: e, slug: h.k.slug, name: h.k.name });
-          });
-        });
-        if (!rows.length) return;
-        totalSections++;
-        html += '<div class="sec-title">' + esc(g.name) + ' — ' + ar(rows.length) +
-          (g.due.length > NEW_FETCH_CAP ? ' (من أول ' + ar(NEW_FETCH_CAP) + ' قارئ)' : '') + '</div><div class="list">';
-        rows.slice(0, NEW_CAP).forEach(function(r){
-          var t = stripReciterPrefix(r.e.title, r.e.reciter || r.name);
-          html += '<div class="row" data-evrec="' + esc(r.slug) + '" data-sid="' + esc(sid) + '">' +
-            '<div class="body"><div class="nm">' + esc(t) + '</div>' +
-            '<div class="meta">' + esc(cleanName(r.e.reciter || r.name)) + ' · ' + esc(g.name) +
-            (r.e.duration_sec ? ' · ' + fmtDur(r.e.duration_sec) : '') + '</div></div>' +
-            '<div class="chev">&#8249;</div></div>';
-        });
-        html += '</div>';
-        if (rows.length > NEW_CAP){
-          html += '<div class="hint" style="padding:6px 4px 10px"><button class="btn tiny" data-sec="' + esc(sid) + '">' +
-            'و' + ar(rows.length - NEW_CAP) + ' كمان فى القسم &#8249;</button></div>';
-        }
-      });
-      if (!html){
-        html = '<div class="empty" style="padding:26px 16px"><span class="big">\u2726</span>' +
-          'مفيش حاجة اتضافت النهاردة.<br><span style="font-size:.85em">أول ما ينزل جديد هيظهر هنا.</span></div>';
-      } else {
-        html += '<div style="height:104px"></div>';
-      }
-      view.innerHTML = html;
-    });
-  });
-}
-
-function renderFav(){
-  setTop('المفضلة', 'اللى علّمت عليه بنجمة', false);
-  var keys = Object.keys(QFAV);
-  var recs = keys.filter(function(k){ return (QFAV[k] || {}).kind === 'rec'; });
-  var clips = keys.filter(function(k){ return (QFAV[k] || {}).kind === 'clip'; });
-  var html = '<div class="favhead"><span class="hint">' + ar(keys.length) + ' فى المفضلة</span></div>';
-  if (!keys.length){
-    view.innerHTML = html + '<div class="empty" style="padding:26px 16px"><span class="big">\u2606</span>' +
-      'لسه مفيش حاجة فى المفضلة.<br><span style="font-size:.85em">دوس النجمة جنب أى قارئ أو مقطع.</span></div>';
-    return;
-  }
-  if (recs.length){
-    html += '<div class="sec-title">قراء ومبتهلين — ' + ar(recs.length) + '</div><div class="list">';
-    recs.forEach(function(k){
-      var m = QFAV[k] || {};
-      html += '<div class="row" data-go="evreciter" data-slug="' + esc(m.slug || '') + '" data-sid="' + esc(m.sid || 'events') + '">' +
-        pavHtml(m.name || '', 'pav-row') +
-        '<div class="body"><div class="nm">' + esc(cleanName(m.name || '')) + '</div>' +
-        '<div class="meta">' + esc(m.secName || '') + '</div></div>' + favBtn(k) + '</div>';
-    });
-    html += '</div>';
-  }
-  if (clips.length){
-    html += '<div class="sec-title">مقاطع — ' + ar(clips.length) + '</div><div class="list">';
-    clips.forEach(function(k){
-      var m = QFAV[k] || {};
-      html += '<div class="row" data-favplay="' + esc(k) + '">' +
-        '<span class="pav pav-row"><b>\u266b</b></span>' +
-        '<div class="body"><div class="nm">' + esc(arD(m.t || '')) + '</div>' +
-        '<div class="meta">' + esc(m.s || '') + '</div></div>' + favBtn(k) + '</div>';
-    });
-    html += '</div>';
-  }
-  view.innerHTML = html;
-}
 /* ---------------- sheet ---------------- */
 function openSheet(title, items){
   $('#sheetTitle').textContent = title;
@@ -3716,33 +3198,9 @@ function closeSheet(){ $('#sheet').hidden = true; }
 /* كل زرار تحميل بيسأل: 1DM ولا المتصفح ولا جوه البرنامج.
    الاتنين الأولانيين بيطلّعوا الرابط بره التطبيق (مش طابور التحميل)، والأجزاء
    بتتسلّم بالترتيب. */
-function dlSizeNote(bytes, parts){
-  var s = '';
-  if (parts && parts > 1) s += ' · ' + ar(parts) + ' أجزاء';
-  if (bytes) s += ' · ' + fmtSize(bytes);
-  return s;
-}
-function headSize(url){
-  return fetch(url, { method:'HEAD' }).then(function(r){
-    if (!r.ok) return 0;
-    return parseInt(r.headers.get('content-length') || '0', 10) || 0;
-  }).catch(function(){ return 0; });
-}
-function dlChoice(title, inApp, urls, opt){
+function dlChoice(title, inApp, urls){
   var list = [].concat(urls || []).filter(function(u){ return !!u; });
-  opt = opt || {};
-  var parts = opt.parts || (list.length > 1 ? list.length : 0);
-  var head = title + dlSizeNote(opt.bytes || 0, parts);
-  /* الحجم جنب الاسم فى هيدر الشيت (مش اختيار رابع). لو مش معروف من الداتا
-     بنجيب Content-Length بـHEAD والاختيارات الثلاثة بتفضل زى ما هي. */
-  if (!opt.bytes && list.length === 1 && typeof fetch === 'function'){
-    headSize(list[0]).then(function(n){
-      if (!n) return;
-      var el = document.getElementById('sheetTitle');
-      if (el && el.textContent === head) el.textContent = title + dlSizeNote(n, parts);
-    });
-  }
-  openSheet(head, [
+  openSheet(title, [
     { label:'تحميل بواسطة 1DM', fn: function(){ handOut(list, 'dm'); } },
     { label:'تحميل من المتصفح', fn: function(){ handOut(list, 'browser'); } },
     { label:'تحميل في البرنامج', fn: function(){ inApp(); } }
@@ -3754,53 +3212,21 @@ function openInBrowser(url){
 }
 function handOut(list, mode){
   if (!list.length){ toast('مفيش رابط للتحميل'); return; }
-  var ok = 0, n = list.length;
-  /* أول رابط بيتسلّم فوراً جوه نفس اللمسة: كده المتصفح بيعتبره download
-     مش popup، فبينزل على طول من غير تاب فاضى. الأجزاء اللى بعده بفاصل. */
-  var fire = function(u, i){
-    var done = (mode === 'dm') ? sendTo1DM(u) : openInBrowser(u);
-    if (done) ok++;
-    if (i === n - 1){
-      toast(ok ? (mode === 'dm' ? ('اتحوّل ' + ar(ok) + ' على 1DM') : ('اتفتح ' + ar(ok) + ' فى المتصفح'))
-               : 'مش قادر أفتح الرابط', 3000);
-    }
-  };
-  fire(list[0], 0);
-  for (var i = 1; i < n; i++) (function(u, k){ setTimeout(function(){ fire(u, k); }, 900 * k); })(list[i], i);
+  var ok = 0;
+  list.forEach(function(u, i){
+    setTimeout(function(){
+      var done = (mode === 'dm') ? sendTo1DM(u) : openInBrowser(u);
+      if (done) ok++;
+      if (i === list.length - 1){
+        toast(ok ? (mode === 'dm' ? ('اتحوّل ' + ar(ok) + ' على 1DM') : ('اتفتح ' + ar(ok) + ' فى المتصفح'))
+                 : 'مش قادر أفتح الرابط', 3000);
+      }
+    }, 900 * i);
+  });
 }
 
 /* ---------------- events ---------------- */
 view.addEventListener('click', function(e){
-  var fb = e.target.closest('[data-fav]');
-  if (fb){
-    e.stopPropagation();
-    var fk = fb.getAttribute('data-fav');
-    var fm = { kind: fb.getAttribute('data-fav-kind') || 'rec',
-               name: fb.getAttribute('data-fav-name') || '', t: fb.getAttribute('data-fav-t') || '',
-               s: fb.getAttribute('data-fav-s') || '', u: fb.getAttribute('data-fav-u') || '',
-               slug: fb.getAttribute('data-fav-slug') || '', sid: fb.getAttribute('data-fav-sid') || '',
-               secName: fb.getAttribute('data-fav-secName') || '' };
-    favToggle(fk, fm);
-    return;
-  }
-  if (e.target.closest('[data-favgo]')){ go('fav'); return; }
-  if (e.target.closest('[data-newgo]')){ go('new'); return; }
-  if (e.target.closest('[data-followgo]')){ go('follow'); return; }
-  var uf = e.target.closest('[data-unfollow]');
-  if (uf){ followToggle(uf.getAttribute('data-unfollow')); return; }
-  var fb = e.target.closest('[data-follow]');
-  if (fb){
-    var fk = fb.getAttribute('data-follow'), fp = fk.split(':');
-    followToggle(fk, { sid: fp[0], slug: fp[1], name: fb.getAttribute('data-f-name') || '', secName: fb.getAttribute('data-f-sec') || '' });
-    return;
-  }
-  if (e.target.closest('[data-favplay]')){
-    var pk = e.target.closest('[data-favplay]').getAttribute('data-favplay');
-    var pm = QFAV[pk] || {};
-    if (pm.u) prevGeneric(pk, pm.u, pm.t || '', pm.s || '', 0);
-    return;
-  }
-
   var fppl = e.target.closest('[data-fpplay]');
   if (fppl && FPS.res && FPS.res.url){
     playFull('fp_' + FPS.res.id, FPS.res.url, arD(FPS.res.reciter + ' — ' + evTitle({title:FPS.res.title||'',reciter:FPS.res.reciter||''})), '');
@@ -3815,7 +3241,7 @@ view.addEventListener('click', function(e){
   if (fpd2 && FPS.res && FPS.res.url){
     dlChoice('تحميل المقطع', function(){
       dlGeneric('fp_' + FPS.res.id, FPS.res.url, 'quraa-' + FPS.res.id + '.mp3');
-    }, FPS.res.url, { bytes: FPS.res.size_bytes || FPS.res.size || 0 });
+    }, FPS.res.url);
     return;
   }
   var fdel = e.target.closest('[data-fpdel]');
@@ -3873,7 +3299,7 @@ view.addEventListener('click', function(e){
       } else {
         dlChoice('تحميل: ' + arD(evTitle(ev)), function(){
           dlGeneric('ev_' + ev.id, ev.url, evFileName(ev), evPlayTitle(ev));
-        }, ev.url, { bytes: ev.size_bytes || ev.size || 0 });
+        }, ev.url);
       }
       return;
     }
@@ -3928,16 +3354,8 @@ view.addEventListener('click', function(e){
   }
   var evr = e.target.closest('[data-evrec]');
   if (evr){ go('evreciter', { slug: evr.getAttribute('data-evrec'), sid: evr.getAttribute('data-sid') || 'events' }); return; }
-  var cqf = e.target.closest('[data-clearq]');
-  if (cqf){ renderSection.q = ''; render(); return; }
   var secHit = e.target.closest('[data-sec]');
-  if (secHit){
-    var sq = secHit.getAttribute('data-q') || '';
-    renderSection.q = sq;
-    if (renderSection.gf) renderSection.gf[secHit.getAttribute('data-sec')] = '';
-    go('section', { sid: secHit.getAttribute('data-sec') });
-    return;
-  }
+  if (secHit){ renderSection.q = ''; go('section', { sid: secHit.getAttribute('data-sec') }); return; }
   var stc = e.target.closest('[data-style]');
   if (stc){
     var k = stc.getAttribute('data-style');
@@ -3953,18 +3371,6 @@ view.addEventListener('click', function(e){
   if (sw){ S.theme = sw.getAttribute('data-theme'); saveS(); applyLook(); render(); return; }
   var fsb = e.target.closest('[data-fs]');
   if (fsb){ S.fs = parseInt(fsb.getAttribute('data-fs'), 10); saveS(); applyLook(); render(); return; }
-  var sug = e.target.closest('[data-sug]');
-  if (sug){
-    var val = sug.getAttribute('data-sug') || '';
-    var gi = document.getElementById('gq');
-    if (gi){ gi.value = val; }
-    renderHome.q = val;
-    closeSug();
-    var mn = document.getElementById('hmenu'); if (mn) mn.hidden = true;
-    paintGlobal(val);
-    return;
-  }
-  if (e.target.closest('[data-fpopen]')){ go('fp'); return; }
   var fg = e.target.closest('[data-fpgo]');
   if (fg){
     var what = fg.getAttribute('data-fpgo');
@@ -4007,8 +3413,6 @@ $('#nightBtn').addEventListener('click', function(){ S.dark = !S.dark; saveS(); 
 $('#sheetClose').addEventListener('click', closeSheet);
 $('.sheet-bg').addEventListener('click', closeSheet);
 $('#plClose').addEventListener('click', function(){ closePlayback(); });
-var _plSleep = document.getElementById('plSleep');
-if (_plSleep) _plSleep.addEventListener('click', function(){ sleepMenu(); });
 $('#plPlay').addEventListener('click', function(){
   /* لو الصوت اتفصل والمشغل لسه مفتوح: نرجّع المصدر بدل ما الزرار يبقى ميت */
   if (!AU.src && PLAY && PLAY.direct){ try { armSrc(PLAY.direct, true); } catch(e){} }
@@ -4043,20 +3447,12 @@ function verCmp(a, b){
   return 0;
 }
 var UPDATE_URLS = ['https://mahmoudnagy486.github.io/quraa/version.json', 'https://sirat-apps3.surge.sh/quraa/version.json'];
-/* رقم النسخة المثبّتة فعليًا على الموبايل — مش رقم الويب، عشان التحديث يبان */
-function installedCode(){
-  var c = parseInt(window.APP_VCODE || 0, 10);
-  if (IS_APP && window.App && window.App.apkVersion){
-    try { var a = parseInt(window.App.apkVersion(), 10); if (a > 0) c = a; } catch(e){}
-  }
-  return c;
-}
 var UPD = null;            /* {version, code, url} لما يبقى فيه تحديث */
 var UPD_TRIED = false;
 function checkUpdateSilent(){
   if (UPD_TRIED) return;
   UPD_TRIED = true;
-  var localCode = installedCode();
+  var localCode = parseInt(window.APP_VCODE || 0, 10);
   var ctl = null, timer = null;
   var opts = { cache: 'no-store' };
   try {
@@ -4085,7 +3481,7 @@ function checkUpdate(){
   toast('بيدوّر على تحديث…', 1500);
   var done = false;
   var timer = setTimeout(function(){ if (!done){ done = true; toast('مش قادر أتأكد من التحديث دلوقتي — نسختك ' + ar(APP_VERSION), 3600); } }, 8000);
-  var localCode = installedCode();
+  var localCode = parseInt(window.APP_VCODE || 0, 10);
   var get = function(i){
     if (i >= UPDATE_URLS.length) return Promise.reject(new Error('no-source'));
     return fetch(UPDATE_URLS[i], { cache:'no-store' }).then(function(r){
@@ -4095,7 +3491,7 @@ function checkUpdate(){
   };
   get(0).then(function(j){
     if (done) return; done = true; clearTimeout(timer);
-    var remoteCode = parseInt((j && (j.versionCode || j.code)) || 0, 10);
+    var remoteCode = parseInt((j && j.code) || 0, 10);
     var newer = remoteCode && localCode ? (remoteCode > localCode)
               : (j && j.version ? verCmp(j.version, APP_VERSION) > 0 : false);
     if (newer) toast('فيه نسخة أحدث: ' + ar(j.version) + ' — نزّلها من صفحة التحميل', 5000);
