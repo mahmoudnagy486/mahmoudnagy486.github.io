@@ -270,6 +270,7 @@ function loadEvents(){
 function saveEventsCache(){
   try { localStorage.setItem(dataKey('qm_events'), JSON.stringify({ events: EV.list })); } catch(e){}
 }
+var __ALIAS = {};   /* 'sid|slug' -> slug المدخل الأساسي، للمداخل المدمجة */
 function normReciter(x){
   return {
     slug: x.slug || x.id || x.key || x.folder || '',
@@ -317,7 +318,8 @@ function loadEventsIndex(sid){
   if (!isOnline()) return Promise.resolve(st.index);
   return fetchJson(st.base + '/index.json').then(function(remote){
     var list = (remote && remote.reciters) || (Array.isArray(remote) ? remote : []);
-    list = list.map(normReciter).filter(function(x){ return x.slug && x.name; });
+    try { list.forEach(function(x){ if (x && x.alias_of && x.slug) __ALIAS[sid + '|' + x.slug] = x.alias_of; }); } catch(e){}
+    list = list.map(normReciter).filter(function(x){ return x.slug && x.name && !x.alias_of; });
     if (remote && remote.version){
       QVER[sid] = String(remote.version);
       var vk = 'qm_ver_' + sid;
@@ -2132,6 +2134,7 @@ function bioHtml(slug, name){
 
 function renderEventsReciter(slug, sid){
   sid = sid || 'events';
+  try { if (__ALIAS[sid + '|' + slug]) slug = __ALIAS[sid + '|' + slug]; } catch(e){}
   CURSEC = sid;
   var meta = null;
   (secIndex(sid) || []).forEach(function(x){ if (x.slug === slug) meta = x; });
@@ -3746,7 +3749,8 @@ function fetchNewIndex(sid){
   var st = secState(sid);
   return fetchJson(st.base + '/index.json', true).then(function(j){
     var list = (j && j.reciters) || (Array.isArray(j) ? j : []);
-    list = list.map(normReciter).filter(function(x){ return x.slug && x.name; });
+    try { list.forEach(function(x){ if (x && x.alias_of && x.slug) __ALIAS[sid + '|' + x.slug] = x.alias_of; }); } catch(e){}
+    list = list.map(normReciter).filter(function(x){ return x.slug && x.name && !x.alias_of; });
     return list.length ? list : (secIndex(sid) || []);
   }).catch(function(){ return secIndex(sid) || []; });
 }
