@@ -217,6 +217,8 @@ body.dark .toast{background:#e9f1ec;color:#12201a}
 .evrow-main:active{background:var(--accent-soft)}
 .evrow-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.93em;color:var(--ink);line-height:1.5}
 .evrow-d{flex:none;color:var(--muted);font-size:.8em;font-variant-numeric:tabular-nums}
+.evplay{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.85em;cursor:pointer;padding:0}
+.evplay:active{transform:scale(.93)}
 .evrow-x{flex:none;color:var(--muted);font-size:1em;transform:rotate(-90deg);transition:transform .18s}
 .evrow.open .evrow-x{transform:rotate(90deg)}
 .evrow.open .evrow-t{white-space:normal;font-weight:700}
