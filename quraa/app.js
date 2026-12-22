@@ -4,6 +4,32 @@ var IDX = window.IDX;
 var APP_VERSION = (typeof window !== 'undefined' && window.APP_VERSION) || '1.1.0';
 var $ = function(s){ return document.querySelector(s); };
 var IS_APP = !!(window.App && window.App.platform && window.App.platform() === 'android');
+/* إصدار البيانات: بيتزود كل مرة الداتا تتغير، وكل كاش الفهرس مربوط بيه */
+var DATA_V = '2026-12-22-1';
+function dataKey(base){ return base + '_v' + DATA_V; }
+function purgeOldCaches(){
+  try {
+    var kill = [];
+    for (var i = 0; i < localStorage.length; i++){
+      var k = localStorage.key(i);
+      if (!k) continue;
+      if (k.indexOf('qm_') !== 0) continue;
+      if (k === 'qm_settings') continue;
+      if (k.indexOf('_v' + DATA_V) === k.length - ('_v' + DATA_V).length) continue;
+      kill.push(k);
+    }
+    kill.forEach(function(k){ try { localStorage.removeItem(k); } catch(e){} });
+  } catch(e){}
+  try {
+    if (window.DB && DB.keys) DB.keys().then(function(keys){
+      keys.forEach(function(k){
+        if (String(k).indexOf('evp:') === 0 && String(k).indexOf('evp:v' + DATA_V + ':') !== 0){
+          try { DB.del(k); } catch(e){}
+        }
+      });
+    }).catch(function(){});
+  } catch(e){}
+}
 var ENV = IS_APP ? 'تطبيق أندرويد' : (/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'متصفح iOS' : 'متصفح');
 var RECS = {};
 
@@ -210,7 +236,7 @@ function fetchJson(url, noBridge){
 function loadEvents(){
   var bundled = (window.EVENTS && window.EVENTS.events) || [];
   var cached = null;
-  try { cached = JSON.parse(localStorage.getItem('qm_events') || 'null'); } catch(e){}
+  try { cached = JSON.parse(localStorage.getItem(dataKey('qm_events')) || 'null'); } catch(e){}
   var list = bundled.slice();
   if (cached && cached.events && cached.events.length >= list.length){
     var seen = {};
@@ -221,7 +247,7 @@ function loadEvents(){
   EV.version = (window.EVENTS && window.EVENTS.version) || '';
 }
 function saveEventsCache(){
-  try { localStorage.setItem('qm_events', JSON.stringify({ events: EV.list })); } catch(e){}
+  try { localStorage.setItem(dataKey('qm_events'), JSON.stringify({ events: EV.list })); } catch(e){}
 }
 function normReciter(x){
   return {
@@ -261,7 +287,7 @@ function loadEventsIndex(sid){
       if (n.slug && n.name && !local.some(function(y){ return y.slug === n.slug; })) local.push(n);
     });
   }
-  var ck = 'qm_' + sid + '_index';
+  var ck = dataKey('qm_' + sid + '_index');
   var cached = null;
   try { cached = JSON.parse(localStorage.getItem(ck) || 'null'); } catch(e){}
   st.index = (cached && cached.length > local.length) ? cached : local;
@@ -295,7 +321,7 @@ function loadEventPage(slug, pageNo, sid){
   if (st.loading) return Promise.resolve(st);
   st.loading = true;
   var url = secState(sid).base + '/' + slug + '/page-' + pageNo + '.json';
-  var cacheKey = 'evp:' + sid + ':' + slug + ':' + pageNo;
+  var cacheKey = 'evp:v' + DATA_V + ':' + sid + ':' + slug + ':' + pageNo;
   return DB.get(cacheKey).then(function(hit){
     if (hit) return hit;
     if (!isOnline()) throw new Error('offline');
@@ -2698,6 +2724,7 @@ try {
     r.moshafs.forEach(function(m){ m.label = ar(m.label); });
   });
 } catch(e){}
+purgeOldCaches();
 loadEvents();
 applyLook();
 offlineBanner();
