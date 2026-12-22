@@ -2183,6 +2183,7 @@ function renderMubtahilList(){
     if (open){
       fetchJson(vurl(secState('radio').base + '/' + open + '/page-1.json', 'radio')).then(function(d){
         var items = (d && d.items) || [];
+        var total = (d && d.total) || items.length;
         var who = '';
         for (var i = 0; i < idx.length; i++){ if (idx[i].slug === open) who = idx[i].name; }
         var rows = items.map(function(it){
@@ -2193,7 +2194,7 @@ function renderMubtahilList(){
         }).join('');
         host.innerHTML = '<div class="row" data-ibtback="1" style="margin-bottom:6px"><div class="body">' +
           '<div class="nm">' + esc(who || open) + '</div>' +
-          '<div class="meta">' + ar(items.length) + ' ابتهال — دوس للرجوع</div></div></div>' + rows;
+          '<div class="meta">' + ar(total) + ' ابتهال — دوس للرجوع</div></div></div>' + rows;
         Array.prototype.forEach.call(host.querySelectorAll('[data-ibt]'), function(el){
           el.addEventListener('click', function(){
             var id = el.getAttribute('data-ibt');
