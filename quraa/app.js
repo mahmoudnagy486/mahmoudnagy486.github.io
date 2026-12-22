@@ -566,8 +566,8 @@ function withStart(u, s){
   if (/#t=/.test(u) || /\.m3u8(\?|$)/i.test(u)) return u;
   return u + '#t=' + s;
 }
-/* الرابط اللى بيتشغل على طول من الشبكة. روابط HLS مش بتشتغل فى عنصر <audio> */
-function canStream(e){ return !!(e && e.url) && !/\.m3u8(\?|$)/i.test(String(e.url)); }
+/* كل رابط ليه صوت بيتشغل — mp3 مباشر أو m3u8 عن طريق hls.js */
+function canStream(e){ return !!(e && e.url); }
 function playFull(key, url, title, sub){
   if (!url){ toast('المقطع ده مش متاح للتشغيل'); return; }
   if (!isOnline()){ toast('التشغيل محتاج نت — المقاطع المحمّلة بتشتغل أوف لاين'); return; }
@@ -1131,6 +1131,7 @@ AU.addEventListener('error', function(){
 /* إغلاق كامل: يوقف الصوت، يقفل المشغل، ويقفل إشعار التشغيل فى الخلفية */
 function closePlayback(skipNative){
   clearStall();
+  detachHls();
   PLAY = { key:null, mode:null, cap:0, start:0, label:'' };
   try { AU.pause(); } catch(e){}
   try { AU.removeAttribute('src'); AU.__warm = ''; AU.load(); } catch(e){}
@@ -1154,7 +1155,7 @@ function playGuarded(){
   var pr = null;
   try { pr = AU.play(); } catch(e){}
   if (pr && pr.catch) pr.catch(function(){
-    if (!PLAY.key) return;
+    if (!PLAY.key || HLSBUSY) return;
     var b = $('#plBadge'); if (b) b.textContent = 'دوس \u25B6 للتشغيل';
     paintPlayBtn();
   });
@@ -1749,8 +1750,60 @@ function warmClip(url){
     if (window.App && window.App.warmStream){ try { window.App.warmStream(url); } catch(e){} }
   } catch(e){}
 }
+/* تسجيلات الإذاعة الرسمية بترجع m3u8 مشفّر (AES-128 على مقاطع ts) — عنصر <audio>
+   ما بيشغّلهوش لوحده، فبنشغّله بـhls.js مستضاف على موقعنا (مش CDN) وبنستخدمه
+   للمصادر دى بس؛ كل مقطع mp3 عادى بيفضل على المسار الأصلى. */
+var HLSOBJ = null, HLSP = null, HLSBUSY = 0;
+function isHls(u){ return /\.m3u8(\?|$)/i.test(String(u)); }
+function loadHls(cb){
+  if (window.Hls) return cb(null);
+  if (!HLSP){
+    HLSP = new Promise(function(res, rej){
+      var sc = document.createElement('script');
+      sc.src = 'vendor/hls.min.js?v=1';
+      sc.onload = function(){ res(true); };
+      sc.onerror = function(){ HLSP = null; rej(new Error('hls')); };
+      document.head.appendChild(sc);
+    });
+  }
+  HLSP.then(function(){ cb(null); }).catch(function(e){ cb(e || new Error('hls')); });
+}
+function detachHls(){
+  HLSBUSY = 0;
+  if (HLSOBJ){ try { HLSOBJ.destroy(); } catch(e){} HLSOBJ = null; }
+}
+function armHls(u, force){
+  if (!force && AU.__hls === u) return;
+  AU.__hls = u; AU.__warm = '';
+  detachHls();
+  HLSBUSY = 1;
+  try { AU.removeAttribute('src'); AU.load(); } catch(e){}
+  loadHls(function(err){
+    if (err || !window.Hls || !window.Hls.isSupported()){
+      HLSBUSY = 0;
+      try { AU.src = u; } catch(e){}
+      playGuarded();
+      return;
+    }
+    try {
+      HLSOBJ = new window.Hls({ maxBufferLength: 30 });
+      HLSOBJ.loadSource(u);
+      HLSOBJ.attachMedia(AU);
+      HLSOBJ.on(window.Hls.Events.MANIFEST_PARSED, function(){ HLSBUSY = 0; playGuarded(); });
+      HLSOBJ.on(window.Hls.Events.ERROR, function(ev, d){
+        if (d && d.fatal){
+          HLSBUSY = 0;
+          var b = $('#plBadge'); if (b) b.textContent = 'مش شغال';
+        }
+      });
+    } catch(e){ HLSBUSY = 0; }
+  });
+}
 /* بنستخدم نفس العنصر المسخّن بدل ما نطلب الملف تانى — من غير لمس preload */
 function armSrc(u, force){
+  if (isHls(u)) return armHls(u, force);
+  detachHls();
+  AU.__hls = '';
   var s = streamUrl(u);
   if (!force && AU.__warm === s) return;
   AU.__warm = s;
