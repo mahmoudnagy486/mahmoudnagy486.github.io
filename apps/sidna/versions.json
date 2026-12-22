@@ -1,14 +1,27 @@
 {
  "app": "المكتبة الشاملة",
- "current": "14.186",
+ "current": "14.187",
  "updated": "2026-12-22",
  "prev": {
-  "version": "14.184",
-  "url": "https://mahmoudnagy486.github.io/apps/sidna/sidna-al-nabi-14.184.apk",
-  "bytes": 33686697,
-  "sha256": "19ef3ea0c6d533e851bfba99cfb7b846dfe63a2591ad9cab15f57c2d12f04899"
+  "version": "14.186",
+  "url": "https://mahmoudnagy486.github.io/apps/sidna/sidna-al-nabi-14.186.apk",
+  "bytes": 34010195,
+  "sha256": "dd409a85d1d42a357065b047594a0ba35d5da3985256ae15e332948e243c4954"
  },
  "versions": [
+  {
+   "v": "14.187",
+   "code": 318,
+   "size": 34018387,
+   "sha256": "b8b916e7b75dd13d2fdcec8be0d1a6ee3348a84bf33291d1a72e7cbf1295ae2d",
+   "url": "https://mahmoudnagy486.github.io/apps/sidna/sidna-al-nabi.apk",
+   "notes": [
+    "التطبيق بقى يحدّث نفسه من جوّه: بيلاقي النسخة الجديدة، بينزّلها بنسبة تقدّم، وبعد كده بيفتح شاشة تحديث أندرويد العادية.",
+    "التحديث بنفس مفتاح التطبيق، فالبيانات والمحفوظات بتفضل زي ما هي من غير إلغاء تثبيت.",
+    "أول مرة بس: أندرويد بيطلب السماح للتطبيق إنه يثبّت، والتطبيق بيفتح لك الشاشة دي على طول."
+   ],
+   "date": "2026-12-22"
+  },
   {
    "v": "14.186",
    "code": 317,
@@ -42,15 +55,6 @@
    "url": "https://sirat-packs.surge.sh/hadith/al-maktaba-14.178.apk",
    "web": "https://sirat-packs.surge.sh/",
    "date": "2026-12-19"
-  },
-  {
-   "v": "14.152",
-   "code": 281,
-   "size": 20998475,
-   "sha256": "3e548b0ce0d0eebffafe1137bba32512c83b8361ec7937070374e3703c787295",
-   "url": "https://mahmoudnagy486.github.io/apps/sidna/prev/sidna-al-nabi-14.152.apk",
-   "web": null,
-   "date": "2026-12-18"
   }
  ]
 }
