@@ -96,19 +96,6 @@ window.APPS = [
     webLabel: "فتح التطبيق"
   },
   {
-    name: "ريموت",
-    kind: "أدوات",
-    icon: "assets/remote-icon-192.png",
-    description: "١٧٩٠ ريموت (٩٠٣ شاشات · ٤٤٥ تكييفات · ٤٤٢ رسيفرات) — بحث في الماركات وأجهزتى، يشتغل أوفلاين.",
-    version: "1.2",
-    updated: "2026-12-22",
-    sizeBytes: 2082030,
-    downloadUrl: "https://mahmoudnagy486.github.io/remote/remote-1.2.apk",
-    downloadLabel: "تحميل",
-    webUrl: "https://mahmoudnagy486.github.io/remote/",
-    webLabel: "فتح التطبيق"
-  },
-  {
     name: "مايكروسوفت",
     kind: "تعليم",
     icon: "assets/microsoft-icon-192.png",
