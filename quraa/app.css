@@ -45,8 +45,8 @@ body.t-ramadi.dark{--accent:#9fb6c4;--accent-soft:#1a242a;--gold:#cdb27c}
 }
 body.dark #topbar::after{opacity:.4}
 #titleWrap{flex:1;min-width:0}
-#pageTitle{margin:0;font-size:1.26em;font-weight:700;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.6;padding-top:1px}
-#pageSub{display:block;color:var(--muted);font-size:.76em;margin-top:2px}
+#pageTitle{margin:0;font-size:1.1em;font-weight:700;letter-spacing:.2px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.4;padding-top:1px}
+#pageSub{display:block;color:var(--muted);font-size:.72em;margin-top:2px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
 .icon-btn{
   background:var(--accent-soft);border:0;color:var(--accent);width:38px;height:38px;border-radius:12px;
   font-size:1.1em;display:grid;place-items:center;cursor:pointer;flex:0 0 auto;font-family:inherit;
