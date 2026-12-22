@@ -385,7 +385,11 @@
     var cfg = readCfg();
     cfg.code = c; cfg.key = ''; cfg.made = 0; cfg.seen = 1; cfg.locked = 0; cfg.joined = 1; cfg.dirty = 1; cfg.err = ''; cfg.fails = 0;
     writeCfg(cfg);
-    return syncNow({ full: true });
+    return syncNow({ full: true }).then(function (r) {
+      /* السيرفر بياخد ثوانى لحد ما النسخة الجديدة تظهر لكل الأجهزة: بنعيد المحاولة بسرعة */
+      [3000, 10000, 25000, 50000].forEach(function (ms) { setTimeout(function () { syncNow({ full: true }); }, ms); });
+      return r;
+    });
   }
 
   /* مزامنة تلقائية هادية بعد أى تقدم جديد */
