@@ -370,7 +370,7 @@ function loadEventPage(slug, pageNo, sid){
       /* الابتهالات مكانها قسم الابتهالات مش الحفلات */
       rawItems = rawItems.filter(function(x){ return !/ابتهال/.test(String((x && (x.type || x.kind)) || '')); });
     }
-    var items = rawItems.map(function(x, i){ return normEvent(x, slug + '-' + ((pageNo-1)*300 + i + 1)); });
+    var items = rawItems.filter(function(x){ return !x.hidden; }).map(function(x, i){ return normEvent(x, slug + '-' + ((pageNo-1)*300 + i + 1)); });
     var seen = {};
     st.items.forEach(function(x){ seen[x.id] = 1; });
     items.forEach(function(x){ if (!seen[x.id]){ st.items.push(x); seen[x.id] = 1; } });
@@ -891,6 +891,7 @@ function deleteKey(key){
 
 /* ---------------- audio player ---------------- */
 var AU = new Audio();
+window.__au = AU;
 AU.preload = 'metadata';
 var PLAY = { key:null, mode:null, cap:0, label:'' };
 
@@ -998,7 +999,8 @@ AU.addEventListener('playing', function(){
   if (PLAY.mode === 'preview' && !PLAY.skipped){
     PLAY.skipped = true;
     var d = AU.duration, st = 0;
-    if (isFinite(d) && d > 2) st = (d > PLAY.cap * 1.6) ? (d * 0.45) : (d / 2);
+    if (PLAY.fixed) st = PLAY.start || 0;
+    else if (isFinite(d) && d > 2) st = (d > PLAY.cap * 1.6) ? (d * 0.45) : (d / 2);
     else st = PLAY.start || 0;
     if (st > 0.6){
       if (RANGE[hostOf(PLAY.direct || '')] === 0){
@@ -1061,6 +1063,8 @@ function showPlayer(title, sub, badge){
   $('#plSub').textContent = sub;
   $('#plBadge').textContent = badge;
   $('#player').hidden = false;
+
+  try { mediaMeta(title, sub); mediaSync(true, title, sub); } catch(e){}
 }
 function recInfo(rid, mid, n){
   var data = RECS[rid], out = null;
@@ -1276,6 +1280,26 @@ window.__apk = function(pct, done, err){
   }
   paintUpdBar();
 };
+
+
+/* ---------------- تشغيل فى الخلفية (إشعار + MediaSession) ---------------- */
+function mediaSync(playing, title, sub){
+  if (!IS_APP || !window.App) return;
+  try {
+    if (playing && window.App.mediaStart) window.App.mediaStart(title || 'قراء مصر', sub || '');
+    else if (window.App.mediaUpdate) window.App.mediaUpdate(title || 'قراء مصر', sub || '', !!playing);
+  } catch(e){}
+}
+window.__media = function(cmd){
+  try {
+    if (cmd === 'play'){ var p = AU.play(); if (p && p.catch) p.catch(function(){}); var b = $('#plPlay'); if (b) b.innerHTML = '&#10074;&#10074;'; mediaSync(true, LAST_META.t, LAST_META.s); }
+    else if (cmd === 'pause'){ AU.pause(); var b2 = $('#plPlay'); if (b2) b2.innerHTML = '&#9654;'; mediaSync(false, LAST_META.t, LAST_META.s); }
+    else if (cmd === 'next'){ var n = $('#plNext'); if (n) n.click(); }
+    else if (cmd === 'prev'){ var pr = $('#plPrev'); if (pr) pr.click(); }
+  } catch(e){}
+};
+var LAST_META = { t: '', s: '' };
+function mediaMeta(title, sub){ LAST_META.t = title || LAST_META.t; LAST_META.s = sub || LAST_META.s; return LAST_META; }
 
 function renderHome(){
   setTop('قراء مصر', 'القرآن الكريم — تسجيلات القراء المصريين', false);
@@ -1949,7 +1973,7 @@ function arDM(date){
 function playSegment(it){
   if (!isOnline()){ toast('التشغيل محتاج نت'); return; }
   var dur = Math.max(5, (it.end || 0) - (it.start || 0));
-  PLAY = { key:'seg:' + it.id, mode:'preview', cap:dur, start:it.start || 0, skipped:false, retried:false, triedAlt:false, direct:it.url, label:'مقطع', t0:Date.now() };
+  PLAY = { key:'seg:' + it.id, mode:'preview', cap:dur, start:it.start || 0, fixed:true, skipped:false, retried:false, triedAlt:false, direct:it.url, label:'مقطع', t0:Date.now() };
   window.__audioStart = null;
   rangeProbe(it.url);
   armSrc(it.url);
@@ -1971,6 +1995,60 @@ function wireSegs(host){
       var it = (SEGS || []).filter(function(x){ return x.id === id; })[0];
       if (it) playSegment(it);
     });
+  });
+}
+
+
+/* ---- البرامج: قايمة برامج ثم حلقات كل برنامج ---- */
+function radioProgramsView(htmlHead){
+  var html = htmlHead;
+  var cur = renderSection.rprog || '';
+  loadSegs().then(function(){
+    var host = document.getElementById('secList');
+    if (!host) return;
+    var segs = segsFor('programs');
+    if (!cur){
+      var map = {};
+      segs.forEach(function(it){ var k = it.prog || it.title; (map[k] = map[k] || []).push(it); });
+      var keys = Object.keys(map).sort(function(a, b){ return map[b].length - map[a].length; });
+      if (!keys.length){ host.innerHTML = '<div class="empty" style="padding:26px">مفيش برامج لسه</div>'; return; }
+      var rows = keys.map(function(k){
+        var name = map[k][0].title;
+        return '<div class="row" data-prog="' + esc(k) + '">' +
+          pavHtml(name, 'pav-row') +
+          '<div class="body"><div class="nm">' + esc(name) + '</div>' +
+          '<div class="meta">' + ar(map[k].length) + ' حلقة</div></div><div class="chev">&#8249;</div></div>';
+      }).join('');
+      host.innerHTML = '<div class="hint" style="padding:2px 6px 8px">' + ar(keys.length) + ' برنامج · ' + ar(segs.length) + ' حلقة</div>' + rows;
+      Array.prototype.forEach.call(host.querySelectorAll('[data-prog]'), function(el){
+        el.addEventListener('click', function(){ renderSection.rprog = el.getAttribute('data-prog'); render(); });
+      });
+      return;
+    }
+    var list = segs.filter(function(it){ return (it.prog || it.title) === cur; })
+      .sort(function(a, b){ var da = String(a.date).split('-').reverse().join(''), db = String(b.date).split('-').reverse().join(''); if (da !== db) return db.localeCompare(da); return (b.start || 0) - (a.start || 0); });
+    var name = list.length ? list[0].title : cur;
+    host.innerHTML = '<div class="row" data-progback="1" style="margin-bottom:6px"><div class="body"><div class="nm">' + esc(name) + '</div><div class="meta">' + ar(list.length) + ' حلقة — دوس للرجوع</div></div></div>' +
+      list.map(segRow).join('');
+    wireSegs(host);
+    var back = host.querySelector('[data-progback]');
+    if (back) back.addEventListener('click', function(){ renderSection.rprog = ''; render(); });
+  });
+}
+/* ---- الابتهالات: من الإذاعة بس ---- */
+function ibtihalatSegView(){
+  CURSEC = 'ibtihalat';
+  setTop('الابتهالات', 'ابتهالات اتقالت فى إذاعة القرآن الكريم', true);
+  var html = '<div class="hint" style="padding:6px 4px 10px">المصدر: تسجيلات الإذاعة نفسها</div>';
+  html += '<div id="secList"><div class="empty" style="padding:26px"><span class="spin"></span></div></div>';
+  view.innerHTML = html;
+  loadSegs().then(function(){
+    var host = document.getElementById('secList');
+    if (!host) return;
+    var segs = segsFor('ibtihalat').slice().sort(function(a, b){ var da = String(a.date).split('-').reverse().join(''), db = String(b.date).split('-').reverse().join(''); if (da !== db) return db.localeCompare(da); return (b.start || 0) - (a.start || 0); });
+    if (!segs.length){ host.innerHTML = '<div class="empty" style="padding:26px">مفيش ابتهالات متسجلة من الإذاعة لحد دلوقتى</div>'; return; }
+    host.innerHTML = '<div class="hint" style="padding:2px 6px 8px">' + ar(segs.length) + ' ابتهال</div>' + segs.map(segRow).join('');
+    wireSegs(host);
   });
 }
 
@@ -2036,6 +2114,9 @@ function renderRadioGroup(){
   html += '<div class="search"><input id="q" placeholder="دوّر على شيخ أو برنامج…" value=""><span class="mag">&#9906;</span></div>';
   html += renderLive();
   html += radioGroupChips();
+  if (IS_APP && window.App && window.App.warmStream && LIVE_STREAMS[0]) {
+    try { window.App.warmStream(LIVE_STREAMS[0].url); } catch(e){}
+  }
   if (g === 'quran'){
     var idx = st.index || [];
     var total = 0; idx.forEach(function(x){ total += (x.count || 0); });
@@ -2056,41 +2137,24 @@ function renderRadioGroup(){
   /* groups loaded from json */
   var file = g === 'programs' ? 'programs.json' : (g === 'hours' ? 'hours.json' : null);
   if (g === 'ibtihalat'){
-    html += '<div class="list" id="secList"></div></div>';
+    html += '<div id="secList"><div class="empty" style="padding:26px"><span class="spin"></span></div></div></div>';
     view.innerHTML = html;
-    var h2 = document.getElementById('secList');
-    var ii = (window.IDX_SNAP && window.IDX_SNAP.ibtihalat) || [];
+    wireRadioGroups();
     loadSegs().then(function(){
       var host = document.getElementById('secList');
       if (!host) return;
-      var seg = segsFor('ibtihalat').slice().sort(function(a,b){ var da=String(a.date).split('-').reverse().join(''), db=String(b.date).split('-').reverse().join(''); if (da!==db) return db.localeCompare(da); return (b.start||0)-(a.start||0); });
-      if (seg.length){
-        host.insertAdjacentHTML('beforeend', '<div class="hint" style="padding:4px 6px 6px">ابتهالات مذاعة</div>' + seg.map(segRow).join(''));
-        wireSegs(host);
-      }
+      var segs = segsFor('ibtihalat').slice().sort(function(a,b){ var da=String(a.date).split('-').reverse().join(''), db=String(b.date).split('-').reverse().join(''); if (da!==db) return db.localeCompare(da); return (b.start||0)-(a.start||0); });
+      if (!segs.length){ host.innerHTML = '<div class="empty" style="padding:26px">مفيش ابتهالات متسجلة من الإذاعة لحد دلوقتى</div>'; return; }
+      host.innerHTML = '<div class="hint" style="padding:2px 6px 8px">' + ar(segs.length) + ' ابتهال من الإذاعة</div>' + segs.map(segRow).join('');
+      wireSegs(host);
     });
-    if (h2) paintList(h2, ii, function(x){
-      return '<div class="row" data-evrec="' + esc(x.slug) + '" data-sid="ibtihalat">' +
-        pavHtml(x.name, 'pav-row') +
-        '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
-        '<div class="meta">' + ar(x.count || 0) + ' مقطع</div></div>' +
-        '<div class="chev">&#8249;</div></div>';
-    }, 24);
-    wireRadioGroups();
     return;
   }
   html += '<div id="secList"><div class="empty" style="padding:26px"><span class="spin"></span></div></div></div>';
   view.innerHTML = html;
   wireRadioGroups();
   if (g === 'programs'){
-    loadSegs().then(function(){
-      var host = document.getElementById('secList');
-      if (!host) return;
-      var list = segsFor('programs').slice().sort(function(a,b){ var da=String(a.date).split('-').reverse().join(''), db=String(b.date).split('-').reverse().join(''); if (da!==db) return db.localeCompare(da); return (b.start||0)-(a.start||0); });
-      if (!list.length){ host.innerHTML = '<div class="empty" style="padding:26px">مفيش مقاطع لسه</div>'; return; }
-      host.innerHTML = list.map(segRow).join('');
-      wireSegs(host);
-    });
+    radioProgramsView(html);
     return;
   }
   fetchJson(secState('radio').base + '/' + file).then(function(d){
@@ -2137,6 +2201,7 @@ function renderEventsSection(sid){
   sid = sid || 'events';
   CURSEC = sid;
   if (sid === 'radio'){ return renderRadioGroup(); }
+  if (sid === 'ibtihalat'){ return ibtihalatSegView(); }
   var q = (renderSection.q || '').trim();
   var st = secState(sid);
   if (!st.index.length && !st.tried && isOnline()){
