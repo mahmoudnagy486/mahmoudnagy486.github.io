@@ -355,3 +355,20 @@ body{background-color:var(--q-bg);background-image:var(--q-pattern);background-s
 .bion{font-size:14px;font-weight:700;color:var(--q-surface-ink);margin-bottom:3px}
 .biot{font-size:12.5px;line-height:1.6;color:var(--q-ink);opacity:.95}
 .biom{font-size:11px;color:var(--q-surface-muted);margin-top:6px;line-height:1.5}
+
+/* ---------- الرئيسية بدون هيرو: هيدر سطر واحد بسيط ---------- */
+#topbar:not(.compact){
+  height:auto;padding:14px 14px 10px;background-color:var(--q-bg);background-image:var(--q-pattern);
+  background-size:56px 56px;border-bottom:1px solid var(--q-line);overflow:visible;
+}
+#topbar:not(.compact) #titleWrap{position:static;text-align:start;padding:0}
+#topbar:not(.compact) #pageTitle{font-size:23px;line-height:1.2;color:var(--q-hero-ink);text-shadow:none;text-align:start}
+#topbar:not(.compact) #pageSub{margin-top:3px;font-size:11.5px;color:var(--q-surface-muted);text-shadow:none;text-align:start}
+main{padding-top:12px}
+
+/* زر المفضلة فى الرئيسية */
+.favrow{display:flex;justify-content:flex-start;margin:0 0 8px}
+.favgo{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:6px 14px;border-radius:11px;
+  border:1px solid var(--q-gold);background:rgba(0,0,0,.22);color:var(--q-gold-light);font-family:inherit}
+.favgo .fstar{color:var(--q-gold)}
+.favgo b{color:var(--q-on-gold);background:var(--q-gold);border-radius:7px;padding:0 6px;font-size:11px}
