@@ -228,8 +228,12 @@ def stage_plan(args):
 
 
 def hls_url(ref):
-    d = http_json("%s/MediaService/GetVideoHlsUrl?videoRefno=%s" % (API, urllib.parse.quote(str(ref))))
-    return ((d.get("response") or {}).get("video_url")) or ""
+    """رابط الصوت للمرجع. بيرجع فاضي لو الـAPI رفض المرجع (مش بنكسر الدفعة)."""
+    try:
+        d = http_json("%s/MediaService/GetVideoHlsUrl?videoRefno=%s" % (API, urllib.parse.quote(str(ref))), tries=2)
+        return ((d.get("response") or {}).get("video_url")) or ""
+    except Exception:
+        return ""
 
 
 def ia_put(identifier, path, meta):
@@ -246,7 +250,8 @@ def ia_put(identifier, path, meta):
     req.add_header("x-archive-meta-mediatype", "audio")
     req.add_header("x-archive-meta-collection", "opensource_audio")
     for k, v in meta.items():
-        req.add_header("x-archive-meta-" + k, v)
+        # هيدرات HTTP بتتبعت latin-1، فبنمرّر بايتات UTF-8 زي ما هي عشان العربي ما يكسرش
+        req.add_header("x-archive-meta-" + k, str(v).encode("utf-8").decode("latin-1"))
     req.add_header("Content-Type", "audio/mpeg")
     req.add_header("Content-Length", str(size))
     with open(path, "rb") as f:
@@ -277,8 +282,9 @@ def stage_copy(args):
     if not plan:
         sys.exit("محتاج تشغّل المرحلة plan الأول")
     done = read_json(os.path.join(WORK, "copied.json"), {}) or {}
+    failed = read_json(os.path.join(WORK, "failed.json"), {}) or {}
     todo = [("quran", x) for x in plan["quran"]] + [("programs", x) for x in plan["episodes"]]
-    todo = [t for t in todo if t[1]["ref"] not in done]
+    todo = [t for t in todo if t[1]["ref"] not in done and failed.get(t[1]["ref"], 0) < 2]
     print("محتاج نسخ: %d مقطع" % len(todo))
     for kind, it in todo[: args.limit]:
         ref = it["ref"]
@@ -286,6 +292,8 @@ def stage_copy(args):
         mp3 = os.path.join(WORK, "audio", ref + ".mp3")
         os.makedirs(os.path.dirname(mp3), exist_ok=True)
         try:
+            if not it.get("duration_sec"):
+                raise RuntimeError("مدة غير معروفة")
             download(ref, mp3)
             ia_put(ident, mp3, {"title": it["title"][:200], "identifier": ident})
             url = "https://archive.org/download/%s/%s" % (ident, urllib.parse.quote(os.path.basename(mp3)))
@@ -296,6 +304,8 @@ def stage_copy(args):
             print("  ✓ %s" % ref)
         except Exception as e:  # noqa: BLE001
             print("  ✗ %s: %s" % (ref, e))
+            failed[ref] = failed.get(ref, 0) + 1
+            write_json(os.path.join(WORK, "failed.json"), failed)
         finally:
             if os.path.exists(mp3):
                 os.remove(mp3)
