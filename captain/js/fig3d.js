@@ -373,7 +373,7 @@ window.FIG3D = (function () {
         g.renderOrder = 6;
         src.parent.add(g);
         glowMesh = g;
-      } catch (e) { fetch('/diag?gerr=' + encodeURIComponent(String(e))); }
+      } catch (e) {}
     }
     var _gA = new THREE.Vector3(), _gB = new THREE.Vector3(), _gP = new THREE.Vector3();
     function forwardAxis() {
@@ -426,7 +426,6 @@ window.FIG3D = (function () {
         var q = new THREE.Quaternion().setFromEuler(new THREE.Euler(d2r(a[0]), d2r(a[1]), d2r(a[2]), 'XYZ'));
         bone.quaternion.copy(base[n]).multiply(q);
       }
-      if (window.__diagOnce) { window.__diagOnce=0; fetch('/diag?names='+Object.keys(b).join(",")+'&leg='+JSON.stringify(pose.b.LeftUpLeg||null)); }
       var hips = b['Hips'];
       if (hips) hips.position.y = model.baseHipY + pose.hipY * model.height;
       model.root.updateMatrixWorld(true);

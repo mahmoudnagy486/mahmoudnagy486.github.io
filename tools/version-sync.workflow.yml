@@ -1,0 +1,17 @@
+# عشان الفحص يشتغل لوحده: انقل الملف ده إلى .github/workflows/version-sync.yml
+# (إضافة ملف جوه .github/workflows محتاجة صلاحية Workflows في التوكن)
+name: version-sync
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: check version files match quraa/version.json
+        run: node tools/sync-version.mjs --check
