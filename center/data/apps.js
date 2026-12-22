@@ -54,9 +54,9 @@ window.APPS = [
     version: "1.4.18",
     updated: "2026-12-19",
     sizeBytes: 1686143,
-    downloadUrl: "https://shaghly-data2.surge.sh/app/shaghly.apk",
+    downloadUrl: "https://mahmoudnagy486.github.io/shagly/app/shaghly.apk",
     downloadLabel: "تحميل",
-    webUrl: "https://shaghly-data2.surge.sh/app/",
+    webUrl: "https://mahmoudnagy486.github.io/shagly/",
     webLabel: "فتح التطبيق"
   },
   {

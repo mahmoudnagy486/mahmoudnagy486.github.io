@@ -110,6 +110,7 @@ body{
   font-size:.66em;padding:3px 8px;border-radius:7px;background:var(--chip);color:var(--muted);
   border:1px solid var(--line);white-space:nowrap;
 }
+.badge.state{background:transparent;border-color:transparent;color:var(--muted);padding:3px 0;font-weight:600}
 .card .spacer{flex:1}
 .minibtn{
   width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--chip);
@@ -264,3 +265,23 @@ body{
 .updcard .usz{font-size:.76em;color:var(--muted);margin-top:8px}
 .updcard .ub{display:flex;gap:8px;margin-top:14px}
 .updcard .ub .btn{flex:1;font-size:.88em}
+
+/* زرارين البحث المنفصلين */
+.scopebar { display:flex; gap:8px; padding:0 12px 8px; }
+.scope { flex:1 1 0; font:inherit; font-size:14px; padding:9px 6px; border-radius:12px;
+  border:1px solid rgba(0,0,0,.14); background:transparent; color:inherit; cursor:pointer; }
+.scope.active { background:#c8961e; border-color:#c8961e; color:#fff; font-weight:700; }
+body.dark .scope { border-color:rgba(255,255,255,.18); }
+body.dark .scope.active { background:#c8961e; border-color:#c8961e; color:#12203a; }
+
+/* ---------- مهمات وحسابات الفريلانس ---------- */
+.ftask, .facct{padding:14px 16px}
+.fhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.fstat{font-size:.76rem;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap;
+  background:color-mix(in srgb, var(--accent) 16%, transparent);color:var(--accent)}
+.fstat.done{background:rgba(18,133,95,.16);color:#12855F}
+.ftask.fdone{opacity:.7}
+.ftask.fdone .cardtitle{text-decoration:line-through}
+.fmeta{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
+.fmuted{color:var(--muted);font-size:.9rem;margin:6px 0 0;word-break:break-word}
+.frow{margin-top:10px;display:flex;gap:8px}
