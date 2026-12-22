@@ -419,7 +419,7 @@ def stage_hours(args):
             if it["date"] not in dates:
                 dates.append(it["date"])
         d["dates"] = dates
-        d["version"] = now.strftime("%Y-%m-%d") + "-h"
+        d["version"] = now.strftime("%Y-%m-%d-%H%M") + "-h"
         write_json(path, d)
     print("أرشيف البث: اتضاف %d ساعة (إجمالي %d)" % (added, len(d["items"])))
 
