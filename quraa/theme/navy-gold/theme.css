@@ -306,3 +306,12 @@ body{background-color:var(--q-bg);background-image:var(--q-pattern);background-s
 .sugrow:active{background:rgba(233,197,121,.14)}
 .sugn{flex:1;min-width:0;font-size:14px;color:var(--q-surface-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sugs{flex:none;font-size:10.5px;color:var(--q-gold);opacity:.9;white-space:nowrap}
+
+/* قائمة الاقتراحات: خلفية مصمتة بعرض الشاشة وحافة سفلية واضحة */
+.sug{inset-inline:-12px;border-radius:0;border:1px solid var(--q-gold);border-bottom:2px solid var(--q-gold);
+  background:var(--q-surface-b);box-shadow:0 14px 26px rgba(0,0,0,.55);padding:4px 6px}
+.sugrow{border-radius:8px}
+/* أيقونات التبويبات من الثيم */
+#tabs .tab .ti{font-size:0;line-height:0;width:20px;height:20px;display:block;margin:0 auto 2px}
+#tabs .tab .ti svg{width:20px;height:20px;display:block;opacity:.95}
+#tabs .tab.active .ti svg{opacity:1}

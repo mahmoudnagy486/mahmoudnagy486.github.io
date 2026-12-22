@@ -1384,6 +1384,13 @@ function paintSug(qq){
       '<span class="sugn">' + esc(x.name) + '</span><span class="sugs">' + esc(x.sec) + '</span></div>';
   }).join('');
   box.hidden = false;
+  /* ما ينفعش القايمة تنزل على شريط «كتاب الله» — بنقصّها على قد المساحة */
+  try {
+    var stripEl = document.querySelector('.strip');
+    var top = box.getBoundingClientRect().top;
+    var limit = (stripEl ? stripEl.getBoundingClientRect().top : window.innerHeight) - top - 8;
+    box.style.maxHeight = Math.max(120, Math.round(limit)) + 'px';
+  } catch(e){}
 }
 function closeSug(){ var b = document.getElementById('gsug'); if (b){ b.hidden = true; b.innerHTML = ''; } }
 function paintGlobal(qq){
@@ -3206,11 +3213,6 @@ function renderSettings(){
   ];
   var html = '';
   html += '<div class="card"><h3>الشكل</h3>' +
-    '<div class="line"><div><div class="lbl">الوضع الليلى</div><div class="hint">خلفية غامقة للنظر بالليل</div></div>' +
-    '<button class="switch' + (S.dark ? ' on' : '') + '" data-set="dark"><b></b></button></div>' +
-    '<div class="line" style="display:block"><div class="lbl" style="margin-bottom:9px">الثيم</div><div class="swatches">' +
-    themes.map(function(t){ return '<button class="sw' + (S.theme === t.id ? ' on' : '') + '" data-theme="' + t.id + '" style="background:' + t.c + '"><i>' + (S.theme === t.id ? '&#10003;' : '') + '</i></button>'; }).join('') +
-    '</div></div>' +
     '<div class="line" style="display:block"><div class="lbl" style="margin-bottom:9px">مدة المعاينة</div><div class="sizes">' +
     [[30,'٣٠ ثانية'],[45,'٤٥ ثانية'],[60,'دقيقة']].map(function(x){ return '<button class="' + (S.pv === x[0] ? 'on' : '') + '" data-pv="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
     '</div></div>' +
