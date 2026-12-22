@@ -2192,7 +2192,10 @@ function radioProgramsView(htmlHead){
     if (!cur){
       var map = {};
       segs.forEach(function(it){ var k = it.prog || it.title; (map[k] = map[k] || []).push(it); });
-      var keys = Object.keys(map).sort(function(a, b){ return map[b].length - map[a].length; });
+      /* البحث في قسم البرامج بأسماء البرامج بس */
+      var pq = (renderSection.q || '').trim();
+      var keys = Object.keys(map).filter(function(k){ return !pq || String(k).indexOf(pq) > -1; })
+        .sort(function(a, b){ return map[b].length - map[a].length; });
       if (!keys.length){ host.innerHTML = '<div class="empty" style="padding:26px">مفيش برامج لسه</div>'; return; }
       var rows = keys.map(function(k){
         var name = map[k][0].title;
