@@ -3788,12 +3788,20 @@ function verCmp(a, b){
   return 0;
 }
 var UPDATE_URLS = ['https://mahmoudnagy486.github.io/quraa/version.json', 'https://sirat-apps3.surge.sh/quraa/version.json'];
+/* رقم النسخة المثبّتة فعليًا على الموبايل — مش رقم الويب، عشان التحديث يبان */
+function installedCode(){
+  var c = parseInt(window.APP_VCODE || 0, 10);
+  if (IS_APP && window.App && window.App.apkVersion){
+    try { var a = parseInt(window.App.apkVersion(), 10); if (a > 0) c = a; } catch(e){}
+  }
+  return c;
+}
 var UPD = null;            /* {version, code, url} لما يبقى فيه تحديث */
 var UPD_TRIED = false;
 function checkUpdateSilent(){
   if (UPD_TRIED) return;
   UPD_TRIED = true;
-  var localCode = parseInt(window.APP_VCODE || 0, 10);
+  var localCode = installedCode();
   var ctl = null, timer = null;
   var opts = { cache: 'no-store' };
   try {
@@ -3822,7 +3830,7 @@ function checkUpdate(){
   toast('بيدوّر على تحديث…', 1500);
   var done = false;
   var timer = setTimeout(function(){ if (!done){ done = true; toast('مش قادر أتأكد من التحديث دلوقتي — نسختك ' + ar(APP_VERSION), 3600); } }, 8000);
-  var localCode = parseInt(window.APP_VCODE || 0, 10);
+  var localCode = installedCode();
   var get = function(i){
     if (i >= UPDATE_URLS.length) return Promise.reject(new Error('no-source'));
     return fetch(UPDATE_URLS[i], { cache:'no-store' }).then(function(r){
@@ -3832,7 +3840,7 @@ function checkUpdate(){
   };
   get(0).then(function(j){
     if (done) return; done = true; clearTimeout(timer);
-    var remoteCode = parseInt((j && j.code) || 0, 10);
+    var remoteCode = parseInt((j && (j.versionCode || j.code)) || 0, 10);
     var newer = remoteCode && localCode ? (remoteCode > localCode)
               : (j && j.version ? verCmp(j.version, APP_VERSION) > 0 : false);
     if (newer) toast('فيه نسخة أحدث: ' + ar(j.version) + ' — نزّلها من صفحة التحميل', 5000);
