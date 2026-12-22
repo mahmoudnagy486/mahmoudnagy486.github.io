@@ -259,12 +259,19 @@ def ia_put(identifier, path, meta):
             return r.status
 
 
-def download(ref, out):
-    """تنزيل صوت المقطع من الإذاعة كما هو (الصوت أصلاً mp3، فبننسخه من غير تحويل عشان السرعة والجودة)."""
+def download(ref, out, duration=0):
+    """تنزيل صوت المقطع من الإذاعة كما هو.
+
+    الصوت أصلاً mp3، فبننسخه من غير تحويل (أسرع وجودة الأصل). وبنحدد -t بمدة
+    المقطع لأن بلاي ليست الإذاعة مفتوحة، فمن غير حد أعلى ffmpeg يفضل سامع للأبد.
+    """
     url = hls_url(ref)
     if not url:
         raise RuntimeError("مفيش رابط صوت للمرجع %s" % ref)
-    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", url, "-vn", "-c:a", "copy", out]
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", url, "-vn"]
+    if duration:
+        cmd += ["-t", str(int(duration) + 2)]
+    cmd += ["-c:a", "copy", out]
     subprocess.run(cmd, check=True)
     return out
 
@@ -285,6 +292,8 @@ def stage_copy(args):
     failed = read_json(os.path.join(WORK, "failed.json"), {}) or {}
     todo = [("quran", x) for x in plan["quran"]] + [("programs", x) for x in plan["episodes"]]
     todo = [t for t in todo if t[1]["ref"] not in done and failed.get(t[1]["ref"], 0) < 2]
+    # الأقصر الأول: الدورة تخلص حاجة كاملة بدل ما تقطع مقطع طويل
+    todo.sort(key=lambda t: t[1].get("duration_sec") or 10**9)
     print("محتاج نسخ: %d مقطع" % len(todo))
     for kind, it in todo[: args.limit]:
         ref = it["ref"]
@@ -294,7 +303,7 @@ def stage_copy(args):
         try:
             if not it.get("duration_sec"):
                 raise RuntimeError("مدة غير معروفة")
-            download(ref, mp3)
+            download(ref, mp3, it.get("duration_sec") or 0)
             ia_put(ident, mp3, {"title": it["title"][:200], "identifier": ident})
             url = "https://archive.org/download/%s/%s" % (ident, urllib.parse.quote(os.path.basename(mp3)))
             if not verify(url):
