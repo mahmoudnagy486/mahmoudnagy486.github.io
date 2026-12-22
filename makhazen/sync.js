@@ -208,7 +208,7 @@
   function jsBackend() {
     function readBin(id) {
       var u = STORE + id + '?t=' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
-      return fetch(u, { cache: 'no-store', headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' } })
+      return fetch(u, { cache: 'no-store' })
         .then(function (r) {
           if (r.status === 404 || r.status === 410 || r.status === 400) return null;
           if (!r.ok) throw new Error('pull ' + r.status);
