@@ -13,7 +13,7 @@ window.APPS = [
     description: "٤٤١ قارئًا · استماع وتحميل لكل سورة، بالوضع الليلي.",
     version: "1.1.51",
     updated: "2026-12-22",
-    sizeBytes: 1333977,
+    sizeBytes: 1338073,
     downloadUrl: "https://mahmoudnagy486.github.io/quraa/quraa-latest.apk",
     downloadLabel: "تحميل",
     webUrl: "https://mahmoudnagy486.github.io/quraa/",
