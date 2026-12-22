@@ -3,12 +3,12 @@
  "code": 90,
  "apk": "https://mahmoudnagy486.github.io/makhazen/makhazen.apk",
  "size": 8098653,
- "sha256": "8a7237620daa861880ab3e1b5b295ff4e9666f962cd2661fb748b0837906aa4c",
+ "sha256": "b5febb2ca6bbcede1afab3ff24b77fc408a92faad9c8e9c38d3b5169a5c3891a",
  "icon": "https://mahmoudnagy486.github.io/makhazen/icon-512.png",
  "content": "2026122103",
  "bundle": "bundle.js",
  "bundleSize": 640184,
  "imgs": "imgs.json",
- "notes": "5.29.1 (كود ٩٠): إصلاح مزامنة الاسم الثلاثي بين الأجهزة + إصلاح المزامنة الأساسي في 5.29 (الكود بقى هوية الحساب والدمج مش بيرمى بيانات). سطّبها فوق القديمة عادى.",
+ "notes": "5.29.1 (كود ٩٠): إصلاح مزامنة الاسم الثلاثي بين الأجهزة + إصلاح المزامنة الأساسي في 5.29. سطّبها فوق القديمة عادى (نفس مفتاح التوقيع).",
  "updated": "2026-12-22"
 }
