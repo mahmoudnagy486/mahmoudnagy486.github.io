@@ -381,10 +381,17 @@ function loadEventPage(slug, pageNo, sid){
     var items = rawItems.filter(function(x){ return !x.hidden; }).map(function(x, i){ return normEvent(x, slug + '-' + ((pageNo-1)*300 + i + 1)); });
     var seen = {};
     st.items.forEach(function(x){ seen[x.id] = 1; });
-    items.forEach(function(x){ if (!seen[x.id]){ st.items.push(x); seen[x.id] = 1; } });
+    var added = 0;
+    items.forEach(function(x){ if (!seen[x.id]){ st.items.push(x); seen[x.id] = 1; added++; } });
     st.page = pageNo;
-    st.total = (data && data.total) || st.items.length;
-    st.done = items.length < 300;
+    /* القاعدة: بنكمل لحد ما نوصل لإجمالى الملف المعلن، مش لحد ما صفحة تيجى قصيرة.
+       صفحة قصيرة بتحصل فى النص عادى (تنضيف/إعادة تقسيم)، وكانت بتقطع القايمة. */
+    var total = (data && (data.total || data.count)) || 0;
+    st.total = total || st.items.length;
+    if (total){ st.done = st.items.length >= total; }
+    else { st.done = items.length < 300; }
+    /* حماية من اللوب: صفحة فاضية أو مفيش جديد بعد الأولى = خلاص */
+    if (pageNo > 1 && (items.length === 0 || added === 0)) st.done = true;
     st.loading = false;
     return st;
   }).catch(function(err){
@@ -1285,7 +1292,7 @@ function render(){
 }
 
 var GSEC_ORDER = [ ['radio','تسجيلات إذاعة القرآن الكريم'], ['events','الحفلات والنوادر'],
-                   ['ibtihalat','الابتهالات'], ['ruqyah','الرقية الشرعية'] ];
+                   ['ayat','آيات'], ['ibtihalat','الابتهالات'], ['ruqyah','الرقية الشرعية'] ];
 function ensureIndexes(){
   var jobs = [];
   GSEC_ORDER.forEach(function(p){
@@ -1435,6 +1442,7 @@ function renderHome(){
     { id:'radio',  t:'تسجيلات إذاعة القرآن الكريم', d:'كل اللى اتسجل فى الإذاعة', ic:'&#9834;' },
     { id:'events', t:'الحفلات والنوادر', d:'حفلات ونوادر وتسجيلات نادرة', ic:'&#9835;' },
     { id:'short', t:'مقاطع قصيرة', d:'آيات فردية ومقاطع قصيرة من الحفلات والإذاعة', ic:'&#9834;' },
+    { id:'ayat',  t:'آيات', d:'آيات المصحف المعلم — تشغيل مباشر من الشبكة', ic:'&#9773;' },
     { id:'ruqyah', t:'الرقية الشرعية', d:'رقية بالقرآن والأدعية النبوية', ic:'&#65018;' },
     { id:'ibtihalat', t:'الابتهالات', d:'ابتهالات المنشدين والمبتهلين', ic:'&#9834;' }
   ];
@@ -1561,7 +1569,7 @@ function evTitle(e){
 function evById(id, sid){
   if (id === null || id === undefined) return null;
   var found = null;
-  var secs = sid ? [sid] : ['events', 'radio', 'ruqyah', 'ibtihalat', 'short', 'moshaf', 'moshaf_long'];
+  var secs = sid ? [sid] : ['events', 'radio', 'ruqyah', 'ibtihalat', 'short', 'ayat', 'moshaf', 'moshaf_long'];
   secs.forEach(function(s){
     if (found) return;
     secState(s).list.forEach(function(x){ if (!found && String(x.id) === String(id)) found = x; });
@@ -1869,8 +1877,9 @@ function renderEventsReciter(slug, sid){
   var html = '<div class="rhead rh-pav">' + pavHtml(name, 'pav-big') + '<div class="rh-body"><h2>' + esc(name) + '</h2>' +
     '<div class="sub">' + (mosHead || secMeta(sid).t) + '</div></div>' + zipBtn(slug, sid) + '</div>' + segHtml;
   if (!st.items.length){
-    html += '<div class="empty" style="padding:30px 16px"><span class="big">&#9834;</span>' +
-      (st.error ? esc(st.error) : 'بيحمّل…') + '</div>';
+    /* صفحة رجعت فاضية من غير خطأ = القسم فاضى فعلًا، مش تحميل شغال */
+    var emptyMsg = st.error ? esc(st.error) : (st.page ? 'مفيش مقاطع فى القسم ده لسه' : 'بيحمّل…');
+    html += '<div class="empty" style="padding:30px 16px"><span class="big">&#9834;</span>' + emptyMsg + '</div>';
   } else {
     html += '<div class="search"><input id="q3" placeholder="دوّر فى مقاطعه…" value="' + esc(eq) + '"><span class="mag">&#9906;</span></div>';
     var shown = eq ? st.items.filter(function(e){ return (e.title || '').indexOf(eq) > -1 || (e.surah || '').indexOf(eq) > -1; }) : st.items;
@@ -1906,6 +1915,7 @@ function renderEventsReciter(slug, sid){
 function secMeta(sid){
   if (sid === 'moshaf') return { t:'المصحف الكامل', d:'مصاحف كاملة — مرتل · مجود · قراءات' };
   if (sid === 'short') return { t:'مقاطع قصيرة', d:'آيات فردية ومقاطع قصيرة من الحفلات والإذاعة — المصاحف الكاملة بتفضل كاملة' };
+  if (sid === 'ayat') return { t:'آيات', d:'آيات المصحف المعلم — تشغيل مباشر من الشبكة' };
   if (sid === 'radio') return { t:'تسجيلات إذاعة القرآن الكريم', d:'كل اللى اتسجل فى الإذاعة' };
   if (sid === 'events') return { t:'الحفلات والنوادر', d:'حفلات ونوادر وتسجيلات نادرة' };
   if (sid === 'ruqyah') return { t:'الرقية الشرعية', d:'رقية بالقرآن والأدعية النبوية' };
@@ -1915,7 +1925,7 @@ function secMeta(sid){
 function renderSection(sid){
   var meta = secMeta(sid);
   setTop(meta.t, meta.d, true);
-  if (sid === 'events' || sid === 'radio' || sid === 'ruqyah' || sid === 'ibtihalat' || sid === 'short') return renderEventsSection(sid);
+  if (sid === 'events' || sid === 'radio' || sid === 'ruqyah' || sid === 'ibtihalat' || sid === 'short' || sid === 'ayat') return renderEventsSection(sid);
   var q = (renderSection.q || '').trim();
   var rowsAll = (sid === 'moshaf' ? IDX.reciters.filter(function(r){ return r.moshafs.some(function(m){ return m.count >= 114; }); }) : [])
     .filter(function(r){ return !q || r.name.indexOf(q) > -1; });
