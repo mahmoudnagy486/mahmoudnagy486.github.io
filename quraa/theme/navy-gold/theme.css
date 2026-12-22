@@ -1,0 +1,226 @@
+/* قراء مصر — كحلي ليلي وذهبي: تطبيق الثيم على شاشات البرنامج.
+   tokens.css بيحدد الألوان، والملف ده بيركبها على مكوّنات app.css. */
+@font-face{font-family:'Amiri';src:url('../../fonts/amiri-400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Amiri';src:url('../../fonts/amiri-700.woff2') format('woff2');font-weight:700;font-display:swap}
+
+body{
+  --bg:var(--q-bg); --card:var(--q-surface-a); --ink:var(--q-ink); --muted:var(--q-ink-muted);
+  --line:var(--q-line); --accent:var(--q-gold); --accent-soft:rgba(233,197,121,.13);
+  --gold:var(--q-gold); --shadow:0 2px 6px rgba(0,0,0,.25);
+  background-color:var(--q-bg); background-image:var(--q-pattern); background-size:56px 56px;
+  color:var(--q-ink);
+}
+body.dark{--bg:var(--q-bg);--card:var(--q-surface-a);--ink:var(--q-ink);--muted:var(--q-ink-muted);--line:var(--q-line);--accent:var(--q-gold);--accent-soft:rgba(233,197,121,.13)}
+
+/* ---------- الهيدر = الهيرو ---------- */
+#topbar{
+  position:relative;display:block;flex:none;height:386px;padding:0;border:0;
+  background:var(--q-sky-1) url('svg/hero-home-art.svg') center/430px 386px no-repeat;
+  background-size:cover;overflow:hidden;
+}
+#topbar.compact{height:186px;background-image:url('svg/hero-compact-art.svg');background-size:cover}
+#topbar::after{display:none}
+#brandLogo,#nightBtn{display:none}
+#titleWrap{position:absolute;inset-inline:0;top:78px;text-align:center;z-index:3;pointer-events:none}
+#pageTitle{margin:0;font-size:46px;font-weight:700;color:var(--q-hero-ink);text-shadow:0 1.6px 1.4px rgba(0,0,0,.38);
+  line-height:1;display:block;-webkit-line-clamp:none;overflow:visible}
+#pageSub{margin-top:10px;font-size:13.5px;font-weight:400;color:var(--q-hero-sub);letter-spacing:.3px;
+  text-shadow:0 1px 2px rgba(0,0,0,.4);display:block;-webkit-line-clamp:none;overflow:visible;line-height:1.3}
+#topbar.compact #titleWrap{top:auto;bottom:16px}
+#topbar.compact #pageTitle{font-size:25px}
+#topbar.compact #pageSub{margin-top:3px;font-size:11.5px}
+#backBtn{
+  position:absolute;top:32px;inset-inline-start:14px;width:34px;height:34px;border-radius:50%;
+  display:grid;place-items:center;color:var(--q-gold);border:1px solid var(--q-gold);
+  background:var(--q-btn-bg);z-index:5;font-size:15px;padding:0;
+}
+#backBtn[hidden]{display:none !important}
+
+/* ---------- المحتوى ---------- */
+main{padding:8px 12px 0;background:transparent}
+
+/* البحث */
+.search{position:relative;margin:0 0 8px}
+.search input{height:40px;padding:0 40px 0 13px;border-radius:var(--q-r-search);font-size:14px;
+  background:var(--q-surface-b);border:1px solid var(--q-line);color:var(--q-ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.search input::placeholder{color:var(--q-surface-muted)}
+.search .mag{color:var(--q-gold);opacity:.85}
+
+/* كروت الأقسام: شبكة ٣ أعمدة */
+#hmenu,#gres .gcards{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:8px}
+#gres .gcards{margin-bottom:10px}
+.mitem{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+  height:132px;padding:10px 6px 9px;border-radius:16px;overflow:hidden;cursor:pointer;
+  background:url('svg/card-frame.svg') center/100% 100% no-repeat, var(--q-grad-card);
+  box-shadow:var(--q-shadow-row);
+}
+.mitem:active{transform:scale(.985)}
+.mitem .mico{
+  width:46px;height:46px;flex:none;font-size:0;color:transparent;line-height:0;
+  background-position:center;background-repeat:no-repeat;background-size:46px 46px;
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));
+}
+.mitem[data-sec="moshaf"] .mico{background-image:url('svg/icons/moshaf.svg')}
+.mitem[data-sec="radio"] .mico{background-image:url('svg/icons/radio.svg')}
+.mitem[data-sec="events"] .mico{background-image:url('svg/icons/events.svg')}
+.mitem[data-sec="short"] .mico{background-image:url('svg/icons/short.svg')}
+.mitem[data-sec="ruqyah"] .mico{background-image:url('svg/icons/ruqyah.svg')}
+.mitem[data-sec="ibtihalat"] .mico{background-image:url('svg/icons/ibtihalat.svg')}
+.mitem .mbody{position:relative;z-index:2;text-align:center;min-width:0}
+.mitem .mt{font-size:13px;font-weight:700;line-height:1.22;color:var(--q-surface-ink)}
+.mitem .md{font-size:10.5px;color:var(--q-surface-muted);margin-top:3px;line-height:1.2}
+#hmenu .mitem .md{display:none}
+.mitem .chev{display:none}
+
+/* صفوف القوائم */
+.list{display:flex;flex-direction:column;gap:8px}
+.row{
+  min-height:84px;padding:0 11px;border-radius:var(--q-r-row);gap:10px;
+  background:var(--q-grad-row);border:1px solid var(--q-line);box-shadow:var(--q-shadow-row);
+}
+.row:active{transform:scale(.995);background:var(--q-grad-row)}
+.row .pav,.row .mono,.row .num{
+  width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;
+  font-size:19px;font-weight:700;color:var(--q-gold);border:1.5px solid var(--q-gold);
+  background:rgba(0,0,0,.22);position:relative;overflow:visible;
+}
+.row .pav::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1px solid var(--q-gold);opacity:.35}
+.row .pav img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.row .body{flex:1;min-width:0}
+.row .nm{font-size:16px;font-weight:700;line-height:1.35;color:var(--q-surface-ink)}
+.row .meta{font-size:11.5px;color:var(--q-surface-muted);margin-top:1px}
+.row .chev{color:var(--q-gold);opacity:.7}
+.row .badge{background:var(--q-gold);color:var(--q-on-gold);border-radius:6px;font-size:.66em;padding:1px 6px}
+
+/* شرائح الأجيال */
+.chips{display:flex;gap:6px;margin-top:8px;overflow:hidden}
+.chip{font-size:12px;padding:3px 11px;border-radius:var(--q-r-chip);border:1px solid var(--q-line);
+  color:var(--q-ink);background:transparent}
+.chip.on{background:var(--q-gold);border-color:var(--q-gold);color:var(--q-on-gold);font-weight:700}
+.hint{color:var(--q-ink-muted);font-size:12.5px}
+
+/* زر ZIP */
+.zipbtn,.zipall{
+  border:1px solid var(--q-gold);color:var(--q-gold);background:transparent;border-radius:9px;
+  font-size:11px;font-weight:700;padding:4px 10px;letter-spacing:.3px;display:inline-flex;align-items:center;gap:5px;
+}
+.zipbtn.soon{opacity:.55}
+
+/* الشريط السفلي + شريط التبويبات */
+.strip{flex:none;height:52px;display:flex;align-items:center;justify-content:center;
+  background-color:var(--q-strip-bg);background-image:var(--q-pattern);background-size:56px 56px;
+  border-top:1px solid var(--q-line)}
+.plaque{padding:4px 22px;border-radius:var(--q-r-plaque);border:1px solid var(--q-gold);position:relative;
+  background:linear-gradient(180deg,var(--q-surface-a),var(--q-surface-b));box-shadow:var(--q-shadow-plaque)}
+.plaque span{font-size:13.5px;color:var(--q-gold-light)}
+.plaque::before,.plaque::after{content:'';position:absolute;top:50%;width:5px;height:5px;margin-top:-2.5px;
+  transform:rotate(45deg);background:var(--q-gold)}
+.plaque::before{inset-inline-start:-3px}.plaque::after{inset-inline-end:-3px}
+
+#tabs{
+  flex:none;height:60px;padding:0 6px;border-top:1px solid var(--q-gold);
+  background-color:var(--q-tab-bg);background-image:var(--q-pattern);background-size:56px 56px;
+  position:relative;display:flex;align-items:center;
+}
+#tabs::before{content:'';position:absolute;inset-inline:0;top:0;height:4px;
+  background:repeating-linear-gradient(90deg,var(--q-gold) 0 3px,transparent 3px 7px);opacity:.5}
+#tabs .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;
+  color:var(--q-surface-muted);background:transparent;border:0;padding:4px 0;border-radius:10px}
+#tabs .tab.active{color:var(--q-gold);background:rgba(0,0,0,.22)}
+#tabs .tab .ti{font-size:18px;line-height:1}
+
+/* شريط التشغيل */
+#player{
+  flex:none;border-top:1px solid var(--q-gold);padding:9px 12px 10px;position:relative;
+  background:linear-gradient(180deg,var(--q-surface-a),var(--q-surface-b));
+}
+#player::before{content:'';position:absolute;inset-inline:0;top:0;height:4px;
+  background:repeating-linear-gradient(90deg,var(--q-gold) 0 3px,transparent 3px 7px);opacity:.45}
+#player .pl-badge,.pl-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;
+  background:var(--q-gold);color:var(--q-on-gold)}
+#player #plTitle{font-size:13.5px;color:var(--q-surface-ink)}
+#player #plSub{font-size:10.5px;color:var(--q-surface-muted)}
+#player .pl-play{width:38px;height:38px;border-radius:50%;background:var(--q-gold);color:var(--q-on-gold);
+  box-shadow:var(--q-shadow-play);border:0}
+#player .pl-time{font-size:10.5px;color:var(--q-surface-muted)}
+#player #plSeek{accent-color:var(--q-gold)}
+
+/* الشيت (اختيارات التحميل) */
+.sheet{background:linear-gradient(180deg,var(--q-surface-a),var(--q-surface-b));
+  border:1px solid var(--q-gold);border-radius:18px 18px 0 0;color:var(--q-ink)}
+.sheet-title{font-size:15px;font-weight:700;color:var(--q-surface-ink);line-height:1.45}
+.sheet-body button{background:rgba(0,0,0,.22);border:1px solid var(--q-line);color:var(--q-ink);
+  border-radius:12px;font-size:14.5px;padding:13px 12px}
+.sheet-body button:active{background:var(--q-accent-soft)}
+.sheet-cancel{color:var(--q-gold);background:transparent;border:1px solid var(--q-gold);border-radius:12px}
+.sheet-bg{background:rgba(4,10,26,.62)}
+.toast{background:var(--q-surface-a);border:1px solid var(--q-gold);color:var(--q-ink);border-radius:12px}
+
+/* كروت عامة (رأس القارئ، التسجيلات) */
+.rhead,.rec{background:var(--q-grad-card);border:1px solid var(--q-line);border-radius:var(--q-r-row);
+  box-shadow:var(--q-shadow-row);color:var(--q-ink)}
+.rec .label{color:var(--q-surface-ink)}
+.empty{color:var(--q-ink-muted)}
+.sec-title{color:var(--q-gold);font-size:12.5px}
+
+/* ---------- إصلاحات على قواعد app.css اللاحقة ---------- */
+.chips{gap:6px;margin-top:8px;flex-wrap:nowrap}
+.chips .chip{background:transparent;color:var(--q-ink);border:1px solid var(--q-line);
+  border-radius:var(--q-r-chip);padding:3px 11px;font-size:12px}
+.chips .chip.on{background:var(--q-gold);border-color:var(--q-gold);color:var(--q-on-gold);font-weight:700}
+.chips .chip.on .gcount{color:rgba(18,32,60,.75)}
+.chip .gcount{opacity:.8;font-size:.92em}
+
+#fpBar{background:linear-gradient(180deg,var(--q-surface-a),var(--q-surface-b));border:1px solid var(--q-gold);
+  border-radius:14px;color:var(--q-ink);margin:8px 12px 0}
+#fpBar .fpb-ic{color:var(--q-gold)}
+#fpBar .fpb-t{color:var(--q-surface-ink)}
+#fpBar .fpb-d{color:var(--q-surface-muted)}
+#fpBar .chev{color:var(--q-gold)}
+
+.fphome .btn{border-radius:14px;border:1px solid var(--q-gold);font-size:13px;padding:11px 8px}
+.fphome .btn.primary{background:var(--q-grad-gold);color:var(--q-on-gold);border-color:var(--q-gold-dark);font-weight:700}
+.fphome .btn.ghost{background:rgba(0,0,0,.22);color:var(--q-gold-light)}
+.fphome .btn .ic{opacity:.9}
+
+.livebar{background:rgba(233,197,121,.08);border:1px solid rgba(233,197,121,.45);border-radius:14px}
+.livebar .lvt{color:var(--q-gold);font-weight:700}
+.livebar .lrow{border-top:1px solid var(--q-line)}
+.livebar .lplay{background:var(--q-gold);color:var(--q-on-gold);border-radius:50%}
+.livebar .lnm{color:var(--q-surface-ink)}
+.livebar .lsub{color:var(--q-surface-muted)}
+.livebar .lvbadge,.livebar .lb{color:var(--q-gold)}
+
+#backBtn{font-size:18px;line-height:1;color:var(--q-gold);background:var(--q-btn-bg)}
+#tabs .tab .ti{color:inherit}
+.updbar{background:linear-gradient(180deg,var(--q-surface-a),var(--q-surface-b));border:1px solid var(--q-gold);border-radius:14px;color:var(--q-ink)}
+.updbar .upd-ic,.updbar .upd-go{color:var(--q-gold)}
+.sheet-wrap .sheet{border-radius:18px 18px 0 0}
+
+/* منع أى لون من الثيم القديم إنه يفضل ظاهر */
+.chip.on,.chips .chip.on{background:var(--q-gold) !important;color:var(--q-on-gold) !important;
+  border-color:var(--q-gold) !important;font-weight:700;background-image:none !important}
+.chip{background:transparent !important;color:var(--q-ink) !important;border:1px solid var(--q-line) !important}
+.chip.on .gcount{color:rgba(18,32,60,.75) !important}
+.livebar .llive{color:var(--q-gold) !important}
+.livebar .lvt{color:var(--q-gold) !important}
+.btn.primary{background:var(--q-grad-gold) !important;color:var(--q-on-gold) !important;
+  border-color:var(--q-gold-dark) !important;background-image:var(--q-grad-gold) !important;text-shadow:none !important}
+.pl-badge{background:var(--q-gold) !important;color:var(--q-on-gold) !important;border-color:var(--q-gold) !important}
+.pl-play,#player .pl-play{background:var(--q-gold) !important;color:var(--q-on-gold) !important;border-color:var(--q-gold) !important}
+input[type=range]{accent-color:var(--q-gold) !important}
+.search input:focus{border-color:var(--q-gold) !important}
+.pav{border-color:var(--q-gold) !important}
+
+/* شرائح مجموعات الإذاعة (gchip) */
+.gchip{background:transparent !important;color:var(--q-ink) !important;border:1px solid var(--q-line) !important;
+  border-radius:var(--q-r-chip) !important;padding:3px 11px !important;font-size:12px !important}
+.gchip.on,.gchip.active{background:var(--q-gold) !important;color:var(--q-on-gold) !important;
+  border-color:var(--q-gold) !important;font-weight:700 !important}
+.gchips{gap:6px !important}
+
+#player #plClose{background:rgba(0,0,0,.22) !important;color:var(--q-gold) !important;
+  border:1px solid var(--q-line) !important;border-radius:50%;width:34px;height:34px;font-size:14px}
+#player #plSeek{background:rgba(255,255,255,.18);height:4px;border-radius:3px}

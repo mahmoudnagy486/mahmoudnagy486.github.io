@@ -1051,7 +1051,7 @@ AU.addEventListener('timeupdate', function(){
 });
 AU.addEventListener('loadedmetadata', function(){
   if (PLAY.mode === 'preview') $('#plDur').textContent = fmtDur(PLAY.cap);
-  else $('#plDur').textContent = fmtDur(AU.duration);
+  else $('#plDur').textContent = isFinite(AU.duration) ? fmtDur(AU.duration) : 'مباشر';
 });
 
 /* skip the silent intro only after playback has actually started — seeking during
@@ -1252,6 +1252,9 @@ function setTop(title, sub, showBack){
   $('#pageTitle').textContent = title;
   $('#pageSub').textContent = sub || '';
   $('#backBtn').hidden = !showBack;
+  /* هيرو كبير فى الرئيسية وصغير (compact) فى شاشات الأقسام */
+  var tb = document.getElementById('topbar');
+  if (tb) tb.classList.toggle('compact', !!showBack);
 }
 
 /* ---------------- views ---------------- */
@@ -1321,13 +1324,47 @@ function globalHits(nq){
   });
   return out;
 }
+/* كروت الأقسام الستة فى نتايج البحث: كل قسم وعدد مقاطع القارئ فيه (صفر لو
+   مفيش) — من نفس فهارس الأقسام، فالأرقام ما تقدرش تختلف عن اللى القسم بيعرضه. */
+var GCARDS = [
+  { sid:'moshaf',    t:'المصحف الكامل', ic:'&#9770;', unit:'مصحف' },
+  { sid:'radio',     t:'تسجيلات إذاعة القرآن الكريم', ic:'&#9834;', unit:'مقطع' },
+  { sid:'events',    t:'الحفلات والنوادر', ic:'&#9835;', unit:'مقطع' },
+  { sid:'short',     t:'مقاطع قصيرة', ic:'&#9834;', unit:'مقطع' },
+  { sid:'ruqyah',    t:'الرقية الشرعية', ic:'&#65018;', unit:'مقطع' },
+  { sid:'ibtihalat', t:'الابتهالات', ic:'&#9834;', unit:'مقطع' }
+];
+function globalCounts(nq){
+  return GCARDS.map(function(c){
+    if (c.sid === 'moshaf'){
+      var ms = IDX.reciters.filter(function(r){
+        return pnorm(r.name).indexOf(nq) > -1 && r.moshafs.some(function(m){ return m.count >= 114; });
+      });
+      var full = 0;
+      ms.forEach(function(r){ full += r.moshafs.filter(function(m){ return m.count >= 114; }).length; });
+      return { sid:c.sid, t:c.t, ic:c.ic, unit:c.unit, n:full, q:(ms.length === 1 ? ms[0].name : '') };
+    }
+    var idx = secIndex(c.sid) || [];
+    var hits = idx.filter(function(x){ return pnorm(x.name).indexOf(nq) > -1; });
+    var n = 0; hits.forEach(function(x){ n += (x.count || 0); });
+    return { sid:c.sid, t:c.t, ic:c.ic, unit:c.unit, n:n, q:(hits.length === 1 ? hits[0].name : '') };
+  });
+}
 function paintGlobal(qq){
   var host = $('#gres');
   if (!host) return;
   var nq = pnorm(qq);
   if (!nq){ host.innerHTML = ''; return; }
   var groups = globalHits(nq);
-  var html = '';
+  var cards = globalCounts(nq);
+  var html = '<div class="menu gcards">';
+  cards.forEach(function(c){
+    html += '<div class="mitem" data-sec="' + c.sid + '"' + (c.q ? ' data-q="' + esc(c.q) + '"' : '') + '>' +
+      '<div class="mico">' + c.ic + '</div>' +
+      '<div class="mbody"><div class="mt">' + c.t + '</div><div class="md">' + ar(c.n) + ' ' + c.unit + '</div></div>' +
+      '<div class="chev">&#8249;</div></div>';
+  });
+  html += '</div>';
   if (!groups.length){
     html = '<div class="empty" style="padding:22px 14px"><span class="big">&#9906;</span>' +
       'مفيش قارئ بالاسم ده فى الأقسام' + (isOnline() ? '' : '<br><span style="font-size:.85em">محتاج نت علشان الأدوار التانية</span>') + '</div>';
@@ -3355,7 +3392,13 @@ view.addEventListener('click', function(e){
   var evr = e.target.closest('[data-evrec]');
   if (evr){ go('evreciter', { slug: evr.getAttribute('data-evrec'), sid: evr.getAttribute('data-sid') || 'events' }); return; }
   var secHit = e.target.closest('[data-sec]');
-  if (secHit){ renderSection.q = ''; go('section', { sid: secHit.getAttribute('data-sec') }); return; }
+  if (secHit){
+    var sq = secHit.getAttribute('data-q') || '';
+    renderSection.q = sq;
+    if (renderSection.gf) renderSection.gf[secHit.getAttribute('data-sec')] = '';
+    go('section', { sid: secHit.getAttribute('data-sec') });
+    return;
+  }
   var stc = e.target.closest('[data-style]');
   if (stc){
     var k = stc.getAttribute('data-style');

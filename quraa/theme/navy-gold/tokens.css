@@ -1,0 +1,66 @@
+/* قراء مصر — direction: كحلي ليلي وذهبي دافئ (navy night + warm gold)
+   Generated from the approved mockup. All values are the ones used in the artwork. */
+
+:root, [data-theme="navy-gold"] {
+  /* page / text */
+  --q-bg:            #0A1730;
+  --q-bg-2:          #0E1E3C;
+  --q-ink:           #F3ECDD;
+  --q-ink-muted:     #A9B6CE;
+  --q-line:          #1E3054;
+
+  /* gold family */
+  --q-gold:          #E9C579;
+  --q-gold-light:    #F6E3B4;
+  --q-gold-dark:     #B08B3E;
+  --q-on-gold:       #12203C;
+
+  /* hero sky + scene */
+  --q-sky-1:         #061029;
+  --q-sky-2:         #0D2450;
+  --q-sky-3:         #1B3E74;
+  --q-dome:          #08152E;
+  --q-far-city:      #16305C;
+  --q-glow:          #FFD98A;
+  --q-hero-ink:      #F8E9C4;
+  --q-hero-sub:      #D8C69A;
+  --q-hero-scrim:    rgba(4,10,26,.45);
+
+  /* surfaces (cards, rows, player, plaque) */
+  --q-surface-a:     #16305C;
+  --q-surface-b:     #0B1A36;
+  --q-surface-ink:   #F5EDDD;
+  --q-surface-muted: #AFC0DA;
+
+  /* bars */
+  --q-strip-bg:      #0E1E3C;
+  --q-tab-bg:        #0B1730;
+  --q-btn-bg:        rgba(0,0,0,.28);
+
+  /* pattern (56px star tile, bottom bars + app background) */
+  --q-pattern:       url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2756%27%20height=%2756%27%3E%3Crect%20width=%2756%27%20height=%2756%27%20fill=%27none%27/%3E%3Cg%20fill=%27none%27%20stroke=%27%2523E9C579%27%20stroke-opacity=%270.10%27%20stroke-width=%271%27%3E%3Cpath%20d=%27M28%204l6.5%2013.5L48%2024l-13.5%206.5L28%2044l-6.5-13.5L8%2024l13.5-6.5z%27/%3E%3Ccircle%20cx=%2728%27%20cy=%2724%27%20r=%274%27/%3E%3C/g%3E%3Cg%20fill=%27%2523E9C579%27%20fill-opacity=%270.10%27%3E%3Ccircle%20cx=%270%27%20cy=%270%27%20r=%272%27/%3E%3Ccircle%20cx=%2756%27%20cy=%270%27%20r=%272%27/%3E%3Ccircle%20cx=%270%27%20cy=%2748%27%20r=%272%27/%3E%3Ccircle%20cx=%2756%27%20cy=%2748%27%20r=%272%27/%3E%3C/g%3E%3C/svg%3E");
+  --q-pattern-size:  56px 56px;
+  --q-pattern-col:   #E9C579;
+  --q-pattern-op:    0.10;
+
+  /* radii */
+  --q-r-card:        16px;
+  --q-r-row:         15px;
+  --q-r-search:      14px;
+  --q-r-chip:        11px;
+  --q-r-pill:        9px;
+  --q-r-plaque:      12px;
+  --q-r-phone:       26px;
+
+  /* shadows */
+  --q-shadow-row:    inset 0 1px 0 rgba(255,255,255,.06), 0 2px 6px rgba(0,0,0,.22);
+  --q-shadow-search: inset 0 1px 0 rgba(255,255,255,.06);
+  --q-shadow-plaque: 0 2px 6px rgba(0,0,0,.25), inset 0 0 0 1px rgba(255,255,255,.05);
+  --q-shadow-play:   0 0 0 3px rgba(255,255,255,.10), 0 2px 6px rgba(0,0,0,.35);
+  --q-shadow-hero-text: 0 1.6px 1.4px rgba(0,0,0,.38);
+
+  /* gradients */
+  --q-grad-card:     linear-gradient(180deg, var(--q-surface-a), var(--q-surface-b));
+  --q-grad-row:      linear-gradient(160deg, var(--q-surface-a), var(--q-surface-b));
+  --q-grad-gold:     linear-gradient(135deg, var(--q-gold-light), var(--q-gold) 55%, var(--q-gold-dark));
+}
