@@ -372,3 +372,11 @@ main{padding-top:12px}
   border:1px solid var(--q-gold);background:rgba(0,0,0,.22);color:var(--q-gold-light);font-family:inherit}
 .favgo .fstar{color:var(--q-gold)}
 .favgo b{color:var(--q-on-gold);background:var(--q-gold);border-radius:7px;padding:0 6px;font-size:11px}
+
+/* كروت الأقسام تملأ المساحة المتاحة بعد شيل الهيرو */
+.homeview{display:flex;flex-direction:column}
+/* الكروت بحجمها الطبيعى، والشبكة بتتوسّط المساحة الفاضلة — مفيش تمدد ولا إطار مشدود */
+.homeview #hmenu{margin-block:0;margin-top:6px;gap:12px}
+.homeview #hmenu .mitem{height:152px}
+.homeview #hmenu .mico{width:60px;height:60px;background-size:60px 60px}
+.homeview #hmenu .mt{font-size:14px}

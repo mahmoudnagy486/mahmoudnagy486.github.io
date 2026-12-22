@@ -1331,6 +1331,7 @@ function safeView(msg, backTo){
 }
 function render(){
   var s = cur();
+  try { view.classList.toggle('homeview', s.v === 'home'); } catch(e){}
   try {
     if (s.v === 'home') renderHome();
     else if (s.v === 'reciter') renderReciter(s.rid);
