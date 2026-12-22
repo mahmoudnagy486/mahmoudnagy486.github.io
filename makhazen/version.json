@@ -1,13 +1,14 @@
 {
- "version": "5.25",
- "code": 85,
+ "version": "5.28",
+ "code": 88,
  "apk": "https://mahmoudnagy486.github.io/makhazen/makhazen.apk",
- "size": 7368705,
- "sha256": "4e835d35495fce35677681181a7590801a2155b4e4d8775eeb365ceeca031670",
+ "size": 7380969,
+ "sha256": "24337e0712082c6eed6b69c9d3e228c7c86c97c7b2356982b591eb578189feb5",
  "icon": "https://mahmoudnagy486.github.io/makhazen/icon-512.png",
  "content": "2026122103",
  "bundle": "bundle.js",
  "bundleSize": 640184,
  "imgs": "imgs.json",
- "notes": "نسخة 5.25"
+ "notes": "نسخة مبنية من جديد بمفتاح توقيع جديد. لازم تشيل النسخة القديمة من الموبايل مرة واحدة قبل ما تسطّب دي. نسخة 5.25",
+ "updated": "2026-12-22"
 }

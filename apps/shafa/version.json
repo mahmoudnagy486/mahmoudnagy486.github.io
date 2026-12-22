@@ -1,16 +1,17 @@
 {
- "version": "0.4.71",
+ "version": "0.4.72",
  "contentVersion": "0.4.19.86",
  "minShell": "0.4.19",
  "manifest": "manifest.json",
  "manifest_sha256": "494a6f0592590fcffeb704284c1fb4130545c474bb7661532838c28b3670bbd9",
- "bytes": 15201114,
+ "bytes": 5101917,
  "files": 706,
- "apk": "shafa-0.4.71.apk",
- "sha256": "fed844b61f4fbb82b15c1e6ef4358d5dc3618ffa6da869dec7aceb5ad2f66be2",
- "apk_sha256": "fed844b61f4fbb82b15c1e6ef4358d5dc3618ffa6da869dec7aceb5ad2f66be2",
- "apk_size": 5114205,
+ "apk": "https://mahmoudnagy486.github.io/apps/shafa/shafa-0.4.72.apk",
+ "sha256": "39380f3d5521dd9af363bb25f173a6f118a20e872fd6bc4101b2df86efae1d9e",
+ "apk_sha256": "39380f3d5521dd9af363bb25f173a6f118a20e872fd6bc4101b2df86efae1d9e",
+ "apk_size": 5101917,
  "notes": [
+  "نسخة مبنية من جديد بمفتاح توقيع جديد. لازم تشيل النسخة القديمة من الموبايل مرة واحدة قبل ما تسطّب دي.",
   "٢٦٣ صفحة اتصلّحت: الروابط الإنجليزية الطويلة اتشالت من نص الصفحات.",
   "«اسأل الدكتور أو الصيدلي» اتشال من ١٨٠ صفحة.",
   "«٢١ أمراض» بقت «٢١ مرضًا» في ٢٧ موضع."
@@ -20,5 +21,6 @@
   "url": "https://mahmoudnagy486.github.io/apps/shafa/prev/shafa-0.4.70.apk",
   "bytes": 5105870,
   "sha256": "1f22f6f759bffc1d0329c15151abe4d3f27cc48a9dca7ca5584599ab907ef0fa"
- }
+ },
+ "updated": "2026-12-22"
 }

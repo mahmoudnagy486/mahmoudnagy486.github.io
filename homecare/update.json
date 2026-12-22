@@ -2,11 +2,11 @@
  "cver": "1.9.3",
  "packs": [],
  "app": {
-  "ver": "1.9.3",
-  "code": 26,
-  "size": 5737820,
-  "sha256": "f2ef812f8698855adeece97c070cace7e5f2112c508b1b87ac6a501b5dd60c99",
-  "url": "https://mahmoudnagy486.github.io/homecare/homecare-1.9.3.apk",
+  "ver": "1.9.4",
+  "code": 27,
+  "size": 5754218,
+  "sha256": "aa668c5aef727aa685f4d0880794434c8c6233ac8a4d08c95b655d2d8a68d516",
+  "url": "https://mahmoudnagy486.github.io/homecare/homecare-1.9.4.apk",
   "changes": [
    "قسم الشراء: ٥٨٦ صنف في ١٤ قسم كاملة، البحث فوق بره الأقسام، وكل قسم جواه أصنافه وكميته.",
    "الموجود بالمنزل: أقسام مقفولة زي الشراء، وفيه قائمة الأكلات المتاحة (أكل وحلويات).",
