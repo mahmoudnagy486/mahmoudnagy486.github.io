@@ -588,6 +588,15 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* كود البناء والتاريخ تحت رقم النسخة (طلب محمود ٢٢ ديسمبر) */
+.card-simple .card-meta {
+  margin: 2px 0 0;
+  font-size: .82rem;
+  line-height: 1.25;
+  color: #6b7a72;
+  font-variant-numeric: tabular-nums;
+}
+
 /* الكارت الأساسى (قراء مصر) — أول كارت، أعرض وأبرز من الباقى */
 .grid > .card:first-child {
   grid-column: 1 / -1;
@@ -600,6 +609,8 @@ body {
 .grid > .card:first-child .card-name { font-size: 1.7rem; }
 .grid > .card:first-child .card-mark { width: 74px; height: 74px; }
 .grid > .card:first-child .card-desc { font-size: 1.05rem; }
+.grid > .card:first-child .card-version { font-size: 1.05rem; }
+.grid > .card:first-child .card-meta { font-size: .95rem; }
 @media (max-width: 640px) {
   .grid > .card:first-child { padding: 20px; }
   .grid > .card:first-child .card-name { font-size: 1.35rem; }

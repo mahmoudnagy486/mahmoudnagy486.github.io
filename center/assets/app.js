@@ -303,7 +303,8 @@
 
   /* الكارت البسيط (طلب محمود 20 ديسمبر): أيقونة + اسم التطبيق + زرارين بس —
      فتح في الويب وتحميل. مفيش وصف ولا شرائح إصدار ولا أزرار زيادة. */
-  function buildCard(item) {
+  function buildCard(item, opts) {
+    var hero = !!(opts && opts.hero);
     var card = el("article", "card card-simple");
 
     var top = el("div", "card-top");
@@ -327,6 +328,21 @@
       var verEl = el("p", "card-version", arabicNum(item.version));
       verEl.setAttribute("aria-label", "الإصدار " + item.version);
       heading.appendChild(verEl);
+    }
+    /* كود البناء (طلب محمود ٢٢ ديسمبر): بيظهر على أي تطبيق في بياناته versionCode */
+    if (item.versionCode) {
+      var codeEl = el("p", "card-meta", "كود " + arabicNum(item.versionCode));
+      codeEl.setAttribute("aria-label", "كود " + item.versionCode);
+      heading.appendChild(codeEl);
+    }
+    /* تاريخ آخر تحديث: على الكارت الكبير بس (أول تطبيق)، من item.updated */
+    if (hero && item.updated) {
+      var updText = FMT.formatDate(item.updated);
+      if (updText) {
+        var updEl = el("p", "card-meta", "تحديث " + updText);
+        updEl.setAttribute("aria-label", "تحديث " + item.updated);
+        heading.appendChild(updEl);
+      }
     }
     /* الحجم ظاهر على كل كارت (طلب محمود ٢١ ديسمبر) */
     var sizeText = sizeLabel(item.sizeBytes);
@@ -471,9 +487,11 @@
     var hidden = hiddenIds();
     var grid = document.getElementById("apps-grid");
     grid.innerHTML = "";
+    var shown = 0;
     apps.forEach(function (item) {
       if (hidden.indexOf(appKey(item)) >= 0) return;
-      grid.appendChild(buildCard(item));
+      grid.appendChild(buildCard(item, { hero: shown === 0 }));
+      shown++;
     });
     var otherGrid = document.getElementById("other-grid");
     otherGrid.innerHTML = "";

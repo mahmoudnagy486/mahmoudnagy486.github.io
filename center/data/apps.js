@@ -12,6 +12,7 @@ window.APPS = [
     icon: "assets/quraa-icon-192.png",
     description: "٤٤١ قارئًا · استماع وتحميل لكل سورة، بالوضع الليلي.",
     version: "1.1.52",
+    versionCode: 65,
     updated: "2026-12-22",
     sizeBytes: 1342229,
     downloadUrl: "https://mahmoudnagy486.github.io/quraa/quraa-latest.apk",
