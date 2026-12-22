@@ -2289,7 +2289,7 @@ function renderEventsSection(sid){
   sid = sid || 'events';
   CURSEC = sid;
   if (sid === 'radio'){ return renderRadioGroup(); }
-  if (sid === 'ibtihalat'){ return ibtihalatSegView(); }
+  /* الابتهالات: قايمة مبتهلين، وتحت كل واحد ابتهالاته — مش قايمة مقاطع ولا تجميع بالتاريخ */
   var q = (renderSection.q || '').trim();
   var st = secState(sid);
   if (!st.index.length && !st.tried && isOnline()){
