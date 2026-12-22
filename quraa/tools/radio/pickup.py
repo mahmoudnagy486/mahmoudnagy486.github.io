@@ -312,6 +312,63 @@ def stage_copy(args):
         write_json(os.path.join(WORK, "copied.json"), done)
 
 
+
+# ---------------------------------------------------------------- hours
+
+
+def stage_hours(args):
+    """أرشيف البث بالساعة: بنقارن بالساعات اللي على السيرفر فعلاً (تاريخ + ساعة)، مش بعدد.
+
+    كده أي ساعة فاتت في دورة سابقة بتتصلّح لوحدها بدل ما تفضل فجوة دايمة.
+    """
+    import datetime
+    path = os.path.join(DATA, "radio", "hours.json")
+    d = read_json(path) or {"dates": [], "items": []}
+    have = {(it.get("date"), it.get("hour")) for it in d.get("items", [])}
+    now = datetime.datetime.now()
+    added = 0
+    for back in range(0, args.days):
+        day = now - datetime.timedelta(days=back)
+        date = day.strftime("%d-%m-%Y")
+        for h in range(0, 24):
+            hour = datetime.datetime(2000, 1, 1, h).strftime("%I:%M:%S %p")
+            if (date, hour) in have:
+                continue
+            if back == 0 and h >= now.hour:      # الساعة الحالية لسه بتتسجل
+                continue
+            url = "https://elamal.zahcode.online/radio_app/recordings/%s/%s.mp3" % (date, urllib.parse.quote(hour))
+            head = subprocess.run(["curl", "-s", "-I", "-m", "20", url], capture_output=True, text=True).stdout
+            size = 0
+            for line in head.splitlines():
+                if line.lower().startswith("content-length:"):
+                    size = int((line.split(":", 1)[1].strip() or 0))
+            if size < 100000:
+                continue
+            d["items"].append({
+                "id": "arc_%s_%s%s" % (date, hour.replace(":", "")[:6], "AM" if "AM" in hour else "PM"),
+                "title": "تسجيل البث %s — %s" % (hour, date),
+                "date": date, "hour": hour, "size_mb": round(size / 1048576, 2),
+                "url": url, "type": "أرشيف البث", "duration_sec": 3600, "section": "radio",
+            })
+            added += 1
+    if added:
+        def secs(h):
+            pp = h.split(":")
+            hh = int(pp[0]) % 12; mm = int(pp[1]); ss = int(pp[2][:2])
+            if h.strip().split()[-1].upper() == "PM":
+                hh += 12
+            return hh * 3600 + mm * 60 + ss
+        d["items"].sort(key=lambda it: (it["date"][6:], it["date"][3:5], it["date"][:2], secs(it["hour"])), reverse=True)
+        dates = []
+        for it in d["items"]:
+            if it["date"] not in dates:
+                dates.append(it["date"])
+        d["dates"] = dates
+        d["version"] = now.strftime("%Y-%m-%d") + "-h"
+        write_json(path, d)
+    print("أرشيف البث: اتضاف %d ساعة (إجمالي %d)" % (added, len(d["items"])))
+
+
 # ---------------------------------------------------------------- build
 
 
@@ -368,10 +425,11 @@ def stage_build(args):
 
 def main():
     ap = argparse.ArgumentParser(description="مكتبة الإذاعة: سحب، تخطيط، نسخ على archive.org، بناء الداتا")
-    ap.add_argument("stage", choices=["fetch", "plan", "copy", "build"])
+    ap.add_argument("stage", choices=["fetch", "plan", "copy", "build", "hours"])
     ap.add_argument("--limit", type=int, default=5, help="أقصى عدد مقاطع في دورة النسخ الواحدة")
+    ap.add_argument("--days", type=int, default=2, help="عدد أيام أرشيف البث اللي نفحصها")
     args = ap.parse_args()
-    {"fetch": stage_fetch, "plan": stage_plan, "copy": stage_copy, "build": stage_build}[args.stage](args)
+    {"fetch": stage_fetch, "plan": stage_plan, "copy": stage_copy, "build": stage_build, "hours": stage_hours}[args.stage](args)
 
 
 if __name__ == "__main__":
