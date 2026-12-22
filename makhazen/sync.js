@@ -32,7 +32,9 @@
       gcount: g.gcount || 0,
       gtarget: g.gtarget || 3,
       name: st.name || st.full || '',
-      nameAt: +st.nameAt || 0
+      nameAt: +st.nameAt || 0,
+      full: st.full || '',
+      fullAt: +st.fullAt || 0
     };
   }
 
@@ -116,6 +118,17 @@
     else if (na > nb) { out.name = nmA; out.nameAt = na; }
     else { out.name = nmA >= nmB ? nmA : nmB; out.nameAt = na; }
 
+    /* الاسم الثلاثى: الأحدث تعديلاً بيفوز (لوحده، مش مربوط باسم الإشعارات) */
+    var fa = +a.fullAt || 0, fb = +b.fullAt || 0;
+    var flA = String(a.full || ''), flB = String(b.full || '');
+    if (!flA) { out.full = flB; out.fullAt = fb; }
+    else if (!flB) { out.full = flA; out.fullAt = fa; }
+    else if (fb > fa) { out.full = flB; out.fullAt = fb; }
+    else if (fa > fb) { out.full = flA; out.fullAt = fa; }
+    else { out.full = flA >= flB ? flA : flB; out.fullAt = fa; }
+    /* لو الاسم المختصر فاضى والثلاثى موجود، ناخد أول كلمة منه */
+    if (!out.name && out.full) { out.name = String(out.full).trim().split(/\s+/)[0]; out.nameAt = out.fullAt; }
+
     out.t = Math.max(+a.t || 0, +b.t || 0);
     return out;
   }
@@ -135,6 +148,10 @@
     writeGame(g);
     var st = readSettings();
     var curAt = +st.nameAt || 0;
+    if (m.full && m.full !== st.full && (+m.fullAt || 0) >= (+st.fullAt || 0)) {
+      st.full = m.full; st.fullAt = m.fullAt || 0; writeSettings(st);
+      try { if (window.__MK && window.__MK.reloadSettings) window.__MK.reloadSettings(); } catch (e) { }
+    }
     if (m.name && m.name !== st.name && (+m.nameAt || 0) >= curAt) {
       st.name = m.name; st.nameAt = m.nameAt || 0; writeSettings(st);
       try { if (window.__MK && window.__MK.reloadSettings) window.__MK.reloadSettings(); } catch (e) { }

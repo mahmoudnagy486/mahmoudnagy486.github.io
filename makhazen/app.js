@@ -1743,7 +1743,7 @@
         var nin = document.getElementById('nm-in');
         if (nin) nin.value = S.name;
       }
-      S.nameAt = Date.now();
+      S.nameAt = Date.now(); S.fullAt = Date.now();
       saveSettings(); pushProfile(); return;
     }
     if (el.id === 'nm-in') { S.name = el.value; S.nameAt = Date.now(); saveSettings(); pushProfile(); }
