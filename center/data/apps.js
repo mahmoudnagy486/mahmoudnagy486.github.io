@@ -52,11 +52,11 @@ window.APPS = [
     icon: "assets/shaghly-icon-192.png",
     description: "وظايف المخازن والمشتريات في الخليج ومصر، عربية بالكامل، ومن تقديمك بيتسجل.",
     version: "1.4.19",
-    updated: "2026-12-19",
+    updated: "2026-12-22",
     sizeBytes: 1743724,
-    downloadUrl: "https://mahmoudnagy486.github.io/shagly/app/shaghly.apk",
+    downloadUrl: "https://mahmoudnagy486.github.io/shaghly/app/shaghly.apk",
     downloadLabel: "تحميل",
-    webUrl: "https://mahmoudnagy486.github.io/shagly/",
+    webUrl: "https://mahmoudnagy486.github.io/shaghly/",
     webLabel: "فتح التطبيق"
   },
   {
