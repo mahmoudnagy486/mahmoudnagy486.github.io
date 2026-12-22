@@ -2259,7 +2259,7 @@ function renderMubtahilList(){
   if (qi){
     qi.addEventListener('input', function(){
       renderSection.q = qi.value; var pos = qi.selectionStart; render();
-      var n = document.getElementById('q'); if (n){ n.focus(); try { n.setSelectionRange(pos, pos); } catch(e){} }
+      var n = document.getElementById('rq'); if (n){ n.focus(); try { n.setSelectionRange(pos, pos); } catch(e){} }
     });
   }
   var st = secState('ibtihalat');
@@ -2375,7 +2375,7 @@ function renderRadioGroup(){
   var sid = 'radio', g = radioGroup();
   var st = secState('radio');
   var html = '<div class="rgwrap">';
-  html += '<div class="search"><input id="q" placeholder="دوّر على شيخ أو برنامج…" value=""><span class="mag">&#9906;</span></div>';
+  html += '<div class="search"><input id="rq" placeholder="دوّر على شيخ أو برنامج…" value="' + esc(renderSection.q || '') + '"><span class="mag">&#9906;</span></div>';
   html += renderLive();
   html += radioGroupChips();
   if (IS_APP && window.App && window.App.warmStream && LIVE_STREAMS[0]) {
@@ -2451,7 +2451,7 @@ function renderRadioGroup(){
   }).catch(function(){ var host = document.getElementById('secList'); if (host) host.innerHTML = '<div class="empty" style="padding:26px">مش قادر أجيب القايمة</div>'; });
 }
 function wireRadioGroups(){
-  var qi = document.getElementById('q');
+  var qi = document.getElementById('rq');
   if (qi && !qi.__wired){
     qi.__wired = 1;
     qi.addEventListener('input', function(){
