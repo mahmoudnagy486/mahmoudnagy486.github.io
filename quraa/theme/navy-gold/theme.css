@@ -347,3 +347,11 @@ body{background-color:var(--q-bg);background-image:var(--q-pattern);background-s
 .favbtn.on{border-color:var(--q-gold);background:rgba(233,197,121,.16)}
 .favbtn:active{transform:scale(.94)}
 .favhead{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
+
+/* كارت النبذة فى صفحة القارئ */
+.biocard{background:linear-gradient(180deg,var(--q-surface-a),var(--q-surface-b));border:1px solid var(--q-line);
+  border-radius:14px;padding:10px 12px;margin:0 0 10px}
+.bioh{font-size:11px;font-weight:700;color:var(--q-gold);letter-spacing:.4px;margin-bottom:4px}
+.bion{font-size:14px;font-weight:700;color:var(--q-surface-ink);margin-bottom:3px}
+.biot{font-size:12.5px;line-height:1.6;color:var(--q-ink);opacity:.95}
+.biom{font-size:11px;color:var(--q-surface-muted);margin-top:6px;line-height:1.5}

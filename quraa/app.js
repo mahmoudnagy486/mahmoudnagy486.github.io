@@ -1999,6 +1999,41 @@ function paintList(host, items, rowFn, chunk){
   step();
 }
 
+/* ---------------- نبذة القارئ (data/bios.json) ---------------- */
+var BIOS = null, BIOS_P = null;
+function loadBios(){
+  if (BIOS_P) return BIOS_P;
+  BIOS_P = fetchJson('data/bios.json?v=1').then(function(d){ BIOS = d || {}; return BIOS; })
+    .catch(function(){ BIOS = {}; return BIOS; });
+  return BIOS_P;
+}
+function bioFor(slug, name){
+  if (!BIOS) return null;
+  if (slug && BIOS[slug]) return BIOS[slug];
+  var nk = pnorm(name || '');
+  if (!nk) return null;
+  var hit = null;
+  Object.keys(BIOS).forEach(function(k){
+    if (!hit && pnorm((BIOS[k] || {}).name || '') === nk) hit = BIOS[k];
+  });
+  return hit;
+}
+function bioHtml(slug, name){
+  var b = bioFor(slug, name);
+  if (!b) return '';
+  var bits = [];
+  if (b.birth_year) bits.push('مولود ' + ar(b.birth_year));
+  if (b.birth_place) bits.push(esc(b.birth_place));
+  if (b.school) bits.push(esc(b.school));
+  if (b.death_year) bits.push('توفى ' + ar(b.death_year));
+  var h = '<div class="biocard">';
+  h += '<div class="bioh">نبذة</div>';
+  if (b.name) h += '<div class="bion">' + esc(b.name) + '</div>';
+  if (b.known_for) h += '<div class="biot">' + esc(b.known_for) + '</div>';
+  if (bits.length) h += '<div class="biom">' + bits.join(' · ') + '</div>';
+  return h + '</div>';
+}
+
 function renderEventsReciter(slug, sid){
   sid = sid || 'events';
   CURSEC = sid;
@@ -2009,6 +2044,7 @@ function renderEventsReciter(slug, sid){
   var st = evReciterState(slug, sid);
   if (!st.page && !st.loading) loadEventPage(slug, 1, sid).then(function(){ render(); });
   zipsReady(function(){ var c = cur(); if (c.v === 'evreciter' && c.slug === slug) render(); });
+  if (!BIOS) loadBios().then(function(){ var c = cur(); if (c.v === 'evreciter' && c.slug === slug) render(); });
   var eq = (renderEventsReciter.q || '').trim();
   var mosHead = '';
   if (sid === 'moshaf' || sid === 'moshaf_long'){
@@ -2026,7 +2062,7 @@ function renderEventsReciter(slug, sid){
     }
   }
   var html = '<div class="rhead rh-pav">' + pavHtml(name, 'pav-big') + '<div class="rh-body"><h2>' + esc(name) + '</h2>' +
-    '<div class="sub">' + (mosHead || secMeta(sid).t) + '</div></div>' + zipBtn(slug, sid) + '</div>' + segHtml;
+    '<div class="sub">' + (mosHead || secMeta(sid).t) + '</div></div>' + zipBtn(slug, sid) + '</div>' + bioHtml(slug, meta ? meta.name : name) + segHtml;
   if (!st.items.length){
     /* صفحة رجعت فاضية من غير خطأ = القسم فاضى فعلًا، مش تحميل شغال */
     var emptyMsg = st.error ? esc(st.error) : (st.page ? 'مفيش مقاطع فى القسم ده لسه' : 'بيحمّل…');
