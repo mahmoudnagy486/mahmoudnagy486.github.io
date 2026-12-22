@@ -319,6 +319,12 @@ def stage_copy(args):
     plan = read_json(os.path.join(WORK, "plan.json"))
     if not plan:
         sys.exit("محتاج تشغّل المرحلة plan الأول")
+    cool_path = os.path.join(WORK, "cooldown.json")
+    cool = read_json(cool_path, {}) or {}
+    if cool.get("until", 0) > time.time():
+        print("⏸ في فترة تهدئة لحد %s — مفيش رفع في الدورة دي"
+              % time.strftime("%H:%M", time.localtime(cool["until"])))
+        return
     done = read_json(os.path.join(WORK, "copied.json"), {}) or {}
     failed = read_json(os.path.join(WORK, "failed.json"), {}) or {}
     todo = [("quran", x) for x in plan["quran"]] + [("programs", x) for x in plan["episodes"]]
@@ -349,7 +355,9 @@ def stage_copy(args):
             msg = str(e)
             print("  ✗ %s: %s" % (ref, msg))
             if "503" in msg or "Slow Down" in msg:
-                print("  ⏸ archive.org بيرفض الرفع دلوقتي (rate limit) — بنوقف الدورة بدل ما نلف")
+                mins = int(os.environ.get("QURAA_COOLDOWN_MIN", "30"))
+                write_json(cool_path, {"until": time.time() + mins * 60})
+                print("  ⏸ archive.org بيرفض الرفع (rate limit) — تهدئة %d دقيقة" % mins)
                 break
             failed[ref] = failed.get(ref, 0) + 1
             write_json(os.path.join(WORK, "failed.json"), failed)
