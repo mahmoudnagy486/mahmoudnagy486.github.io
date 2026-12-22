@@ -1058,6 +1058,19 @@ AU.addEventListener('error', function(){
   toast('مش قادر أشغّل الملف — اتأكد من الاتصال وجرّب تاني');
 });
 
+/* إغلاق كامل: يوقف الصوت، يقفل المشغل، ويقفل إشعار التشغيل فى الخلفية */
+function closePlayback(skipNative){
+  PLAY = { key:null, mode:null, cap:0, start:0, label:'' };
+  try { AU.pause(); } catch(e){}
+  try { AU.removeAttribute('src'); AU.__warm = ''; AU.load(); } catch(e){}
+  var pp = $('#plPlay'); if (pp) pp.innerHTML = '&#9654;';
+  var sk = $('#plSeek'); if (sk){ sk.value = 0; sk.classList.remove('noseek'); }
+  var cu = $('#plCur'); if (cu) cu.textContent = fmtDur(0);
+  var pl = $('#player'); if (pl) pl.hidden = true;
+  try { if (navigator.mediaSession) navigator.mediaSession.playbackState = 'none'; } catch(e){}
+  if (!skipNative && IS_APP && window.App && window.App.mediaStop){ try { window.App.mediaStop(); } catch(e){} }
+}
+
 function showPlayer(title, sub, badge){
   $('#plTitle').textContent = title;
   $('#plSub').textContent = sub;
@@ -1293,7 +1306,7 @@ function mediaSync(playing, title, sub){
 window.__media = function(cmd){
   try {
     if (cmd === 'play'){ var p = AU.play(); if (p && p.catch) p.catch(function(){}); var b = $('#plPlay'); if (b) b.innerHTML = '&#10074;&#10074;'; mediaSync(true, LAST_META.t, LAST_META.s); }
-    else if (cmd === 'pause'){ AU.pause(); var b2 = $('#plPlay'); if (b2) b2.innerHTML = '&#9654;'; mediaSync(false, LAST_META.t, LAST_META.s); }
+    else if (cmd === 'pause' || cmd === 'stop'){ closePlayback(true); }
     else if (cmd === 'next'){ var n = $('#plNext'); if (n) n.click(); }
     else if (cmd === 'prev'){ var pr = $('#plPrev'); if (pr) pr.click(); }
   } catch(e){}
@@ -3072,11 +3085,11 @@ if (_fpBar) _fpBar.addEventListener('click', function(){ go('fp'); });
 $('#nightBtn').addEventListener('click', function(){ S.dark = !S.dark; saveS(); applyLook(); if (cur().v === 'settings') render(); });
 $('#sheetClose').addEventListener('click', closeSheet);
 $('.sheet-bg').addEventListener('click', closeSheet);
-$('#plClose').addEventListener('click', function(){ AU.pause(); AU.removeAttribute('src'); AU.__warm = ''; $('#player').hidden = true; PLAY.key = null; });
+$('#plClose').addEventListener('click', function(){ closePlayback(); });
 $('#plPlay').addEventListener('click', function(){
   if (!AU.src) return;
   if (AU.paused){ AU.play(); this.innerHTML = '&#10074;&#10074;'; }
-  else { AU.pause(); this.innerHTML = '&#9654;'; }
+  else { closePlayback(); }
 });
 $('#plSeek').addEventListener('input', function(){
   if (!AU.duration) return;
