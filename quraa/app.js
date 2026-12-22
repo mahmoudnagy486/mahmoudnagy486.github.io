@@ -1200,7 +1200,7 @@ function closePlayback(skipNative){
   var cu = $('#plCur'); if (cu) cu.textContent = fmtDur(0);
   var pl = $('#player'); if (pl) pl.hidden = true;
   try { if (navigator.mediaSession) navigator.mediaSession.playbackState = 'none'; } catch(e){}
-  if (!skipNative && IS_APP && window.App && window.App.mediaStop){ try { window.App.mediaStop(); } catch(e){} }
+  if (!skipNative && !MEDIA_ECHO && IS_APP && window.App && window.App.mediaStop){ try { window.App.mediaStop(); } catch(e){} }
 }
 
 /* زرار التشغيل بيعكس حالة الصوت الحقيقية — سواء اتغيّرت من الشاشة أو من إشعار الخلفية */
@@ -1281,6 +1281,33 @@ function playLocal(rid, mid, n){
   }
   $('#plPlay').innerHTML = '&#10074;&#10074;';
   showPlayer(rec.name + ' — سورة ' + surahName(n), m.label + ' · ' + fmtSize(DL[key] || 0), 'من البرنامج');
+}
+
+/* التالى/السابق من إشعار الخلفية: نروح للسورة اللى بعدها أو اللى قبلها عند نفس القارئ */
+function neighborOf(dir){
+  if (!PLAY || !PLAY.key) return null;
+  var p = String(PLAY.key).split('_');
+  if (p.length < 3) return null;
+  var rid = parseInt(p[0], 10), mid = parseInt(p[1], 10), n = parseInt(p[2], 10);
+  if (!rid || !mid || !n) return null;
+  var data = RECS[rid];
+  if (!data) return null;
+  var has = function(num){
+    var ok = false;
+    data.surahs.forEach(function(r){ if (r[0] === num) r[1].forEach(function(x){ if (x[0] === mid) ok = true; }); });
+    return ok;
+  };
+  for (var num = n + dir; num >= 1 && num <= 114; num += dir){
+    if (has(num)) return { rid:rid, mid:mid, n:num };
+  }
+  return null;
+}
+function playNeighbor(dir){
+  var nb = neighborOf(dir);
+  if (!nb) return false;
+  if (PLAY.mode === 'preview') playPreview(nb.rid, nb.mid, nb.n);
+  else playFullSurah(nb.rid, nb.mid, nb.n);
+  return true;
 }
 
 /* ---------------- navigation ---------------- */
@@ -1390,7 +1417,7 @@ var GCARDS = [
   { sid:'ruqyah',    t:'الرقية الشرعية', ic:'&#65018;', unit:'مقطع' },
   { sid:'ibtihalat', t:'الابتهالات', ic:'&#9834;', unit:'مقطع' }
 ];
-function globalCounts(nq){
+function globalCounts(nq, raw){
   return GCARDS.map(function(c){
     if (c.sid === 'moshaf'){
       var ms = IDX.reciters.filter(function(r){
@@ -1398,12 +1425,12 @@ function globalCounts(nq){
       });
       var full = 0;
       ms.forEach(function(r){ full += r.moshafs.filter(function(m){ return m.count >= 114; }).length; });
-      return { sid:c.sid, t:c.t, ic:c.ic, unit:c.unit, n:full, q:(ms.length === 1 ? ms[0].name : '') };
+      return { sid:c.sid, t:c.t, ic:c.ic, unit:c.unit, n:full, q:(ms.length === 1 ? ms[0].name : (raw || '')) };
     }
     var idx = secIndex(c.sid) || [];
     var hits = idx.filter(function(x){ return pnorm(x.name).indexOf(nq) > -1; });
     var n = 0; hits.forEach(function(x){ n += (x.count || 0); });
-    return { sid:c.sid, t:c.t, ic:c.ic, unit:c.unit, n:n, q:(hits.length === 1 ? hits[0].name : '') };
+    return { sid:c.sid, t:c.t, ic:c.ic, unit:c.unit, n:n, q:(hits.length === 1 ? hits[0].name : (raw || '')) };
   });
 }
 /* اقتراحات الأسماء تحت خانة البحث فى الرئيسية: اسم + القسم، وبتقفل
@@ -1472,7 +1499,7 @@ function paintGlobal(qq){
   var nq = pnorm(qq);
   if (!nq){ host.innerHTML = ''; return; }
   var groups = globalHits(nq);
-  var cards = globalCounts(nq);
+  var cards = globalCounts(nq, qq);
   var html = '<div class="menu gcards">';
   cards.forEach(function(c){
     html += '<div class="mitem" data-sec="' + c.sid + '"' + (c.q ? ' data-q="' + esc(c.q) + '"' : '') + '>' +
@@ -1549,7 +1576,9 @@ window.__apk = function(pct, done, err){
 
 
 /* ---------------- تشغيل فى الخلفية (إشعار + MediaSession) ---------------- */
+var MEDIA_ECHO = false;   /* بننفّذ أمر جاي من الإشعار: مش هنبعته تانى لنفس المكان */
 function mediaSync(playing, title, sub){
+  if (MEDIA_ECHO) return;
   if (!IS_APP || !window.App) return;
   try {
     if (playing && window.App.mediaStart) window.App.mediaStart(title || 'قراء مصر', sub || '');
@@ -1557,6 +1586,8 @@ function mediaSync(playing, title, sub){
   } catch(e){}
 }
 window.__media = function(cmd){
+  var echo = (cmd === 'play' || cmd === 'pause' || cmd === 'stop');
+  if (echo) MEDIA_ECHO = true;
   try {
     if (cmd === 'play'){
       if (!AU.src && PLAY && PLAY.direct){ try { armSrc(PLAY.direct, true); } catch(e){} }
@@ -1572,9 +1603,10 @@ window.__media = function(cmd){
       mediaSync(false, LAST_META.t, LAST_META.s);
     }
     else if (cmd === 'stop'){ closePlayback(); }   /* إغلاق كامل: بيقفل الإشعار كمان */
-    else if (cmd === 'next'){ var n = $('#plNext'); if (n) n.click(); }
-    else if (cmd === 'prev'){ var pr = $('#plPrev'); if (pr) pr.click(); }
+    else if (cmd === 'next'){ if (!playNeighbor(1)){ var n = $('#plNext'); if (n) n.click(); } }
+    else if (cmd === 'prev'){ if (!playNeighbor(-1)){ var pr = $('#plPrev'); if (pr) pr.click(); } }
   } catch(e){}
+  MEDIA_ECHO = false;
 };
 var LAST_META = { t: '', s: '' };
 function mediaMeta(title, sub){ LAST_META.t = title || LAST_META.t; LAST_META.s = sub || LAST_META.s; return LAST_META; }
@@ -2141,6 +2173,7 @@ function renderSection(sid){
   if (gfm && !presM[gfm]) gfm = '';
   var rows = gfm ? rowsAll.filter(function(r){ return genOf(r.name) === gfm; }) : rowsAll;
   var html = '<div class="search"><input id="q" placeholder="دوّر على قارئ…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
+  html += clearQChip(q);
   if (!rows.length){
     html += '<div class="empty" style="padding:26px 16px"><span class="big">&#9834;</span>' +
       (q ? 'مفيش قارئ بالاسم ده' : 'بنجهّز تسجيلات القسم ده.<br><span style="font-size:.85em">هتظهر هنا أول ما توصل.</span>') + '</div>';
@@ -2584,18 +2617,26 @@ function arArchiveTitle(name, date){
   return 'تسجيل الساعة ' + arClock(c.h) + ' ' + arDayPart(c.h) + ' · ' + day + ' ' + mon;
 }
 
+function clearQChip(q){
+  if (!q) return '';
+  return '<div class="hint qchip" style="padding:2px 4px 8px;display:flex;align-items:center;gap:8px">' +
+    '<span>مفلتر على «' + esc(q) + '»</span>' +
+    '<button class="btn tiny" data-clearq="1">امسح الفلتر &#10005;</button></div>';
+}
 function renderRadioGroup(){
   var sid = 'radio', g = radioGroup();
   var st = secState('radio');
+  var rq = (renderSection.q || '').trim();
   var html = '<div class="rgwrap">';
   html += '<div class="search"><input id="rq" placeholder="دوّر على شيخ أو برنامج…" value="' + esc(renderSection.q || '') + '"><span class="mag">&#9906;</span></div>';
+  html += clearQChip(rq);
   html += renderLive();
   html += radioGroupChips();
   if (IS_APP && window.App && window.App.warmStream && LIVE_STREAMS[0]) {
     try { window.App.warmStream(LIVE_STREAMS[0].url); } catch(e){}
   }
   if (g === 'quran'){
-    var idx = st.index || [];
+    var idx = (st.index || []).filter(function(x){ return !rq || (x.name || '').indexOf(rq) > -1; });
     var total = 0; idx.forEach(function(x){ total += (x.count || 0); });
     html += '<div class="hint" style="padding:2px 4px 8px">' + ar(idx.length) + ' قارئ · ' + ar(total) + ' تسجيل</div>';
     html += '<div class="list" id="secList"></div></div>';
@@ -2631,9 +2672,12 @@ function renderRadioGroup(){
   }
   fetchJson(secState('radio').base + '/' + file).then(function(d){
     var items = (d && d.items) || [];
+    if (rq) items = items.filter(function(it){
+      return String((it.title || it.name || it.hour || '')).indexOf(rq) > -1;
+    });
     var host = document.getElementById('secList');
     if (!host) return;
-    if (!items.length){ host.innerHTML = '<div class="empty" style="padding:26px">مفيش حاجة هنا لسه</div>'; return; }
+    if (!items.length){ host.innerHTML = '<div class="empty" style="padding:26px">' + (rq ? 'مفيش حاجة بالاسم ده' : 'مفيش حاجة هنا لسه') + '</div>'; return; }
     var rows = '';
     items.forEach(function(it, i){
       if (g === 'programs'){
@@ -2702,6 +2746,7 @@ function renderEventsSection(sid){
   var ph = sid === 'ruqyah' ? 'دوّر على قارئ أو رقية…'
     : (sid === 'ibtihalat' ? 'دوّر على منشد أو مبتهل…' : 'دوّر على قارئ…');
   html += '<div class="search"><input id="q" placeholder="' + ph + '" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
+  html += clearQChip(q);
   if (sid === 'radio' && !q){ html += renderLive(); radioApiSync(); }
   if (st.remoteMissing && !q){
     html += '<div class="empty" style="padding:26px 16px"><span class="big">&#9888;</span>' +
@@ -3628,6 +3673,8 @@ view.addEventListener('click', function(e){
   }
   var evr = e.target.closest('[data-evrec]');
   if (evr){ go('evreciter', { slug: evr.getAttribute('data-evrec'), sid: evr.getAttribute('data-sid') || 'events' }); return; }
+  var cqf = e.target.closest('[data-clearq]');
+  if (cqf){ renderSection.q = ''; render(); return; }
   var secHit = e.target.closest('[data-sec]');
   if (secHit){
     var sq = secHit.getAttribute('data-q') || '';
