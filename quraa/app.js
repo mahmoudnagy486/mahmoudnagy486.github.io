@@ -2024,7 +2024,7 @@ function paintExtra(sid, title){
    فمكانه احتياطى بس. */
 var LIVE_STREAMS = [
   { name: 'إذاعة القرآن الكريم من القاهرة', sub: 'بث مباشر · القاهرة', url: 'https://service.webvideocore.net/CL1olYogIrDWvwqiIKK7eCxOS4PStqG9DuEjAr2ZjZQtvS3d4y9r0cvRhvS17SGN/a_7a4vuubc6mo8.m3u8' },
-  { name: 'إذاعة القرآن الكريم من القاهرة', sub: 'بث مباشر · القاهرة (مصدر بديل)', url: 'https://stream.radiojar.com/8s5u5tpdtwzuv' }
+  { name: 'إذاعة القرآن الكريم من القاهرة', sub: 'بث مباشر · القاهرة (مصدر بديل)', hidden: true, url: 'https://stream.radiojar.com/8s5u5tpdtwzuv' }
 ];
 function playLive(name, sub, url){
   if (!isOnline()){ toast('البث المباشر محتاج نت'); return; }
@@ -2063,6 +2063,7 @@ function playLive(name, sub, url){
 function renderLive(){
   var h = '<div class="livebar"><div class="lvt">&#9679; بث مباشر</div>';
   LIVE_STREAMS.forEach(function(x, i){
+    if (x.hidden) return;               /* المصدر البديل مش بيتعرض كصف تانى */
     h += '<div class="lrow" data-live="' + esc(x.url) + '" data-lname="' + esc(x.name) + '" data-lsub="' + esc(x.sub) + '">' +
       '<span class="lplay">&#9654;</span>' +
       '<span class="lbody"><span class="lnm">' + esc(x.name) + '</span><span class="lsub">' + esc(x.sub) + '</span></span>' +
