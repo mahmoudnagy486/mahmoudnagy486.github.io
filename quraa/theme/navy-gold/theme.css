@@ -400,3 +400,10 @@ main{padding-top:12px}
 .evrow-main .evq{margin-inline-start:0}
 .evrow-main .evrow-x{margin-inline-start:auto}
 .evrow-main .evplay,.evrow-main .evdlbtn,.evrow-main .favbtn{flex:none}
+/* شارة «جديد» — صغيرة وبذهبية، ومش بتاخد مساحة من العنوان */
+.newtag{display:inline-block;vertical-align:middle;background:var(--q-gold);color:var(--q-on-gold);
+  font-size:10px;font-weight:800;line-height:1.5;border-radius:7px;padding:1px 6px;
+  margin-inline-start:6px;flex:none;white-space:nowrap}
+.evrow-main .newtag{position:relative;top:-1px}
+.evrow-main .evrow-top{flex:1 0 100%;order:-1;display:flex;align-items:flex-start;gap:6px}
+.evrow-main .evrow-top .evrow-t{flex:1;min-width:0}
