@@ -3640,7 +3640,7 @@ function renderNew(){
           var t = stripReciterPrefix(r.e.title, r.e.reciter || r.name);
           html += '<div class="row" data-evrec="' + esc(r.slug) + '" data-sid="' + esc(sid) + '">' +
             '<div class="body"><div class="nm">' + esc(t) + '</div>' +
-            '<div class="meta">' + esc(cleanName(r.e.reciter || r.name)) +
+            '<div class="meta">' + esc(cleanName(r.e.reciter || r.name)) + ' · ' + esc(g.name) +
             (r.e.duration_sec ? ' · ' + fmtDur(r.e.duration_sec) : '') + '</div></div>' +
             '<div class="chev">&#8249;</div></div>';
         });
