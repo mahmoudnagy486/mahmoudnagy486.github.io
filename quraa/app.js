@@ -3052,13 +3052,15 @@ function onAirFromSchedule(items, nowMin){
   }
   return null;
 }
+/* الميعاد الجاي: أول ميعاد لسه ما بدأش. أي ميعاد بدأ وخلص بيتخطى — ممنوع
+   يظهر على الشاشة ميعاد فات. */
 function onAirNext(items, nowMin){
   var best = null, bestMin = null;
   for (var i = 0; i < items.length; i++){
     var a = clockToMin(items[i].fromTime);
     if (a === null) continue;
-    var d = (a - nowMin + 1440) % 1440;
-    if (d <= 0) continue;
+    if (a <= nowMin) continue;               /* بدأ خلاص أو فات */
+    var d = a - nowMin;
     if (bestMin === null || d < bestMin){ bestMin = d; best = items[i]; }
   }
   return best ? { item: best, inMin: bestMin } : null;
@@ -3068,13 +3070,16 @@ function paintOnAir(){
   if (!el) return;
   if (!ON_AIR){
     var nx = ON_AIR_ITEMS ? onAirNext(ON_AIR_ITEMS, nowMinutes()) : null;
-    if (nx && nx.inMin <= 90){
-      el.innerHTML = '<span class="onair-t">مفيش حاجة شغالة دلوقتي</span>' +
-        '<span class="onair-n">اللى بعده بعد قليل: ' + esc(nx.item.title || 'غير محدد') + '</span>' +
+    if (nx){
+      el.innerHTML = '<span class="onair-t">' + (nx.inMin <= 90 ? 'اللى جاي بعد قليل' : 'اللى جاي') + '</span>' +
+        '<span class="onair-n">' + esc(nx.item.title || 'غير محدد') + '</span>' +
         '<span class="onair-d">' + arTimeShort(nx.item.fromTime) + ' – ' + arTimeShort(nx.item.toTime) + '</span>';
       return;
     }
-    el.innerHTML = '<span class="onair-t">شغال دلوقتي: غير محدد</span>';
+    /* مفيش ميعاد شغال ولا جاي النهاردة: بنقول اللي نعرفه بالظبط، من غير ما نوهم
+       إن المحطة قافلة ولا نعرض ميعاد فات */
+    el.innerHTML = '<span class="onair-t">جدول النهاردة خلص</span>' +
+      '<span class="onair-n">مفيش ميعاد باقي على جدول النهاردة</span>';
     return;
   }
   el.innerHTML = '<span class="onair-t">شغال دلوقتي · ' + arTimeRange(ON_AIR.fromTime, ON_AIR.toTime) + '</span>' +
