@@ -10,8 +10,9 @@
 
   var DEFAULTS = {
     v: 1,
-    settings: { reminders: ['07:30', '14:00', '21:00'], remOn: true, sound: true, vib: true, night: false, font: 'f2', goal: 3 },
+    settings: { reminders: ['07:30', '14:00', '21:00'], remOn: true, sound: true, vib: true, voice: true, night: false, font: 'f2', goal: 3 },
     sessions: [],
+    gym: { week: 1, done: 0, sessions: [] },
     seen: false
   };
 
@@ -128,6 +129,32 @@
       o.start(t); o.stop(t + (dur || 0.12) + 0.02);
     } catch (e) { }
   }
+  var SPK = { v: null, ok: ('speechSynthesis' in window) };
+  function pickVoice() {
+    try {
+      if (!SPK.ok) return;
+      var vs = speechSynthesis.getVoices() || [];
+      for (var i = 0; i < vs.length; i++) {
+        var l = (vs[i].lang || '').toLowerCase();
+        if (l.indexOf('ar') === 0) { SPK.v = vs[i]; if (l.indexOf('eg') > -1) break; }
+      }
+    } catch (e) { }
+  }
+  if (SPK.ok) { try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) { } }
+  function say(txt) {
+    if (!DB.settings.voice || !txt) return;
+    if (!SPK.ok) return;
+    try {
+      var u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'ar-EG';
+      if (SPK.v) u.voice = SPK.v;
+      u.rate = 1.08; u.pitch = 1.0; u.volume = 1;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    } catch (e) { }
+  }
+  function shutUp() { try { if (SPK.ok) speechSynthesis.cancel(); } catch (e) { } }
+
   function buzz(pat) {
     if (!DB.settings.vib) return;
     try {
@@ -168,6 +195,8 @@
     document.body.style.overflow = 'hidden';
   }
   function closeSheet() {
+    if (sheetTimer) { clearInterval(sheetTimer); sheetTimer = 0; }
+    if (typeof stopCoachDemo === 'function') stopCoachDemo();
     $('sheetWrap').hidden = true;
     $('sheet').innerHTML = '';
     document.body.style.overflow = '';
@@ -197,6 +226,64 @@
       'stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (c * (1 - frac)).toFixed(1) + '" transform="rotate(-90 40 40)"/>' +
       mid + '</svg>';
   }
+  /* ===== الخطة ===== */
+  function planState() {
+    var PL = window.PLAN || [];
+    if (!PL.length) return null;
+    if (!DB.sessions.length) return { idx: 0, week: PL[0], count: 0, started: false };
+    var first = DB.sessions[0].t;
+    for (var i = 1; i < DB.sessions.length; i++) if (DB.sessions[i].t < first) first = DB.sessions[i].t;
+    var idx = 0;
+    for (var w = 0; w < PL.length; w++) {
+      var ws = first + w * 7 * 86400000, we = ws + 7 * 86400000, c = 0;
+      for (var j = 0; j < DB.sessions.length; j++) {
+        var t = DB.sessions[j].t;
+        if (t >= ws && t < we) c++;
+      }
+      idx = w;
+      if (c < PL[w].per) return { idx: w, week: PL[w], count: c, started: true };
+    }
+    return { idx: PL.length - 1, week: PL[PL.length - 1], count: PL[PL.length - 1].per, started: true, done: true };
+  }
+
+  function planCard() {
+    var ps = planState();
+    if (!ps) return '';
+    var PL = window.PLAN, wk = ps.week;
+    var dots = '';
+    for (var i = 0; i < wk.per; i++) dots += '<i class="' + (i < ps.count ? 'on' : '') + '"></i>';
+    var prog = progById(wk.prog) || PROGRAMS[0];
+    return '<div class="sec"><div class="sech"><h2>خطتك</h2><em>أسبوع ' + num(wk.w) + ' من ' + num(PL.length) + '</em></div>' +
+      '<div class="card plan">' +
+      '<div class="ptop"><b>' + esc(wk.title) + '</b><span>' + num(Math.min(ps.count, wk.per)) + ' من ' + num(wk.per) + ' جلسات</span></div>' +
+      '<div class="pdots">' + dots + '</div>' +
+      '<p class="pask">' + esc(wk.ask) + '</p>' +
+      '<p class="pwhy">' + esc(wk.why) + '</p>' +
+      '<div class="prow"><button class="cta" data-act="start" data-p="' + prog.id + '">جلسة النهاردة · ' + esc(prog.name) + '</button>' +
+      '<button class="ghost" data-act="openplan">شوف الـ٦ أسابيع</button></div>' +
+      '</div></div>';
+  }
+
+  function openPlan() {
+    var ps = planState();
+    var rows = '';
+    for (var i = 0; i < PLAN.length; i++) {
+      var w = PLAN[i];
+      var now = ps && ps.idx === i;
+      var past = ps && ps.idx > i;
+      rows += '<div class="wk' + (now ? ' now' : '') + (past ? ' past' : '') + '">' +
+        '<div class="wkh"><b>الأسبوع ' + num(w.w) + '</b><span>' + esc(w.title) + '</span></div>' +
+        '<div class="wka">' + esc(w.ask) + '</div>' +
+        '<div class="wkw">' + esc(w.why) + '</div>' +
+        (now ? '<div class="wkn">انت هنا · ' + num(ps.count) + ' من ' + num(w.per) + ' جلسات</div>' : '') +
+        '</div>';
+    }
+    openSheet('<h2>خطتك · ٦ أسابيع</h2><div class="sub">البرنامج بيمشي بالجلسات مش بالتاريخ: خلّص جلسات الأسبوع وتطلع للي بعده.</div>' +
+      '<div class="weeks">' + rows + '</div>' +
+      '<p class="small muted">لو أسبوع كامل عدّى من غير ما تخلّص جلساته، التطبيق بيسيبك في نفس الأسبوع — مفيش تعويض مطلوب، كمّل من مكانك.</p>' +
+      '<button class="btn btn-main" style="margin-top:12px" data-close="1">تمام</button>');
+  }
+
   function viewHome() {
     var st = stats(), done = st.days[today()] || 0, goal = DB.settings.goal || 3;
     var rec = pickToday(st);
@@ -211,12 +298,20 @@
       '<button class="cta" data-act="start" data-p="' + rec.id + '">ابدأ جلسة · ' + esc(rec.name) + '</button>' +
       '<button class="ghost" data-act="tab" data-tab="progs">اختار تمرين تاني</button></div>';
 
+    h += '<div class="sec"><button class="coachcard" data-act="coach">' +
+      '<span class="ci">?</span><span class="ct"><b>مش متأكد إنك بتعملها صح؟</b><i>المدرب هيشرحلك خطوة بخطوة: تلاقي العضلة، تعمل تكرار واحد، وتصلّح الأخطاء</i></span>' +
+      '<span class="cg">‹</span></button></div>';
+    h += '<div class="sec"><div class="sech"><h2>تمارين مساندة</h2><em>اختياري</em></div>' +
+      '<div class="card pad"><p class="small muted" style="margin:0 0 10px">بطن عميق ومؤخرة بيساعدوا العضلة تشتغل في الحركة الحقيقية: البلانك، جسر المؤخرة، والحشرة. كلهم في قسم «البيت».</p>' +
+      '<button class="btn btn-soft" data-act="tab" data-tab="gym">افتح تمارين البيت</button></div></div>';
     h += '<div class="stats"><div><b>' + num(st.cur) + '</b><i>يوم متتالي</i></div>' +
       '<div><b>' + num(st.total) + '</b><i>إجمالي الجلسات</i></div>' +
       '<div><b>' + num(st.mins) + '</b><i>دقيقة تمرين</i></div></div>';
 
     h += '<div class="sec"><div class="sech"><h2>تمرين النهاردة</h2><em>مقترح ليك</em></div>' +
       '<div class="plist">' + pcard(rec) + '</div></div>';
+
+    h += planCard();
 
     var nextRem = nextReminder();
     h += '<div class="sec"><div class="sech"><h2>التذكير</h2></div>' +
@@ -350,6 +445,307 @@
     return h;
   }
 
+  /* ================= قسم تمارين البيت (بدون معدات) ================= */
+  function gymDB() {
+    if (!DB.gym || typeof DB.gym !== 'object') DB.gym = { week: 1, done: 0, sessions: [] };
+    return DB.gym;
+  }
+  function gymWeek() {
+    var w = gymDB().week || 1;
+    return HOMEPLAN[Math.max(0, Math.min(HOMEPLAN.length - 1, w - 1))];
+  }
+  function exById(id) {
+    for (var i = 0; i < EX.length; i++) if (EX[i].id === id) return EX[i];
+    return null;
+  }
+  var SESS_NAME = { A: 'دفع وبطن', B: 'رجل ومؤخرة', C: 'جسم كامل' };
+  function todaySession() {
+    var keys = ['A', 'B', 'C'];
+    return keys[(gymDB().done || 0) % 3];
+  }
+  function exSet(ex, wk) {
+    var lv = ex.lv[Math.min(ex.lv.length - 1, wk.lvl || 0)];
+    return { name: lv.n, sets: lv.sets, v: lv.v + (wk.add || 0), cue: lv.cue, unit: ex.unit };
+  }
+  function gymList(key, wk) {
+    var ids = (wk.days[key] || []), out = [];
+    for (var i = 0; i < ids.length; i++) {
+      var ex = exById(ids[i]);
+      if (ex) out.push({ ex: ex, pr: exSet(ex, wk) });
+    }
+    return out;
+  }
+  function viewGym() {
+    var wk = gymWeek(), key = todaySession(), list = gymList(key, wk), g = gymDB();
+    var h = '<div class="hello"><h1>تمارين البيت</h1><p>بوزن الجسم، من غير أي معدات. ٣ جلسات في الأسبوع، والمستوى بيزيد كل أسبوعين.</p></div>';
+    h += '<div class="sec"><div class="card plan"><div class="ptop"><b>أسبوع ' + num(wk.w) + ' · ' + esc(wk.title) + '</b>' +
+      '<span>' + num(wk.per) + ' جلسات</span></div><p class="pwhy">' + esc(wk.note) + '</p>' +
+      '<div class="wkbar"><i style="width:' + Math.round(((g.done || 0) % wk.per) / wk.per * 100) + '%"></i></div>' +
+      '<small>خلصت ' + num((g.done || 0) % wk.per) + ' من ' + num(wk.per) + ' جلسات الأسبوع ده</small></div></div>';
+    h += '<div class="sec"><div class="sech"><h2>جلسة النهاردة</h2><em>' + SESS_NAME[key] + '</em></div>';
+    for (var i = 0; i < list.length; i++) {
+      var pr = list[i].pr;
+      h += '<div class="card ex"><div class="hd"><b>' + esc(list[i].ex.name) + '</b><span>' + esc(pr.name) + '</span></div>' +
+        '<div class="meta">' + num(pr.sets) + ' مجموعات · ' + num(pr.v) + (pr.unit === 'sec' ? ' ثانية' : ' تكرار') + '</div>' +
+        '<p class="small muted">' + esc(pr.cue) + '</p></div>';
+    }
+    h += '<button class="btn btn-main" style="margin-top:12px" data-act="gymstart">ابدأ جلسة النهاردة</button></div>';
+    h += '<div class="sec"><div class="sech"><h2>كل التمارين</h2><em>' + num(EX.length) + ' تمرين</em></div>';
+    for (var j = 0; j < EX.length; j++) {
+      var e = EX[j], p2 = exSet(e, wk);
+      h += '<div class="card ex"><div class="hd"><b>' + esc(e.name) + '</b><span>' + esc(e.part) + '</span></div>' +
+        '<div class="meta">' + esc(p2.name) + ' · ' + num(p2.sets) + ' مجموعات · ' + num(p2.v) + (p2.unit === 'sec' ? ' ثانية' : ' تكرار') + '</div>' +
+        '<p class="small muted">' + esc(e.why) + '</p></div>';
+    }
+    h += '</div>';
+    return h;
+  }
+
+  /* ---------- جلسة تمارين البيت ---------- */
+  var G = null;
+  function startGym() {
+    var wk = gymWeek(), key = todaySession(), list = gymList(key, wk), plan = [];
+    for (var i = 0; i < list.length; i++) {
+      var pr = list[i].pr;
+      for (var st = 0; st < pr.sets; st++) {
+        plan.push({ kind: 'work', ex: list[i].ex, pr: pr, set: st, sets: pr.sets,
+          dur: pr.unit === 'sec' ? pr.v : Math.max(20, pr.v * 3), label: 'تمرين' });
+        var last = (i === list.length - 1 && st === pr.sets - 1);
+        if (!last) plan.push({ kind: 'rest', dur: wk.rest, label: 'راحة', next: (st + 1 < pr.sets) ? list[i].ex : (list[i + 1] ? list[i + 1].ex : null) });
+      }
+    }
+    var t = 0;
+    for (var k = 0; k < plan.length; k++) { plan[k].start = t; t += plan[k].dur; }
+    G = { plan: plan, total: t, idx: -1, t0: 0, paused: false, pausedTotal: 0, pauseAt: 0, lastSec: -1, raf: 0, done: false };
+    var w = $('runWrap');
+    w.hidden = false;
+    document.body.style.overflow = 'hidden';
+    w.innerHTML = gymShell(key);
+    G.t0 = performance.now();
+    gStep();
+    G.raf = requestAnimationFrame(gLoop);
+    requestLock();
+  }
+  function gymShell(key) {
+    return '<div class="run-top"><div class="nm">' + SESS_NAME[key] + '</div>' +
+      '<button class="x" data-act="gexit" aria-label="خروج"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>' +
+      '<div class="gym-stage" id="gstage"><div class="gname" id="gname">—</div><div class="gcue" id="gcue"></div>' +
+      '<div class="gset" id="gset"></div></div>' +
+      '<div class="run-clock"><div class="stage-ring" style="position:relative;bottom:auto;left:auto;transform:none">' +
+      '<svg viewBox="0 0 160 160" aria-hidden="true"><circle class="rt" cx="80" cy="80" r="70" stroke-width="8"/>' +
+      '<circle class="rf" id="gfill" cx="80" cy="80" r="70" stroke-width="8" stroke-dasharray="439.8" stroke-dashoffset="439.8"/></svg>' +
+      '<div class="inner"><div class="count" id="gcount">0</div><div class="unit" id="gunit">ثانية</div></div></div></div>' +
+      '<div class="run-hint" id="ghint"></div>' +
+      '<div class="run-prog" id="gmeta"></div>' +
+      '<div class="run-bot"><button data-act="gpause" id="gpause" class="main">إيقاف مؤقت</button><button data-act="gskip">تخطّي</button></div>';
+  }
+  function gElapsed() {
+    if (!G) return 0;
+    return (performance.now() - G.t0 - G.pausedTotal) / 1000;
+  }
+  function gIdxAt(e) {
+    for (var i = 0; i < G.plan.length; i++) if (e < G.plan[i].start + G.plan[i].dur) return i;
+    return -1;
+  }
+  function gStep() {
+    var e = gElapsed(), i = gIdxAt(e);
+    if (i < 0) { gFinish(); return; }
+    if (i !== G.idx) { G.idx = i; gOnPhase(i); }
+    var ph = G.plan[i], left = Math.max(0, ph.start + ph.dur - e), sec = Math.ceil(left - 0.0001);
+    if (sec !== G.lastSec) {
+      G.lastSec = sec;
+      var c = $('gcount'); if (c) c.textContent = num(sec);
+    }
+    var frac = ph.dur ? Math.min(1, (e - ph.start) / ph.dur) : 0;
+    var f = $('gfill'); if (f) f.setAttribute('stroke-dashoffset', (439.8 * (1 - frac)).toFixed(1));
+  }
+  function gOnPhase(i) {
+    var ph = G.plan[i], nm = $('gname'), cue = $('gcue'), set = $('gset'), hint = $('ghint'), meta = $('gmeta'), fill = $('gfill');
+    if (!nm) return;
+    if (ph.kind === 'work') {
+      nm.textContent = ph.ex.name;
+      cue.textContent = ph.pr.cue;
+      set.textContent = 'مجموعة ' + num(ph.set + 1) + ' من ' + num(ph.sets);
+      hint.textContent = ph.pr.unit === 'sec' ? num(ph.pr.v) + ' ثانية' : num(ph.pr.v) + ' تكرار';
+      fill.style.stroke = '#fff';
+      say(ph.ex.name);
+    } else {
+      nm.textContent = 'راحة';
+      cue.textContent = ph.next ? 'اللي بعده: ' + ph.next.name : 'آخر مجموعة، خد نفسك';
+      set.textContent = '';
+      hint.textContent = 'خد نفسك';
+      fill.style.stroke = 'rgba(255,255,255,.5)';
+      say('سيب وارتاح');
+    }
+    var doneN = 0, totalN = 0, q;
+    for (q = 0; q <= i; q++) if (G.plan[q].kind === 'work') doneN++;
+    for (q = 0; q < G.plan.length; q++) if (G.plan[q].kind === 'work') totalN++;
+    meta.textContent = 'تمرين ' + num(doneN) + ' من ' + num(totalN);
+    buzz(ph.kind === 'work' ? 45 : 22);
+  }
+  function gLoop() {
+    if (!G || G.done) return;
+    if (!G.paused) gStep();
+    if (G && !G.done) G.raf = requestAnimationFrame(gLoop);
+  }
+  function gPause() {
+    if (!G || G.done) return;
+    G.paused = !G.paused;
+    var b = $('gpause');
+    if (G.paused) { G.pauseAt = performance.now(); if (b) b.textContent = 'كمّل'; }
+    else { G.pausedTotal += performance.now() - G.pauseAt; if (b) b.textContent = 'إيقاف مؤقت'; }
+  }
+  function gSkip() {
+    if (!G || G.done) return;
+    var e = gElapsed(), i = gIdxAt(e);
+    if (i < 0) return;
+    var ph = G.plan[i];
+    G.t0 -= ((ph.start + ph.dur) - e) * 1000;
+    G.lastSec = -1;
+    gStep();
+  }
+  function gFinish() {
+    if (!G || G.done) return;
+    G.done = true;
+    cancelAnimationFrame(G.raf);
+    releaseLock();
+    var g = gymDB(), wk = gymWeek();
+    g.done = (g.done || 0) + 1;
+    g.sessions = g.sessions || [];
+    g.sessions.push({ t: Date.now(), w: wk.w });
+    if (g.sessions.length > 500) g.sessions = g.sessions.slice(-500);
+    if ((g.done % wk.per) === 0 && g.week < HOMEPLAN.length) g.week = g.week + 1;
+    save();
+    shutUp();
+    buzz([40, 60, 40, 60, 90]);
+    var el = document.createElement('div');
+    el.className = 'done-wrap';
+    el.innerHTML = '<div class="done-ic"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M5 12.8l4.4 4.4L19 7.6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+      '<h2>خلصت جلسة البيت</h2><p>' + num(Math.round(G.total / 60)) + ' دقيقة · أسبوع ' + num(gymDB().week) + '</p>' +
+      '<div class="big"><button data-act="gclose">تمام</button></div>';
+    $('runWrap').appendChild(el);
+    say('خلصت. شغل عالي.');
+  }
+  function gClose() {
+    shutUp();
+    if (G) { cancelAnimationFrame(G.raf); G.done = true; }
+    G = null;
+    releaseLock();
+    $('runWrap').hidden = true;
+    $('runWrap').innerHTML = '';
+    document.body.style.overflow = '';
+    render(false);
+  }
+
+  /* ================= المدرب: الشرح خطوة بخطوة ================= */
+  var CO = null, coTimer = 0;
+  function openCoach(step) {
+    CO = { step: step || 0, rep: null };
+    renderCoach();
+  }
+  function stopCoachDemo() {
+    if (coTimer) { clearInterval(coTimer); coTimer = 0; }
+    if (CO) CO.rep = null;
+    shutUp();
+  }
+  function renderCoach() {
+    stopCoachDemo();
+    var steps = window.COACH_STEPS || [];
+    var st = steps[CO.step] || steps[0];
+    var dots = '';
+    for (var i = 0; i < steps.length; i++) dots += '<i class="' + (i <= CO.step ? 'on' : '') + '"></i>';
+    var body = '';
+    if (st.list) {
+      body = '<ul class="clist">' + st.list.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
+    } else {
+      body = (st.body || []).map(function (p) { return '<p>' + p + '</p>'; }).join('');
+    }
+    if (st.pics) {
+      body += '<div class="copics">' + st.pics.map(function (p) {
+        return '<figure class="copic"><img src="' + p.src + '" alt="' + esc(p.t) + '" loading="lazy">' +
+          '<figcaption><b>' + esc(p.t) + '</b><span>' + esc(p.d) + '</span></figcaption></figure>';
+      }).join('') + '</div>';
+    }
+    if (st.warn) body += '<div class="warn">' + esc(st.warn) + '</div>';
+    if (st.k === 'rep') {
+      body += '<div class="corep"><div class="coring">' +
+        '<svg viewBox="0 0 120 120" aria-hidden="true"><circle class="cot" cx="60" cy="60" r="52" stroke-width="7"/>' +
+        '<circle class="cof" id="cofill" cx="60" cy="60" r="52" stroke-width="7" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>' +
+        '<div class="cin"><b id="cocount">٣</b><span id="colab">استعد</span></div></div>' +
+        '<div class="cobr" id="cobr">خد نفس من أنفك وسيبه من بقك</div></div>';
+    }
+    if (st.k === 'help' && st.branches) {
+      body += '<div class="cobr2">';
+      for (var b = 0; b < st.branches.length; b++) {
+        body += '<button class="cobtn" data-act="cobranch" data-i="' + b + '">' + esc(st.branches[b].q) + '</button>';
+      }
+      body += '</div><div id="coanswer"></div>';
+    }
+    var nav = '<div class="conav">' +
+      (CO.step > 0 ? '<button class="btn btn-ghost" data-act="coback">رجوع</button>' : '') +
+      (CO.step < steps.length - 1 ? '<button class="btn btn-main" data-act="conext">اللي بعده</button>'
+        : '<button class="btn btn-main" data-close="1">خلصت، يلا نتمرّن</button>') + '</div>';
+    openSheet('<div class="coh"><div class="codots">' + dots + '</div><h2>' + esc(st.t) + '</h2>' + body + '</div>' + nav);
+    if (st.k === 'rep') startRepDemo();
+  }
+  function startRepDemo() {
+    var seq = [], i;
+    for (i = 0; i < 3; i++) { seq.push({ k: 'hold', d: 5 }); seq.push({ k: 'rest', d: 5 }); }
+    var idx = 0, left = 3, started = false;
+    var lab = $('colab'), cnt = $('cocount'), br = $('cobr'), fill = $('cofill');
+    if (!cnt) return;
+    cnt.textContent = num(3);
+    coTimer = setInterval(function () {
+      if (!CO) return;
+      if (!started) {
+        left--;
+        if (left <= 0) { started = true; idx = 0; left = seq[0].d; applyPhase(0); }
+        else { if (cnt) cnt.textContent = num(left); }
+        return;
+      }
+      left--;
+      var ph = seq[idx];
+      if (left <= 0) {
+        idx++;
+        if (idx >= seq.length) {
+          clearInterval(coTimer); coTimer = 0;
+          if (lab) lab.textContent = 'خلصت';
+          if (cnt) cnt.textContent = '✓';
+          if (br) br.textContent = 'دي كانت ٣ تكرارات. كرّرها ١٠ مرات في الجلسة.';
+          say('خلصت. شغل عالي.');
+          return;
+        }
+        left = seq[idx].d;
+        applyPhase(idx);
+      } else {
+        if (cnt) cnt.textContent = num(left);
+        if (ph.k === 'hold' && left <= 5) say(VOICE && VOICE.count ? VOICE.count[left] : '');
+      }
+      if (fill) {
+        var frac = 1 - (left / ph.d);
+        fill.setAttribute('stroke-dashoffset', (326.7 * (1 - frac)).toFixed(1));
+      }
+    }, 1000);
+    function applyPhase(k) {
+      var p = seq[k];
+      if (p.k === 'hold') {
+        if (lab) lab.textContent = 'اشدّ';
+        if (cnt) cnt.textContent = num(p.d);
+        if (br) br.textContent = 'اسحب لفوق وجوه، والنفس عادي — متحبسش';
+        if (fill) fill.style.stroke = '#fff';
+        say(VOICE && VOICE.hold ? VOICE.hold : 'اشدّ');
+        buzz(50);
+      } else {
+        if (lab) lab.textContent = 'سيب';
+        if (cnt) cnt.textContent = num(p.d);
+        if (br) br.textContent = 'سيبها ترجع لطبيعي بالكامل — الإرخاء ده نص التمرين';
+        if (fill) fill.style.stroke = 'rgba(255,255,255,.45)';
+        say(VOICE && VOICE.rest ? VOICE.rest : 'سيب');
+        buzz(20);
+      }
+    }
+  }
+
   /* ---------- راوتر ---------- */
   var tab = 'home';
   function render(keepScroll) {
@@ -358,6 +754,7 @@
     if (tab === 'home') v.innerHTML = viewHome();
     else if (tab === 'progs') v.innerHTML = viewProgs();
     else if (tab === 'prog') v.innerHTML = viewProg();
+    else if (tab === 'gym') v.innerHTML = viewGym();
     else v.innerHTML = viewLearn();
     var btns = document.querySelectorAll('#nav button');
     for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-tab') === tab);
@@ -376,12 +773,14 @@
         '<small>' + num(b.reps) + ' تكرار · شدّ ' + holdTxt + ' ثانية · راحة ' + num(b.rest) + ' ثانية</small></div></div>';
     }
     var html = '<h2>' + esc(p.name) + '</h2><div class="sub">' + esc(p.desc) + '</div>' +
+      (p.pos ? '<div class="posrow"><span class="pospill2">الوضع: ' + esc(p.pos) + '</span></div>' : '') +
       '<div class="card pad" style="margin-bottom:12px"><div class="row2" style="text-align:center">' +
       '<div><b style="font-size:17px">' + fmtDur(dur) + '</b><div class="small muted">دقيقة : ثانية</div></div>' +
       '<div><b style="font-size:17px">' + esc(p.label) + '</b><div class="small muted">المستوى</div></div></div></div>' +
       rows +
       '<div class="warn">' + esc(p.tip) + '</div>' +
-      '<button class="btn btn-main" style="margin-top:14px" data-act="start" data-p="' + p.id + '">ابدأ الجلسة</button>' +
+      '<button class="btn btn-soft" style="margin-top:14px" data-act="openfig">شوف الحركة الأول</button>' +
+      '<button class="btn btn-main" style="margin-top:8px" data-act="start" data-p="' + p.id + '">ابدأ الجلسة</button>' +
       '<button class="btn btn-ghost" style="margin-top:8px" data-close="1">إلغاء</button>';
     openSheet(html);
   }
@@ -405,6 +804,8 @@
       rems +
       '<div class="field"><div class="lab">الصوت<small>تنبيه بسيط مع كل مرحلة</small></div>' +
       '<button class="sw' + (s.sound ? ' on' : '') + '" data-act="tog" data-k="sound" aria-label="الصوت"></button></div>' +
+      '<div class="field"><div class="lab">المدرب الصوتي<small>بيعدّ معاك بالمصري في كل ثانية</small></div>' +
+      '<button class="sw' + (s.voice ? ' on' : '') + '" data-act="tog" data-k="voice" aria-label="المدرب الصوتي"></button></div>' +
       '<div class="field"><div class="lab">الاهتزاز</div>' +
       '<button class="sw' + (s.vib ? ' on' : '') + '" data-act="tog" data-k="vib" aria-label="الاهتزاز"></button></div>' +
       '<div class="field"><div class="lab">هدف اليوم<small>عدد الجلسات</small></div>' +
@@ -466,20 +867,92 @@
   }
 
   function runnerShell(p) {
+    var FC = (window.COACH && COACH.angles && COACH.angles.front) || { mk: [[41.5, 72], [58.5, 72], [50, 73.5]], link: 'M41.5,72 L50,73.5 L58.5,72' };
+    var ring = '<svg viewBox="0 0 160 160" aria-hidden="true">' +
+      '<circle class="rt" cx="80" cy="80" r="70" stroke-width="8"/>' +
+      '<circle class="rf" id="rfill" cx="80" cy="80" r="70" stroke-width="8" stroke-dasharray="439.8" stroke-dashoffset="439.8"/>' +
+      '</svg>';
     return '<div class="run-top"><div class="nm">' + esc(p.name) + '</div>' +
       '<button class="x" data-act="exitrun" aria-label="خروج">' +
       '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>' +
-      '<div class="run-mid">' +
-      '<div class="run-ring"><svg viewBox="0 0 240 240" aria-hidden="true">' +
-      '<circle class="rt" cx="120" cy="120" r="104" stroke-width="9"/>' +
-      '<circle class="rf" id="rfill" cx="120" cy="120" r="104" stroke-width="9" stroke-dasharray="653.5" stroke-dashoffset="653.5"/>' +
-      '</svg><div class="inner"><div class="phase" id="rphase">استعد</div>' +
-      '<div class="count" id="rcount">٦</div><div class="unit" id="runit">ثانية</div></div></div>' +
+      '<div class="run-stage photo" id="rstage">' +
+      '<video class="pimg pvid" id="pvid" muted playsinline loop preload="auto" poster="' + (COACH.angles.front.poster || '') + '">' +
+      '<source src="' + COACH.angles.front.src + '" type="video/mp4"></video>' +
+      '<img class="pimg pstill" id="pstill" src="img/coach-side.jpg" alt="" hidden>' +
+      '<div class="pgrade"></div>' +
+      '<svg class="plinks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path id="plink" d="' + FC.link + '" fill="none" stroke="#F0A24B" stroke-width="0.5" stroke-dasharray="1.5 1.6" stroke-linecap="round"/>' +
+      '</svg>' +
+      '<div class="pmk" id="pmkL" style="left:' + FC.mk[0][0] + '%;top:' + FC.mk[0][1] + '%"></div>' +
+      '<div class="pmk" id="pmkR" style="left:' + FC.mk[1][0] + '%;top:' + FC.mk[1][1] + '%"></div>' +
+      '<div class="pmk main" id="pmkmain" style="left:' + FC.mk[2][0] + '%;top:' + FC.mk[2][1] + '%"></div>' +
+      '<div class="stage-top"><b id="rphase">استعد</b><i class="pospill" id="rpos">' + esc(p.pos || '') + '</i></div>' +
+      '<div class="angletools"><button data-act="angle" data-a="front" class="on">قدام</button>' +
+      '<button data-act="angle" data-a="side">من الجنب</button></div>' +
+      '<div class="figcap" id="figcap"><i></i><span>العضلة مرتخية</span></div>' +
+      '</div>' +
+      '<div class="run-clock"><div class="stage-ring" style="position:relative;bottom:auto;left:auto;transform:none">' +
+      ring + '<div class="inner"><div class="count" id="rcount">٦</div><div class="unit" id="runit">ثانية</div></div></div></div>' +
       '<div class="run-hint" id="rhint"></div>' +
-      '<div class="run-prog" id="rmeta"></div></div>' +
+      '<div class="run-prog" id="rmeta"></div>' +
       '<div class="run-dots" id="rdots"></div>' +
       '<div class="run-bot"><button data-act="pause" id="rpause" class="main">إيقاف مؤقت</button>' +
       '<button data-act="skip">تخطّي</button></div>';
+  }
+
+  var ANGLE = (window.COACH && COACH.angles) || {};
+  function setAngle(a) {
+    var cfg = ANGLE[a] || ANGLE.front;
+    var vid = $('pvid'), still = $('pstill'), st = $('rstage');
+    if (vid && still) {
+      var isVid = cfg.kind === 'video';
+      vid.hidden = !isVid;
+      still.hidden = isVid;
+      if (isVid) {
+        vid.style.objectPosition = cfg.pos;
+        if (st) st.style.setProperty('--org', cfg.origin || '50% 84%');
+        playVid();
+      } else {
+        still.src = cfg.src;
+        still.style.objectPosition = cfg.pos;
+        if (st) st.style.setProperty('--org', cfg.origin || '50% 50%');
+        pauseVid();
+      }
+    }
+    var L = $('pmkL'), Rr = $('pmkR'), M = $('pmkmain'), ln = $('plink');
+    if (L) { L.style.left = cfg.mk[0][0] + '%'; L.style.top = cfg.mk[0][1] + '%'; }
+    if (Rr) { Rr.style.left = cfg.mk[1][0] + '%'; Rr.style.top = cfg.mk[1][1] + '%'; }
+    if (M) { M.style.left = cfg.mk[2][0] + '%'; M.style.top = cfg.mk[2][1] + '%'; }
+    if (ln) ln.setAttribute('d', cfg.link);
+    var btns = document.querySelectorAll('[data-act="angle"]');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-a') === a);
+  }
+
+  /* ===== حركة المدرب: الفيديو بيتنفّس، وبيتشدّ مع مرحلة الشدّ ===== */
+  function playVid() {
+    var v = $('pvid');
+    if (!v) return;
+    var pr = v.play();
+    if (pr && pr.catch) pr.catch(function () { });
+  }
+  function pauseVid() {
+    var v = $('pvid');
+    if (v && !v.paused) { try { v.pause(); } catch (e) { } }
+  }
+  function coachMotion(kind) {
+    var v = $('pvid'), st = $('rstage');
+    if (!st) return;
+    var r = (window.COACH && COACH.rate) || { ready: 0.45, hold: 1.1, rest: 0.55 };
+    st.classList.toggle('tension', kind === 'hold');
+    if (v && !v.hidden) {
+      try { v.playbackRate = kind === 'hold' ? r.hold : (kind === 'rest' ? r.rest : r.ready); } catch (e) { }
+      if (R && R.paused) pauseVid(); else playVid();
+    }
+  }
+  function coachStop() {
+    var st = $('rstage');
+    if (st) st.classList.remove('tension');
+    pauseVid();
   }
 
   function showReady() {
@@ -498,6 +971,7 @@
     var b = $('readyBox');
     if (b) b.parentNode.removeChild(b);
     R.started = true;
+    say(window.VOICE ? VOICE.ready : '');
     R.t0 = performance.now();
     R.lastSec = -1;
     step();
@@ -530,7 +1004,7 @@
     var el = $('rphase'), hint = $('rhint'), meta = $('rmeta'), fill = $('rfill');
     if (!el) return;
     el.textContent = ph.label;
-    hint.textContent = ph.hint || '';
+    hint.textContent = (ph.hint || '') + (ph.kind === 'hold' && R.p.pos ? ' · ' + R.p.pos : '');
     fill.style.stroke = ph.kind === 'hold' ? '#fff' : (ph.kind === 'rest' ? 'rgba(255,255,255,.5)' : '#F0D9A8');
     var parts = [];
     if (ph.block >= 0) parts.push('مجموعة ' + num(ph.block + 1) + ' من ' + num(ph.blocks));
@@ -542,8 +1016,18 @@
       dots += '<i class="' + (ph.block > d ? 'done' : (ph.block === d ? 'now' : '')) + '"></i>';
     }
     var dd = $('rdots'); if (dd) dd.innerHTML = dots;
-    if (ph.kind === 'hold') { buzz(55); beep(660, 0.1, 0.08); }
-    else if (ph.kind === 'rest') { buzz(25); beep(430, 0.09, 0.055); }
+    var mk = $('pmkmain');
+    if (mk) mk.classList.toggle('on', ph.kind === 'hold');
+    coachMotion(ph.kind);
+    var cap = $('figcap');
+    if (cap) {
+      var isHold = ph.kind === 'hold';
+      cap.classList.toggle('on', isHold);
+      var sp = cap.querySelector('span');
+      if (sp) sp.textContent = isHold ? 'العضلة مشدودة' : 'العضلة مرتخية';
+    }
+    if (ph.kind === 'hold') { buzz(55); beep(660, 0.1, 0.08); say(window.VOICE ? VOICE.hold : ''); }
+    else if (ph.kind === 'rest') { buzz(25); beep(430, 0.09, 0.055); say(window.VOICE ? VOICE.rest : ''); }
     else { buzz(20); beep(520, 0.1, 0.05); }
   }
 
@@ -555,10 +1039,11 @@
       R.lastSec = sec;
       var c = $('rcount');
       if (c) c.textContent = num(sec);
+      if (ph.kind === 'hold' && sec >= 1 && sec <= 10 && window.VOICE) say(VOICE.count[sec]);
     }
     var frac = ph.dur ? Math.min(1, (e - ph.start) / ph.dur) : 0;
     var f = $('rfill');
-    if (f) f.setAttribute('stroke-dashoffset', (653.5 * (1 - frac)).toFixed(1));
+    if (f) f.setAttribute('stroke-dashoffset', (439.8 * (1 - frac)).toFixed(1));
   }
 
   function loop() {
@@ -574,10 +1059,12 @@
     if (R.paused) {
       R.pauseAt = performance.now();
       if (b) b.textContent = 'كمّل';
+      pauseVid();
       buzz(15);
     } else {
       R.pausedTotal += performance.now() - R.pauseAt;
       if (b) b.textContent = 'إيقاف مؤقت';
+      playVid();
     }
   }
 
@@ -593,6 +1080,7 @@
   function finish() {
     if (!R || R.done) return;
     R.done = true;
+    coachStop();
     cancelAnimationFrame(R.raf);
     releaseLock();
     var p = R.p, secs = Math.round(R.total);
@@ -627,6 +1115,8 @@
   }
 
   function closeRun() {
+    shutUp();
+    coachStop();
     if (R) { cancelAnimationFrame(R.raf); R.done = true; }
     releaseLock();
     $('runWrap').hidden = true;
@@ -647,6 +1137,29 @@
   function releaseLock() {
     try { if (R && R.lock && R.lock.release) R.lock.release(); } catch (e) { }
     try { if (window.ANDROID && ANDROID.keepAwake) ANDROID.keepAwake(false); } catch (e) { }
+  }
+
+  /* ---------- شاشة الحركة ---------- */
+  var sheetTimer = 0;
+  function openMove() {
+    var C = (window.COACH && COACH.angles && COACH.angles.front) || {};
+    openSheet('<h2>شوف الحركة</h2><div class="sub">المدرب بيتنفّس وبيشدّ مع نفس إيقاع الجلسة: شدّة قصيرة، وبعدها إرخاء كامل.</div>' +
+      '<div class="moviewrap"><video id="mvid" src="' + (C.src || '') + '" poster="' + (C.poster || '') + '" muted playsinline loop autoplay></video>' +
+      '<div class="figcap on" id="figcap2"><i></i><span>العضلة مشدودة</span></div></div>' +
+      '<p class="small muted">بص على وسط الجسم: مفيش حركة في البطن أو المؤخرة. الشدّة من جوه، والإرخاء كامل بين كل تكرار.</p>' +
+      '<button class="btn btn-main" style="margin-top:12px" data-close="1">تمام</button>');
+    var v = document.getElementById('mvid');
+    var hold = true;
+    sheetTimer = setInterval(function () {
+      hold = !hold;
+      if (v) { try { v.playbackRate = hold ? 1.15 : 0.55; } catch (e) { } }
+      var cap = document.getElementById('figcap2');
+      if (cap) {
+        cap.classList.toggle('on', hold);
+        var sp = cap.querySelector('span');
+        if (sp) sp.textContent = hold ? 'العضلة مشدودة' : 'العضلة مرتخية';
+      }
+    }, 4000);
   }
 
   /* ---------- التحديث ---------- */
@@ -750,6 +1263,30 @@
     }
     else if (act === 'checkupd') { checkUpdate(true); }
     else if (act === 'doUpd') { doUpdate(); }
+    else if (act === 'openplan') { openPlan(); }
+    else if (act === 'coach') { openCoach(0); }
+    else if (act === 'conext') { CO.step++; renderCoach(); }
+    else if (act === 'coback') { CO.step = Math.max(0, CO.step - 1); renderCoach(); }
+    else if (act === 'cobranch') {
+      var bi = +t.getAttribute('data-i'), stc = COACH_STEPS[CO.step], brn = stc.branches[bi];
+      var box = document.getElementById('coanswer');
+      if (box) box.innerHTML = '<div class="coans">' + brn.a.map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</div>';
+      var bs = document.querySelectorAll('.cobtn');
+      for (var z = 0; z < bs.length; z++) bs[z].classList.toggle('on', z === bi);
+    }
+    else if (act === 'gymstart') { startGym(); }
+    else if (act === 'gpause') { gPause(); }
+    else if (act === 'gskip') { gSkip(); }
+    else if (act === 'gclose') { gClose(); }
+    else if (act === 'gexit') {
+      openSheet('<h2>تسيب الجلسة؟</h2><div class="sub">الجلسة مش هتتحسب لو خرجت دلوقتي.</div>' +
+        '<button class="btn btn-danger" data-act="gexit2">اخرج</button><button class="btn btn-ghost" data-close="1">كمّل تمرين</button>');
+    }
+    else if (act === 'gexit2') { closeSheet(); gClose(); }
+    else if (act === 'openfig') { openMove(); }
+    else if (act === 'angle') {
+      setAngle(t.getAttribute('data-a'));
+    }
     else if (act === 'begin') { beginRun(); }
     else if (act === 'pause') { togglePause(); }
     else if (act === 'skip') { skip(); }
@@ -798,13 +1335,7 @@
   if (!DB.seen) {
     DB.seen = true; save();
     setTimeout(function () {
-      openSheet('<h2>أهلاً بيك في شدّ</h2><div class="sub">برنامج تمارين كيجل بيقيس الثواني عليك ويمشي معاك خطوة بخطوة.</div>' +
-        '<div class="field"><div class="lab">١ · اقعد مرتاح<small>على كرسي مستند، أو نايم على ضهرك</small></div></div>' +
-        '<div class="field"><div class="lab">٢ · شدّ العضلة<small>كأنك بتحبس نفسك عن الحمام — من غير ما تحبس نفسك</small></div></div>' +
-        '<div class="field"><div class="lab">٣ · سيبها بالكامل<small>الإرخاء جزء من التمرين زي الشدّة</small></div></div>' +
-        '<div class="warn">٣ جلسات في اليوم كفاية. النتيجة بتبان بعد ٤ لـ ٦ أسابيع.</div>' +
-        '<button class="btn btn-main" style="margin-top:14px" data-act="start" data-p="start">ابدأ أول جلسة</button>' +
-        '<button class="btn btn-ghost" style="margin-top:8px" data-close="1">هبص على التطبيق الأول</button>');
+      openCoach(0);
     }, 500);
   }
 })();
