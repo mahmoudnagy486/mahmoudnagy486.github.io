@@ -2471,50 +2471,52 @@ function renderArchour(p){
 
 /* ---------------- اتضاف النهاردة (الإذاعة) ---------------- */
 /* الملف بيتحمّل بس لما الزرار يتضغط — ومفيش أى طلب وقت فتح القسم. */
-var TODAY_DATA = null, TODAY_TRIED = false;
-function todayRow(x){
-  var t = String(x.type || x.kind || '');
-  var kindLabel = /mubtahil|مبتهل/i.test(t) ? 'مبتهل' : (/program|برنامج/i.test(t) ? 'برنامج' : 'قارئ');
-  var who = x.name || x.reciter || '';
-  var nm = String(x.title || x.clip || x.name || '');
-  if (who && nm.indexOf(who) === 0) nm = nm.slice(who.length).replace(/^\s*[—\-–:]\s*/, '');
-  var hourRaw = x.added_hour || x.hour || x.from || x.time || '';
-  var hour = hourRaw;
-  var pc = parseClock(hourRaw);
-  if (pc) hour = arClock(pc.h) + (pc.m ? ':' + (pc.m < 10 ? '٠' : '') + ar(pc.m) : '') + ' ' + arDayPart(pc.h);
-  nm = String(nm).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; });
-  var slug = x.section || x.slug || '';
-  var attrs = (kindLabel === 'قارئ' && slug)
-    ? (' data-go="evreciter" data-slug="' + esc(slug) + '" data-sid="radio"')
-    : ' data-sec="radio"';
-  return '<div class="row"' + attrs + '>' +
-    '<div class="body"><div class="nm">' + esc(nm) + '</div>' +
-    '<div class="meta">' + esc(kindLabel) + (who ? ' · ' + esc(cleanName(who)) : '') + (hour ? ' · اتضاف ' + esc(hour) : '') + '</div></div>' +
-    '<div class="chev">\u2039</div></div>';
+var TODAY_DATA = null, TODAY_TRIED = false, TODAY_BY_ID = {};
+/* تاريخ الملف ممكن يبقى DD-MM-YYYY أو YYYY-MM-DD — بنوحّده لـ YYYY-MM-DD */
+function isoFromAnyDate(dstr){
+  var s = String(dstr || '').trim();
+  var m = s.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+  if (m) return m[3] + '-' + m[2] + '-' + m[1];
+  m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? (m[1] + '-' + m[2] + '-' + m[3]) : '';
 }
+/* كل صف = مقطع مقصوص من بث النهاردة: بيعرض من–لـ وبيشتغل من مكانه بالظبط */
+function todayRow(x){ return segRow(x); }
 function renderTodayPanel(){
   var host = document.getElementById('todayPanel');
   if (!host) return;
-  var items = (TODAY_DATA && (TODAY_DATA.items || TODAY_DATA.entries)) || [];
-  if (!items.length){
-    var wrap = document.getElementById('todayWrap');
+  var wrap = document.getElementById('todayWrap');
+  var all = (TODAY_DATA && (TODAY_DATA.items || TODAY_DATA.entries)) || [];
+  var items = all.filter(function(x){ return x && x.url && typeof x.start === 'number' && typeof x.end === 'number'; });
+  var fd = isoFromAnyDate(TODAY_DATA && TODAY_DATA.date);
+  var stale = !!(fd && fd !== todayISO());
+  if (!items.length || stale){
     if (wrap) wrap.hidden = true;
     host.innerHTML = '';
-    toast('مفيش جديد النهاردة', 2200);
+    if (stale) toast('مفيش مقاطع لليوم', 2200);
     return;
   }
+  if (wrap) wrap.hidden = false;
+  TODAY_BY_ID = {};
+  items.forEach(function(x){ TODAY_BY_ID[x.id] = x; });
   var groups = { reader: [], mubtahil: [], program: [] };
-  items.slice(0, 50).forEach(function(x){
+  items.forEach(function(x){
     var kind = String(x.type || x.kind || '');
     var g = /mubtahil|مبتهل/i.test(kind) ? 'mubtahil' : (/program|برنامج/i.test(kind) ? 'program' : 'reader');
     groups[g].push(x);
   });
   var cnt = (TODAY_DATA && TODAY_DATA.counts) || null;
   var html = '';
-  if (cnt) html += '<div class="hint" style="padding:2px 4px 6px">' +
-    ar(cnt.reciter || 0) + ' قارئ · ' + ar(cnt.mubtahil || 0) + ' مبتهل · ' + ar(cnt.program || 0) + ' برنامج' +
-    (TODAY_DATA.added_total ? ' · ' + ar(TODAY_DATA.added_total) + ' مقطع' : '') + '</div>';
-  var titles = { reader: 'قراء', mubtahil: 'مبتهلين', program: 'برامج' };
+  if (cnt){
+    var bits = [];
+    if (cnt.reciter) bits.push(ar(cnt.reciter) + ' تلاوات');
+    if (cnt.mubtahil) bits.push(ar(cnt.mubtahil) + ' ابتهالات');
+    if (cnt.program) bits.push(ar(cnt.program) + ' برامج');
+    bits.push(ar(cnt.total || items.length) + ' مقطع');
+    html += '<div class="hint" style="padding:2px 4px 4px">' + bits.join(' · ') + '</div>';
+  }
+  html += '<div class="hint" style="padding:0 4px 8px">مقاطع مقصوصة من بث النهاردة — دوس على أى مقطع يشتغل من مكانه</div>';
+  var titles = { reader: 'تلاوات', mubtahil: 'ابتهالات', program: 'برامج' };
   ['reader', 'mubtahil', 'program'].forEach(function(g){
     if (!groups[g].length) return;
     html += '<div class="sec-title">' + titles[g] + ' — ' + ar(groups[g].length) + '</div><div class="list">';
@@ -2522,6 +2524,7 @@ function renderTodayPanel(){
     html += '</div>';
   });
   host.innerHTML = html;
+  wireSegs(host);
 }
 function loadToday(){
   var host = document.getElementById('todayPanel');
@@ -2805,7 +2808,7 @@ function wireSegs(host){
   Array.prototype.forEach.call(host.querySelectorAll('[data-seg]'), function(el){
     el.addEventListener('click', function(){
       var id = el.getAttribute('data-seg');
-      var it = (SEGS || []).filter(function(x){ return x.id === id; })[0];
+      var it = (SEGS || []).filter(function(x){ return x.id === id; })[0] || (TODAY_BY_ID && TODAY_BY_ID[id]);
       if (it) playSegment(it);
     });
   });
