@@ -2561,6 +2561,13 @@ function spkProgressText(st){
   var mb = ar((st.got / 1048576).toFixed(1)).replace('.', '٫');
   return 'بنحمّل الموديل… ' + ar(st.pct) + '٪ · ' + mb + ' من ٢٧٫٦ ميجا';
 }
+/* لينك النسخة الكاملة: نسبى على نفس الدومين اللى التطبيق شغال عليه (مش دومين ثابت) */
+function whoLink(hash){
+  try {
+    var base = location.pathname.replace(/[^\/]*$/, '');   /* مجلد التطبيق */
+    return location.host + base + hash;
+  } catch(e){ return hash; }
+}
 /* اسم القارئ من نتيجة البصمة → مدخل مكتبة (صفحة قارئ أو صفحة مقاطع) */
 /* كام مقطع متحمّل فعلاً على الجهاز للقارئ ده */
 function downloadedClipsOf(hit){
@@ -2580,7 +2587,7 @@ function findReciterByName(name){
   for (i = 0; i < (IDX.reciters || []).length; i++){
     r = IDX.reciters[i];
     if (pnorm(r.name) === key && r.moshafs && r.moshafs.some(function(m){ return m.count >= 114; })){
-      return { rid:r.id, url: location.origin + location.pathname + '#/reciter/' + r.id };
+      return { rid:r.id, url: whoLink('#/reciter/' + r.id) };
     }
   }
   var secs = ['radio', 'events', 'short', 'ibtihalat', 'ruqyah'];
@@ -2588,7 +2595,7 @@ function findReciterByName(name){
     var idx = secIndex(secs[k]) || [];
     for (i = 0; i < idx.length; i++){
       if (pnorm(idx[i].name) === key){
-        return { sid: secs[k], slug: idx[i].slug, url: location.origin + location.pathname + '#/ev/' + secs[k] + '/' + encodeURIComponent(idx[i].slug) };
+        return { sid: secs[k], slug: idx[i].slug, url: whoLink('#/ev/' + secs[k] + '/' + encodeURIComponent(idx[i].slug)) };
       }
     }
   }
@@ -2626,14 +2633,15 @@ function whoBusy(msg){
     '<div class="whobar"><i id="whoBar" style="width:0%"></i></div>' +
     '<div class="hint" style="font-size:11.5px">أول مرة بس — بعد كده الموديل متخزّن على جهازك. على نت بطيء ممكن ياخد دقيقة.</div></div></div>');
 }
-function whoResultHtml(r, secs){
+function whoResultHtml(r, secs, ms, fromCache){
   var h = '<div class="whocard whores">';
   if (r && r.known){
     h += '<div class="whobadge">نتيجة التعرّف</div>' +
       '<div class="wholabel">القارئ الأقرب للمقطع</div>' +
       '<div class="whoname">' + esc(r.name) + '</div>' +
       '<div class="whobar"><i style="width:' + Math.max(4, Math.min(100, r.confidence || 0)) + '%"></i></div>' +
-      '<div class="whopct"><span>نسبة الثقة ' + ar(r.confidence || 0) + '٪</span><span>' + ar(secs || 10) + ' ثواني</span></div>';
+      '<div class="whopct"><span>نسبة الثقة ' + ar(r.confidence || 0) + '٪</span><span>' + ar(secs || 10) + ' ثواني</span></div>' +
+      (ms != null ? '<div class="whotime">' + (fromCache ? 'من الكاش فورًا' : 'النتيجة في ' + ar((ms / 1000).toFixed(1)).replace('.', '٫') + ' ثانية') + '</div>' : '');
     if (r.close) h += '<div class="whoclose">قريب منه: ' + esc(r.close) + '</div>';
   } else {
     h += '<div class="whobadge">نتيجة التعرّف</div>' +
@@ -2663,6 +2671,14 @@ function whoResultHtml(r, secs){
     } else {
       h += '<div class="wholink-t">' + (online ? 'مش لاقي القارئ في مكتبة التطبيق' : 'مفيش نتائج في المحمّل') + '</div>';
     }
+    if (online){
+      var qn = encodeURIComponent(r.name + ' تلاوة قرآن');
+      h += '<div class="whoout"><div class="whoout-t">بحث بره التطبيق — نتايج من مواقع تانية، مش من مكتبتنا</div>' +
+        '<div class="whoout-b">' +
+        '<button class="icobtn wide" data-who="out" data-out="https://archive.org/search?query=' + encodeURIComponent(r.name) + '" aria-label="بحث في أرشيف.org" title="بحث في أرشيف.org">&#8599;<span>أرشيف.org</span></button>' +
+        '<button class="icobtn wide" data-who="out" data-out="https://www.youtube.com/results?search_query=' + qn + '" aria-label="بحث في يوتيوب" title="بحث في يوتيوب">&#8599;<span>يوتيوب</span></button>' +
+        '</div></div>';
+    }
     h += '</div>';
   }
   var t3 = (r && r.top3) || [];
@@ -2682,8 +2698,27 @@ function whoErr(msg){
     '<button class="icobtn wide whoagain" data-who="again" aria-label="جرّب تاني" title="جرّب تاني">' + ICO.again + '<span>جرّب تاني</span></button></div>');
   wireWho();
 }
+/* كاش النتايج: نفس الملف لو اتحلّل تانى بيرجع فورًا من غير حساب */
+function whoCacheGet(key){
+  try { var raw = localStorage.getItem('who:' + key); return raw ? JSON.parse(raw) : null; } catch(e){ return null; }
+}
+function whoCacheSet(key, r){
+  try { localStorage.setItem('who:' + key, JSON.stringify({ r: r, ts: Date.now() })); } catch(e){}
+}
+function whoFileKey(file){
+  return [file.name || '', file.size || 0, file.lastModified || 0].join('|');
+}
 function whoIdentify(file){
+  var T0 = performance.now();
   SPK_ST.busy = true;
+  var ck = whoFileKey(file);
+  var cached = whoCacheGet(ck);
+  if (cached && cached.r){
+    whoBox(whoResultHtml(cached.r, 10, Math.round(performance.now() - T0), true));
+    wireWho();
+    SPK_ST.busy = false;
+    return;
+  }
   whoBusy('بنجهّز الموديل… (٢٧.٦ ميجا، مرة واحدة بس)');
   spkInit(function(st){
     var m = document.getElementById('whoMsg'), b = document.getElementById('whoBar');
@@ -2694,7 +2729,8 @@ function whoIdentify(file){
     return SPK.identifyFile(file);
   }).then(function(r){
     SPK_ST.busy = false;
-    whoBox(whoResultHtml(r, 10));
+    whoCacheSet(ck, r);
+    whoBox(whoResultHtml(r, 10, Math.round(performance.now() - T0), false));
     wireWho();
   }).catch(function(e){
     SPK_ST.busy = false;
@@ -2750,6 +2786,7 @@ function wireWho(){
       else if (k === 'rec') whoRec();
       else if (k === 'recstop'){ if (WHOREC && WHOREC.state === 'recording') WHOREC.stop(); }
       else if (k === 'again') whoIdle();
+      else if (k === 'out'){ var u = b.getAttribute('data-out'); if (u){ try { window.open(u, '_blank'); } catch(e){} } }
       else if (k === 'open'){
         var rid = b.getAttribute('data-rid'), slug = b.getAttribute('data-slug'), sid = b.getAttribute('data-sid');
         if (rid) go('reciter', { rid: parseInt(rid, 10) });
