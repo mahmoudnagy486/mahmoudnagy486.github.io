@@ -2502,6 +2502,7 @@ function renderArchour(p){
           '<span class="lplay">&#9654;</span><div class="body" style="flex:1">' +
           '<div class="nm">' + esc(x.title) + '</div>' +
           '<div class="meta">' + esc(arTimeRange(x.from, x.to)) + '</div>' +
+          dateLine(x.date || (cur() && cur().date) || '') +
           (x.desc ? '<div class="meta" style="opacity:.8">' + esc(x.desc) + '</div>' : '') +
           '</div></div>';
       });
@@ -3197,11 +3198,23 @@ function playSegment(it){
   var pp = $('#plPlay'); if (pp) pp.innerHTML = '&#10074;&#10074;';
   deferRangeProbe(it.url);
 }
+/* سطر التاريخ الصغير تحت المقطع (ملاحظة خفيفة على الشمال) */
+function dateLine(dateStr){
+  var d = String(dateStr || '').trim();
+  if (!d) return '';
+  var p = d.split('-');
+  var txt;
+  if (p.length === 3){
+    txt = ar(parseInt(p[0], 10)) + ' ' + (AR_MONTHS[parseInt(p[1], 10) - 1] || '') + ' ' + ar(p[2]);
+  } else { txt = d; }
+  return '<div class="dateline">' + esc(txt) + '</div>';
+}
 function segRow(it){
   return '<div class="row" data-seg="' + esc(it.id) + '">' +
     '<span class="lplay">&#9654;</span><div class="body" style="flex:1">' +
     '<div class="nm">' + esc(it.title) + '</div>' +
-    '<div class="meta">' + esc(arTimeRange(it.from, it.to)) + ' · ' + esc(arDM(it.date)) + '</div></div></div>';
+    '<div class="meta">' + esc(arTimeRange(it.from, it.to)) + '</div>' +
+    dateLine(it.date) + '</div></div>';
 }
 function wireSegs(host){
   Array.prototype.forEach.call(host.querySelectorAll('[data-seg]'), function(el){
@@ -3437,8 +3450,13 @@ function renderRadioGroup(){
     html += '<div class="list" id="secList"></div></div>';
     view.innerHTML = html;
     var host = document.getElementById('secList');
-    /* تحميل بيانات القوايم فى الخلفية بعد ما القايمة ترسم — أول ضغطة على قارئ تبقى فورية */
-    setTimeout(function(){ try { if (isOnline() && !window.ALL) loadAllData().catch(function(){}); } catch(e){} }, 1200);
+    /* تحميل بيانات القوايم فى الخلفية — للمستخدم اللى فتح قارئ قبل كده بس،
+       عشان الزائر الجديد ما يتحمّلش ١٫٢ ميجا وهو لسه بيتفرج على القايمة */
+    setTimeout(function(){
+      try {
+        if (isOnline() && !window.ALL && localStorage.getItem('qm_all_used')) loadAllData().catch(function(){});
+      } catch(e){}
+    }, 1500);
     if (host) paintList(host, idx, function(x){
       return '<div class="row" data-evrec="' + esc(x.slug) + '" data-sid="radio">' +
         pavHtml(x.name, 'pav-row') +
@@ -3491,7 +3509,7 @@ function renderRadioGroup(){
           ' data-arcsize="' + esc(String(it.size_mb || '')) + '">' +
           '<span class="lplay">&#9654;</span><div class="body" style="flex:1">' +
           '<div class="nm">' + esc(arcTitle) + '</div>' +
-          '<div class="meta">' + mb + '</div></div></div>';
+          '<div class="meta">' + mb + '</div>' + dateLine(it.date || '') + '</div></div>';
       }
     });
     host.innerHTML = rows;
@@ -5119,6 +5137,7 @@ function loadAllData(){
   return ALL_P;
 }
 function loadReciter(id){
+  try { localStorage.setItem('qm_all_used', '1'); } catch(e){}
   if (RECS[id]) return Promise.resolve(RECS[id]);
   if (window.ALL && window.ALL[id]){ RECS[id] = window.ALL[id]; return Promise.resolve(RECS[id]); }
   /* data is loaded once, on demand: nothing bulky sits in memory at startup */
