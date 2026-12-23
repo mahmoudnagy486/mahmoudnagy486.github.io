@@ -123,7 +123,9 @@ window.APPS = [
     updated: "2026-12-23",
     sizeBytes: 123939,
     downloadUrl: "https://mahmoudnagy486.github.io/dm/dm-latest.apk",
-    downloadLabel: "تحميل"
+    downloadLabel: "تحميل",
+    webUrl: "https://mahmoudnagy486.github.io/dm/",
+    webLabel: "فتح التطبيق"
   },
   {
     name: "شدّ",
