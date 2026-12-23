@@ -115,6 +115,17 @@ window.APPS = [
     webLabel: "فتح التطبيق"
   },
   {
+    name: "DM",
+    kind: "أدوات",
+    description: "متصفح بيفتح المواقع زي الكروم، ومُنزّل بيكمّل التحميل بعد القطع، بيجدّد الرابط اللي انتهى، بينزّل من يوتيوب بالجودة اللي تختارها، وبيقص جزء من الفيديو.",
+    version: "1.2",
+    versionCode: 4,
+    updated: "2026-12-23",
+    sizeBytes: 123939,
+    downloadUrl: "https://mahmoudnagy486.github.io/dm/dm-latest.apk",
+    downloadLabel: "تحميل"
+  },
+  {
     name: "شدّ",
     kind: "صحة",
     icon: "assets/shadd-icon-192.png",
