@@ -527,3 +527,6 @@ main{background-color:var(--q-bg)}
 #view.homeview .livebar .lbody{min-width:0;flex:1}
 #view.homeview .livebar .lnm{white-space:normal;line-height:1.35}
 #view.homeview .livebar .lsub{white-space:normal;line-height:1.3;margin-top:2px}
+
+/* شريط «كتاب الله .. حياة القلوب» اتشال خالص — مفيش مساحة فاضية مكانه */
+.strip,.plaque{display:none !important}
