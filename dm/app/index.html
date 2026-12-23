@@ -82,6 +82,14 @@
   .row .s{font-size:11px;color:var(--a-dim)}
   .row.yt{border-color:var(--a-brand)}
   .row.yt .t{color:var(--a-brand)}
+  .plrow{display:flex;align-items:center;gap:10px;padding:5px 0}
+  .plrow .tick{width:16px;height:16px;border-radius:5px;background:var(--a-brand);display:inline-block;flex:0 0 auto}
+  .plrow .tick.off{background:#fff;border:1px solid var(--a-line)}
+  .plrow .plname{font-size:12px;color:var(--a-ink)}
+  .plrow .plname.off{color:var(--a-dim)}
+  .chips{display:flex;gap:8px;margin:8px 0 4px}
+  .chip{font-size:12px;padding:6px 14px;border-radius:12px;border:1px solid var(--a-line);background:#fff;color:var(--a-ink)}
+  .chip.on{background:var(--a-brand);border-color:var(--a-brand);color:#fff}
 
   /* ---- downloads ---- */
   .dl-head{background:var(--a-brand);color:#fff;padding:10px 12px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
@@ -171,9 +179,37 @@
           <div class="sheet">
             <h4>اللي في الصفحة</h4>
             <div class="row yt"><span class="t">يوتيوب: كل صيغ الفيديو والصوت</span><span class="s">اختار الجودة أو الصوت بس</span></div>
+            <div class="row yt"><span class="t">القائمة كلها</span><span class="s">اختار الكل أو مدى أو فيديوهات معيّنة</span></div>
             <div class="row"><span class="t">file.mp4</span><span class="s">فيديو · ١٢٤٫٥ ميجا</span></div>
             <div class="row"><span class="t">episode-02.m4a</span><span class="s">صوت · ١٨٫٢ ميجا</span></div>
             <div class="row"><span class="t">package.zip</span><span class="s">مضغوط · الحجم هيظهر بعد ما يبدأ</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2b. playlist picker -->
+    <section class="panel">
+      <div class="cap"><b>قائمة تشغيل</b><span>الكل، أو مدى، أو اللي تعلّمه بنفسك</span></div>
+      <div class="phone">
+        <div class="dl-head">دروس البرمجة من الصفر</div>
+        <div class="dls">
+          <div class="item">
+            <div class="m">٦ فيديو في القائمة</div>
+            <div class="fields" style="margin-top:8px">
+              <div style="flex:1"><div class="fld">من</div><div class="flabel">من رقم</div></div>
+              <div style="flex:1"><div class="fld">لـ</div><div class="flabel">لرقم</div></div>
+              <div style="display:flex;align-items:center;padding:0 8px;color:var(--a-brand);font-size:12px;font-weight:700">حدد المدى</div>
+            </div>
+            <div class="plrow"><span class="tick"></span><span class="plname">1. مقدمة السلسلة · 1:36</span></div>
+            <div class="plrow"><span class="tick"></span><span class="plname">2. الحلقة ١ — البداية · 19:18</span></div>
+            <div class="plrow"><span class="tick off"></span><span class="plname off">3. الحلقة ٢ — التفاصيل · 15:42</span></div>
+            <div class="plrow"><span class="tick"></span><span class="plname">4. الحلقة ٣ — الأسئلة · 19:00</span></div>
+            <div class="plrow"><span class="tick"></span><span class="plname">5. الحلقة ٤ — الخلاصة · 5:32</span></div>
+            <div class="plrow"><span class="tick"></span><span class="plname">6. خاتمة · 1:01</span></div>
+            <div class="chips"><span class="chip">360p</span><span class="chip on">480p</span><span class="chip">720p</span></div>
+            <div class="m">٥ فيديو · تقريبًا ٤٤٦٫٨ – ٧٧٤٫٤ م.ب (تقدير من المدة والجودة)</div>
+            <div class="acts" style="margin-top:8px"><span style="flex:1;text-align:center;background:var(--a-brand);color:#fff;border-radius:10px;padding:9px 0">نزّل المحدد</span></div>
           </div>
         </div>
       </div>
@@ -193,6 +229,14 @@
           <div class="item">
             <div class="n">voice-note.m4a</div>
             <div class="m">خلص · ٣٫١ ميجا · في مجلد الصوت</div>
+          </div>
+          <div class="item">
+            <div class="n">قائمة: دروس البرمجة من الصفر</div>
+            <div class="m">٤/٦ خلصوا · ١ فشلوا</div>
+            <div class="pbar"><i style="width:70%"></i></div>
+            <div class="m">70% · ٥٦٫٤ م.ب نزلوا</div>
+            <div class="acts" style="margin-top:6px"><span class="gray">أعد محاولة الفاشل (1)</span><span class="gray">حذف</span></div>
+            <div class="m" style="color:var(--a-brand)">الفيديوهات (6)</div>
           </div>
         </div>
       </div>
