@@ -126,7 +126,7 @@ window.APPS = [
     sizeBytes: 132131,
     downloadUrl: "https://mahmoudnagy486.github.io/dm/dm-latest.apk",
     downloadLabel: "تحميل",
-    webUrl: "https://mahmoudnagy486.github.io/dm/",
+    webUrl: "https://mahmoudnagy486.github.io/dm/app/",
     webLabel: "فتح التطبيق"
   },
   {
