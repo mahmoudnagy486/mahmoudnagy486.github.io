@@ -5,7 +5,7 @@ var APP_VERSION = (typeof window !== 'undefined' && window.APP_VERSION) || '1.1.
 var $ = function(s){ return document.querySelector(s); };
 var IS_APP = !!(window.App && window.App.platform && window.App.platform() === 'android');
 /* إصدار البيانات: بيتزود كل مرة الداتا تتغير، وكل كاش الفهرس مربوط بيه */
-var DATA_V = '2026-12-23-8';
+var DATA_V = '2026-12-23-9';
 function dataKey(base){ return base + '_v' + DATA_V; }
 function purgeOldCaches(){
   try {
@@ -3646,7 +3646,7 @@ function renderReciter(rid){
   /* رسم فورى من الفهرس الموجود فى الذاكرة — الشاشة ما تستناش النت */
   var full0 = (rec.moshafs || []).filter(function(m){ return m.count >= 114; });
   var mb0 = 0; full0.forEach(function(m){ mb0 += (m.mb || 0); });
-  view.innerHTML = '<div class="rhead rh-pav">' + pavHtml(rec.name, 'pav-big') + '<div class="rh-body">' +
+  view.innerHTML = '<div class="rhead rh-pav" id="recHead">' + pavHtml(rec.name, 'pav-big') + '<div class="rh-body">' +
     '<h2>' + esc(rec.name) + '</h2>' +
     '<div class="sub">' + (shortMode ? 'أقل من ٥ دقايق' : (ar(full0.length) + ' مصحف كامل · ' + fmtMB(mb0))) + '</div>' +
     '</div>' + favBtn('rec:moshaf:' + rid, {kind:'rec', name:rec.name, slug:'', sid:'moshaf', secName:'المصحف الكامل'}) + '</div>' +
@@ -3661,14 +3661,18 @@ function renderReciter(rid){
     var q = (renderReciter.q || '').trim();
     var mb = 0;
     full.forEach(function(m){ mb += m.mb; });
-    var html = '<div class="rhead rh-pav">' + pavHtml(rec.name, 'pav-big') + '<div class="rh-body">' +
+    var headHtml = '<div class="rhead rh-pav" id="recHead">' + pavHtml(rec.name, 'pav-big') + '<div class="rh-body">' +
       '<h2>' + esc(rec.name) + '</h2>' +
       '<div class="sub">' + (shortMode ? shortInfo(rid) : (ar(full.length) + ' مصحف كامل · ' + fmtMB(mb))) + '</div>' +
       '<div class="chips"><button class="chip' + (filt ? '' : ' on') + '" data-style="0">الكل</button>' +
       STYLES.filter(function(st){ return avail[st.k]; }).map(function(st){
         return '<button class="chip' + (filt === st.k ? ' on' : '') + '" data-style="' + st.k + '">' + st.n + '</button>';
       }).join('') + '</div></div>' + favBtn('rec:moshaf:' + rid, {kind:'rec', name:rec.name, slug:'', sid:'moshaf', secName:'المصحف الكامل'}) + '</div>';
-    html += '<div class="search"><input id="q2" placeholder="دوّر على سورة…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
+    /* الهيدر بيتستبدل مكانه — مينفعش يترسم تانى جوه recBody فيطلع كارتين فوق بعض */
+    var oldHead = document.getElementById('recHead');
+    if (oldHead){ oldHead.outerHTML = headHtml; }
+    else { view.insertAdjacentHTML('afterbegin', headHtml); }
+    var html = '<div class="search"><input id="q2" placeholder="دوّر على سورة…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
     var shown = full.filter(function(m){ return !filt || moshafStyle(m.label, m.form) === filt; });
     shown.forEach(function(m){
       html += '<div class="sec-title" style="margin-top:14px">' + esc(m.label) +
@@ -3678,7 +3682,8 @@ function renderReciter(rid){
     });
     if (!shown.length) html += '<div class="empty">مفيش مصاحف فى الفلتر ده</div>';
     var rb = document.getElementById('recBody');
-    if (rb){ rb.innerHTML = html; } else { view.innerHTML = html; }
+    if (rb){ rb.innerHTML = html; }
+    else { var oh = document.getElementById('recHead'); if (oh && oh.parentNode) oh.parentNode.removeChild(oh); view.innerHTML = headHtml + html; }
     restoreScroll();
     /* السور بترسم على دفعات: أول ٣٠ سورة فورًا والباقى بعد كده — الشاشة ما تتجمّدش */
     var hosts = Array.prototype.slice.call(document.querySelectorAll('#recBody .list[data-mid]'));
