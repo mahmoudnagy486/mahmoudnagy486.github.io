@@ -1679,7 +1679,7 @@ function teaserOf(doc, words) {
 function sharhUrl(txt) {
   var w = String(txt || '').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
     .replace(/[^\u0621-\u064A\s]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 9).join(' ');
-  return 'https://dorar.net/hadith/search?q=' + encodeURIComponent(w);
+  return '';
 }
 function sharhLink(txt) {
   return '<button class="sharhlink" data-sharh="' + esc(sharhUrl(txt)) + '">شرح الحديث ↗</button>';
@@ -1830,7 +1830,7 @@ function sharhMatn(t) {
   s0 = s0.replace(/^(قال|قالا|يقول|أن)\s+/, '').replace(/\s+/g, ' ').trim();
   return s0.split(' ').filter(Boolean).slice(0, 11).join(' ');
 }
-function dorarUrl(t) { return 'https://dorar.net/hadith/search?q=' + encodeURIComponent(sharhMatn(t)); }
+function dorarUrl(t) { return ''; }
 
 /* ================= tafsir ================= */
 function tafsirReady() { return !!(window.TAFSIRIDX && (window.TAFSIRIDX.surahs || []).length); }

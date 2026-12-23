@@ -1931,7 +1931,7 @@ function teaserOf(doc, words) {
 function sharhUrl(txt) {
   var w = String(txt || '').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
     .replace(/[^\u0621-\u064A\s]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 9).join(' ');
-  return 'https://dorar.net/hadith/search?q=' + encodeURIComponent(w);
+  return '';
 }
 function sharhLink(txt) {
   return '<button class="sharhlink" data-sharh="' + esc(sharhUrl(txt)) + '">شرح الحديث ↗</button>';
@@ -2082,7 +2082,7 @@ function sharhMatn(t) {
   s0 = s0.replace(/^(قال|قالا|يقول|أن)\s+/, '').replace(/\s+/g, ' ').trim();
   return s0.split(' ').filter(Boolean).slice(0, 11).join(' ');
 }
-function dorarUrl(t) { return 'https://dorar.net/hadith/search?q=' + encodeURIComponent(sharhMatn(t)); }
+function dorarUrl(t) { return ''; }
 
 /* ================= tafsir ================= */
 function tafsirReady() { return !!(window.TAFSIRIDX && (window.TAFSIRIDX.surahs || []).length); }
@@ -2993,7 +2993,7 @@ function updStart(site, keepPct, automatic, confirmed) {
    النسخة السابقة محفوظة على السيرفر في history/ (ملفات الكود بس)، والرجوع بينزّل الفرق
    الصغير ده ويطبّقه محليًا — مفيش APK ولا تنزيل كبير. */
 /* النسخة السابقة محفوظة على السيرفر في history/r17/ — الرجوع بينزّل الفرق الصغير ده بس */
-var UPD_PREV = {"version":"14.157-286-r18","base":"https://sirat-packs.surge.sh/history/r18/","files":{"app.js":{"size":483578,"sha256":"ebfc1d90f7fb2974be05b8d34d9206ec2d6f666e091224c9f3467f4ef8fe1044"},"style.css":{"size":101607,"sha256":"90d6e1178e83c70685baff41caf3d947e9d2d9932c9d55cc452a8377104f0cc3"}}};
+var UPD_PREV = {"version":"14.157-286-r18","base":"https://mahmoudnagy486.github.io/apps/sidna/web","files":{"app.js":{"size":483578,"sha256":"ebfc1d90f7fb2974be05b8d34d9206ec2d6f666e091224c9f3467f4ef8fe1044"},"style.css":{"size":101607,"sha256":"90d6e1178e83c70685baff41caf3d947e9d2d9932c9d55cc452a8377104f0cc3"}}};
 function updHoldGet() { try { return localStorage.getItem('upd_hold') || ''; } catch (e) { return ''; } }
 function updHoldSet(v) { try { if (v) localStorage.setItem('upd_hold', v); else localStorage.removeItem('upd_hold'); } catch (e) { } }
 function updRollbackTarget(cb) {
@@ -9076,10 +9076,10 @@ function sourcesView() {
     html += '</div>';
     /* نسبة إلزامية: شرط شروط مطوّري مؤسسة القرآن على المحتوى الجاي من الـAPIs */
     html += '<div class="srccredit">تخطيط صفحات المصحف وفواصل الأسطر من مؤسسة القرآن — quran.com</div>';
-    html += '<div class="srccredit">معاني مختارة ومحرّرة للتطبيق من <a href="https://ar.wiktionary.org/" target="_blank" rel="noopener noreferrer">ويكاموس العربي</a>، <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA ٤٫٠</a>.</div>';
-    html += '<div class="srccredit">معانٍ كلاسيكية مختارة من <a href="https://huggingface.co/datasets/islamlab/arabic-lexicons" target="_blank" rel="noopener noreferrer">islamlab/arabic-lexicons</a>، <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA ٤٫٠</a>. جرى استخراج تعريفات قصيرة من النصوص.</div>';
-    html += '<div class="srccredit">تعريفات منتقاة من المعاجم العربية القديمة في مجموعة <a href="https://huggingface.co/datasets/muotaz/m3ajim" target="_blank" rel="noopener noreferrer">مَعاجِم</a>، <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC ٤٫٠</a>.</div>';
-    html += '<div class="srccredit">نصوص التفاسير الأربعة من <a href="https://quranpedia.net/dumps" target="_blank" rel="noopener noreferrer">الموسوعة القرآنية</a>؛ ملفات الكتب من إصدار ٢٠٢٦-٠٨-١٠، باقتصار على الصفوف المتحقّق منها.</div>';
+    html += '<div class="srccredit">معاني مختارة ومحرّرة للتطبيق من ويكاموس العربي، CC BY-SA ٤٫٠.</div>';
+    html += '<div class="srccredit">معانٍ كلاسيكية مختارة من islamlab/arabic-lexicons، CC BY-NC-SA ٤٫٠. جرى استخراج تعريفات قصيرة من النصوص.</div>';
+    html += '<div class="srccredit">تعريفات منتقاة من المعاجم العربية القديمة في مجموعة مَعاجِم، CC BY-NC ٤٫٠.</div>';
+    html += '<div class="srccredit">نصوص التفاسير الأربعة من الموسوعة القرآنية؛ ملفات الكتب من إصدار ٢٠٢٦-٠٨-١٠، باقتصار على الصفوف المتحقّق منها.</div>';
     html += '<div class="srcadd"><div class="srcah">إضافة مصدر</div>' +
       '<input id="srcN" class="srcin" placeholder="اسم المصدر" maxlength="60">' +
       '<input id="srcP" class="srcin" placeholder="الجهة أو الترخيص (اختياري)" maxlength="120">' +
