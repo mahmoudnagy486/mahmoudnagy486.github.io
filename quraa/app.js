@@ -5,7 +5,7 @@ var APP_VERSION = (typeof window !== 'undefined' && window.APP_VERSION) || '1.1.
 var $ = function(s){ return document.querySelector(s); };
 var IS_APP = !!(window.App && window.App.platform && window.App.platform() === 'android');
 /* إصدار البيانات: بيتزود كل مرة الداتا تتغير، وكل كاش الفهرس مربوط بيه */
-var DATA_V = '2026-12-23-12';
+var DATA_V = '2026-12-23-13';
 function dataKey(base){ return base + '_v' + DATA_V; }
 function purgeOldCaches(){
   try {
@@ -2775,15 +2775,30 @@ function inAppBlocked(){
 function micAvailable(){
   return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
 }
+/* سبب فشل المايك بالنص الحقيقى بدل «هيتظبط فى التحديث الجاى» */
+function micFailReason(err){
+  var n = (err && err.name) || '';
+  if (n === 'NotAllowedError' || n === 'SecurityError' || n === 'PermissionDeniedError')
+    return 'المايك مرفوض — اسمح للتطبيق بالمايك من إعدادات الموبايل وجرّب تانى.';
+  if (n === 'NotFoundError' || n === 'DevicesNotFoundError')
+    return 'مفيش مايك متاح على الجهاز ده.';
+  if (n === 'NotReadableError' || n === 'TrackStartError')
+    return 'المايك مشغول بتطبيق تانى — اقفله وجرّب تانى.';
+  if (n === 'OverconstrainedError')
+    return 'المايك مش بيدعم التسجيل بالشكل المطلوب.';
+  if (location.protocol === 'file:')
+    return 'الصفحة شغالة من ملف محلى والمايك مش مسموح هنا — افتحها من المتصفح.';
+  return 'مش قادر أفتح المايك' + (n ? ' (' + n + ')' : '') + ' — اختار ملف صوت بدل التسجيل.';
+}
 function browserAltUrl(hash){
   if (location.protocol === 'file:') return 'https://mahmoudnagy486.github.io/quraa/' + (hash || '');
   return location.href;
 }
-function helpCardHtml(hash, kind){
+function helpCardHtml(hash, kind, reason){
   var url = browserAltUrl(hash);
-  var line = kind === 'mic'
+  var line = reason || (kind === 'mic'
     ? 'التسجيل من جوه التطبيق مش شغال فى النسخة دى — هيتظبط فى التحديث الجاى.'
-    : 'رفع ملف من جوه التطبيق مش شغال فى النسخة دى — هيتظبط فى التحديث الجاى.';
+    : 'رفع ملف من جوه التطبيق مش شغال فى النسخة دى — هيتظبط فى التحديث الجاى.');
   return '<div class="whocard"><div class="whoerr">' + line + '</div>' +
     '<div class="hint" style="line-height:1.8;text-align:center">افتح نفس الصفحة من المتصفح واعملها من هناك</div>' +
     '<div class="hint" style="direction:ltr;word-break:break-all;text-align:center;font-size:11.5px">' + esc(url) + '</div>' +
@@ -2792,12 +2807,12 @@ function helpCardHtml(hash, kind){
       '<button class="icobtn wide" data-helpclose="1">تمام</button>' +
     '</div></div>';
 }
-function showHelpCard(hash, kind){
+function showHelpCard(hash, kind, reason){
   var old = document.getElementById('helpCard');
   if (old && old.parentNode) old.parentNode.removeChild(old);
   var wrap = document.createElement('div');
   wrap.id = 'helpCard';
-  wrap.innerHTML = helpCardHtml(hash, kind);
+  wrap.innerHTML = helpCardHtml(hash, kind, reason);
   var host = document.querySelector('.whowrap') || document.getElementById('view');
   if (!host) return;
   host.insertBefore(wrap, host.firstChild);
@@ -4322,9 +4337,11 @@ function fpRun(ab, label){
   }).catch(function(){ FPS.busy = ''; FPS.msg = ''; toast('مش قادر أقرا الملف الصوتى'); render(); });
 }
 var FPREC = { mr: null, chunks: [], timer: null, left: 0 };
+var fpPicked = false;
 function fpStartRecord(){
-  if (!micAvailable()){ showHelpCard('#/fp', 'mic'); return; }
-  navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+  var md = (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? navigator.mediaDevices : null;
+  if (!md || !window.MediaRecorder){ showHelpCard('#/fp', 'mic', micFailReason(null)); return; }
+  md.getUserMedia({ audio: true }).then(function(stream){
     var mr = new MediaRecorder(stream); FPREC.mr = mr; FPREC.chunks = [];
     mr.ondataavailable = function(e){ if (e.data && e.data.size) FPREC.chunks.push(e.data); };
     mr.onstop = function(){
@@ -4341,7 +4358,7 @@ function fpStartRecord(){
       FPS.msg = 'بيسمع… ' + ar(FPREC.left) + ' ثانية';
       var el = document.getElementById('fpMsg'); if (el) el.textContent = FPS.msg;
     }, 1000);
-  }).catch(function(){ toast('مش قادر أفتح المايك — اختار ملف صوت'); });
+  }).catch(function(err){ showHelpCard('#/fp', 'mic', micFailReason(err)); });
 }
 /* صف باك واحد. compact = جوّه قارئ عنده أكتر من باك، فالصف بيبقى سطر القسم
    وعدده من غير صورة — عشان القايمة تفضل مقروءة على الموبايل بإيد واحدة. */
@@ -4482,12 +4499,26 @@ function renderFp(){
   });
   var rb = document.getElementById('fpRec'); if (rb) rb.addEventListener('click', fpStartRecord);
   var pb = document.getElementById('fpPick'); if (pb) pb.addEventListener('click', function(){
-    if (inAppBlocked()){ showHelpCard('#/fp', 'pick'); return; }
-    document.getElementById('fpFile').click();
+    var fi = document.getElementById('fpFile');
+    if (!fi){ showHelpCard('#/fp', 'pick'); return; }
+    fpPicked = false;
+    var onBack = function(){
+      window.removeEventListener('focus', onBack);
+      setTimeout(function(){
+        var el = document.getElementById('fpFile');
+        if (!fpPicked && !(el && el.files && el.files.length)) showHelpCard('#/fp', 'pick');
+      }, 1200);
+    };
+    window.addEventListener('focus', onBack);
+    try { fi.click(); }
+    catch(e){ window.removeEventListener('focus', onBack); showHelpCard('#/fp', 'pick'); }
   });
   var fi = document.getElementById('fpFile'); if (fi) fi.addEventListener('change', function(){
-    var f = fi.files && fi.files[0]; if (!f) return;
-    f.arrayBuffer().then(function(ab){ fpRun(ab, f.name); });
+    fpPicked = true;
+    var f = fi.files && fi.files[0];
+    if (!f){ showHelpCard('#/fp', 'pick'); return; }
+    f.arrayBuffer().then(function(ab){ fpRun(ab, f.name); })
+      .catch(function(){ showHelpCard('#/fp', 'pick'); });
   });
   allIdx.forEach(function(e){ fpPackReady(e.file); });
 }
