@@ -3460,7 +3460,7 @@ function renderMubtahilList(){
       }).catch(function(){ host.innerHTML = '<div class="empty" style="padding:26px">مفيش ابتهالات للمبتهل ده</div>'; });
       return;
     }
-    var list = idx;
+    var list = idx.slice().sort(byName);   /* نفس ترتيب القراء والسور: arKey بيهمل الهمزات و«ال» وى/ي */
     if (!list.length){ host.innerHTML = '<div class="empty" style="padding:26px">' + (q ? 'مفيش مبتهل بالاسم ده' : 'لسه مفيش ابتهالات إذاعة مربوطة بأسماء المبتهلين.<br><span style="font-size:.85em">الابتهالات اللي اتقالت في الإذاعة بتتضاف باسم صاحبها أول ما تتنسخ.</span>') + '</div>'; return; }
     var total = 0; list.forEach(function(x){ total += (x.count || 0); });
     host.innerHTML = '<div class="hint" style="padding:2px 6px 8px">' + ar(list.length) + ' مبتهل · ' + ar(total) + ' ابتهال</div>' +
