@@ -2411,6 +2411,70 @@ function renderArchour(p){
   });
 }
 
+/* ---------------- اتضاف النهاردة (الإذاعة) ---------------- */
+/* الملف بيتحمّل بس لما الزرار يتضغط — ومفيش أى طلب وقت فتح القسم. */
+var TODAY_DATA = null, TODAY_TRIED = false;
+function todayRow(x){
+  var kind = x.kind || x.type || '';
+  var kindLabel = /مبتهل|ibtihal/i.test(kind) ? 'مبتهل' : (/برنامج|program/i.test(kind) ? 'برنامج' : 'قارئ');
+  var nm = x.title || x.clip || x.name || '';
+  var who = x.name || x.reciter || '';
+  var hourRaw = x.hour || x.from || x.time || '';
+  var hour = hourRaw;
+  var pc = parseClock(hourRaw);
+  if (pc) hour = arClock(pc.h) + (pc.m ? ':' + (pc.m < 10 ? '٠' : '') + ar(pc.m) : '') + ' ' + arDayPart(pc.h);
+  var sid = x.sid || x.section || 'radio';
+  var slug = x.slug || '';
+  var attrs = slug ? (' data-go="evreciter" data-slug="' + esc(slug) + '" data-sid="' + esc(sid) + '"')
+                   : (' data-sec="' + esc(sid) + '"');
+  return '<div class="row"' + attrs + '>' +
+    '<div class="body"><div class="nm">' + esc(nm) + '</div>' +
+    '<div class="meta">' + esc(kindLabel) + (who ? ' · ' + esc(cleanName(who)) : '') + (hour ? ' · ' + esc(hour) : '') + '</div></div>' +
+    '<div class="chev">\u2039</div></div>';
+}
+function renderTodayPanel(){
+  var host = document.getElementById('todayPanel');
+  if (!host) return;
+  var items = (TODAY_DATA && (TODAY_DATA.items || TODAY_DATA.entries)) || [];
+  if (!items.length){
+    var wrap = document.getElementById('todayWrap');
+    if (wrap) wrap.hidden = true;
+    host.innerHTML = '';
+    toast('مفيش جديد النهاردة', 2200);
+    return;
+  }
+  var groups = { reader: [], mubtahil: [], program: [] };
+  items.slice(0, 50).forEach(function(x){
+    var kind = String(x.kind || x.type || '');
+    var g = /مبتهل|ibtihal/i.test(kind) ? 'mubtahil' : (/برنامج|program/i.test(kind) ? 'program' : 'reader');
+    groups[g].push(x);
+  });
+  var html = '';
+  var titles = { reader: 'قراء', mubtahil: 'مبتهلين', program: 'برامج' };
+  ['reader', 'mubtahil', 'program'].forEach(function(g){
+    if (!groups[g].length) return;
+    html += '<div class="sec-title">' + titles[g] + ' — ' + ar(groups[g].length) + '</div><div class="list">';
+    groups[g].forEach(function(x){ html += todayRow(x); });
+    html += '</div>';
+  });
+  host.innerHTML = html;
+}
+function loadToday(){
+  var host = document.getElementById('todayPanel');
+  if (!host) return;
+  if (TODAY_DATA){ renderTodayPanel(); return; }
+  host.innerHTML = '<div class="empty" style="padding:16px"><span class="spin"></span>بجيب جديد النهاردة…</div>';
+  fetchJson(secState('radio').base + '/today.json', true).then(function(d){
+    TODAY_DATA = d || { items: [] };
+    TODAY_TRIED = true;
+    renderTodayPanel();
+  }).catch(function(){
+    TODAY_TRIED = true;
+    TODAY_DATA = { items: [] };
+    renderTodayPanel();
+  });
+}
+
 /* ---------------- بث مباشر ---------------- */
 /* البث المباشر: المصدر الرسمى للإذاعة (HLS على https) الأول، وبعده ريلاى
    radiojar. ريلاى radiojar بيرجّع redirect على http وده WebView أندرويد بيمنعه،
@@ -2816,7 +2880,10 @@ function renderRadioGroup(){
   html += '<div class="search"><input id="rq" placeholder="دوّر على شيخ أو برنامج…" value="' + esc(renderSection.q || '') + '"><span class="mag">&#9906;</span></div>';
   html += clearQChip(rq);
   html += renderLive();
+  html += '<div id="todayWrap" style="padding:2px 4px 8px"><button class="btn ghost slim" data-today="1">' +
+    '\u2726 اتضاف النهاردة</button></div>';
   html += radioGroupChips();
+  html += '<div id="todayPanel"></div>';
   if (IS_APP && window.App && window.App.warmStream && LIVE_STREAMS[0]) {
     try { window.App.warmStream(LIVE_STREAMS[0].url); } catch(e){}
   }
@@ -4059,6 +4126,7 @@ view.addEventListener('click', function(e){
   if (e.target.closest('[data-favgo]')){ go('fav'); return; }
   if (e.target.closest('[data-newgo]')){ go('new'); return; }
   if (e.target.closest('[data-followgo]')){ go('follow'); return; }
+  if (e.target.closest('[data-today]')){ loadToday(); return; }
   var uf = e.target.closest('[data-unfollow]');
   if (uf){ followToggle(uf.getAttribute('data-unfollow')); return; }
   var fb = e.target.closest('[data-follow]');
