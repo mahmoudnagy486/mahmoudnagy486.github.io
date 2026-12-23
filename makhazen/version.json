@@ -3,12 +3,12 @@
  "code": 91,
  "apk": "https://mahmoudnagy486.github.io/makhazen/makhazen.apk",
  "size": 8098653,
- "sha256": "b5febb2ca6bbcede1afab3ff24b77fc408a92faad9c8e9c38d3b5169a5c3891a",
+ "sha256": "c21d1e9bc438fe1b06f3076ce6c6a17f8f24056d5063d77d020a732f16ddc941",
  "icon": "https://mahmoudnagy486.github.io/makhazen/icon-512.png",
  "content": "2026122103",
  "bundle": "bundle.js",
  "bundleSize": 640184,
  "imgs": "imgs.json",
- "notes": "5.29.2 (كود ٩١): إصلاح قفزة الصفحة لأولها عند الضغط على أى صف في الإعدادات — الشاشة بتفضل مكانها. باقى التطبيق زى 5.29.1 (مزامنة الاسم الثلاثي والمزامنة الأساسية).",
+ "notes": "5.29.2 (كود ٩١): إصلاح قفزة الصفحة لأولها عند الضغط على أى صف في الإعدادات — الشاشة بتفضل مكانها. باقى التطبيق زى 5.29.1.",
  "updated": "2026-12-23"
 }
