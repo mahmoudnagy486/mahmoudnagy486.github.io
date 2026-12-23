@@ -2086,12 +2086,6 @@ function evLtr(t){
   if (/[\u0621-\u064A]/.test(t)) return t;
   return t.replace(/-/g, '-\u200E');
 }
-/* صفوف أرشيف.org الكبيرة (فوق ١٠٠ ميجا) مابتستحملش تشتغل بالبث — بنقولها بصراحة
-   بدل ما نسميها «ضعيفة»، وبنسبتها ظاهرة مع زرار التحميل. مش بنخبي الصف. */
-var BIG_STREAM_BYTES = 100 * 1024 * 1024;
-function isBigArchiveRow(e){
-  return !!(e && e.size_bytes && e.size_bytes >= BIG_STREAM_BYTES && /archive\.org/.test(String(e.url || '')));
-}
 function evRow(e){
   var key = 'ev_' + e.id;
   var isDl = !!DL[key];
@@ -2101,11 +2095,9 @@ function evRow(e){
       '<div class="evrow-top"><div class="evrow-t" dir="' + evDir(ttl) + '">' + esc(ttl) +
         (e.__dup ? ' <span class="evdup">\u2068(نسخة ' + ar(e.__dup) + ')\u2069</span>' : '') + '</div>' +
       newTag(e.added_at) + '</div>' +
-      (isBigArchiveRow(e)
-        ? '<div class="evq evq-none">تسجيل طويل — نزّله بدل ما تشغّله</div>'
-        : (e.quality && e.quality_measured !== false && String(e.quality) !== 'unknown'
-          ? '<div class="evq evq-' + evQKey(e.quality) + '">' + esc(arD(e.quality)) + '</div>'
-          : '<div class="evq evq-none">غير مقيسة</div>')) +
+      (e.quality && e.quality_measured !== false && String(e.quality) !== 'unknown'
+        ? '<div class="evq evq-' + evQKey(e.quality) + '">' + esc(arD(e.quality)) + '</div>'
+        : '<div class="evq evq-none">غير مقيسة</div>') +
       '<div class="evrow-d">' + fmtDur(e.duration_sec || 0) + '</div>' +
       (e.size_bytes ? '<div class="evrow-s">' + fmtSize(e.size_bytes) + '</div>' : '') +
       (canStream(e) ? '<button class="evplay" data-act="evplay" aria-label="تشغيل">&#9654;</button>' : '') +
