@@ -1,10 +1,10 @@
 {
   "id": "dm",
   "name": "DM",
-  "versionCode": 9,
-  "versionName": "1.7",
+  "versionCode": 11,
+  "versionName": "1.9",
   "size": 136227,
   "date": "2026-12-23",
-  "sha256": "67afe98c37402f3b49f00058677b2a499810e674873803977b990b6405c5e761",
+  "sha256": "3cb729850a39698e7811badb0f9fae5d571fabfb8a8a13b34e0393d2e3d52565",
   "apk": "https://mahmoudnagy486.github.io/dm/dm-latest.apk"
 }
