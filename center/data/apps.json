@@ -89,7 +89,8 @@
    "web": "makhazen/",
    "icon": "center/assets/makhazen-icon-192.png",
    "kind": "مرجع المخازن والمقابلات",
-   "updated": "2026-12-23"
+   "updated": "2026-12-23",
+   "versionCode": 91
   },
   {
    "id": "microsoft",
