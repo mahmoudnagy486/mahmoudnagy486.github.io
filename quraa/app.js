@@ -270,7 +270,6 @@ function loadEvents(){
 function saveEventsCache(){
   try { localStorage.setItem(dataKey('qm_events'), JSON.stringify({ events: EV.list })); } catch(e){}
 }
-var __ALIAS = {};   /* 'sid|slug' -> slug المدخل الأساسي، للمداخل المدمجة */
 function normReciter(x){
   return {
     slug: x.slug || x.id || x.key || x.folder || '',
@@ -318,8 +317,7 @@ function loadEventsIndex(sid){
   if (!isOnline()) return Promise.resolve(st.index);
   return fetchJson(st.base + '/index.json').then(function(remote){
     var list = (remote && remote.reciters) || (Array.isArray(remote) ? remote : []);
-    try { list.forEach(function(x){ if (x && x.alias_of && x.slug) __ALIAS[sid + '|' + x.slug] = x.alias_of; }); } catch(e){}
-    list = list.map(normReciter).filter(function(x){ return x.slug && x.name && !x.alias_of; });
+    list = list.map(normReciter).filter(function(x){ return x.slug && x.name; });
     if (remote && remote.version){
       QVER[sid] = String(remote.version);
       var vk = 'qm_ver_' + sid;
@@ -2134,7 +2132,6 @@ function bioHtml(slug, name){
 
 function renderEventsReciter(slug, sid){
   sid = sid || 'events';
-  try { if (__ALIAS[sid + '|' + slug]) slug = __ALIAS[sid + '|' + slug]; } catch(e){}
   CURSEC = sid;
   var meta = null;
   (secIndex(sid) || []).forEach(function(x){ if (x.slug === slug) meta = x; });
@@ -2215,8 +2212,7 @@ function renderSection(sid){
   setTop(meta.t, meta.d, true);
   if (sid === 'events' || sid === 'radio' || sid === 'ruqyah' || sid === 'ibtihalat' || sid === 'short') return renderEventsSection(sid);
   var q = (renderSection.q || '').trim();
-  var rowsAll = (sid === 'moshaf' ? IDX.reciters.filter(function(r){ return r.moshafs.some(function(m){ return m.count >= 114; }); }) : [])
-    .filter(function(r){ return !q || r.name.indexOf(q) > -1; });
+  var rowsAll = (sid === 'moshaf' ? IDX.reciters.filter(function(r){ return r.moshafs.some(function(m){ return m.count >= 114; }); }) : []);
   if (!renderSection.gf) renderSection.gf = {};
   var gfm = renderSection.gf[sid] || '';
   var presM = genCounts(rowsAll, function(r){ return r.name; });
@@ -2234,7 +2230,7 @@ function renderSection(sid){
     rows.forEach(function(r){ var g = r.g || 'egyptian'; (by[g] = by[g] || []).push(r); });
     html += genChips(presM, gfm, 'gen');
     html += '<div class="hint" style="padding:2px 4px 8px;display:flex;align-items:center;gap:8px">' +
-      '<span>' + ar(rows.length) + ' قارئ</span>' + zipBtn('__all', sid) + '</div>';
+      '<span id="secCount">' + ar(rows.length) + ' قارئ</span>' + zipBtn('__all', sid) + '</div>';
     if (sid === 'moshaf' && !q) html += '<div id="extraMoshaf"></div><div id="extraLong"></div>';
 
     GROUPS.forEach(function(g){
@@ -2266,10 +2262,7 @@ function renderSection(sid){
     zipsReady(function(){ var c = cur(); if (c.v === 'section' && c.sid === sid) render(); });
   }
   if (sid === 'moshaf' && !q){ paintExtra('moshaf', 'مصاحف كاملة — تسجيلات جديدة'); paintExtra('moshaf_long', 'مصاحف كاملة — تسجيلات طويلة'); }
-  if (qi) qi.addEventListener('input', function(){
-    renderSection.q = qi.value; var pos = qi.selectionStart; render();
-    var n = $('#q'); if (n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} }
-  });
+  wireReciterFilter(qi, document.getElementById('secCount'), 'قارئ');
 }
 /* بلوك إضافى جوه المصحف الكامل (مصاحف جديدة أو آيات) */
 function paintExtra(sid, title){
@@ -2730,7 +2723,7 @@ function renderMubtahilList(){
       }).catch(function(){ host.innerHTML = '<div class="empty" style="padding:26px">مفيش ابتهالات للمبتهل ده</div>'; });
       return;
     }
-    var list = idx.filter(function(x){ return !q || (x.name || '').indexOf(q) > -1; });
+    var list = idx;
     if (!list.length){ host.innerHTML = '<div class="empty" style="padding:26px">' + (q ? 'مفيش مبتهل بالاسم ده' : 'لسه مفيش ابتهالات إذاعة مربوطة بأسماء المبتهلين.<br><span style="font-size:.85em">الابتهالات اللي اتقالت في الإذاعة بتتضاف باسم صاحبها أول ما تتنسخ.</span>') + '</div>'; return; }
     var total = 0; list.forEach(function(x){ total += (x.count || 0); });
     host.innerHTML = '<div class="hint" style="padding:2px 6px 8px">' + ar(list.length) + ' مبتهل · ' + ar(total) + ' ابتهال</div>' +
@@ -2822,7 +2815,7 @@ function renderRadioGroup(){
     try { window.App.warmStream(LIVE_STREAMS[0].url); } catch(e){}
   }
   if (g === 'quran'){
-    var idx = (st.index || []).filter(function(x){ return !rq || (x.name || '').indexOf(rq) > -1; });
+    var idx = (st.index || []);
     var total = 0; idx.forEach(function(x){ total += (x.count || 0); });
     html += '<div class="hint" style="padding:2px 4px 8px">' + ar(idx.length) + ' قارئ · ' + ar(total) + ' تسجيل</div>';
     html += '<div class="list" id="secList"></div></div>';
@@ -2901,9 +2894,8 @@ function wireRadioGroups(){
   if (qi && !qi.__wired){
     qi.__wired = 1;
     qi.addEventListener('input', function(){
-      renderSection.q = qi.value; var pos = qi.selectionStart; render();
-      var n = document.getElementById('q');
-      if (n){ n.focus(); try { n.setSelectionRange(pos, pos); } catch(e){} }
+      renderSection.q = qi.value;
+      reciterFilterApply(qi, document.getElementById('secCount'), 'قارئ');
     });
   }
   Array.prototype.forEach.call(view.querySelectorAll('[data-rg]'), function(el){
@@ -2932,7 +2924,7 @@ function renderEventsSection(sid){
     st.tried = 1;
     loadEventsIndex(sid).then(function(){ var c = cur(); if (c.v === 'section' && c.sid === sid) render(); });
   }
-  var idxAll = (st.index || []).filter(function(x){ return !q || (x.name || '').indexOf(q) > -1; });
+  var idxAll = (st.index || []);
   if (!renderSection.gf) renderSection.gf = {};
   var gf = renderSection.gf[sid] || '';
   var present = genCounts(idxAll, function(x){ return x.name; });
@@ -2957,7 +2949,7 @@ function renderEventsSection(sid){
     var total = 0; idx.forEach(function(x){ total += (x.count || 0); });
     html += genChips(present, gf, 'gen');
     html += '<div class="hint" style="padding:2px 4px 8px;display:flex;align-items:center;gap:8px">' +
-      '<span>' + ar(idx.length) + ' قارئ · ' + ar(total) + ' مقطع</span>' + zipBtn('__all', sid) + '</div>';
+      '<span id="secCount">' + ar(idx.length) + ' قارئ · ' + ar(total) + ' مقطع</span>' + zipBtn('__all', sid) + '</div>';
     html += '<div class="list" id="secList"></div>';
   }
   view.innerHTML = html;
@@ -2979,11 +2971,7 @@ function renderEventsSection(sid){
       zipBtn(x.slug, sid) +
       '<div class="chev">&#8249;</div></div>';
   }, 24);
-  var qi = $('#q');
-  if (qi) qi.addEventListener('input', function(){
-    renderSection.q = qi.value; var pos = qi.selectionStart; render();
-    var n = $('#q'); if (n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} }
-  });
+  wireReciterFilter($('#q'), document.getElementById('secCount'), 'قارئ');
   if (!q){
     zipsReady(function(){ var c = cur(); if (c.v === 'section' && c.sid === sid) render(); });
   }
@@ -3052,6 +3040,66 @@ function shortInfo(rid){
 }
 
 /* فلترة فورية فى المكان — من غير نت ومن غير إعادة رسم */
+/* فلتر القراء: بيفلتر الصفوف فى مكانها (مش بيعيد رسم الشاشة كل حرف)،
+   وبيطابق بالعربى المطبَّع (ى/ي، ة/ه، الهمزات، التشكيل، الأرقام الهندية). */
+function reciterFilterApply(input, countEl, unit){
+  var raw = (input.value || '').trim();
+  /* «الشيخ» لوحدها مش اسم — بنعتبرها بحث فاضى بدل ما ترجّع صفر */
+  var q = lfNorm(raw.replace(/^(الشيخ|القارئ|الشيخه|الدكتور|دكتور|الحاج|الاستاذ|الأستاذ)\s+/g, '').trim());
+  if (!q && raw) q = '';
+  var qc = q.replace(/\s+/g, '');
+  var hosts = document.querySelectorAll('.list');
+  var shown = 0, total = 0;
+  Array.prototype.forEach.call(hosts, function(host){
+    var rows = host.querySelectorAll('.row');
+    for (var i = 0; i < rows.length; i++){
+      var r = rows[i];
+      total++;
+      var ok = true;
+      if (q){
+        if (r.__nm == null){
+          var nmEl = r.querySelector('.nm');
+          r.__nm = lfNorm(nmEl ? nmEl.textContent : r.textContent);
+        }
+        ok = r.__nm.indexOf(q) > -1 || (qc && r.__nm.replace(/\s+/g, '').indexOf(qc) > -1);
+      }
+      r.style.display = ok ? '' : 'none';
+      if (ok) shown++;
+    }
+  });
+  if (countEl){
+    countEl.textContent = q ? (ar(shown) + ' ' + (unit || 'قارئ') + ' من ' + ar(total)) : (ar(total) + ' ' + (unit || 'قارئ'));
+  }
+  var em = document.getElementById('recEmpty');
+  if (!shown && q){
+    if (!em){
+      em = document.createElement('div');
+      em.id = 'recEmpty'; em.className = 'empty';
+      em.style.padding = '18px 12px';
+      em.textContent = 'مفيش حد بالاسم ده';
+      var host0 = document.querySelector('.list');
+      if (host0 && host0.parentNode) host0.parentNode.insertBefore(em, host0);
+    }
+    em.hidden = false;
+  } else if (em) em.hidden = true;
+  lfTidyGroups();
+}
+function wireReciterFilter(input, countEl, unit){
+  if (!input || input.__rw) return;
+  input.__rw = 1;
+  var t = 0;
+  var run = function(){ reciterFilterApply(input, countEl, unit); };
+  input.addEventListener('input', function(){
+    renderSection.q = input.value;
+    clearTimeout(t);
+    t = setTimeout(run, 70);
+  });
+  /* الصفوف بتترسم على دفعات — بعد كل دفعة بنعيد تطبيق الفلتر */
+  Array.prototype.forEach.call(document.querySelectorAll('.list'), function(h){
+    h.__lf = run;
+  });
+  if (input.value) run();
+}
 function lfNorm(v){
   return String(v == null ? '' : v)
     .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
@@ -3749,8 +3797,7 @@ function fetchNewIndex(sid){
   var st = secState(sid);
   return fetchJson(st.base + '/index.json', true).then(function(j){
     var list = (j && j.reciters) || (Array.isArray(j) ? j : []);
-    try { list.forEach(function(x){ if (x && x.alias_of && x.slug) __ALIAS[sid + '|' + x.slug] = x.alias_of; }); } catch(e){}
-    list = list.map(normReciter).filter(function(x){ return x.slug && x.name && !x.alias_of; });
+    list = list.map(normReciter).filter(function(x){ return x.slug && x.name; });
     return list.length ? list : (secIndex(sid) || []);
   }).catch(function(){ return secIndex(sid) || []; });
 }
