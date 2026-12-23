@@ -5,7 +5,7 @@ var APP_VERSION = (typeof window !== 'undefined' && window.APP_VERSION) || '1.1.
 var $ = function(s){ return document.querySelector(s); };
 var IS_APP = !!(window.App && window.App.platform && window.App.platform() === 'android');
 /* إصدار البيانات: بيتزود كل مرة الداتا تتغير، وكل كاش الفهرس مربوط بيه */
-var DATA_V = '2026-12-22-1';
+var DATA_V = '2026-12-23-1';
 function dataKey(base){ return base + '_v' + DATA_V; }
 function purgeOldCaches(){
   try {
@@ -2533,6 +2533,55 @@ function loadToday(){
   });
 }
 
+/* ---------------- شغال دلوقتى (جدول الإذاعة) ---------------- */
+/* بنقرا schedule-index.json، ولو أحدث يوم هو النهاردة (بتاريخ الموبايل) بنجيب
+   جدول اليوم ونطابق fromTime/toTime مع الساعة الحالية. مفيش تطابق = «غير محدد»،
+   والملف لو مش لليوم = «غير محدد» برضه (عمرنا ما نعرض اسم قديم). */
+var ON_AIR = null, ON_AIR_DAY = '';
+function todayISO(){
+  var d = new Date(), m = d.getMonth() + 1, dd = d.getDate();
+  return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd;
+}
+function clockToMin(t){
+  var pc = parseClock(t);
+  if (!pc) return null;
+  return pc.h * 60 + pc.m;
+}
+function onAirFromSchedule(items, nowMin){
+  for (var i = 0; i < items.length; i++){
+    var a = clockToMin(items[i].fromTime), b = clockToMin(items[i].toTime);
+    if (a === null || b === null) continue;
+    var hit = (b >= a) ? (nowMin >= a && nowMin < b) : (nowMin >= a || nowMin < b);
+    if (hit) return items[i];
+  }
+  return null;
+}
+function paintOnAir(){
+  var el = document.getElementById('onAirNow');
+  if (!el) return;
+  if (!ON_AIR){ el.innerHTML = '<span class="onair-t">شغال دلوقتي: غير محدد</span>'; return; }
+  var pc = parseClock(ON_AIR.fromTime);
+  el.innerHTML = '<span class="onair-t">شغال دلوقتي · ' + (pc ? (arClock(pc.h) + ' ' + arDayPart(pc.h)) : '') + '</span>' +
+    '<span class="onair-n">' + esc(ON_AIR.title || 'غير محدد') + '</span>' +
+    (ON_AIR.description ? '<span class="onair-d">' + esc(String(ON_AIR.description).slice(0, 90)) + '</span>' : '');
+}
+function loadOnAir(){
+  var st = secState('radio');
+  var today = todayISO();
+  if (ON_AIR_DAY === today){ paintOnAir(); return; }
+  ON_AIR_DAY = today;
+  fetchJson(st.base + '/schedule-index.json', true).then(function(idx){
+    var latest = (idx && idx.latest) || '';
+    if (!latest || latest !== today) throw new Error('old');
+    return fetchJson(st.base + '/schedule-' + today + '.json', true);
+  }).then(function(d){
+    var items = (d && d.items) || [];
+    var now = new Date();
+    ON_AIR = onAirFromSchedule(items, now.getHours() * 60 + now.getMinutes());
+    paintOnAir();
+  }).catch(function(){ ON_AIR = null; paintOnAir(); });
+}
+
 /* ---------------- بث مباشر ---------------- */
 /* البث المباشر: المصدر الرسمى للإذاعة (HLS على https) الأول، وبعده ريلاى
    radiojar. ريلاى radiojar بيرجّع redirect على http وده WebView أندرويد بيمنعه،
@@ -2938,6 +2987,7 @@ function renderRadioGroup(){
   html += '<div class="search"><input id="rq" placeholder="دوّر على شيخ أو برنامج…" value="' + esc(renderSection.q || '') + '"><span class="mag">&#9906;</span></div>';
   html += clearQChip(rq);
   html += renderLive();
+  html += '<div class="onair" id="onAirNow"></div>';
   html += '<div id="todayWrap" style="padding:2px 4px 8px"><button class="btn ghost slim" data-today="1">' +
     '\u2726 اتضاف النهاردة</button></div>';
   html += radioGroupChips();
@@ -2961,6 +3011,7 @@ function renderRadioGroup(){
         '<div class="chev">&#8249;</div></div>';
     }, 24);
     wireRadioGroups();
+    loadOnAir();
     return;
   }
   /* groups loaded from json */
@@ -2976,6 +3027,7 @@ function renderRadioGroup(){
   html += '<div id="secList"><div class="empty" style="padding:26px"><span class="spin"></span></div></div></div>';
   view.innerHTML = html;
   wireRadioGroups();
+  loadOnAir();
   if (g === 'programs'){
     radioProgramsView(html);
     return;

@@ -419,3 +419,9 @@ main{padding-top:12px}
 main{background-color:var(--q-bg)}
 /* الصف اللى اتفتح من لينك بيلمع شوية عشان تلاقيه */
 .row.flashrow{animation:none;outline:2px solid var(--q-gold);outline-offset:1px;background:rgba(233,197,121,.10)}
+/* شغال دلوقتي — سطر واحد تحت البث */
+.onair{display:flex;flex-direction:column;gap:2px;padding:8px 12px;margin:2px 0 6px;
+  border:1px solid var(--q-line);border-radius:12px;background:var(--q-surface-a)}
+.onair .onair-t{font-size:11px;color:var(--q-gold);font-weight:700}
+.onair .onair-n{font-size:13.5px;color:var(--q-surface-ink);font-weight:700}
+.onair .onair-d{font-size:11px;color:var(--q-surface-muted)}
