@@ -1,14 +1,102 @@
 {
  "date": "23-12-2026",
- "generated_at": "2026-12-23T08:21:47",
+ "generated_at": "2026-12-23T08:25:27",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
-  "reciter": 0,
+  "reciter": 8,
   "mubtahil": 4,
   "program": 19,
-  "total": 23
+  "total": 31
  },
  "items": [
+  {
+   "id": "seg_23-12-2026_02:00:00AM_3360",
+   "type": "reciter",
+   "group": "quran",
+   "title": "تسجيل إذاعة",
+   "from": "02:56 AM",
+   "to": "03:10 AM",
+   "cut_at": "2026-12-23T08:25",
+   "hour": "02:00:00 AM.mp3",
+   "date": "23-12-2026"
+  },
+  {
+   "id": "seg_23-12-2026_06:00:00AM_2400",
+   "type": "reciter",
+   "group": "quran",
+   "title": "تسجيل إذاعة",
+   "from": "06:40 AM",
+   "to": "06:44 AM",
+   "cut_at": "2026-12-23T08:25",
+   "hour": "06:00:00 AM.mp3",
+   "date": "23-12-2026"
+  },
+  {
+   "id": "seg_23-12-2026_02:00:00AM_2340",
+   "type": "reciter",
+   "group": "quran",
+   "title": "تسجيل إذاعة",
+   "from": "02:39 AM",
+   "to": "02:53 AM",
+   "cut_at": "2026-12-23T08:25",
+   "hour": "02:00:00 AM.mp3",
+   "date": "23-12-2026"
+  },
+  {
+   "id": "seg_23-12-2026_04:00:00AM_960",
+   "type": "reciter",
+   "group": "quran",
+   "title": "تسجيل إذاعة",
+   "from": "04:16 AM",
+   "to": "04:25 AM",
+   "cut_at": "2026-12-23T08:25",
+   "hour": "04:00:00 AM.mp3",
+   "date": "23-12-2026"
+  },
+  {
+   "id": "seg_23-12-2026_12:00:00AM_960",
+   "type": "reciter",
+   "group": "quran",
+   "title": "تسجيل إذاعة",
+   "from": "12:16 AM",
+   "to": "12:57 AM",
+   "cut_at": "2026-12-23T08:25",
+   "hour": "12:00:00 AM.mp3",
+   "date": "23-12-2026"
+  },
+  {
+   "id": "seg_23-12-2026_02:00:00AM_480",
+   "type": "reciter",
+   "group": "quran",
+   "title": "تسجيل إذاعة",
+   "from": "02:08 AM",
+   "to": "02:35 AM",
+   "cut_at": "2026-12-23T08:25",
+   "hour": "02:00:00 AM.mp3",
+   "date": "23-12-2026"
+  },
+  {
+   "id": "seg_23-12-2026_03:00:00AM_0",
+   "type": "reciter",
+   "group": "quran",
+   "title": "تسجيل إذاعة",
+   "from": "02:56 AM",
+   "to": "03:10 AM",
+   "cut_at": "2026-12-23T08:25",
+   "hour": "03:00:00 AM.mp3",
+   "date": "23-12-2026"
+  },
+  {
+   "id": "seg_23-12-2026_07:00:00AM_0",
+   "type": "reciter",
+   "group": "quran",
+   "title": "تسجيل إذاعة",
+   "from": "07:00 AM",
+   "to": "07:29 AM",
+   "cut_at": "2026-12-23T08:25",
+   "hour": "07:00:00 AM.mp3",
+   "date": "23-12-2026"
+  },
   {
    "id": "seg_23-12-2026_06:00:00AM_3360",
    "type": "program",
