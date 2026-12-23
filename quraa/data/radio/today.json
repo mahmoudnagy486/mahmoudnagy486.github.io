@@ -1,14 +1,80 @@
 {
  "date": "23-12-2026",
- "generated_at": "2026-12-23T09:02:59",
+ "generated_at": "2026-12-23T10:25:56",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
-  "reciter": 10,
-  "mubtahil": 4,
-  "program": 21,
-  "total": 35
+  "reciter": 12,
+  "mubtahil": 5,
+  "program": 24,
+  "total": 41
  },
  "items": [
+  {
+   "id": "seg_23-12-2026_09:00:00AM_3480",
+   "type": "program",
+   "group": "programs",
+   "title": "الصلاة على النبي صلى الله عليه وسلم",
+   "from": "09:58 AM",
+   "to": "09:59 AM",
+   "cut_at": "2026-12-23T10:18",
+   "hour": "09:00:00 AM.mp3",
+   "date": "23-12-2026"
+  },
+  {
+   "id": "seg_23-12-2026_09:00:00AM_2640",
+   "type": "reciter",
+   "group": "quran",
+   "title": "تسجيل إذاعة",
+   "from": "09:44 AM",
+   "to": "09:47 AM",
+   "cut_at": "2026-12-23T10:18",
+   "hour": "09:00:00 AM.mp3",
+   "date": "23-12-2026"
+  },
+  {
+   "id": "seg_23-12-2026_09:00:00AM_2520",
+   "type": "mubtahil",
+   "group": "ibtihalat",
+   "title": "ابتهال",
+   "from": "09:42 AM",
+   "to": "09:43 AM",
+   "cut_at": "2026-12-23T10:18",
+   "hour": "09:00:00 AM.mp3",
+   "date": "23-12-2026"
+  },
+  {
+   "id": "seg_23-12-2026_09:00:00AM_2340",
+   "type": "program",
+   "group": "programs",
+   "title": "ومضة تفسيرية",
+   "from": "09:39 AM",
+   "to": "09:41 AM",
+   "cut_at": "2026-12-23T10:18",
+   "hour": "09:00:00 AM.mp3",
+   "date": "23-12-2026"
+  },
+  {
+   "id": "seg_23-12-2026_09:00:00AM_2040",
+   "type": "reciter",
+   "group": "quran",
+   "title": "تسجيل إذاعة",
+   "from": "09:34 AM",
+   "to": "09:38 AM",
+   "cut_at": "2026-12-23T10:18",
+   "hour": "09:00:00 AM.mp3",
+   "date": "23-12-2026"
+  },
+  {
+   "id": "seg_23-12-2026_09:00:00AM_1860",
+   "type": "program",
+   "group": "programs",
+   "title": "سئل فأجاب",
+   "from": "09:31 AM",
+   "to": "09:33 AM",
+   "cut_at": "2026-12-23T10:18",
+   "hour": "09:00:00 AM.mp3",
+   "date": "23-12-2026"
+  },
   {
    "id": "seg_23-12-2026_02:00:00AM_3360",
    "type": "reciter",
