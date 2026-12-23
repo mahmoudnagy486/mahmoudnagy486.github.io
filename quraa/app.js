@@ -1653,7 +1653,18 @@ function sugHits(qq){
       if (pnorm(x.name || '').indexOf(nq) > -1) push(x.name, p[1]);
     });
   });
-  return out.slice(0, 24);
+  /* الترتيب أبجدى جوه كل قسم، والأقسام بترتيبها — نفس byName/arKey بتاع باقى التطبيق */
+  var bySec = {}, secs = [];
+  out.forEach(function(x){
+    if (!bySec[x.sec]){ bySec[x.sec] = []; secs.push(x.sec); }
+    bySec[x.sec].push(x);
+  });
+  var sorted = [];
+  secs.forEach(function(sc){
+    bySec[sc].sort(function(a, b){ return arCmp(a.name, b.name); });
+    sorted = sorted.concat(bySec[sc]);
+  });
+  return sorted.slice(0, 24);
 }
 function paintSug(qq){
   var box = document.getElementById('gsug');
