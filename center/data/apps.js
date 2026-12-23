@@ -24,13 +24,13 @@ window.APPS = [
     name: "المكتبة الشاملة",
     kind: "دين",
     icon: "assets/sidna-icon-192.png",
-    description: "٤٩٬٥٥٢ حديث من ١٥ كتابًا، وقاموس غريب الحديث، وشبهات العقيدة، وأذكار وتفسير وفقه وسيرة.",
+    description: "٤٩٬٥٥٢ حديث من ١٥ كتابًا، وقاموس غريب الحديث، وشبهات العقيدة، وأذكار وتفسير وفقه وسيرة. الجديد: المعنى العام تحت كل حديث في رياض الصالحين والأربعين النووية والقدسية.",
     version: "14.189",
     updated: "2026-12-23",
     sizeBytes: 34018387,
     downloadUrl: "https://mahmoudnagy486.github.io/apps/sidna/sidna-al-nabi.apk",
     downloadLabel: "تحميل",
-    webUrl: "https://sirat-packs.surge.sh/",
+    webUrl: "https://mahmoudnagy486.github.io/apps/sidna/web/",
     webLabel: "فتح التطبيق"
   },
   {
