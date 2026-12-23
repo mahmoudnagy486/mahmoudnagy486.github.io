@@ -1762,8 +1762,8 @@ function renderHome(){
       var v = document.getElementById('view');
       if (!v || cur().v !== 'home' || document.querySelector('.updline')) return;
       /* البحث أول حاجة خالص — سطر التحديث بيتحط بعده على طول */
-      var sw = v.querySelector('.searchwrap');
-      if (sw) sw.insertAdjacentHTML('afterend', bh);
+      var anchorEl = v.querySelector('#onAirNow') || v.querySelector('.searchwrap');
+      if (anchorEl) anchorEl.insertAdjacentHTML('afterend', bh);
       else v.insertAdjacentHTML('afterbegin', bh);
     }, 0);
   }
@@ -1780,6 +1780,9 @@ function renderHome(){
   /* مفيش أي اختصار بصمة فى الرئيسية — البصمة كلها جوه أيقونة «الباحث بالبصمة» فى قسم الإذاعة */
   var html = '<div class="searchwrap"><div class="search homeq"><input id="gq" placeholder="دوّر على قارئ بالاسم فى كل الأقسام…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>' +
     '<div id="gsug" class="sug" hidden></div></div>';
+  /* البث المباشر و«شغال دلوقتي» بقوا فى الرئيسية تحت البحث على طول */
+  html += renderLive();
+  html += '<div class="onair" id="onAirNow"></div>';
   html += '<div class="favrow"><button class="favgo" data-favgo="1"><span class="fstar">\u2605</span> المفضلة' +
     (favCount() ? ' <b>' + ar(favCount()) + '</b>' : '') + '</button>' +
     '<button class="favgo newgo" data-newgo="1"><span class="fstar">\u2726</span> اللي اتضاف النهاردة</button>' +
@@ -1795,6 +1798,7 @@ function renderHome(){
   });
   html += '</div>';
   view.innerHTML = html;
+  setTimeout(function(){ try { loadOnAir(); } catch(e){} }, 350);
   var qi = $('#gq');
   if (qi){
     qi.addEventListener('input', function(){
@@ -2984,12 +2988,14 @@ function tickOnAir(){
   ON_AIR = onAirFromSchedule(ON_AIR_ITEMS, nowMinutes());
   paintOnAir();
 }
+var ON_AIR_REQ = null;
 function loadOnAir(){
   var st = secState('radio');
   var today = todayISO();
   if (ON_AIR_DAY === today){ paintOnAir(); return; }
+  if (ON_AIR_REQ) return ON_AIR_REQ;                 /* طلب واحد بس مهما اتنادى */
   ON_AIR_DAY = today;
-  fetchJson(st.base + '/schedule-index.json', true).then(function(idx){
+  ON_AIR_REQ = fetchJson(st.base + '/schedule-index.json', true).then(function(idx){
     var latest = (idx && idx.latest) || '';
     if (!latest || latest !== today) throw new Error('old');
     return fetchJson(st.base + '/schedule-' + today + '.json', true);
@@ -3000,6 +3006,8 @@ function loadOnAir(){
     paintOnAir();
     if (!onAirTimer) onAirTimer = setInterval(tickOnAir, 30000);
   }).catch(function(){ ON_AIR = null; ON_AIR_ITEMS = null; paintOnAir(); });
+  ON_AIR_REQ.then(function(){ ON_AIR_REQ = null; }, function(){ ON_AIR_REQ = null; });
+  return ON_AIR_REQ;
 }
 
 /* ---------------- بث مباشر ---------------- */
@@ -3406,8 +3414,6 @@ function renderRadioGroup(){
   var html = '<div class="rgwrap">';
   html += '<div class="search"><input id="rq" placeholder="دوّر على شيخ أو برنامج…" value="' + esc(renderSection.q || '') + '"><span class="mag">&#9906;</span></div>';
   html += clearQChip(rq);
-  html += renderLive();
-  html += '<div class="onair" id="onAirNow"></div>';
   html += '<div class="icorow" id="todayWrap">' +
     '<button class="icobtn" id="todayBtn" data-today="1" aria-label="اتضاف النهاردة" title="اتضاف النهاردة">' + ICO.spark + '</button>' +
     '</div>';
