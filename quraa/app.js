@@ -391,21 +391,24 @@ function loadEventPage(slug, pageNo, sid){
     var added = 0;
     items.forEach(function(x){ if (!seen[x.id]){ st.items.push(x); seen[x.id] = 1; added++; } });
     st.page = pageNo;
-    /* القاعدة: بنكمل لحد ما نوصل لإجمالى الملف المعلن، مش لحد ما صفحة تيجى قصيرة.
-       صفحة قصيرة بتحصل فى النص عادى (تنضيف/إعادة تقسيم)، وكانت بتقطع القايمة. */
-    /* إجمالى القارئ الحقيقى جاى من فهرس القسم. الصفحة نفسها بتعلن إجمالى
-       نفسها بس (صفحة ١ = ٢٨٧ مثلًا)، فمينفعش نعتمد عليه ونقول خلصنا. */
+    /* القاعدة: بنكمل لحد ما السيرفر يقول خلاص (صفحة فاضية أو 404)، مش لحد ما
+       صفحة تيجى قصيرة ولا لحد رقم الفهرس. الصفحة بتعلن إجمالى نفسها بس،
+       والفهرس المدمج فى البرنامج ممكن يكون أقدم من الصفحات. */
     var idxRec = null, idxList = secIndex(sid) || [];
     for (var ii = 0; ii < idxList.length; ii++){ if (idxList[ii].slug === slug){ idxRec = idxList[ii]; break; } }
     var declared = (idxRec && idxRec.count) ? idxRec.count : 0;
     var pageTotal = (data && (data.total || data.count)) || 0;
     var have = st.items.length + (st.hidden || 0);
-    st.total = Math.max(0, (declared || Math.max(pageTotal, have)) - (st.hidden || 0));
-    if (declared){ st.done = have >= declared; }
-    else { st.done = false; st.openEnded = 1; }
-    /* حماية من اللوب: صفحة فاضية أو مفيش جديد بعد الأولى = خلاص */
-    if (pageNo > 1 && (items.length === 0 || added === 0)) st.done = true;
+    st.total = Math.max(0, Math.max(declared, pageTotal, have) - (st.hidden || 0));
+    st.done = (items.length === 0) || (pageNo > 1 && added === 0);
     st.loading = false;
+    if (items.length >= 300) st.probe = 0;
+    /* صفحة قصيرة مش نهاية القايمة: بنكمّل لوحدنا بدل ما نستنى ضغطة «حمّل المزيد» */
+    if (!st.done && items.length < 300 && (st.probe || 0) < 3){
+      st.probe = (st.probe || 0) + 1;
+      return loadEventPage(slug, pageNo + 1, sid);
+    }
+    st.probe = 0;
     return st;
   }).catch(function(err){
     st.loading = false;
