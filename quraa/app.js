@@ -5,7 +5,7 @@ var APP_VERSION = (typeof window !== 'undefined' && window.APP_VERSION) || '1.1.
 var $ = function(s){ return document.querySelector(s); };
 var IS_APP = !!(window.App && window.App.platform && window.App.platform() === 'android');
 /* إصدار البيانات: بيتزود كل مرة الداتا تتغير، وكل كاش الفهرس مربوط بيه */
-var DATA_V = '2026-12-23-3';
+var DATA_V = '2026-12-23-4';
 function dataKey(base){ return base + '_v' + DATA_V; }
 function purgeOldCaches(){
   try {
@@ -2291,30 +2291,24 @@ function loadBios(){
 /* مطابقة النبذة: بالـ slug الأول، وبعده الاسم. سلاجات ابتهالات الإذاعة
    بتبقى «ibt_» + الاسم من غير مسافات، فبنشيل البادئة والمسافات ونقارن. */
 function bioCompact(v){ return pnorm(v || '').replace(/\s+/g, ''); }
+/* مطابقة النبذة: بالمفتاح بالظبط، وبعده الاسم بالظبط بعد التنضيف.
+   ممنوع أي تخمين: لا تشابه أسماء، ولا مقارنة مفاتيح منضّفة — pnorm بيشيل
+   الأرقام من آخر الـ slug فبيحوّل rece46671 و rece93139 الاتنين لـ«rece»،
+   وده اللي كان بيلبس نبذة محمد أيوب لابراهيم البرادعي. النبذة تظهر بس لما
+   تكون متطابقة مع نفس القارئ، وغير كده مفيش نبذة خالص. */
 function bioFor(slug, name){
   if (!BIOS) return null;
   if (slug && BIOS[slug]) return BIOS[slug];
   var bare = String(slug || '').replace(/^ibt_/, '');
   if (bare && BIOS[bare]) return BIOS[bare];
-  var nk = bioCompact(name || ''), sk = bioCompact(bare);
-  if (!nk && !sk) return null;
+  var nk = bioCompact(name || '');
+  if (!nk) return null;
   var hit = null;
   Object.keys(BIOS).forEach(function(k){
     if (hit) return;
     var b = BIOS[k] || {};
-    var bk = bioCompact(b.name || ''), kk = bioCompact(k);
-    if ((nk && (bk === nk || kk === nk)) || (sk && (bk === sk || kk === sk))) hit = b;
+    if (bioCompact(b.name || '') === nk) hit = b;
   });
-  /* آخر محاولة: اسم النبذة مختصر (زي «الشيخ طوبار» لـ«نصر الدين طوبار»)،
-     فبنقبل لو الاسم المختصر هو آخر جزء من اسم القارئ ومعاه ٥ حروف على الأقل */
-  if (!hit && nk.length >= 5){
-    Object.keys(BIOS).forEach(function(k){
-      if (hit) return;
-      var b = BIOS[k] || {};
-      var bk = bioCompact(b.name || '');
-      if (bk && bk.length >= 5 && nk.length > bk.length && nk.slice(-bk.length) === bk) hit = b;
-    });
-  }
   return hit;
 }
 /* سطر نبذة قصير يتحط جنب اسم القارئ فى القوايم */
