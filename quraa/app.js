@@ -1319,6 +1319,63 @@ function playNeighbor(dir){
 /* ---------------- navigation ---------------- */
 var stack = [{ v:'home' }];
 function cur(){ return stack[stack.length-1]; }
+/* ---------------- روابط (hash routing) ---------------- */
+/* #/section/<sid> · #/reciter/<rid> · #/ev/<sid>/<slug> · #/radio/<group>[/<item>]
+   · #/new · #/follow · #/fav · #/downloads · #/settings */
+function routeHash(){
+  var s = cur(), h = '#/';
+  if (!s || s.v === 'home') h = '#/';
+  else if (s.v === 'section') h = '#/section/' + encodeURIComponent(s.sid || '');
+  else if (s.v === 'reciter') h = '#/reciter/' + encodeURIComponent(s.rid || '');
+  else if (s.v === 'evreciter') h = '#/ev/' + encodeURIComponent(s.sid || 'events') + '/' + encodeURIComponent(s.slug || '');
+  else if (s.v === 'surah') h = '#/surah/' + encodeURIComponent(s.rid || '') + '/' + encodeURIComponent(s.n || '');
+  else if (s.v === 'new' || s.v === 'follow' || s.v === 'fav' || s.v === 'downloads' || s.v === 'settings' || s.v === 'fp') h = '#/' + s.v;
+  else if (s.v === 'archour') h = '#/hour/' + encodeURIComponent(s.date || '') + '/' + encodeURIComponent(s.hour || '');
+  try { if (location.hash !== h) history.replaceState(null, '', h); } catch(e){}
+}
+var PENDING_ITEM = '';
+function scrollToItem(id){
+  if (!id) return;
+  setTimeout(function(){
+    var el = null;
+    ['[data-arc="' + id + '"]', '[data-seg="' + id + '"]', '[data-evrec="' + id + '"]',
+     '[data-hseg="' + id + '"]', '[data-mbt="' + id + '"]', '[data-ibt="' + id + '"]'].forEach(function(sel){
+      if (el) return;
+      try { el = document.querySelector(sel); } catch(e){}
+    });
+    if (!el){
+      var all = document.querySelectorAll('[data-evrec],[data-arc],[data-seg],[data-hseg]');
+      for (var i = 0; i < all.length; i++){
+        var v = all[i].getAttribute('data-evrec') || all[i].getAttribute('data-arc') || '';
+        if (v && v.indexOf(id) > -1){ el = all[i]; break; }
+      }
+    }
+    if (!el) return;
+    try { el.scrollIntoView({ block: 'center' }); } catch(e){}
+    el.classList.add('flashrow');
+    setTimeout(function(){ el.classList.remove('flashrow'); }, 2200);
+  }, 700);
+}
+function openFromHash(){
+  var raw = String(location.hash || '').replace(/^#\/?/, '');
+  if (!raw) return false;
+  var p = raw.split('/').map(function(x){ try { return decodeURIComponent(x); } catch(e){ return x; } });
+  var root = { v: 'home' };
+  if (p[0] === 'section' && p[1]){ stack = [root, { v: 'section', sid: p[1] }]; render(); scrollTopReset(); return true; }
+  if (p[0] === 'reciter' && p[1]){ stack = [root, { v: 'reciter', rid: parseInt(p[1], 10) || 0 }]; render(); scrollTopReset(); return true; }
+  if (p[0] === 'ev' && p[1] && p[2]){ stack = [root, { v: 'evreciter', sid: p[1], slug: p[2] }]; render(); scrollTopReset(); return true; }
+  if (p[0] === 'surah' && p[1]){ stack = [root, { v: 'surah', rid: parseInt(p[1], 10) || 0, n: parseInt(p[2], 10) || 1 }]; render(); scrollTopReset(); return true; }
+  if (p[0] === 'radio'){
+    renderSection.rg = p[1] || 'quran';
+    stack = [root, { v: 'section', sid: 'radio' }];
+    render(); scrollTopReset();
+    if (p[2]) scrollToItem(p[2]);
+    return true;
+  }
+  if (p[0] === 'hour' && p[1]){ stack = [root, { v: 'archour', date: p[1], hour: p[2] || '', url: '', name: '' }]; render(); scrollTopReset(); return true; }
+  if (['new','follow','fav','downloads','settings','fp'].indexOf(p[0]) > -1){ stack = [root, { v: p[0] }]; render(); scrollTopReset(); return true; }
+  return false;
+}
 function scrollTopReset(){
   /* أى شاشة جديدة بتبدأ من أولها — الشاشة القديمة كانت ممكن تكون متسكرولة
      فالمحتوى يبان تحت شريط الهيدر */
@@ -1331,9 +1388,10 @@ function go(v, params){
   stack.push(params);
   render();
   scrollTopReset();
+  try { routeHash(); } catch(e){}
 }
 function back(){
-  if (stack.length > 1){ stack.pop(); render(); scrollTopReset(); return true; }
+  if (stack.length > 1){ stack.pop(); render(); scrollTopReset(); try { routeHash(); } catch(e){} return true; }
   return false;
 }
 window.__back = function(){ return back(); };
@@ -4503,7 +4561,16 @@ loadEventsIndex();
 loadZips().then(function(){ var c = cur(); if (c.v === 'section') render(); }).catch(function(){});
 /* مفيش تحميل مسبق لـ all.js (٣٦٠ كيلو) — بيتحمّل أول ما تفتح قارئ فعلاً */
 loadDownloaded().then(function(){
-  render();
+  /* لو الصفحة اتفتحت على لينك (#/...) نفتح الشاشة اللى فيه، وإلا الرئيسية */
+  var opened = false;
+  try { opened = openFromHash(); } catch(e){ opened = false; }
+  if (!opened) render();
+  try {
+    window.addEventListener('hashchange', function(){
+      if (location.hash === routeHash.__last) return;
+      openFromHash();
+    });
+  } catch(e){}
   setTimeout(checkUpdateSilent, 1200);
   if (IS_APP && window.App.ready) { try { window.App.ready(); } catch(e){} }
 });

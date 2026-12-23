@@ -417,3 +417,5 @@ main{padding-top:12px}
 /* نقشة الخلفية كانت بتترسم على طول الصفحة كلها — بقت على الهيدر بس */
 #topbar{background-color:var(--q-sky-1)}
 main{background-color:var(--q-bg)}
+/* الصف اللى اتفتح من لينك بيلمع شوية عشان تلاقيه */
+.row.flashrow{animation:none;outline:2px solid var(--q-gold);outline-offset:1px;background:rgba(233,197,121,.10)}
