@@ -1,11 +1,11 @@
 {
  "date": "23-12-2026",
- "generated_at": "2026-12-23T12:31:54",
+ "generated_at": "2026-12-23T13:02:19",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
-  "reciter": 16,
+  "reciter": 15,
   "mubtahil": 6,
-  "program": 31,
+  "program": 32,
   "total": 53
  },
  "items": [
@@ -88,8 +88,8 @@
   },
   {
    "id": "seg_23-12-2026_11:00:00AM_600",
-   "type": "reciter",
-   "group": "quran",
+   "type": "program",
+   "group": "programs",
    "title": "تسجيل إذاعة",
    "from": "11:10 AM",
    "to": "11:19 AM",
