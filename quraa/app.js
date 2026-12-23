@@ -2470,6 +2470,15 @@ function renderArchour(p){
   });
 }
 
+/* ---------------- أيقونات (الواجهة أيقونات بدل أزرار نصية) ---------------- */
+var ICO = {
+  spark: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.2l1.7 4.4 4.4 1.7-4.4 1.7L12 15.4l-1.7-4.4L5.9 9.3l4.4-1.7z"/><path d="M18.2 15.6l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="2.8" width="6" height="11" rx="3"/><path d="M5.4 11.2a6.6 6.6 0 0 0 13.2 0"/><path d="M12 17.8V21"/></svg>',
+  upload: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7.5 8.5L12 4l4.5 4.5"/><path d="M4.5 15v3.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
+  rec: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="6.4"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg>',
+  again: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.4h-4.4"/></svg>',
+  link: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10.5 13.5a3.5 3.5 0 0 0 5 0l2.6-2.6a3.5 3.5 0 0 0-5-5l-1.2 1.2"/><path d="M13.5 10.5a3.5 3.5 0 0 0-5 0l-2.6 2.6a3.5 3.5 0 0 0 5 5l1.2-1.2"/></svg>'
+};
 /* ---------------- مين القارئ؟ (بصمة صوت) ---------------- */
 /* الموديل ٢٧.٦ ميجا مبيتحمّلش غير لما المستخدم يضغط ويختار مقطع — أول مرة بس،
    والمتصفح بيكاشّه بعد كده. بنحمّله بنفسنا عشان نعرض نسبة تحميل حقيقية
@@ -2527,8 +2536,10 @@ function whoIdle(){
     '<div class="whodrop"><div class="whomic">&#9834;</div>' +
     '<b>ارفع مقطع صوتي أو سجّل من الموبايل</b>' +
     '<span>MP3 / M4A / WAV — ١٠ ثواني كفاية، ومش لازم المقطع يكون موجود في المكتبة</span></div>' +
-    '<button class="btn primary whopick" data-who="pick">اختار ملف</button>' +
-    '<button class="btn ghost whorec" data-who="rec">&#9679; سجّل من الموبايل</button>' +
+    '<div class="icorow whoricorow">' +
+      '<button class="icobtn wide" data-who="pick" aria-label="اختار ملف" title="اختار ملف">' + ICO.upload + '<span>اختار ملف</span></button>' +
+      '<button class="icobtn wide" data-who="rec" aria-label="سجّل من الموبايل" title="سجّل من الموبايل">' + ICO.rec + '<span>سجّل</span></button>' +
+    '</div>' +
     '<div class="hint">التعرّف بيحصل على جهازك — المقطع مش بيتبعت لأي سيرفر</div>' +
     '</div>');
   wireWho();
@@ -2561,12 +2572,12 @@ function whoResultHtml(r, secs){
     });
     h += '</div>';
   }
-  h += '<button class="btn ghost whoagain" data-who="again">جرّب مقطع تاني</button></div>';
+  h += '<button class="icobtn wide whoagain" data-who="again" aria-label="جرّب مقطع تاني" title="جرّب مقطع تاني">' + ICO.again + '<span>جرّب مقطع تاني</span></button></div>';
   return h;
 }
 function whoErr(msg){
   whoBox('<div class="whocard"><div class="whoerr">' + esc(msg) + '</div>' +
-    '<button class="btn ghost whoagain" data-who="again">جرّب تاني</button></div>');
+    '<button class="icobtn wide whoagain" data-who="again" aria-label="جرّب تاني" title="جرّب تاني">' + ICO.again + '<span>جرّب تاني</span></button></div>');
   wireWho();
 }
 function whoIdentify(file){
@@ -2613,7 +2624,7 @@ function whoRec(){
     mr.start();
     whoBox('<div class="whocard"><div class="whoload"><div class="whorecdot"></div>' +
       '<div>بنسجّل… دوس «وقف» لما تخلص (٢٠ ثانية بالكتير)</div>' +
-      '<button class="btn primary whoagain" data-who="recstop">وقف وسيبني أعرّف</button></div></div>');
+      '<button class="icobtn wide whoagain" data-who="recstop" aria-label="وقف" title="وقف">&#9632;<span>وقف</span></button></div></div>');
     wireWho();
     setTimeout(function(){ try { if (mr.state === 'recording') mr.stop(); } catch(e){} }, 20000);
   }).catch(function(){ whoErr('مش قادر أوصل للمايك. اسمح للتطبيق بالتسجيل وجرّب تاني.'); });
@@ -2663,7 +2674,7 @@ function todayRow(x){ return segRow(x); }
 function renderTodayPanel(){
   var host = document.getElementById('todayPanel');
   if (!host) return;
-  var wrap = document.getElementById('todayWrap');
+  var wrap = document.getElementById('todayBtn');
   var all = (TODAY_DATA && (TODAY_DATA.items || TODAY_DATA.entries)) || [];
   var items = all.filter(function(x){ return x && x.url && typeof x.start === 'number' && typeof x.end === 'number'; });
   var fd = isoFromAnyDate(TODAY_DATA && TODAY_DATA.date);
@@ -3199,12 +3210,13 @@ function renderRadioGroup(){
   var rq = (renderSection.q || '').trim();
   var html = '<div class="rgwrap">';
   html += '<div class="search"><input id="rq" placeholder="دوّر على شيخ أو برنامج…" value="' + esc(renderSection.q || '') + '"><span class="mag">&#9906;</span></div>';
-  html += '<div class="whorow"><button class="btn ghost slim whobtn" data-go="who">&#9834; مين القارئ؟ <span class="whosub">ارفع مقطع ونقولك اسمه</span></button></div>';
   html += clearQChip(rq);
   html += renderLive();
   html += '<div class="onair" id="onAirNow"></div>';
-  html += '<div id="todayWrap" style="padding:2px 4px 8px"><button class="btn ghost slim" data-today="1">' +
-    '\u2726 اتضاف النهاردة</button></div>';
+  html += '<div class="icorow" id="todayWrap">' +
+    '<button class="icobtn" id="todayBtn" data-today="1" aria-label="اتضاف النهاردة" title="اتضاف النهاردة">' + ICO.spark + '</button>' +
+    '<button class="icobtn" data-go="who" aria-label="الباحث بالبصمة" title="الباحث بالبصمة">' + ICO.mic + '</button>' +
+    '</div>';
   html += radioGroupChips();
   html += '<div id="todayPanel"></div>';
   if (IS_APP && window.App && window.App.warmStream && LIVE_STREAMS[0]) {
