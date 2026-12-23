@@ -1,14 +1,113 @@
 {
  "date": "23-12-2026",
- "generated_at": "2026-12-23T11:48:53",
+ "generated_at": "2026-12-23T12:31:54",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
-  "reciter": 15,
-  "mubtahil": 5,
-  "program": 24,
-  "total": 44
+  "reciter": 16,
+  "mubtahil": 6,
+  "program": 31,
+  "total": 53
  },
  "items": [
+  {
+   "id": "seg_23-12-2026_11:00:00AM_3480",
+   "type": "program",
+   "group": "programs",
+   "title": "دعاء ختم الأذان للشيخ محمد متولي الشعراوي",
+   "from": "11:58 AM",
+   "to": "11:59 AM",
+   "cut_at": "2026-12-23T12:31",
+   "hour": "11:00:00 AM.mp3",
+   "date": "23-12-2026"
+  },
+  {
+   "id": "seg_23-12-2026_11:00:00AM_3240",
+   "type": "program",
+   "group": "programs",
+   "title": "أذان الظهر",
+   "from": "11:54 AM",
+   "to": "11:57 AM",
+   "cut_at": "2026-12-23T12:31",
+   "hour": "11:00:00 AM.mp3",
+   "date": "23-12-2026"
+  },
+  {
+   "id": "seg_23-12-2026_11:00:00AM_2940",
+   "type": "mubtahil",
+   "group": "ibtihalat",
+   "title": "ابتهال",
+   "from": "11:49 AM",
+   "to": "11:53 AM",
+   "cut_at": "2026-12-23T12:31",
+   "hour": "11:00:00 AM.mp3",
+   "date": "23-12-2026"
+  },
+  {
+   "id": "seg_23-12-2026_11:00:00AM_2040",
+   "type": "program",
+   "group": "programs",
+   "title": "قرآن الظهيرة",
+   "from": "11:34 AM",
+   "to": "11:48 AM",
+   "cut_at": "2026-12-23T12:31",
+   "hour": "11:00:00 AM.mp3",
+   "date": "23-12-2026"
+  },
+  {
+   "id": "seg_23-12-2026_11:00:00AM_1920",
+   "type": "program",
+   "group": "programs",
+   "title": "الصلاة على النبي صلى الله عليه وسلم",
+   "from": "11:32 AM",
+   "to": "11:33 AM",
+   "cut_at": "2026-12-23T12:31",
+   "hour": "11:00:00 AM.mp3",
+   "date": "23-12-2026"
+  },
+  {
+   "id": "seg_23-12-2026_11:00:00AM_1800",
+   "type": "program",
+   "group": "programs",
+   "title": "من أقوال الرسول (صلى الله عليه وسلم)",
+   "from": "11:30 AM",
+   "to": "11:31 AM",
+   "cut_at": "2026-12-23T12:31",
+   "hour": "11:00:00 AM.mp3",
+   "date": "23-12-2026"
+  },
+  {
+   "id": "seg_23-12-2026_11:00:00AM_1200",
+   "type": "program",
+   "group": "programs",
+   "title": "الدين القيم",
+   "from": "11:20 AM",
+   "to": "11:29 AM",
+   "cut_at": "2026-12-23T12:31",
+   "hour": "11:00:00 AM.mp3",
+   "date": "23-12-2026"
+  },
+  {
+   "id": "seg_23-12-2026_11:00:00AM_600",
+   "type": "reciter",
+   "group": "quran",
+   "title": "تسجيل إذاعة",
+   "from": "11:10 AM",
+   "to": "11:19 AM",
+   "cut_at": "2026-12-23T12:31",
+   "hour": "11:00:00 AM.mp3",
+   "date": "23-12-2026"
+  },
+  {
+   "id": "seg_23-12-2026_11:00:00AM_0",
+   "type": "program",
+   "group": "programs",
+   "title": "من المكتبة الإسلامية",
+   "from": "11:00 AM",
+   "to": "11:09 AM",
+   "cut_at": "2026-12-23T12:31",
+   "hour": "11:00:00 AM.mp3",
+   "date": "23-12-2026"
+  },
   {
    "id": "seg_23-12-2026_10:00:00AM_2700",
    "type": "reciter",
@@ -461,41 +560,8 @@
    "cut_at": "2026-12-23T09:02",
    "hour": "05:00:00 AM.mp3",
    "date": "23-12-2026"
-  },
-  {
-   "id": "seg_23-12-2026_07:00:00AM_0",
-   "type": "reciter",
-   "group": "quran",
-   "title": "تسجيل إذاعة",
-   "from": "07:00 AM",
-   "to": "07:29 AM",
-   "cut_at": "2026-12-23T09:02",
-   "hour": "07:00:00 AM.mp3",
-   "date": "23-12-2026"
-  },
-  {
-   "id": "seg_23-12-2026_08:00:00AM_0",
-   "type": "reciter",
-   "group": "quran",
-   "title": "تسجيل إذاعة",
-   "from": "08:00 AM",
-   "to": "08:29 AM",
-   "cut_at": "2026-12-23T09:02",
-   "hour": "08:00:00 AM.mp3",
-   "date": "23-12-2026"
-  },
-  {
-   "id": "seg_23-12-2026_12:00:00AM_0",
-   "type": "program",
-   "group": "programs",
-   "title": "مع الصحابة والتابعين",
-   "from": "12:00 AM",
-   "to": "12:09 AM",
-   "cut_at": "2026-12-23T09:02",
-   "hour": "12:00:00 AM.mp3",
-   "date": "23-12-2026"
   }
  ],
- "truncated": false,
+ "truncated": true,
  "note": "from/to = وقت الفقرة في جدول الإذاعة. cut_at = وقت التقصيد الفعلي."
 }
