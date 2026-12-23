@@ -379,6 +379,12 @@ function loadEventPage(slug, pageNo, sid){
       rawItems = rawItems.filter(function(x){ return !/ابتهال/.test(String((x && (x.type || x.kind)) || '')); });
     }
     var items = rawItems.filter(function(x){ return !x.hidden; }).map(function(x, i){ return normEvent(x, slug + '-' + ((pageNo-1)*300 + i + 1)); });
+    if (sid === 'radio'){
+      /* تسجيلات المصحف الكامل (مرتل/مجود) مكانها قسم المصحف، مش الإذاعة */
+      var beforeN = items.length;
+      items = items.filter(function(x){ return !isMoshafSeg({ title: x.title, prog: x.prog || x.programme }); });
+      st.hidden = (st.hidden || 0) + (beforeN - items.length);
+    }
     var seen = {};
     st.items.forEach(function(x){ seen[x.id] = 1; });
     var added = 0;
@@ -387,8 +393,9 @@ function loadEventPage(slug, pageNo, sid){
     /* القاعدة: بنكمل لحد ما نوصل لإجمالى الملف المعلن، مش لحد ما صفحة تيجى قصيرة.
        صفحة قصيرة بتحصل فى النص عادى (تنضيف/إعادة تقسيم)، وكانت بتقطع القايمة. */
     var total = (data && (data.total || data.count)) || 0;
-    st.total = total || st.items.length;
-    if (total){ st.done = st.items.length >= total; }
+    var rawTotal = total || (st.items.length + (st.hidden || 0));
+    st.total = Math.max(0, rawTotal - (st.hidden || 0));
+    if (total){ st.done = (st.items.length + (st.hidden || 0)) >= total; }
     else { st.done = items.length < 300; }
     /* حماية من اللوب: صفحة فاضية أو مفيش جديد بعد الأولى = خلاص */
     if (pageNo > 1 && (items.length === 0 || added === 0)) st.done = true;
@@ -1029,7 +1036,60 @@ function rangeProbe(u){
 }
 
 
+/* ===== جسر التطبيق (أندرويد): موضع التشغيل لإشعار الميديا + أمر التقديم من الشل ===== */
+var NATIVE_LAST = 0;
+function nativeProgress(){
+  try {
+    if (!window.App || !window.App.mediaProgress) return;
+    var now = Date.now();
+    if (now - NATIVE_LAST < 900) return;   /* حوالى مرة كل ثانية */
+    NATIVE_LAST = now;
+    var pos = (AU && AU.currentTime) || 0;
+    var dur = (AU && isFinite(AU.duration)) ? AU.duration : 0;
+    /* المقطع المقصوص: الإشعار بيشوف المقطع نفسه مش التسجيل الكبير */
+    if (PLAY && PLAY.fixed && PLAY.cap){ pos = Math.max(0, pos - (PLAY.start || 0)); dur = PLAY.cap; }
+    window.App.mediaProgress(Math.max(0, Math.round(pos * 1000)), Math.max(0, Math.round(dur * 1000)));
+  } catch(e){}
+}
+function nativeSeek(ms){
+  try {
+    ms = parseInt(ms, 10);
+    if (isNaN(ms) || ms < 0) return false;
+    if (!AU) return false;
+    var sec = ms / 1000;
+    if (PLAY && PLAY.fixed && PLAY.cap){
+      var s0 = PLAY.start || 0;
+      sec = Math.max(s0, Math.min(s0 + PLAY.cap, sec));
+    } else if (AU.duration && isFinite(AU.duration)){
+      sec = Math.min(AU.duration, sec);
+    }
+    AU.currentTime = sec;
+    if (PLAY && PLAY.key && AU.paused){ var pr = AU.play(); if (pr && pr.catch) pr.catch(function(){}); }
+    NATIVE_LAST = 0;
+    return true;
+  } catch(e){ return false; }
+}
+/* الشل بيكلم الويب بواحدة من الطرق دى — كلها بتوصل لنفس الحكاية */
+window.quraaSeek = nativeSeek;
+window.quraaNativeMessage = function(raw){
+  try {
+    var v = String(raw == null ? '' : raw).trim();
+    if (!v) return false;
+    if (v.charAt(0) === '{'){ var o = JSON.parse(v); if (o && o.seek != null) return nativeSeek(o.seek); return false; }
+    if (v.indexOf('seek:') === 0) return nativeSeek(v.slice(5));
+    return false;
+  } catch(e){ return false; }
+};
+try {
+  window.addEventListener('message', function(ev){
+    var d = ev && ev.data;
+    if (typeof d === 'string'){ window.quraaNativeMessage(d); }
+    else if (d && d.seek != null){ nativeSeek(d.seek); }
+  });
+} catch(e){}
+
 AU.addEventListener('timeupdate', function(){
+  nativeProgress();
   if (!PLAY.key) return;   /* مفيش تشغيل مفتوح: مفيش تحديث للشريط */
   if (!AU.duration || isNaN(AU.duration)) return;
   /* المقطع المقصوص: الوقت والشريط بيتقاسوا على المقطع نفسه مش على التسجيل الكبير */
@@ -3211,7 +3271,7 @@ function loadSegs(){
 }
 /* تسجيلات المصحف الكامل (مرتل/مجود) مكانها قسم المصحف مش الإذاعة — بنستبعدها هنا
    حتى لو رجعت في البيانات بالغلط */
-var MOSHAF_SEG = /المصحف\s*(المرتل|المجود)/;
+var MOSHAF_SEG = /مصحف\s*(المرتل|المجود)/;
 function isMoshafSeg(x){
   if (!x) return false;
   return MOSHAF_SEG.test(String(x.title || '')) || MOSHAF_SEG.test(String(x.prog || ''));
