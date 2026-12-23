@@ -26,7 +26,7 @@ window.APPS = [
     icon: "assets/sidna-icon-192.png",
     description: "٤٩٬٥٥٢ حديث من ١٥ كتابًا، وقاموس غريب الحديث، وشبهات العقيدة، وأذكار وتفسير وفقه وسيرة.",
     version: "14.189",
-    updated: "2026-12-22",
+    updated: "2026-12-23",
     sizeBytes: 34018387,
     downloadUrl: "https://mahmoudnagy486.github.io/apps/sidna/sidna-al-nabi.apk",
     downloadLabel: "تحميل",
