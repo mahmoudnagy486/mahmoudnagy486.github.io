@@ -468,3 +468,40 @@ body.night .done-wrap .acts button.main{background:#EFEFE8;color:#153F36}
 .copic figcaption b{display:block;font-size:13px;color:var(--ink);margin-bottom:2px}
 .copic figcaption span{display:block;font-size:11.5px;line-height:1.6;color:var(--muted)}
 body.night .copic{background:#141C1B}
+
+/* motion card: contract / hold / release on repeat */
+.pmwrap{position:relative;overflow:hidden;line-height:0}
+.pm{position:absolute;width:0;height:0;display:block}
+.pmring{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;
+  border:2.5px solid #F0932F;animation:pmRing 10s cubic-bezier(.4,0,.2,1) infinite}
+.pmring2{animation-delay:.18s;opacity:.5;border-width:1.5px}
+.pmdot{position:absolute;left:50%;top:50%;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;
+  background:#F0932F;box-shadow:0 0 0 6px rgba(240,147,47,.16);animation:pmDot 10s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes pmRing{
+  0%{transform:scale(1.9);opacity:.18}
+  15%{transform:scale(.52);opacity:1}
+  62%{transform:scale(.52);opacity:1}
+  100%{transform:scale(1.9);opacity:.18}}
+@keyframes pmDot{
+  0%{transform:translateY(9px) scale(1.35);opacity:.45}
+  15%{transform:translateY(-6px) scale(.62);opacity:1}
+  62%{transform:translateY(-6px) scale(.62);opacity:1}
+  100%{transform:translateY(9px) scale(1.35);opacity:.45}}
+.pmcues{position:absolute;inset-inline-start:10px;bottom:10px;display:block;height:22px;width:70px}
+.pmcues i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;
+  font-size:11.5px;font-weight:700;color:#fff;background:rgba(23,33,31,.72);border-radius:11px;
+  opacity:0;animation-duration:10s;animation-iteration-count:infinite;animation-timing-function:linear}
+.pmcues .c1{animation-name:cue1}
+.pmcues .c2{animation-name:cue2}
+.pmcues .c3{animation-name:cue3}
+@keyframes cue1{0%{opacity:1}15%{opacity:1}16%{opacity:0}100%{opacity:0}}
+@keyframes cue2{0%{opacity:0}16%{opacity:1}62%{opacity:1}63%{opacity:0}100%{opacity:0}}
+@keyframes cue3{0%{opacity:0}63%{opacity:0}64%{opacity:1}96%{opacity:1}100%{opacity:0}}
+
+/* pelvic support rows */
+.suplist{display:flex;flex-direction:column;gap:8px}
+.suprow{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--bg);
+  border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-family:inherit;cursor:pointer}
+.suprow .sn{font-size:13.5px;font-weight:700;color:var(--ink)}
+.suprow .st{font-size:11px;color:var(--muted);margin-inline-start:auto}
+.suprow .cg{color:var(--muted);font-size:15px}

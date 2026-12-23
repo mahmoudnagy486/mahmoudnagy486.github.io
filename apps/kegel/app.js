@@ -12,7 +12,6 @@
     v: 1,
     settings: { reminders: ['07:30', '14:00', '21:00'], remOn: true, sound: true, vib: true, voice: true, night: false, font: 'f2', goal: 3 },
     sessions: [],
-    gym: { week: 1, done: 0, sessions: [] },
     seen: false
   };
 
@@ -298,12 +297,14 @@
       '<button class="cta" data-act="start" data-p="' + rec.id + '">ابدأ جلسة · ' + esc(rec.name) + '</button>' +
       '<button class="ghost" data-act="tab" data-tab="progs">اختار تمرين تاني</button></div>';
 
+    h += '<div class="sec"><div class="sech"><h2>مساندة لقاع الحوض</h2><em>مساندة، مش كيجل</em></div>' +
+      '<div class="card pad"><p class="small muted" style="margin:0 0 10px">تمارين بتخدم نفس المنطقة وبتخلّي تمرين كيجل أسهل وأدق. مش بديل عنه.</p>' +
+      '<div class="suplist">' + (window.SUPPORT || []).map(function (x, i) {
+        return '<button class="suprow" data-act="sup" data-i="' + i + '"><span class="sn">' + esc(x.name) + '</span><span class="st">' + esc(x.tag) + '</span><span class="cg">‹</span></button>';
+      }).join('') + '</div></div></div>';
     h += '<div class="sec"><button class="coachcard" data-act="coach">' +
       '<span class="ci">?</span><span class="ct"><b>مش متأكد إنك بتعملها صح؟</b><i>المدرب هيشرحلك خطوة بخطوة: تلاقي العضلة، تعمل تكرار واحد، وتصلّح الأخطاء</i></span>' +
       '<span class="cg">‹</span></button></div>';
-    h += '<div class="sec"><div class="sech"><h2>تمارين مساندة</h2><em>اختياري</em></div>' +
-      '<div class="card pad"><p class="small muted" style="margin:0 0 10px">بطن عميق ومؤخرة بيساعدوا العضلة تشتغل في الحركة الحقيقية: البلانك، جسر المؤخرة، والحشرة. كلهم في قسم «البيت».</p>' +
-      '<button class="btn btn-soft" data-act="tab" data-tab="gym">افتح تمارين البيت</button></div></div>';
     h += '<div class="stats"><div><b>' + num(st.cur) + '</b><i>يوم متتالي</i></div>' +
       '<div><b>' + num(st.total) + '</b><i>إجمالي الجلسات</i></div>' +
       '<div><b>' + num(st.mins) + '</b><i>دقيقة تمرين</i></div></div>';
@@ -445,199 +446,16 @@
     return h;
   }
 
-  /* ================= قسم تمارين البيت (بدون معدات) ================= */
-  function gymDB() {
-    if (!DB.gym || typeof DB.gym !== 'object') DB.gym = { week: 1, done: 0, sessions: [] };
-    return DB.gym;
+  function openSupport(i) {
+    var x = (window.SUPPORT || [])[i];
+    if (!x) return;
+    var h = '<div class="coh"><h2>' + esc(x.name) + '</h2>' +
+      '<div class="warn" style="margin-top:10px">' + esc(x.tag) + '</div>' +
+      '<p>' + esc(x.why) + '</p><p>' + esc(x.how) + '</p>' +
+      '<p class="small muted">' + esc(x.cue) + '</p></div>' +
+      '<div class="conav"><button class="btn btn-main" data-close="1">تمام</button></div>';
+    openSheet(h);
   }
-  function gymWeek() {
-    var w = gymDB().week || 1;
-    return HOMEPLAN[Math.max(0, Math.min(HOMEPLAN.length - 1, w - 1))];
-  }
-  function exById(id) {
-    for (var i = 0; i < EX.length; i++) if (EX[i].id === id) return EX[i];
-    return null;
-  }
-  var SESS_NAME = { A: 'دفع وبطن', B: 'رجل ومؤخرة', C: 'جسم كامل' };
-  function todaySession() {
-    var keys = ['A', 'B', 'C'];
-    return keys[(gymDB().done || 0) % 3];
-  }
-  function exSet(ex, wk) {
-    var lv = ex.lv[Math.min(ex.lv.length - 1, wk.lvl || 0)];
-    return { name: lv.n, sets: lv.sets, v: lv.v + (wk.add || 0), cue: lv.cue, unit: ex.unit };
-  }
-  function gymList(key, wk) {
-    var ids = (wk.days[key] || []), out = [];
-    for (var i = 0; i < ids.length; i++) {
-      var ex = exById(ids[i]);
-      if (ex) out.push({ ex: ex, pr: exSet(ex, wk) });
-    }
-    return out;
-  }
-  function viewGym() {
-    var wk = gymWeek(), key = todaySession(), list = gymList(key, wk), g = gymDB();
-    var h = '<div class="hello"><h1>تمارين البيت</h1><p>بوزن الجسم، من غير أي معدات. ٣ جلسات في الأسبوع، والمستوى بيزيد كل أسبوعين.</p></div>';
-    h += '<div class="sec"><div class="card plan"><div class="ptop"><b>أسبوع ' + num(wk.w) + ' · ' + esc(wk.title) + '</b>' +
-      '<span>' + num(wk.per) + ' جلسات</span></div><p class="pwhy">' + esc(wk.note) + '</p>' +
-      '<div class="wkbar"><i style="width:' + Math.round(((g.done || 0) % wk.per) / wk.per * 100) + '%"></i></div>' +
-      '<small>خلصت ' + num((g.done || 0) % wk.per) + ' من ' + num(wk.per) + ' جلسات الأسبوع ده</small></div></div>';
-    h += '<div class="sec"><div class="sech"><h2>جلسة النهاردة</h2><em>' + SESS_NAME[key] + '</em></div>';
-    for (var i = 0; i < list.length; i++) {
-      var pr = list[i].pr;
-      h += '<div class="card ex"><div class="hd"><b>' + esc(list[i].ex.name) + '</b><span>' + esc(pr.name) + '</span></div>' +
-        '<div class="meta">' + num(pr.sets) + ' مجموعات · ' + num(pr.v) + (pr.unit === 'sec' ? ' ثانية' : ' تكرار') + '</div>' +
-        '<p class="small muted">' + esc(pr.cue) + '</p></div>';
-    }
-    h += '<button class="btn btn-main" style="margin-top:12px" data-act="gymstart">ابدأ جلسة النهاردة</button></div>';
-    h += '<div class="sec"><div class="sech"><h2>كل التمارين</h2><em>' + num(EX.length) + ' تمرين</em></div>';
-    for (var j = 0; j < EX.length; j++) {
-      var e = EX[j], p2 = exSet(e, wk);
-      h += '<div class="card ex"><div class="hd"><b>' + esc(e.name) + '</b><span>' + esc(e.part) + '</span></div>' +
-        '<div class="meta">' + esc(p2.name) + ' · ' + num(p2.sets) + ' مجموعات · ' + num(p2.v) + (p2.unit === 'sec' ? ' ثانية' : ' تكرار') + '</div>' +
-        '<p class="small muted">' + esc(e.why) + '</p></div>';
-    }
-    h += '</div>';
-    return h;
-  }
-
-  /* ---------- جلسة تمارين البيت ---------- */
-  var G = null;
-  function startGym() {
-    var wk = gymWeek(), key = todaySession(), list = gymList(key, wk), plan = [];
-    for (var i = 0; i < list.length; i++) {
-      var pr = list[i].pr;
-      for (var st = 0; st < pr.sets; st++) {
-        plan.push({ kind: 'work', ex: list[i].ex, pr: pr, set: st, sets: pr.sets,
-          dur: pr.unit === 'sec' ? pr.v : Math.max(20, pr.v * 3), label: 'تمرين' });
-        var last = (i === list.length - 1 && st === pr.sets - 1);
-        if (!last) plan.push({ kind: 'rest', dur: wk.rest, label: 'راحة', next: (st + 1 < pr.sets) ? list[i].ex : (list[i + 1] ? list[i + 1].ex : null) });
-      }
-    }
-    var t = 0;
-    for (var k = 0; k < plan.length; k++) { plan[k].start = t; t += plan[k].dur; }
-    G = { plan: plan, total: t, idx: -1, t0: 0, paused: false, pausedTotal: 0, pauseAt: 0, lastSec: -1, raf: 0, done: false };
-    var w = $('runWrap');
-    w.hidden = false;
-    document.body.style.overflow = 'hidden';
-    w.innerHTML = gymShell(key);
-    G.t0 = performance.now();
-    gStep();
-    G.raf = requestAnimationFrame(gLoop);
-    requestLock();
-  }
-  function gymShell(key) {
-    return '<div class="run-top"><div class="nm">' + SESS_NAME[key] + '</div>' +
-      '<button class="x" data-act="gexit" aria-label="خروج"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>' +
-      '<div class="gym-stage" id="gstage"><div class="gname" id="gname">—</div><div class="gcue" id="gcue"></div>' +
-      '<div class="gset" id="gset"></div></div>' +
-      '<div class="run-clock"><div class="stage-ring" style="position:relative;bottom:auto;left:auto;transform:none">' +
-      '<svg viewBox="0 0 160 160" aria-hidden="true"><circle class="rt" cx="80" cy="80" r="70" stroke-width="8"/>' +
-      '<circle class="rf" id="gfill" cx="80" cy="80" r="70" stroke-width="8" stroke-dasharray="439.8" stroke-dashoffset="439.8"/></svg>' +
-      '<div class="inner"><div class="count" id="gcount">0</div><div class="unit" id="gunit">ثانية</div></div></div></div>' +
-      '<div class="run-hint" id="ghint"></div>' +
-      '<div class="run-prog" id="gmeta"></div>' +
-      '<div class="run-bot"><button data-act="gpause" id="gpause" class="main">إيقاف مؤقت</button><button data-act="gskip">تخطّي</button></div>';
-  }
-  function gElapsed() {
-    if (!G) return 0;
-    return (performance.now() - G.t0 - G.pausedTotal) / 1000;
-  }
-  function gIdxAt(e) {
-    for (var i = 0; i < G.plan.length; i++) if (e < G.plan[i].start + G.plan[i].dur) return i;
-    return -1;
-  }
-  function gStep() {
-    var e = gElapsed(), i = gIdxAt(e);
-    if (i < 0) { gFinish(); return; }
-    if (i !== G.idx) { G.idx = i; gOnPhase(i); }
-    var ph = G.plan[i], left = Math.max(0, ph.start + ph.dur - e), sec = Math.ceil(left - 0.0001);
-    if (sec !== G.lastSec) {
-      G.lastSec = sec;
-      var c = $('gcount'); if (c) c.textContent = num(sec);
-    }
-    var frac = ph.dur ? Math.min(1, (e - ph.start) / ph.dur) : 0;
-    var f = $('gfill'); if (f) f.setAttribute('stroke-dashoffset', (439.8 * (1 - frac)).toFixed(1));
-  }
-  function gOnPhase(i) {
-    var ph = G.plan[i], nm = $('gname'), cue = $('gcue'), set = $('gset'), hint = $('ghint'), meta = $('gmeta'), fill = $('gfill');
-    if (!nm) return;
-    if (ph.kind === 'work') {
-      nm.textContent = ph.ex.name;
-      cue.textContent = ph.pr.cue;
-      set.textContent = 'مجموعة ' + num(ph.set + 1) + ' من ' + num(ph.sets);
-      hint.textContent = ph.pr.unit === 'sec' ? num(ph.pr.v) + ' ثانية' : num(ph.pr.v) + ' تكرار';
-      fill.style.stroke = '#fff';
-      say(ph.ex.name);
-    } else {
-      nm.textContent = 'راحة';
-      cue.textContent = ph.next ? 'اللي بعده: ' + ph.next.name : 'آخر مجموعة، خد نفسك';
-      set.textContent = '';
-      hint.textContent = 'خد نفسك';
-      fill.style.stroke = 'rgba(255,255,255,.5)';
-      say('سيب وارتاح');
-    }
-    var doneN = 0, totalN = 0, q;
-    for (q = 0; q <= i; q++) if (G.plan[q].kind === 'work') doneN++;
-    for (q = 0; q < G.plan.length; q++) if (G.plan[q].kind === 'work') totalN++;
-    meta.textContent = 'تمرين ' + num(doneN) + ' من ' + num(totalN);
-    buzz(ph.kind === 'work' ? 45 : 22);
-  }
-  function gLoop() {
-    if (!G || G.done) return;
-    if (!G.paused) gStep();
-    if (G && !G.done) G.raf = requestAnimationFrame(gLoop);
-  }
-  function gPause() {
-    if (!G || G.done) return;
-    G.paused = !G.paused;
-    var b = $('gpause');
-    if (G.paused) { G.pauseAt = performance.now(); if (b) b.textContent = 'كمّل'; }
-    else { G.pausedTotal += performance.now() - G.pauseAt; if (b) b.textContent = 'إيقاف مؤقت'; }
-  }
-  function gSkip() {
-    if (!G || G.done) return;
-    var e = gElapsed(), i = gIdxAt(e);
-    if (i < 0) return;
-    var ph = G.plan[i];
-    G.t0 -= ((ph.start + ph.dur) - e) * 1000;
-    G.lastSec = -1;
-    gStep();
-  }
-  function gFinish() {
-    if (!G || G.done) return;
-    G.done = true;
-    cancelAnimationFrame(G.raf);
-    releaseLock();
-    var g = gymDB(), wk = gymWeek();
-    g.done = (g.done || 0) + 1;
-    g.sessions = g.sessions || [];
-    g.sessions.push({ t: Date.now(), w: wk.w });
-    if (g.sessions.length > 500) g.sessions = g.sessions.slice(-500);
-    if ((g.done % wk.per) === 0 && g.week < HOMEPLAN.length) g.week = g.week + 1;
-    save();
-    shutUp();
-    buzz([40, 60, 40, 60, 90]);
-    var el = document.createElement('div');
-    el.className = 'done-wrap';
-    el.innerHTML = '<div class="done-ic"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M5 12.8l4.4 4.4L19 7.6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
-      '<h2>خلصت جلسة البيت</h2><p>' + num(Math.round(G.total / 60)) + ' دقيقة · أسبوع ' + num(gymDB().week) + '</p>' +
-      '<div class="big"><button data-act="gclose">تمام</button></div>';
-    $('runWrap').appendChild(el);
-    say('خلصت. شغل عالي.');
-  }
-  function gClose() {
-    shutUp();
-    if (G) { cancelAnimationFrame(G.raf); G.done = true; }
-    G = null;
-    releaseLock();
-    $('runWrap').hidden = true;
-    $('runWrap').innerHTML = '';
-    document.body.style.overflow = '';
-    render(false);
-  }
-
-  /* ================= المدرب: الشرح خطوة بخطوة ================= */
   var CO = null, coTimer = 0;
   function openCoach(step) {
     CO = { step: step || 0, rep: null };
@@ -662,7 +480,12 @@
     }
     if (st.pics) {
       body += '<div class="copics">' + st.pics.map(function (p) {
-        return '<figure class="copic"><img src="' + p.src + '" alt="' + esc(p.t) + '" loading="lazy">' +
+        return '<figure class="copic"><div class="pmwrap">' +
+          '<img src="' + p.src + '" alt="' + esc(p.t) + '" loading="lazy">' +
+          '<span class="pm" style="left:' + (p.x || 50) + '%;top:' + (p.y || 58) + '%">' +
+          '<span class="pmring"></span><span class="pmring pmring2"></span><span class="pmdot"></span></span>' +
+          '<span class="pmcues"><i class="c1">شدّ</i><i class="c2">استنى</i><i class="c3">سيب</i></span>' +
+          '</div>' +
           '<figcaption><b>' + esc(p.t) + '</b><span>' + esc(p.d) + '</span></figcaption></figure>';
       }).join('') + '</div>';
     }
@@ -754,7 +577,6 @@
     if (tab === 'home') v.innerHTML = viewHome();
     else if (tab === 'progs') v.innerHTML = viewProgs();
     else if (tab === 'prog') v.innerHTML = viewProg();
-    else if (tab === 'gym') v.innerHTML = viewGym();
     else v.innerHTML = viewLearn();
     var btns = document.querySelectorAll('#nav button');
     for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-tab') === tab);
@@ -1265,6 +1087,7 @@
     else if (act === 'doUpd') { doUpdate(); }
     else if (act === 'openplan') { openPlan(); }
     else if (act === 'coach') { openCoach(0); }
+    else if (act === 'sup') { openSupport(+t.getAttribute('data-i')); }
     else if (act === 'conext') { CO.step++; renderCoach(); }
     else if (act === 'coback') { CO.step = Math.max(0, CO.step - 1); renderCoach(); }
     else if (act === 'cobranch') {
@@ -1274,7 +1097,6 @@
       var bs = document.querySelectorAll('.cobtn');
       for (var z = 0; z < bs.length; z++) bs[z].classList.toggle('on', z === bi);
     }
-    else if (act === 'gymstart') { startGym(); }
     else if (act === 'gpause') { gPause(); }
     else if (act === 'gskip') { gSkip(); }
     else if (act === 'gclose') { gClose(); }
