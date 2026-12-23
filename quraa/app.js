@@ -5,7 +5,7 @@ var APP_VERSION = (typeof window !== 'undefined' && window.APP_VERSION) || '1.1.
 var $ = function(s){ return document.querySelector(s); };
 var IS_APP = !!(window.App && window.App.platform && window.App.platform() === 'android');
 /* إصدار البيانات: بيتزود كل مرة الداتا تتغير، وكل كاش الفهرس مربوط بيه */
-var DATA_V = '2026-12-23-13';
+var DATA_V = '2026-12-23-14';
 function dataKey(base){ return base + '_v' + DATA_V; }
 function purgeOldCaches(){
   try {
@@ -2827,14 +2827,26 @@ document.addEventListener('click', function(e){
   if (c){ var card = document.getElementById('helpCard'); if (card && card.parentNode) card.parentNode.removeChild(card); }
 });
 
+var whoPicked = false;
 function whoPick(){
-  if (inAppBlocked()){ showHelpCard('#/who', 'pick'); return; }
   var inp = document.getElementById('whoFile');
-  if (inp) inp.click();
+  if (!inp){ showHelpCard('#/who', 'pick'); return; }
+  whoPicked = false;
+  var onBack = function(){
+    window.removeEventListener('focus', onBack);
+    setTimeout(function(){
+      var el = document.getElementById('whoFile');
+      if (!whoPicked && !(el && el.files && el.files.length)) showHelpCard('#/who', 'pick');
+    }, 1200);
+  };
+  window.addEventListener('focus', onBack);
+  try { inp.click(); }
+  catch(e){ window.removeEventListener('focus', onBack); showHelpCard('#/who', 'pick'); }
 }
 var WHOREC = null, WHOSTREAM = null;
 function whoRec(){
-  if (!micAvailable()){ showHelpCard('#/who', 'mic'); return; }
+  var wmd = (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? navigator.mediaDevices : null;
+  if (!wmd || !window.MediaRecorder){ showHelpCard('#/who', 'mic', micFailReason(null)); return; }
   if (WHOREC && WHOREC.state === 'recording'){ WHOREC.stop(); return; }
   navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
     WHOSTREAM = stream;
@@ -2860,6 +2872,7 @@ function wireWho(){
   if (inp && !inp.__wired){
     inp.__wired = 1;
     inp.addEventListener('change', function(){
+      whoPicked = true;
       var f = inp.files && inp.files[0];
       inp.value = '';
       if (f) whoIdentify(f);
