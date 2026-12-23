@@ -84,7 +84,9 @@ window.APPS = [
     updated: "2026-12-22",
     sizeBytes: 949044,
     downloadUrl: "https://mahmoudnagy486.github.io/apps/routermate/RouterMate-1.8.1.apk",
-    downloadLabel: "تحميل"
+    downloadLabel: "تحميل",
+    webUrl: "https://mahmoudnagy486.github.io/apps/routermate/",
+    webLabel: "فتح التطبيق"
   },
   {
     name: "مخازن",
