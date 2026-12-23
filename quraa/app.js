@@ -4473,9 +4473,7 @@ function renderSettings(){
     '<div class="line"><div><div class="lbl">المحمّل داخل البرنامج</div><div class="hint">' + ar(keys.length) + ' مقطع · ' + fmtSize(total) + '</div></div></div>' +
     '<div class="line"><button class="btn ghost" data-act="clearAll" style="flex:0 0 auto">مسح كل المحمّل</button></div></div>';
 
-  html += '<div class="card"><h3>التحديث</h3>' +
-    '<div class="line"><div><div class="lbl">نسخة البرنامج</div><div class="hint">' + ar(APP_VERSION) + ' · ' + esc(ENV) + '</div></div>' +
-    '<button class="btn ghost" data-act="checkUpd" style="flex:0 0 auto">اتأكد من التحديث</button></div></div>';
+  html += updCardHtml();
 
   html += '<div class="card"><h3>المصادر</h3>' +
     '<div class="line"><div><div class="lbl">المقاطع الصوتية</div><div class="hint">mp3quran.net — خادم الصوتيات</div></div></div>' +
@@ -4485,6 +4483,7 @@ function renderSettings(){
   html += '<div class="card"><h3>عن البرنامج</h3><div class="small">قراء مصر — تطبيق يجمع تسجيلات قرّاء مصر لكل سورة. ' +
     'التحميل بيحصل جوه البرنامج، وبعد كده تقدر تحفظ المقطع فى ذاكرة الموبايل.</div></div>';
   view.innerHTML = html;
+  if (UPD_STATE === 'idle') checkUpdateSilent();
 }
 
 /* ---------------- المفضلة والنجوم ---------------- */
@@ -5154,7 +5153,11 @@ function verCmp(a, b){
   }
   return 0;
 }
-var UPDATE_URLS = ['https://mahmoudnagy486.github.io/quraa/version.json', 'https://sirat-apps3.surge.sh/quraa/version.json'];
+/* مصدر واحد للحقيقة: version.json المنشور على GitHub Pages بس.
+   مفيش أى احتياطى تانى — أى مسار بديل ممكن يرجّع نسخة قديمة وخلاص. */
+var UPDATE_ORIGIN = 'https://mahmoudnagy486.github.io/quraa/';
+var UPDATE_JSON = UPDATE_ORIGIN + 'version.json';
+var UPDATE_ICON = UPDATE_ORIGIN + 'icon-512.png';
 /* رقم النسخة المثبّتة فعليًا على الموبايل — مش رقم الويب، عشان التحديث يبان */
 function installedCode(){
   var c = parseInt(window.APP_VCODE || 0, 10);
@@ -5163,56 +5166,86 @@ function installedCode(){
   }
   return c;
 }
-var UPD = null;            /* {version, code, url} لما يبقى فيه تحديث */
+var UPD = null;            /* {version, code, url, size} لما يبقى فيه تحديث */
+var UPD_PUB = null;        /* النسخة المنشورة على الموقع: version/code/updated/size/notes */
+var UPD_STATE = 'idle';    /* idle | checking | ok | fail */
 var UPD_TRIED = false;
-function checkUpdateSilent(){
-  if (UPD_TRIED) return;
-  UPD_TRIED = true;
-  var localCode = installedCode();
-  var ctl = null, timer = null;
-  var opts = { cache: 'no-store' };
-  try {
-    if (window.AbortController){ ctl = new AbortController(); opts.signal = ctl.signal; }
-  } catch(e){}
-  timer = setTimeout(function(){ try { if (ctl) ctl.abort(); } catch(e){} }, 4000);
-  var base = UPDATE_URLS[0];
-  fetch(base, opts).then(function(r){
+function fetchPublished(){
+  var url = UPDATE_JSON + '?t=' + Date.now();
+  return fetch(url, { cache: 'no-store' }).then(function(r){
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
   }).then(function(j){
-    clearTimeout(timer);
-    if (!j) return;
-    var remoteCode = parseInt(j.versionCode || j.code || 0, 10);
-    var newer = remoteCode ? (localCode ? remoteCode > localCode : false)
-                           : (j.version ? verCmp(j.version, APP_VERSION) > 0 : false);
-    if (!newer) return;
-    var apk = j.apk || 'quraa-latest.apk';
-    try { apk = new URL(apk, base).href; } catch(e){}
-    UPD = { version: j.version || '', code: remoteCode, url: apk, size: j.size || 0 };
-    var c = cur();
-    if (c.v === 'home' || c.v === 'settings') render();
-  }).catch(function(){ clearTimeout(timer); });
+    if (!j || !j.version) throw new Error('bad-json');
+    var code = parseInt(j.versionCode || j.code || 0, 10);
+    var apk = j.apk || (UPDATE_ORIGIN + 'quraa-latest.apk');
+    try { apk = new URL(apk, UPDATE_JSON).href; } catch(e){}
+    UPD_PUB = {
+      version: String(j.version),
+      code: code,
+      updated: j.updated ? String(j.updated) : '',
+      size: parseInt(j.size || 0, 10) || 0,
+      notes: j.notes ? String(j.notes) : '',
+      url: apk
+    };
+    var local = installedCode();
+    var newer = code ? (local ? code > local : true)
+                     : (j.version ? verCmp(j.version, APP_VERSION) > 0 : false);
+    UPD = newer ? { version: UPD_PUB.version, code: code, url: apk, size: UPD_PUB.size } : null;
+    UPD_STATE = 'ok';
+    return UPD_PUB;
+  }).catch(function(e){
+    UPD_STATE = 'fail';
+    throw e;
+  });
+}
+function refreshUpdView(){
+  var c = cur();
+  if (c && (c.v === 'settings' || c.v === 'home')) render();
+}
+function checkUpdateSilent(){
+  if (UPD_TRIED) return;
+  UPD_TRIED = true;
+  UPD_STATE = 'checking';
+  fetchPublished().then(refreshUpdView, function(){ refreshUpdView(); });
+}
+/* بطاقة التحديث: بتعرض النسخة المنشورة على الموقع دايمًا، ولو النت قطع بتقول مش قادرة تتأكد */
+function updCardHtml(){
+  var ic = '<img src="' + UPDATE_ICON + '" alt="" style="width:46px;height:46px;border-radius:12px;flex:0 0 auto;object-fit:cover">';
+  var body;
+  if (UPD_PUB){
+    body = '<div class="hint">المنشور: ' + ar(UPD_PUB.version) + (UPD_PUB.code ? ' (' + ar(UPD_PUB.code) + ')' : '') +
+      (UPD_PUB.updated ? ' · ' + esc(UPD_PUB.updated) : '') +
+      (UPD_PUB.size ? ' · ' + fmtSize(UPD_PUB.size) : '') + '</div>' +
+      '<div class="hint">نسختك: ' + ar(APP_VERSION) + (installedCode() ? ' (' + ar(installedCode()) + ')' : '') +
+      (UPD ? ' — فيه تحديث جديد' : ' — آخر إصدار') + '</div>' +
+      (UPD_PUB.notes ? '<div class="small" style="margin-top:6px">' + esc(UPD_PUB.notes) + '</div>' : '');
+  } else if (UPD_STATE === 'checking'){
+    body = '<div class="hint">بيدوّر على النسخة المنشورة…</div>';
+  } else if (UPD_STATE === 'fail'){
+    body = '<div class="hint">مش قادر أتأكد من التحديث دلوقتي — نسختك ' + ar(APP_VERSION) + '</div>';
+  } else {
+    body = '<div class="hint">نسختك: ' + ar(APP_VERSION) + '</div>';
+  }
+  return '<div class="card"><h3>التحديث</h3><div class="line">' + ic +
+    '<div style="flex:1 1 auto">' + body + '</div>' +
+    '<button class="btn ghost" data-act="checkUpd" style="flex:0 0 auto">اتأكد</button></div></div>';
 }
 function checkUpdate(){
   toast('بيدوّر على تحديث…', 1500);
+  UPD_STATE = 'checking'; refreshUpdView();
   var done = false;
-  var timer = setTimeout(function(){ if (!done){ done = true; toast('مش قادر أتأكد من التحديث دلوقتي — نسختك ' + ar(APP_VERSION), 3600); } }, 8000);
-  var localCode = installedCode();
-  var get = function(i){
-    if (i >= UPDATE_URLS.length) return Promise.reject(new Error('no-source'));
-    return fetch(UPDATE_URLS[i], { cache:'no-store' }).then(function(r){
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    }).catch(function(){ return get(i + 1); });
-  };
-  get(0).then(function(j){
+  var timer = setTimeout(function(){ if (!done){ done = true; toast('مش قادر أتأكد من التحديث دلوقتي — نسختك ' + ar(APP_VERSION), 3600); } }, 9000);
+  fetchPublished().then(function(pub){
     if (done) return; done = true; clearTimeout(timer);
-    var remoteCode = parseInt((j && (j.versionCode || j.code)) || 0, 10);
-    var newer = remoteCode && localCode ? (remoteCode > localCode)
-              : (j && j.version ? verCmp(j.version, APP_VERSION) > 0 : false);
-    if (newer) toast('فيه نسخة أحدث: ' + ar(j.version) + ' — نزّلها من صفحة التحميل', 5000);
-    else toast('أنت على آخر إصدار (' + ar(APP_VERSION) + ')');
-  }).catch(function(){ if (done) return; done = true; clearTimeout(timer); toast('مش قادر أتأكد من التحديث دلوقتي — نسختك ' + ar(APP_VERSION), 3600); });
+    toast(UPD ? ('فيه نسخة أحدث: ' + ar(pub.version) + ' — نزّلها من تحت')
+              : ('أنت على آخر إصدار (' + ar(pub.version) + ')'), 4000);
+    refreshUpdView();
+  }).catch(function(){
+    if (done) return; done = true; clearTimeout(timer);
+    toast('مش قادر أتأكد من التحديث دلوقتي — نسختك ' + ar(APP_VERSION), 3600);
+    refreshUpdView();
+  });
 }
 
 document.addEventListener('click', function(e){
