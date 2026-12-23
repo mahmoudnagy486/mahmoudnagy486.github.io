@@ -1,1 +1,18 @@
-{"section": "ayat", "count": 1522, "reciters": [{"slug": "qa_husary", "name": "محمود خليل الحصري", "count": 862, "gen": "الرواد"}, {"slug": "qa_minshawi", "name": "محمد صديق المنشاوي", "count": 660, "gen": "الرواد"}]}
+{
+ "section": "ayat",
+ "count": 895,
+ "reciters": [
+  {
+   "slug": "qa_husary",
+   "name": "محمود خليل الحصري",
+   "count": 0,
+   "gen": "الرواد"
+  },
+  {
+   "slug": "qa_minshawi",
+   "name": "محمد صديق المنشاوي",
+   "count": 0,
+   "gen": "الرواد"
+  }
+ ]
+}
