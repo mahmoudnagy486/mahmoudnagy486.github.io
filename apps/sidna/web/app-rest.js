@@ -757,17 +757,22 @@ function meanCacheOpen(){
     return caches.open(cur).catch(function(){return null});
   }catch(e){return Promise.resolve(null)}
 }
+/* لو CacheStorage مش بيرد (زي صفحة file:// في WebView) منستناهوش: بعد MEAN_WAIT مللي ثانية بنكمل بالنت */
+function meanWait(p,ms){return Promise.race([p,new Promise(function(res){setTimeout(function(){res(null)},ms)})])}
 function meanCacheGet(book){
-  return meanCacheOpen().then(function(c){
+  var p=meanCacheOpen().then(function(c){
     if(!c)return null;
     return c.match("/mean/"+book).then(function(r){return r?r.json():null}).catch(function(){return null});
   }).catch(function(){return null});
+  return meanWait(p,800);
 }
 function meanCachePut(book,obj){
-  return meanCacheOpen().then(function(c){
-    if(!c)return null;
-    try{return c.put("/mean/"+book,new Response(JSON.stringify(obj),{headers:{"Content-Type":"application/json"}})).catch(function(){})}catch(e){return null}
-  }).catch(function(){return null});
+  try{
+    meanCacheOpen().then(function(c){
+      if(!c)return null;
+      try{return c.put("/mean/"+book,new Response(JSON.stringify(obj),{headers:{"Content-Type":"application/json"}})).catch(function(){})}catch(e){return null}
+    }).catch(function(){return null});
+  }catch(e){}
 }
 /* نقل الكتب المتخزنة قبل التحديث لـCacheStorage مرة واحدة */
 function meanMigrate(){
