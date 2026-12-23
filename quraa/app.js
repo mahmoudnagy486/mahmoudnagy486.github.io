@@ -1533,14 +1533,14 @@ function globalHits(nq){
   var out = [];
   var ms = IDX.reciters.filter(function(r){
     return recName(r).indexOf(nq) > -1 && r.moshafs.some(function(m){ return m.count >= 114; });
-  });
+  }).sort(byName);
   if (ms.length) out.push({ sid:'moshaf', t:'المصحف الكامل', rows: ms.map(function(r){
     var full = r.moshafs.filter(function(m){ return m.count >= 114; });
     return { name:r.name, go:'reciter', rid:r.id, n:full.length, unit:'مصحف' };
   }) });
   GSEC_ORDER.forEach(function(p){
     var idx = secIndex(p[0]) || [];
-    var hits = idx.filter(function(x){ return recName(x).indexOf(nq) > -1; });
+    var hits = idx.filter(function(x){ return recName(x).indexOf(nq) > -1; }).sort(byName);
     if (hits.length) out.push({ sid:p[0], t:p[1], rows: hits.map(function(x){
       return { name:x.name, go:'evreciter', slug:x.slug, sid:p[0], n:x.count || 0, unit:'مقطع' };
     }) });
@@ -1568,7 +1568,7 @@ function globalCounts(nq, raw){
       return { sid:c.sid, t:c.t, ic:c.ic, unit:c.unit, n:full, q:(ms.length === 1 ? ms[0].name : (raw || '')) };
     }
     var idx = secIndex(c.sid) || [];
-    var hits = idx.filter(function(x){ return recName(x).indexOf(nq) > -1; });
+    var hits = idx.filter(function(x){ return recName(x).indexOf(nq) > -1; }).sort(byName);
     var n = 0; hits.forEach(function(x){ n += (x.count || 0); });
     return { sid:c.sid, t:c.t, ic:c.ic, unit:c.unit, n:n, q:(hits.length === 1 ? hits[0].name : (raw || '')) };
   });
@@ -1798,6 +1798,10 @@ function renderHome(){
   });
   html += '</div>';
   view.innerHTML = html;
+  /* كارت البث المباشر بقى فى الرئيسية — لازم يتوصل بنفس معالج التشغيل */
+  Array.prototype.forEach.call(view.querySelectorAll('[data-live]'), function(el){
+    el.addEventListener('click', function(){ playLive(el.getAttribute('data-lname'), el.getAttribute('data-lsub'), el.getAttribute('data-live')); });
+  });
   setTimeout(function(){ try { loadOnAir(); } catch(e){} }, 350);
   var qi = $('#gq');
   if (qi){
@@ -3014,9 +3018,12 @@ function loadOnAir(){
 /* البث المباشر: المصدر الرسمى للإذاعة (HLS على https) الأول، وبعده ريلاى
    radiojar. ريلاى radiojar بيرجّع redirect على http وده WebView أندرويد بيمنعه،
    فمكانه احتياطى بس. */
+/* المصادر بالترتيب: radiojar (MP3 مباشر، شغال) الأول، وHLS الرسمى احتياطى —
+   الرابط الرسمى بيرجّع 404 من المصدر نفسه. الاسم متعمّد إنه «بث مباشر» لحد ما نتحقق
+   إن الستريم هو إذاعة القرآن الكريم من القاهرة بالفعل. */
 var LIVE_STREAMS = [
-  { name: 'إذاعة القرآن الكريم من القاهرة', sub: 'بث مباشر · القاهرة', url: 'https://service.webvideocore.net/CL1olYogIrDWvwqiIKK7eCxOS4PStqG9DuEjAr2ZjZQtvS3d4y9r0cvRhvS17SGN/a_7a4vuubc6mo8.m3u8' },
-  { name: 'إذاعة القرآن الكريم من القاهرة', sub: 'بث مباشر · القاهرة (مصدر بديل)', hidden: true, url: 'https://stream.radiojar.com/8s5u5tpdtwzuv' }
+  { name: 'بث مباشر', sub: 'إذاعة القرآن الكريم', url: 'https://service.webvideocore.net/CL1olYogIrDWvwqiIKK7eCxOS4PStqG9DuEjAr2ZjZQtvS3d4y9r0cvRhvS17SGN/a_7a4vuubc6mo8.m3u8' },
+  { name: 'بث مباشر', sub: 'البث البديل', hidden: true, url: 'https://stream.radiojar.com/8s5u5tpdtwzuv' }
 ];
 function playLive(name, sub, url){
   if (!isOnline()){ toast('البث المباشر محتاج نت'); return; }
@@ -3048,7 +3055,7 @@ function playLive(name, sub, url){
       toast('البث مش بيشتغل — بنجرب مصدر تاني', 2500);
       playLive(next.name, next.sub, next.url);
     } else {
-      toast('البث المباشر مش راضي يشتغل دلوقتي — جرّب تاني بعد شوية', 3500);
+      toast('اللايف مش متاح دلوقتي', 4000);
     }
   }, 8000);
 }
@@ -3262,6 +3269,7 @@ function radioProgramsView(htmlHead){
     var back = host.querySelector('[data-progback]');
     if (back) back.addEventListener('click', function(){ renderSection.rprog = ''; render(); });
   });
+  rows.sort(function(a, b){ return arCmp(a.name, b.name); });
 }
 /* ---- الابتهالات: من الإذاعة بس ---- */
 function ibtihalatSegView(){
@@ -4015,9 +4023,9 @@ function renderDownloadsInner(){
         '<div style="height:6px;background:var(--line);border-radius:99px;margin:8px 0;overflow:hidden">' +
         '<div style="height:100%;width:' + (d.pct || 0) + '%;background:var(--accent)"></div></div>' +
         '<div class="qbtns">' +
-        (st === 'running' ? '<button class="btn ghost slim" data-qact="pause" data-qk="' + k + '">وقف</button>' : '') +
-        (st === 'paused' || st === 'failed' ? '<button class="btn primary slim" data-qact="resume" data-qk="' + k + '">كمّل</button>' : '') +
-        '<button class="btn tiny" data-qact="cancel" data-qk="' + k + '">إلغاء</button>' +
+        (st === 'running' ? '<button class="icobtn" data-qact="pause" data-qk="' + k + '" aria-label="وقف التحميل" title="وقف التحميل">&#10074;&#10074;</button>' : '') +
+        (st === 'paused' || st === 'failed' ? '<button class="icobtn" data-qact="resume" data-qk="' + k + '" aria-label="كمّل التحميل" title="كمّل التحميل">&#9654;</button>' : '') +
+        '<button class="icobtn" data-qact="cancel" data-qk="' + k + '" aria-label="إلغاء التحميل" title="إلغاء التحميل">&#10005;</button>' +
         '</div></div>';
     });
     qhtml += '</div>';
@@ -4606,8 +4614,10 @@ function renderNew(){
 function renderFav(){
   setTop('المفضلة', 'اللى علّمت عليه بنجمة', false);
   var keys = Object.keys(QFAV);
-  var recs = keys.filter(function(k){ return (QFAV[k] || {}).kind === 'rec'; });
-  var clips = keys.filter(function(k){ return (QFAV[k] || {}).kind === 'clip'; });
+  var recs = keys.filter(function(k){ return (QFAV[k] || {}).kind === 'rec'; })
+    .sort(function(a, b){ return arCmp((QFAV[a]||{}).name, (QFAV[b]||{}).name); });
+  var clips = keys.filter(function(k){ return (QFAV[k] || {}).kind === 'clip'; })
+    .sort(function(a, b){ return arCmp((QFAV[a]||{}).name || (QFAV[a]||{}).title, (QFAV[b]||{}).name || (QFAV[b]||{}).title); });
   var html = '<div class="favhead"><span class="hint">' + ar(keys.length) + ' فى المفضلة</span></div>';
   if (!keys.length){
     view.innerHTML = html + '<div class="empty" style="padding:26px 16px"><span class="big">\u2606</span>' +
