@@ -1,14 +1,27 @@
 {
  "app": "المكتبة الشاملة",
- "current": "14.188",
- "updated": "2026-12-22",
+ "current": "14.189",
+ "updated": "2026-12-23",
  "prev": {
-  "version": "14.187",
-  "url": "https://mahmoudnagy486.github.io/apps/sidna/sidna-al-nabi-14.187.apk",
+  "version": "14.188",
+  "url": "https://mahmoudnagy486.github.io/apps/sidna/sidna-al-nabi-14.188.apk",
   "bytes": 34018387,
-  "sha256": "b8b916e7b75dd13d2fdcec8be0d1a6ee3348a84bf33291d1a72e7cbf1295ae2d"
+  "sha256": "148013068c27f24305f2fd7dcdcc92e7e3769047dc060eac75bfdc9abc0bf0ab"
  },
  "versions": [
+  {
+   "v": "14.189",
+   "code": 320,
+   "size": 34018387,
+   "sha256": "91ce9ae53078d5f1ef1b8899ed9efac2b5ef5ce9939c0afd25b25a8e0da7168c",
+   "url": "https://mahmoudnagy486.github.io/apps/sidna/sidna-al-nabi.apk",
+   "notes": [
+    "المحفوظات بقت «مكان القراءة»: بتدوس «حفظ ★» وأنت واقف على حديث، بيتحفظ الكتاب ورقم الحديث والصفحة والموضع.",
+    "المحفوظات فيها قايمة الأماكن: تدوس على أي مكان يفتحلك نفس الحديث ونفس الموضع اللي كنت واقف عنده، والنجمة بتشيله.",
+    "كل ده محفوظ على الجهاز: بيفضل بعد ما تقفل التطبيق، وبعد تحديث المحتوى، وبيشتغل من غير نت."
+   ],
+   "date": "2026-12-23"
+  },
   {
    "v": "14.188",
    "code": 319,
@@ -50,15 +63,6 @@
    "sha256": "35fa8c92c6a1a14249af0e33bc808d1e854002d0ba7f638bc7821e0e34b93bd5",
    "url": "https://mahmoudnagy486.github.io/apps/sidna/sidna-al-nabi.apk",
    "date": "2026-12-22"
-  },
-  {
-   "v": "14.184",
-   "code": 315,
-   "size": 33686697,
-   "sha256": "19ef3ea0c6d533e851bfba99cfb7b846dfe63a2591ad9cab15f57c2d12f04899",
-   "url": "https://mahmoudnagy486.github.io/apps/sidna/sidna-al-nabi-14.184.apk",
-   "web": "https://sirat-packs.surge.sh/",
-   "date": "2026-12-19"
   }
  ]
 }
