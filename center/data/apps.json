@@ -8,7 +8,7 @@
    "desc": "٤٤١ قارئًا · استماع وتحميل لكل سورة، بالوضع الليلي.",
    "version": "1.1.60",
    "versionCode": 75,
-   "size": 2309069,
+   "size": 3150991,
    "apk": "https://mahmoudnagy486.github.io/quraa/quraa-latest.apk",
    "web": "quraa/",
    "icon": "center/assets/quraa-icon-192.png",
@@ -27,19 +27,21 @@
    "web": "https://mahmoudnagy486.github.io/apps/sidna/web/",
    "icon": "center/assets/sidna-icon-192.png",
    "kind": "دين",
-   "updated": "2026-12-23"
+   "updated": "2026-12-23",
+   "sizeBytes": 34600829
   },
   {
    "id": "homecare",
    "name": "خدمات المنزل",
    "sub": "",
    "desc": "٦٤٥ موضوع صيانة وإصلاح للبيت والأجهزة (٣٤٥ كمبيوتر) + «عندك إيه في البيت» و٦٤٠ وصفة.",
-   "version": "1.9.3",
-   "size": 5737820,
-   "apk": "https://mahmoudnagy486.github.io/homecare/homecare-1.9.3.apk",
+   "version": "1.9.4",
+   "size": 5754218,
+   "apk": "https://mahmoudnagy486.github.io/homecare/homecare-1.9.4.apk",
    "web": "homecare/",
    "icon": "center/assets/homecare-icon-192.png",
-   "kind": "صيانة"
+   "kind": "صيانة",
+   "sizeBytes": 5754218
   },
   {
    "id": "shaghly",
@@ -52,31 +54,34 @@
    "web": "https://mahmoudnagy486.github.io/shaghly/",
    "icon": "center/assets/shaghly-icon-192.png",
    "kind": "وظايف",
-   "updated": "2026-12-22"
+   "updated": "2026-12-22",
+   "sizeBytes": 1743724
   },
   {
    "id": "shafa",
    "name": "شفاء",
    "sub": "",
    "desc": "٢٩٤ مرضًا و١٦٥ دواءً و٣٢ عشبة، استشارة تفاعلية، وفاحص تداخلات — يشتغل أوفلاين.",
-   "version": "0.4.71",
-   "size": 5114205,
-   "apk": "https://mahmoudnagy486.github.io/apps/shafa/shafa-0.4.71.apk",
+   "version": "0.4.72",
+   "size": 5101917,
+   "apk": "https://mahmoudnagy486.github.io/apps/shafa/shafa-0.4.72.apk",
    "web": "apps/shafa/",
    "icon": "center/assets/shafa-icon-192.png",
-   "kind": "صحة"
+   "kind": "صحة",
+   "sizeBytes": 5101917
   },
   {
    "id": "routermate",
    "name": "راوتر البيت",
    "sub": "",
    "desc": "للتحكم في شبكة البيت وإعدادات الراوتر من الموبايل.",
-   "version": "1.8.0",
-   "size": 944972,
-   "apk": "https://mahmoudnagy486.github.io/apps/routermate/RouterMate-1.8.0.apk",
+   "version": "1.8.1",
+   "size": 949044,
+   "apk": "https://mahmoudnagy486.github.io/apps/routermate/RouterMate-1.8.1.apk",
    "web": "",
    "icon": "center/assets/routermate-icon-192.png",
-   "kind": "شبكة"
+   "kind": "شبكة",
+   "sizeBytes": 949044
   },
   {
    "id": "makhazen",
@@ -90,7 +95,8 @@
    "icon": "center/assets/makhazen-icon-192.png",
    "kind": "مرجع المخازن والمقابلات",
    "updated": "2026-12-23",
-   "versionCode": 91
+   "versionCode": 91,
+   "sizeBytes": 8098653
   },
   {
    "id": "microsoft",
@@ -98,12 +104,13 @@
    "sub": "",
    "kind": "تعليم",
    "desc": "إكسيل ووورد وباور بوينت والمخازن — ٢١٣ درس بتصميم جديد: خريطة مراحل ومستويات واختبارات وشارات.",
-   "version": "2.2",
-   "size": 2685926,
+   "version": "2.3",
+   "size": 2694130,
    "web": "https://mahmoudnagy486.github.io/microsoft/",
    "icon": "center/assets/microsoft-icon-192.png",
    "updated": "2026-12-21",
-   "apk": "https://mahmoudnagy486.github.io/microsoft/microsoft.apk"
+   "apk": "https://mahmoudnagy486.github.io/apps/microsoft/microsoft.apk",
+   "sizeBytes": 2694130
   },
   {
    "id": "kegel",
@@ -117,21 +124,23 @@
    "web": "https://mahmoudnagy486.github.io/apps/kegel/",
    "icon": "center/assets/shadd-icon-192.png",
    "updated": "2026-12-23",
-   "apk": "https://mahmoudnagy486.github.io/apps/kegel/kegel-latest.apk"
+   "apk": "https://mahmoudnagy486.github.io/apps/kegel/kegel-latest.apk",
+   "sizeBytes": 1509947
   },
   {
    "id": "dm",
    "name": "DM",
    "sub": "",
    "desc": "متصفح ومُنزّل: يكمّل التحميل بعد القطع، ويجدّد الرابط المنتهي، وصيغ فيديو بأعلى جودة تشتغل على جهازك.",
-   "version": "1.3",
+   "version": "1.12",
    "versionCode": 5,
-   "size": 132131,
+   "size": 152611,
    "apk": "https://mahmoudnagy486.github.io/dm/dm-latest.apk",
    "web": "https://mahmoudnagy486.github.io/dm/app/",
    "icon": "center/assets/dm-icon-192.png",
    "kind": "أدوات",
-   "updated": "2026-12-23"
+   "updated": "2026-12-23",
+   "sizeBytes": 152611
   }
  ]
 }
