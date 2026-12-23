@@ -3291,7 +3291,7 @@ function playSegment(it){
   var dur = Math.max(5, (it.end || 0) - (it.start || 0));
   PLAY = { key:'seg:' + it.id, mode:'preview', cap:dur, start:it.start || 0, fixed:true, skipped:false, retried:false, triedAlt:false, direct:it.url, label:'مقطع', t0:Date.now() };
   window.__audioStart = null;
-  showPlayer(it.title, arTimeRange(it.from, it.to) + ' · ' + arDM(it.date), 'مقطع');
+  showPlayer(segTitle(it), [segMeta(it), arDM(it.date)].filter(Boolean).join(' · '), 'مقطع');
   /* مكان المقطع فى الرابط نفسه (#t=): أول طلب للصوت يبدأ من المقطع على طول */
   armSrc(withStart(it.url, it.start), true);
   playGuarded();
@@ -3310,11 +3310,24 @@ function dateLine(dateStr){
   } else { txt = d; }
   return '<div class="dateline">' + esc(txt) + '</div>';
 }
+/* اسم المقطع في الواجهة: السورة والقارئ لما البيانات فيهم.
+   مفيش تخمين ومفيش بدايل: لو مفيش سورة السطر بيفضل زي ما هو بالظبط،
+   ولو مفيش قارئ مبنكتبش اسم من الـslug ولا من اسم المجلد. */
+function segHasSurah(it){ return !!String((it && it.surah) || '').trim(); }
+function segTitle(it){ return segHasSurah(it) ? String(it.surah).trim() : String((it && it.title) || ''); }
+function segMeta(it){
+  var bits = [];
+  var t = arTimeRange(it && it.from, it && it.to);
+  if (t) bits.push(t);
+  var r = String((it && it.reciter) || '').trim();
+  if (r && segHasSurah(it)) bits.push(r);
+  return bits.join(' · ');
+}
 function segRow(it){
   return '<div class="row" data-seg="' + esc(it.id) + '">' +
     '<span class="lplay">&#9654;</span><div class="body" style="flex:1">' +
-    '<div class="nm">' + esc(it.title) + '</div>' +
-    '<div class="meta">' + esc(arTimeRange(it.from, it.to)) + '</div>' +
+    '<div class="nm">' + esc(segTitle(it)) + '</div>' +
+    '<div class="meta">' + esc(segMeta(it)) + '</div>' +
     dateLine(it.date) + '</div></div>';
 }
 function wireSegs(host){
