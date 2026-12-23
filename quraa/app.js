@@ -2335,7 +2335,7 @@ function paintExtra(sid, title){
   if (!host) return;
   var st = secState(sid);
   var draw = function(){
-    var list = st.index || [];
+    var list = (st.index || []).slice().sort(byName);
     if (!list.length){ host.innerHTML = ''; return; }
     var isMos = (sid === 'moshaf' || sid === 'moshaf_long');
     var total = 0, full = 0;
@@ -2470,10 +2470,32 @@ function renderArchour(p){
   });
 }
 
+/* ---------------- الترتيب الأبجدي العربي ---------------- */
+/* مفتاح واحد لكل الترتيب في التطبيق: بيشيل التشكيل والتطويل، ويوحّد الهمزات
+   (أ إ آ ← ا) والألف المقصورة (ى ← ي) والتاء المربوطة (ة ← ه) والهمزة على الواو/الياء،
+   ويشيل «الشيخ/القارئ» والمسافات وأل التعريف في أول الاسم.
+   يعني «عبد الباسط» و«عبدالرحمن» يترتبوا كأنهم كلمة واحدة. */
+function arKey(str){
+  var t = String(str === null || str === undefined ? '' : str);
+  t = t.replace(/[\u064B-\u0652\u0640\u0670]/g, '');
+  t = t.replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي');
+  t = t.replace(/[٠-٩]/g, function(d){ return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); });
+  try { t = t.replace(HONOR, ''); } catch(e){}
+  t = t.replace(/\s+/g, '').replace(/^ال/, '');
+  return t.toLowerCase();
+}
+function arCmp(a, b){
+  var ka = arKey(a), kb = arKey(b);
+  if (ka === kb) return 0;
+  return ka < kb ? -1 : 1;
+}
+function byName(a, b){ return arCmp(a && a.name, b && b.name); }
+
 /* ---------------- أيقونات (الواجهة أيقونات بدل أزرار نصية) ---------------- */
 var ICO = {
   spark: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.2l1.7 4.4 4.4 1.7-4.4 1.7L12 15.4l-1.7-4.4L5.9 9.3l4.4-1.7z"/><path d="M18.2 15.6l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/></svg>',
   mic: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="2.8" width="6" height="11" rx="3"/><path d="M5.4 11.2a6.6 6.6 0 0 0 13.2 0"/><path d="M12 17.8V21"/></svg>',
+  fp: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 3.4c-2.3 0-4.3 1.3-5.4 3.1"/><path d="M5.1 9.6A7.2 7.2 0 0 0 4.9 12c0 2.1-.4 4-1 5.4"/><path d="M8.9 8.7A3.5 3.5 0 0 1 15.5 12c0 3-.6 5.8-1.7 8"/><path d="M8.2 12c0 3.3-.7 6.1-1.7 8.2"/><path d="M11.9 11.4a1 1 0 0 1 1 1c0 3.1-.7 5.9-1.8 8.1"/><path d="M18.6 9.8A7.2 7.2 0 0 1 19 12c0 2.1.3 4 .8 5.4"/></svg>',
   upload: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7.5 8.5L12 4l4.5 4.5"/><path d="M4.5 15v3.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   rec: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="6.4"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg>',
   again: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.4h-4.4"/></svg>',
@@ -3215,7 +3237,7 @@ function renderRadioGroup(){
   html += '<div class="onair" id="onAirNow"></div>';
   html += '<div class="icorow" id="todayWrap">' +
     '<button class="icobtn" id="todayBtn" data-today="1" aria-label="اتضاف النهاردة" title="اتضاف النهاردة">' + ICO.spark + '</button>' +
-    '<button class="icobtn" data-go="who" aria-label="الباحث بالبصمة" title="الباحث بالبصمة">' + ICO.mic + '</button>' +
+    '<button class="icobtn" data-go="who" aria-label="الباحث بالبصمة" title="الباحث بالبصمة">' + ICO.fp + '</button>' +
     '</div>';
   html += radioGroupChips();
   html += '<div id="todayPanel"></div>';
@@ -3223,7 +3245,7 @@ function renderRadioGroup(){
     try { window.App.warmStream(LIVE_STREAMS[0].url); } catch(e){}
   }
   if (g === 'quran'){
-    var idx = (st.index || []);
+    var idx = (st.index || []).slice().sort(byName);
     var total = 0; idx.forEach(function(x){ total += (x.count || 0); });
     html += '<div class="hint" style="padding:2px 4px 8px"><span id="secCount">' + ar(idx.length) + ' قارئ · ' + ar(total) + ' تسجيل</span></div>';
     html += '<div class="list" id="secList"></div></div>';
@@ -3628,7 +3650,8 @@ function surahRows(rid, filt, q){
   var rec = reciterById(rid);
   var shortMode = !!(cur() && cur().short);
   var out = '';
-  data.surahs.forEach(function(row){
+  var rowsS = data.surahs.slice().sort(function(a, b){ return arCmp(surahName(a[0]), surahName(b[0])); });
+  rowsS.forEach(function(row){
     var n = row[0], recs = row[1];
     if (filt) recs = recs.filter(function(x){ return x[0] === filt; });
     if (shortMode) recs = recs.filter(function(x){ return (x[2] || 0) < 300; });
