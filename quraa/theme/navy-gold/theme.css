@@ -506,3 +506,17 @@ main{background-color:var(--q-bg)}
 .whoout-b{display:flex;gap:8px}
 .whoout-b .icobtn{flex:1;justify-content:center}
 .whotime{margin-top:8px;font-size:11px;color:var(--q-gold);opacity:.9}
+
+/* ---------- المشغل: وضع مصغّر (شريط صغير) ---------- */
+#player{transition:padding .2s ease, border-radius .2s ease}
+#player.mini{padding:6px 10px}
+#player.mini .pl-row{display:none}
+#player.mini .pl-top{align-items:center}
+#player.mini #plTitle{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#player.mini #plSub{display:none}
+#player.mini #plSleep,#player.mini #plSleepL{display:none}
+#player.mini #plBadge{font-size:9px;padding:1px 6px}
+#player #plMini{transition:transform .2s ease}
+#player .miniplay{display:none;width:34px;height:34px;flex:none}
+#player.mini .miniplay{display:grid;place-items:center}
+#player.mini .pl-top{gap:8px}

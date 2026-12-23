@@ -435,7 +435,7 @@ window.addEventListener('online', function(){ offlineBanner(); toast('رجعت �
 window.addEventListener('offline', function(){ offlineBanner(); });
 
 /* ---------------- settings ---------------- */
-var S = { dark:false, theme:'t-zumurrud', fs:17, pv:30, follow:{}, lastOpen:'', prevOpen:'' };
+var S = { dark:false, theme:'t-zumurrud', fs:17, pv:30, follow:{}, lastOpen:'', prevOpen:'', plMini:false };
 try { var raw = localStorage.getItem('qm_settings'); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e){}
 if (!S.follow || typeof S.follow !== 'object') S.follow = {};
 /* آخر مرة فتح البرنامج: بنحفظ اللى قبلها عشان نعرف إيه اللى نزل بعدها */
@@ -1193,6 +1193,50 @@ function sleepMenu(){
         { label: cur ? 'إلغاء المؤقت' : 'بدون مؤقت', danger: !!cur, fn:function(){ sleepClear(); } }
     ]);
 }
+/* ---- نافذة التشغيل: طى/فتح + رجوع الحالة بعد الخروج من التطبيق ---- */
+var PL_LAST = 'qm_pl_last';
+function setPlayerMini(on, silent){
+  S.plMini = !!on; saveS();
+  var pl = $('#player');
+  if (pl) pl.classList.toggle('mini', !!on);
+  var b = $('#plMini');
+  if (b){
+    b.innerHTML = on ? '&#9652;' : '&#9662;';
+    b.setAttribute('aria-label', on ? 'فتح المشغل' : 'طي المشغل');
+    b.setAttribute('title', on ? 'فتح المشغل' : 'طي المشغل');
+  }
+  if (!silent){ try { savePlayState(); } catch(e){} }
+}
+function savePlayState(){
+  if (!PLAY || !PLAY.key) return;
+  var st = {
+    url: PLAY.direct || AU.src || '', t: Math.round((AU.currentTime || 0) * 10) / 10,
+    mode: PLAY.mode, key: PLAY.key, cap: PLAY.cap, start: PLAY.start,
+    rid: PLAY.rid, mid: PLAY.mid, n: PLAY.n,
+    title: LAST_META.t || '', sub: LAST_META.s || '',
+    badge: (document.getElementById('plBadge') || {}).textContent || '',
+    mini: !!S.plMini, ts: Date.now()
+  };
+  try { localStorage.setItem(PL_LAST, JSON.stringify(st)); } catch(e){}
+}
+function restorePlayState(){
+  var st = null;
+  try { st = JSON.parse(localStorage.getItem(PL_LAST) || 'null'); } catch(e){}
+  if (!st || !st.url || !st.title) return false;
+  if (Date.now() - (st.ts || 0) > 12 * 3600 * 1000) return false;
+  PLAY = { key: st.key || 'restore', mode: st.mode || 'full', cap: st.cap || 0, start: st.start || 0,
+           rid: st.rid, mid: st.mid, n: st.n, direct: st.url, label: '', skipped: true };
+  showPlayer(st.title, st.sub || '', st.badge || '');
+  setPlayerMini(!!st.mini, true);
+  var pl = $('#player'); if (pl) pl.hidden = false;
+  try { armSrc(st.url); } catch(e){}
+  var seekTo = st.t || 0;
+  var applySeek = function(){ try { AU.currentTime = seekTo; } catch(e){} };
+  if (AU.readyState >= 1) applySeek();
+  else { try { AU.addEventListener('loadedmetadata', applySeek, { once: true }); } catch(e){} }
+  paintPlayBtn();
+  return true;
+}
 function closePlayback(skipNative){
   sleepClear();
   clearStall();
@@ -1214,6 +1258,8 @@ function paintPlayBtn(){
   var b = $('#plPlay'); if (!b) return;
   b.innerHTML = AU.paused ? '&#9654;' : '&#10074;&#10074;';
   b.setAttribute('aria-label', AU.paused ? 'تشغيل' : 'إيقاف مؤقت');
+  var m = document.getElementById('plPlayMini');
+  if (m){ m.innerHTML = b.innerHTML; m.setAttribute('aria-label', b.getAttribute('aria-label')); }
 }
 /* كل مسارات التشغيل بتمر من هنا: لو التشغيل اترفض، الشاشة تقول الحقيقة بدل ما تفضل "بيحمّل…" */
 function playGuarded(){
@@ -4899,6 +4945,33 @@ $('#nightBtn').addEventListener('click', function(){ S.dark = !S.dark; saveS(); 
 $('#sheetClose').addEventListener('click', closeSheet);
 $('.sheet-bg').addEventListener('click', closeSheet);
 $('#plClose').addEventListener('click', function(){ closePlayback(); });
+var _plMiniPlay = document.getElementById('plPlayMini');
+if (_plMiniPlay) _plMiniPlay.addEventListener('click', function(e){
+  e.stopPropagation();
+  if (!AU.src && PLAY && PLAY.direct){ try { armSrc(PLAY.direct, true); } catch(err){} }
+  if (AU.paused) playGuarded(); else AU.pause();
+  paintPlayBtn();
+});
+var _plMiniBtn = document.getElementById('plMini');
+if (_plMiniBtn) _plMiniBtn.addEventListener('click', function(e){ e.stopPropagation(); setPlayerMini(!S.plMini); });
+var _plTop = document.querySelector('#player .pl-top');
+if (_plTop) _plTop.addEventListener('click', function(){ if (S.plMini) setPlayerMini(false); });
+setInterval(function(){ try { savePlayState(); } catch(e){} }, 5000);
+window.addEventListener('pagehide', function(){ try { savePlayState(); } catch(e){} });
+document.addEventListener('visibilitychange', function(){
+  try {
+    if (document.visibilityState === 'hidden'){ savePlayState(); return; }
+    /* رجعنا للتطبيق: لو فيه تشغيل شغال والنافذة مختفية نرجّعها زي ما كانت */
+    if (PLAY && PLAY.key){
+      var pl = document.getElementById('player');
+      if (pl && pl.hidden){ pl.hidden = false; }
+      setPlayerMini(!!S.plMini, true);
+    } else {
+      restorePlayState();
+    }
+  } catch(e){}
+});
+
 var _plSleep = document.getElementById('plSleep');
 if (_plSleep) _plSleep.addEventListener('click', function(){ sleepMenu(); });
 $('#plPlay').addEventListener('click', function(){
@@ -5058,6 +5131,7 @@ loadDownloaded().then(function(){
   var opened = false;
   try { opened = openFromHash(); } catch(e){ opened = false; }
   if (!opened) render();
+  try { setPlayerMini(!!S.plMini, true); restorePlayState(); } catch(e){}
   try {
     window.addEventListener('hashchange', function(){
       if (location.hash === routeHash.__last) return;
