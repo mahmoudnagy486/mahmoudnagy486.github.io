@@ -1,14 +1,47 @@
 {
  "date": "23-12-2026",
- "generated_at": "2026-12-23T23:01:38",
+ "generated_at": "2026-12-24T00:03:29",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
   "reciter": 25,
-  "mubtahil": 10,
-  "program": 68,
-  "total": 103
+  "mubtahil": 11,
+  "program": 70,
+  "total": 106
  },
  "items": [
+  {
+   "id": "seg_23-12-2026_11:00:00PM_900",
+   "type": "program",
+   "group": "programs",
+   "title": "قرآن السهرة",
+   "from": "11:15 PM",
+   "to": "11:57 PM",
+   "cut_at": "2026-12-24T00:03",
+   "hour": "11:00:00 PM.mp3",
+   "date": "23-12-2026"
+  },
+  {
+   "id": "seg_23-12-2026_11:00:00PM_720",
+   "type": "mubtahil",
+   "group": "ibtihalat",
+   "title": "ابتهال",
+   "from": "11:12 PM",
+   "to": "11:14 PM",
+   "cut_at": "2026-12-24T00:03",
+   "hour": "11:00:00 PM.mp3",
+   "date": "23-12-2026"
+  },
+  {
+   "id": "seg_23-12-2026_11:00:00PM_0",
+   "type": "program",
+   "group": "programs",
+   "title": "قطوف من حدائق الإيمان - م",
+   "from": "11:00 PM",
+   "to": "11:11 PM",
+   "cut_at": "2026-12-24T00:03",
+   "hour": "11:00:00 PM.mp3",
+   "date": "23-12-2026"
+  },
   {
    "id": "seg_23-12-2026_10:00:00PM_900",
    "type": "program",
@@ -526,39 +559,6 @@
    "title": "تسجيل إذاعة",
    "from": "01:42 PM",
    "to": "01:46 PM",
-   "cut_at": "2026-12-23T14:39",
-   "hour": "01:00:00 PM.mp3",
-   "date": "23-12-2026"
-  },
-  {
-   "id": "seg_23-12-2026_01:00:00PM_2400",
-   "type": "mubtahil",
-   "group": "ibtihalat",
-   "title": "ابتهال",
-   "from": "01:40 PM",
-   "to": "01:41 PM",
-   "cut_at": "2026-12-23T14:39",
-   "hour": "01:00:00 PM.mp3",
-   "date": "23-12-2026"
-  },
-  {
-   "id": "seg_23-12-2026_01:00:00PM_600",
-   "type": "program",
-   "group": "programs",
-   "title": "القرآن المجود",
-   "from": "01:10 PM",
-   "to": "01:39 PM",
-   "cut_at": "2026-12-23T14:39",
-   "hour": "01:00:00 PM.mp3",
-   "date": "23-12-2026"
-  },
-  {
-   "id": "seg_23-12-2026_01:00:00PM_0",
-   "type": "program",
-   "group": "programs",
-   "title": "الأسرة والمجتمع",
-   "from": "01:00 PM",
-   "to": "01:09 PM",
    "cut_at": "2026-12-23T14:39",
    "hour": "01:00:00 PM.mp3",
    "date": "23-12-2026"
