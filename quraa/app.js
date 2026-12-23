@@ -3568,9 +3568,15 @@ function renderRadioGroup(){
     try { window.App.warmStream(LIVE_STREAMS[0].url); } catch(e){}
   }
   if (g === 'quran'){
-    var idx = (st.index || []).slice().sort(byName);
-    var total = 0; idx.forEach(function(x){ total += (x.count || 0); });
-    html += '<div class="hint" style="padding:2px 4px 8px"><span id="secCount">' + ar(idx.length) + ' قارئ · ' + ar(total) + ' تسجيل</span></div>';
+    var idxAll = (st.index || []).slice().sort(byName);
+    var total = 0; idxAll.forEach(function(x){ total += (x.count || 0); });
+    /* القراء اللي عندهم تسجيل واحد بس بيتجمعوا فى آخر القايمة تحت «تسجيلات فردية»
+       كمجموعة مقفولة بعددها — مش بيتشالوا، كل تسجيل لسه بيوصل منه. */
+    var singles = rq ? [] : idxAll.filter(function(x){ return (x.count || 0) <= 1; });
+    var idx = rq ? idxAll : idxAll.filter(function(x){ return (x.count || 0) > 1; });
+    var openSingles = !!renderSection.singles;
+    if (singles.length){ idx = idx.concat([{ __singles: true, n: singles.length }]); if (openSingles) idx = idx.concat(singles); }
+    html += '<div class="hint" style="padding:2px 4px 8px"><span id="secCount">' + ar(idxAll.length) + ' قارئ · ' + ar(total) + ' تسجيل</span></div>';
     html += '<div class="list" id="secList"></div></div>';
     view.innerHTML = html;
     var host = document.getElementById('secList');
@@ -3582,6 +3588,12 @@ function renderRadioGroup(){
       } catch(e){}
     }, 1500);
     if (host) paintList(host, idx, function(x){
+      if (x && x.__singles){
+        return '<div class="row" data-singles="1"><div class="body" style="flex:1">' +
+          '<div class="nm">تسجيلات فردية</div>' +
+          '<div class="meta">' + ar(x.n) + ' قارئ · تسجيل واحد لكل واحد</div></div>' +
+          '<div class="chev">' + (openSingles ? '&#9662;' : '&#8249;') + '</div></div>';
+      }
       return '<div class="row" data-evrec="' + esc(x.slug) + '" data-sid="radio">' +
         pavHtml(x.name, 'pav-row') +
         '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
@@ -3589,6 +3601,13 @@ function renderRadioGroup(){
         zipBtn(x.slug, 'radio') + favBtn('rec:radio:' + x.slug, {kind:'rec', name:x.name, slug:x.slug, sid:'radio', secName:'تسجيلات إذاعة القرآن الكريم'}) +
         '<div class="chev">&#8249;</div></div>';
     }, 24);
+    if (host) host.addEventListener('click', function(e){
+      var t = e.target && e.target.closest ? e.target.closest('[data-singles]') : null;
+      if (!t) return;
+      e.preventDefault(); e.stopPropagation();
+      renderSection.singles = !renderSection.singles;
+      render();
+    });
     wireRadioGroups();
     loadOnAir();
     return;
