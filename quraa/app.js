@@ -2817,7 +2817,7 @@ function renderRadioGroup(){
   if (g === 'quran'){
     var idx = (st.index || []);
     var total = 0; idx.forEach(function(x){ total += (x.count || 0); });
-    html += '<div class="hint" style="padding:2px 4px 8px">' + ar(idx.length) + ' قارئ · ' + ar(total) + ' تسجيل</div>';
+    html += '<div class="hint" style="padding:2px 4px 8px"><span id="secCount">' + ar(idx.length) + ' قارئ · ' + ar(total) + ' تسجيل</span></div>';
     html += '<div class="list" id="secList"></div></div>';
     view.innerHTML = html;
     var host = document.getElementById('secList');
@@ -3045,7 +3045,7 @@ function shortInfo(rid){
 function reciterFilterApply(input, countEl, unit){
   var raw = (input.value || '').trim();
   /* «الشيخ» لوحدها مش اسم — بنعتبرها بحث فاضى بدل ما ترجّع صفر */
-  var q = lfNorm(raw.replace(/^(الشيخ|القارئ|الشيخه|الدكتور|دكتور|الحاج|الاستاذ|الأستاذ)\s+/g, '').trim());
+  var q = lfNorm(raw.replace(/^(الشيخ|القارئ|الشيخه|الدكتور|دكتور|الحاج|الاستاذ|الأستاذ)\s*/g, '').trim());
   if (!q && raw) q = '';
   var qc = q.replace(/\s+/g, '');
   var hosts = document.querySelectorAll('.list');
@@ -3070,6 +3070,12 @@ function reciterFilterApply(input, countEl, unit){
   if (countEl){
     countEl.textContent = q ? (ar(shown) + ' ' + (unit || 'قارئ') + ' من ' + ar(total)) : (ar(total) + ' ' + (unit || 'قارئ'));
   }
+  /* بلوكات «تسجيلات جديدة/طويلة» فى المصحف الكامل ليها عدّاداتها الخاصة —
+     بنخفيها وقت الفلتر بدل ما تفضل بأرقام مش مطابقة */
+  ['extraMoshaf', 'extraLong'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) el.hidden = !!q;
+  });
   var em = document.getElementById('recEmpty');
   if (!shown && q){
     if (!em){
@@ -3092,7 +3098,7 @@ function wireReciterFilter(input, countEl, unit){
   input.addEventListener('input', function(){
     renderSection.q = input.value;
     clearTimeout(t);
-    t = setTimeout(run, 70);
+    t = setTimeout(run, 50);
   });
   /* الصفوف بتترسم على دفعات — بعد كل دفعة بنعيد تطبيق الفلتر */
   Array.prototype.forEach.call(document.querySelectorAll('.list'), function(h){
