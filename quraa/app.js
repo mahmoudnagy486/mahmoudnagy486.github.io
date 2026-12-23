@@ -4094,7 +4094,7 @@ function renderSurah(rid, n){
         (isDl ? '<span class="done-tag">&#10003; محمّل داخل البرنامج</span>' : '') + '</div></div></div>' +
         '<div class="actions">' +
         '<button class="btn ghost" data-act="prev"><span class="ic">&#9654;</span>معاينة</button>' +
-        '<button class="btn ghost" data-act="full">تشغيل أونلاين</button>' +
+        '<button class="btn ghost" data-act="full"><span class="ic">&#9654;</span>تشغيل أونلاين</button>' +
         '<button class="btn' + (isDl ? ' ghost' : '') + '" data-act="dl"><span class="pct" style="position:relative;z-index:1">' + (isDl ? 'محمّل' : 'تحميل') + '</span><span class="bar" style="position:absolute;inset-inline-start:0;top:0;bottom:0;width:0;background:var(--accent-soft)"></span></button>' +
         '</div></div>';
     });
@@ -4383,8 +4383,8 @@ function renderFp(){
           evDescLine('تأكيد المطابقة:', ar(FPS.res.votes) + ' بصمة') +
         '</div>' +
         (FPS.res.url ? '<div class="ev-actions"><button class="btn ghost" data-fpprev="1"><span class="ic">&#9654;</span>معاينة</button>' +
-          '<button class="btn ghost" data-fpplay="1">تشغيل أونلاين</button>' +
-          '<button class="btn" data-fpdl2="1">تحميل</button></div>' : '') +
+          '<button class="btn ghost" data-fpplay="1"><span class="ic">&#9654;</span>تشغيل أونلاين</button>' +
+          '<button class="btn" data-fpdl2="1"><span class="ic">&#8681;</span>تحميل</button></div>' : '') +
         '</div>';
     } else {
       html += '<div class="card" style="padding:16px;text-align:center;margin-bottom:10px">' +
@@ -4421,7 +4421,7 @@ function renderFp(){
         ar(Math.round(e.hours || 0)) + ' ساعة · ' + mb + (isReady ? ' · محمّل' : '') + '</div></div>' +
         '<button class="btn ' + (isReady ? 'ghost' : 'primary') + '" data-fpdl="' + esc(e.file) + '">' +
         (FPS.busy === 'dl:' + e.file ? 'بينزّل…' : (isReady ? 'منزّل ✓' : 'نزّل')) + '</button>' +
-        (isReady ? '<button class="btn ghost" data-fpdel="' + esc(e.file) + '">مسح</button>' : '') +
+        (isReady ? '<button class="icobtn" data-fpdel="' + esc(e.file) + '" aria-label="مسح الملف" title="مسح الملف">&#128465;</button>' : '') +
         '</div>';
     });
   });
@@ -4471,7 +4471,7 @@ function renderSettings(){
 
   html += '<div class="card"><h3>التخزين</h3>' +
     '<div class="line"><div><div class="lbl">المحمّل داخل البرنامج</div><div class="hint">' + ar(keys.length) + ' مقطع · ' + fmtSize(total) + '</div></div></div>' +
-    '<div class="line"><button class="btn ghost" data-act="clearAll" style="flex:0 0 auto">مسح كل المحمّل</button></div></div>';
+    '<div class="line"><button class="icobtn" data-act="clearAll" style="flex:0 0 auto" aria-label="مسح كل المحمّل" title="مسح كل المحمّل">&#128465;</button><div class="lbl" style="margin-inline-start:9px">مسح كل المحمّل</div></div></div>';
 
   html += updCardHtml();
 
@@ -4597,7 +4597,7 @@ function renderFollow(){
       '<div class="body"><div class="nm">' + esc(cleanName(r.name)) +
       (r.isNew ? ' <span style="background:var(--q-gold);color:#1b2340;font-size:10.5px;font-weight:800;border-radius:8px;padding:1px 6px;margin-inline-start:6px">جديد</span>' : '') + '</div>' +
       '<div class="meta">' + esc(r.secName) + (r.added_at ? ' · ' + esc(arDate(r.added_at)) : '') + '</div></div>' +
-      '<button class="btn ghost slim" style="flex:0 0 auto;align-self:center;padding:7px 12px;height:auto;min-height:0;font-size:12px" data-unfollow="' + esc(r.k) + '">شيل</button>' +
+      '<button class="icobtn" style="flex:0 0 auto;align-self:center" data-unfollow="' + esc(r.k) + '" aria-label="إلغاء المتابعة" title="إلغاء المتابعة">&#10005;</button>' +
       '<div class="chev">&#8249;</div></div>';
   });
   html += '</div><div style="height:104px"></div>';
@@ -5229,7 +5229,7 @@ function updCardHtml(){
   }
   return '<div class="card"><h3>التحديث</h3><div class="line">' + ic +
     '<div style="flex:1 1 auto">' + body + '</div>' +
-    '<button class="btn ghost" data-act="checkUpd" style="flex:0 0 auto">اتأكد</button></div></div>';
+    '<button class="icobtn" data-act="checkUpd" style="flex:0 0 auto" aria-label="اتأكد من التحديث" title="اتأكد من التحديث">' + ICO.again + '</button></div></div>';
 }
 function checkUpdate(){
   toast('بيدوّر على تحديث…', 1500);
