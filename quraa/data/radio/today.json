@@ -1,10 +1,10 @@
 {
  "date": "23-12-2026",
- "generated_at": "2026-12-23T13:19:35",
+ "generated_at": "2026-12-23T13:41:32",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
-  "reciter": 16,
-  "mubtahil": 6,
+  "reciter": 17,
+  "mubtahil": 5,
   "program": 31,
   "total": 53
  },
@@ -454,8 +454,8 @@
   },
   {
    "id": "seg_23-12-2026_04:00:00AM_1560",
-   "type": "mubtahil",
-   "group": "ibtihalat",
+   "type": "reciter",
+   "group": "quran",
    "title": "تواشيح دينية",
    "from": "04:26 AM",
    "to": "04:32 AM",

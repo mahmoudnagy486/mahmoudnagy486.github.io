@@ -15,7 +15,9 @@
    "ref": "11479879",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_f13f88ef-4eb5-4f24-a5ee-4df56f2c0e95",
@@ -30,7 +32,9 @@
    "ref": "11479816",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_fa3976fd-1d87-4306-a48c-f6403da4c43b",
@@ -45,7 +49,9 @@
    "ref": "11479903",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_da1d9401-007d-41ac-acd8-292736bb13a4",
@@ -60,7 +66,9 @@
    "ref": "11479873",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_b01a402e-314f-48a2-a622-ca059ef248fd",
@@ -75,7 +83,9 @@
    "ref": "11479800",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_58fd3b97-704b-43b5-b650-214f84321235",
@@ -90,7 +100,9 @@
    "ref": "11479843",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_3d7f83f6-d0b4-44dc-88ec-b2b75ba32454",
@@ -105,7 +117,9 @@
    "ref": "11479789",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_231add7f-62a5-4849-aeb1-23a894015236",
@@ -120,7 +134,9 @@
    "ref": "11479866",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_583508b1-c7da-4519-b020-e2852af63278",
@@ -135,7 +151,9 @@
    "ref": "11479896",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_bc4a6b8a-0603-400f-8411-7ef07a183bb0",
@@ -150,7 +168,9 @@
    "ref": "11479812",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_8b51405d-0242-418c-b20c-b0949bd23cc1",
@@ -165,7 +185,9 @@
    "ref": "11479869",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_8c6ef51a-5620-4dc1-a6c1-a845da552987",
@@ -180,7 +202,9 @@
    "ref": "11479870",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_90bf0eb9-fe53-4737-adbd-c4deb4d8e17b",
@@ -195,7 +219,9 @@
    "ref": "11479874",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_45afeeef-d052-475b-85d2-5f7c4f25ddbe",
@@ -210,7 +236,9 @@
    "ref": "11479852",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_a13f9ec8-5a34-4792-a922-7903c6c8d089",
@@ -225,7 +253,9 @@
    "ref": "11479904",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_cb5ab782-5ce9-468f-bc4e-1cc0f42cae86",
@@ -240,7 +270,9 @@
    "ref": "11479872",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_ba29fb3d-71ce-4955-87e6-b7a386e3b33f",
@@ -255,7 +287,9 @@
    "ref": "11479857",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_19700372-8cc2-4b73-a710-a8f07903cfba",
@@ -270,7 +304,9 @@
    "ref": "11479851",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_92db2e00-c9bf-4e72-ad39-25c86d683f52",
@@ -285,7 +321,9 @@
    "ref": "11479863",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_26adf3e7-8816-4f1e-9e4c-573a041fe11e",
@@ -300,7 +338,9 @@
    "ref": "11479876",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_6dff5ef1-9ee4-42c7-871e-08bd7c35912f",
@@ -315,7 +355,9 @@
    "ref": "11479899",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_b012eca7-1638-41ed-a455-12c277483805",
@@ -330,7 +372,9 @@
    "ref": "11479842",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_dbc21daa-307e-4e72-a3f4-9a6b81663c01",
@@ -345,7 +389,9 @@
    "ref": "11479772",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_e9c529c3-1c94-4367-8afe-6a9e4b778ec8",
@@ -360,7 +406,9 @@
    "ref": "11479939",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_374ada1d-365e-4b42-abd6-805864c60794",
@@ -375,7 +423,9 @@
    "ref": "11479825",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_0e102b90-fbbf-423e-bb9d-de5f82e11570",
@@ -390,7 +440,9 @@
    "ref": "11479839",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_0f15abba-7a2f-457d-a9f4-197016a69805",
@@ -405,7 +457,9 @@
    "ref": "11479890",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_6e923240-bef5-4615-98b2-a7b50216e7f5",
@@ -420,7 +474,9 @@
    "ref": "11479887",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_8f777443-2a65-45c8-8215-11e5186a4e59",
@@ -435,7 +491,9 @@
    "ref": "11479940",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_2dbe5762-0f56-4fa5-8bd0-6390b43d1da1",
@@ -450,7 +508,9 @@
    "ref": "11479841",
    "src": "misrquran",
    "section": "radio",
-   "added_at": "2026-12-22"
+   "added_at": "2026-12-22",
+   "hidden": true,
+   "hidden_reason": "طلب المستخدم: ممنوع أي عنوان مصحف في تسجيلات الإذاعة"
   },
   {
    "id": "off_84a3d78d-352a-4038-a132-e7cf170515cf",
