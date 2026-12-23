@@ -1419,7 +1419,7 @@ function render(){
 }
 
 var GSEC_ORDER = [ ['radio','تسجيلات إذاعة القرآن الكريم'], ['events','الحفلات والنوادر'],
-                   ['short','مقاطع قصيرة'], ['ayat','آيات'], ['ibtihalat','الابتهالات'], ['ruqyah','الرقية الشرعية'] ];
+                   ['short','مقاطع قصيرة'], ['ibtihalat','الابتهالات'], ['ruqyah','الرقية الشرعية'] ];
 function ensureIndexes(){
   var jobs = [];
   GSEC_ORDER.forEach(function(p){
@@ -1457,7 +1457,6 @@ var GCARDS = [
   { sid:'radio',     t:'تسجيلات إذاعة القرآن الكريم', ic:'&#9834;', unit:'مقطع' },
   { sid:'events',    t:'الحفلات والنوادر', ic:'&#9835;', unit:'مقطع' },
   { sid:'short',     t:'مقاطع قصيرة', ic:'&#9834;', unit:'مقطع' },
-  { sid:'ayat',      t:'آيات', ic:'&#9770;', unit:'مقطع' },
   { sid:'ruqyah',    t:'الرقية الشرعية', ic:'&#65018;', unit:'مقطع' },
   { sid:'ibtihalat', t:'الابتهالات', ic:'&#9834;', unit:'مقطع' }
 ];
@@ -1686,7 +1685,6 @@ function renderHome(){
     { id:'radio',  t:'تسجيلات إذاعة القرآن الكريم', d:'كل اللى اتسجل فى الإذاعة', ic:'&#9834;' },
     { id:'events', t:'الحفلات والنوادر', d:'حفلات ونوادر وتسجيلات نادرة', ic:'&#9835;' },
     { id:'short', t:'مقاطع قصيرة', d:'آيات فردية ومقاطع قصيرة من الحفلات والإذاعة', ic:'&#9834;' },
-    { id:'ayat', t:'آيات', d:'تسجيلات آيات فردية من المصحف المعلم', ic:'&#9770;' },
     { id:'ruqyah', t:'الرقية الشرعية', d:'رقية بالقرآن والأدعية النبوية', ic:'&#65018;' },
     { id:'ibtihalat', t:'الابتهالات', d:'ابتهالات المنشدين والمبتهلين', ic:'&#9834;' },
     { id:'who', t:'الباحث بالبصمة', d:'ارفع مقطع ونقولك مين القارئ', ic:'', fp:true }
@@ -1826,7 +1824,7 @@ function evTitle(e){
 function evById(id, sid){
   if (id === null || id === undefined) return null;
   var found = null;
-  var secs = sid ? [sid] : ['events', 'radio', 'ruqyah', 'ibtihalat', 'short', 'ayat', 'moshaf', 'moshaf_long'];
+  var secs = sid ? [sid] : ['events', 'radio', 'ruqyah', 'ibtihalat', 'short', 'moshaf', 'moshaf_long'];
   secs.forEach(function(s){
     if (found) return;
     secState(s).list.forEach(function(x){ if (!found && String(x.id) === String(id)) found = x; });
@@ -1967,7 +1965,6 @@ function secLabels(sid){
   if (sid === 'ibtihalat') return { reciter:'المنشد', type:'النوع', place:'المكان', year:'السنة' };
   if (sid === 'radio') return { reciter:'القارئ', type:'النوع', place:'المكان', year:'السنة' };
   if (sid === 'ruqyah') return { reciter:'القارئ', type:'النوع', place:'', year:'' };
-  if (sid === 'ayat') return { reciter:'القارئ', type:'النوع', place:'', year:'' };
   return { reciter:'القارئ', type:'المناسبة', place:'المكان', year:'السنة' };
 }
 function evBodyHtml(e){
@@ -2264,7 +2261,6 @@ function secMeta(sid){
   if (sid === 'events') return { t:'الحفلات والنوادر', d:'حفلات ونوادر وتسجيلات نادرة' };
   if (sid === 'ruqyah') return { t:'الرقية الشرعية', d:'رقية بالقرآن والأدعية النبوية' };
   if (sid === 'ibtihalat') return { t:'الابتهالات', d:'ابتهالات المنشدين والمبتهلين' };
-  if (sid === 'ayat') return { t:'آيات', d:'تسجيلات آيات فردية من المصحف المعلم' };
   return { t:'', d:'' };
 }
 function renderSection(sid){
@@ -2272,7 +2268,7 @@ function renderSection(sid){
   /* قسم مش معروف (اتشال أو اتغيّر اسمه) — نرجع للرئيسية بدل صفحة فاضية */
   if (!meta.t && sid !== 'moshaf_long'){ back(); return; }
   setTop(meta.t, meta.d, true);
-  if (sid === 'events' || sid === 'radio' || sid === 'ruqyah' || sid === 'ibtihalat' || sid === 'short' || sid === 'ayat') return renderEventsSection(sid);
+  if (sid === 'events' || sid === 'radio' || sid === 'ruqyah' || sid === 'ibtihalat' || sid === 'short') return renderEventsSection(sid);
   var q = (renderSection.q || '').trim();
   var rowsAll = (sid === 'moshaf' ? IDX.reciters.filter(function(r){ return r.moshafs.some(function(m){ return m.count >= 114; }); }) : []);
   if (!renderSection.gf) renderSection.gf = {};
@@ -2595,7 +2591,7 @@ function findReciterByName(name){
       return { rid:r.id, url: whoLink('#/reciter/' + r.id) };
     }
   }
-  var secs = ['radio', 'events', 'short', 'ayat', 'ibtihalat', 'ruqyah'];
+  var secs = ['radio', 'events', 'short', 'ibtihalat', 'ruqyah'];
   for (var k = 0; k < secs.length; k++){
     var idx = secIndex(secs[k]) || [];
     for (i = 0; i < idx.length; i++){
@@ -4513,7 +4509,7 @@ function renderFollow(){
 /* ---------------- اللي اتضاف جديد ---------------- */
 /* بنعتمد على added_at اللى جاي مع بيانات كل قسم — مفيش تواريخ مصطنعة:
    أى قسم مش باعت added_at بيتخطى، وأى تاريخ مش فى آخر ٧ أيام مبيظهرش. */
-var NEW_SIDS = ['events', 'moshaf', 'radio', 'ibtihalat', 'short', 'ayat', 'ruqyah'];
+var NEW_SIDS = ['events', 'moshaf', 'radio', 'ibtihalat', 'short', 'ruqyah'];
 var NEW_CAP = 6;
 function ymdLocal(d){
   var m = d.getMonth() + 1, dd = d.getDate();
