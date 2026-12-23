@@ -8475,32 +8475,8 @@ function pickDaily(offset, hijri) {
 /* ===== الإشعار اليومي العام: عنصر واحد كل يوم من خمسة أقسام =====
    المناسبات (الجمعة، رمضان، الحج، عاشوراء…) تبقى لها الأولوية لحديث مناسب كما كان،
    وما عداها يدور على الأنواع الخمسة بترتيب ثابت من تاريخ اليوم. */
-/* أقسام الإشعار اليومي: أربعة وبس — الفقه، العقيدة، الأحاديث، التفسير.
-   القصص وأي قسم تاني اتشالوا من المسار ده خلاص، مش مخفيين. */
-var DAILY_KINDS = ['fiqh', 'aqeedah', 'hadith', 'tafsir'];
-var DAILY_LABELS = { fiqh: 'مسألة فقه', aqeedah: 'سؤال عقيدة', hadith: 'حديث اليوم', tafsir: 'تفسير آية' };
-var NOTIF_CATS = ['fiqh', 'aqeedah', 'hadith', 'tafsir'];
-var NOTIF_CAT_LABELS = { fiqh: 'الفقه', aqeedah: 'العقيدة', hadith: 'الأحاديث', tafsir: 'التفسير' };
-var NOTIF_CAT_SUB = { fiqh: 'مسائل فقهية من التطبيق', aqeedah: 'أسئلة عقيدة من التطبيق', hadith: 'أحاديث من كتب السنة', tafsir: 'آية وتفسيرها' };
-/* الاختيار محفوظ على الجهاز في localStorage، وتحديث المحتوى مش بيلمسه */
-function notifCats() {
-  var d = {};
-  NOTIF_CATS.forEach(function (k) { d[k] = 1; });
-  try {
-    var raw = JSON.parse(localStorage.getItem('notifCats') || 'null');
-    if (raw && typeof raw === 'object') NOTIF_CATS.forEach(function (k) { if (k in raw) d[k] = raw[k] ? 1 : 0; });
-  } catch (e) { }
-  return d;
-}
-function notifCatOn(k) { var c = notifCats(); return !!c[k]; }
-function notifSetCat(k, v) {
-  var c = notifCats(); c[k] = v ? 1 : 0;
-  try { localStorage.setItem('notifCats', JSON.stringify(c)); } catch (e) { }
-  return c;
-}
-function notifKindsOn() { var c = notifCats(); return NOTIF_CATS.filter(function (k) { return c[k]; }); }
-/* مفتاح العنصر بيقول قسمه: ayah في بيانات الآيات = التفسير */
-function notifKindOf(key) { var k = String(key || '').split(':')[0]; return k === 'ayah' ? 'tafsir' : k; }
+var DAILY_KINDS = ['qasas', 'ayah', 'hadith', 'aqeedah', 'fiqh'];
+var DAILY_LABELS = { qasas: 'قصة اليوم', ayah: 'آية اليوم', hadith: 'حديث اليوم', aqeedah: 'سؤال عقيدة', fiqh: 'مسألة فقه' };
 /* أسماء القصص من الشجرة نفسها (بدون ملف بيانات جديد) */
 var QASAS_STORIES = {"qasas-1":"بدء الخلق","qasas-1-1":"خلق العرش والكرسي","qasas-1-2":"خلق السماوات والأرض","qasas-1-3":"خلق الملائكة","qasas-1-4":"خلق الجن","qasas-2":"إدريس عليه السلام","qasas-3":"نوح عليه السلام","qasas-3-1":"الدعوة في قومه","qasas-3-2":"السفينة","qasas-3-3":"الطوفان وابن نوح","qasas-3-4":"ما بعد الطوفان","qasas-4":"هود عليه السلام","qasas-4-1":"الدعوة إلى الله وحده","qasas-4-2":"عاد وإهلاكها","qasas-5":"صالح عليه السلام","qasas-5-1":"الناقة","qasas-5-2":"ثمود وعقرها","qasas-6":"إبراهيم عليه السلام","qasas-6-1":"النشأة وقومه","qasas-6-2":"تحطيم الأصنام والنار","qasas-6-3":"الهجرة إلى الشام ومصر","qasas-6-4":"البشارة بإسحاق ويعقوب","qasas-6-5":"الذبيح وإسماعيل","qasas-6-6":"بناء البيت والمناسك","qasas-7":"لوط عليه السلام","qasas-8":"إسماعيل عليه السلام","qasas-9":"إسحاق عليه السلام","qasas-10":"يعقوب عليه السلام","qasas-11":"يوسف عليه السلام","qasas-11-1":"الرؤيا","qasas-11-2":"الجب","qasas-11-3":"العزيز وامرأته","qasas-11-4":"السجن وتأويل الرؤى","qasas-11-5":"التمكين في مصر","qasas-11-6":"لقاء الأهل","qasas-12":"أيوب عليه السلام","qasas-13":"شعيب عليه السلام","qasas-13-1":"مدين","qasas-13-2":"أصحاب الأيكة","qasas-1-4b":"إبليس","qasas-1-5":"خلق آدم عليه السلام","qasas-1-5-1":"إخبار الله الملائكة بخلق آدم","qasas-1-5-2":"الخلق ونفخ الروح","qasas-1-5-3":"تعليم الأسماء وسجود الملائكة","qasas-1-5-5":"السكن في الجنة والشجرة","qasas-1-5-6":"الهبوط والتوبة","qasas-1-5-7":"قابيل وهابيل","qasas-1-5-8":"الوصية والذرية","qasas-14":"موسى وهارون عليهما السلام","qasas-14-1":"النشأة في قصر فرعون","qasas-14-2":"الخروج إلى مدين","qasas-14-3":"الوادي المقدس والرسالة","qasas-14-4":"المواجهة: فرعون والسحرة","qasas-14-5":"الخروج والبحر","qasas-14-6":"الطور والمناجاة","qasas-14-7":"العجل والسامري","qasas-14-8":"التيه ومسائل في الطريق","qasas-15":"داود عليه السلام","qasas-15-1":"جالوت والملك","qasas-15-2":"الزبور والقضاء","qasas-16":"سليمان عليه السلام","qasas-16-1":"الملك والجن والريح","qasas-16-2":"الهدهد وملكة سبأ","qasas-16-3":"المسجد والهيكل","qasas-17":"يونس عليه السلام","qasas-18":"إلياس عليه السلام","qasas-19":"اليسع عليه السلام","qasas-20":"ذو الكفل عليه السلام","qasas-21":"زكريا ويحيى عليهما السلام","qasas-22":"عيسى عليه السلام","qasas-22-1":"مولده","qasas-22-2":"المعجزات والدعوة","qasas-22-3":"الحواريون","qasas-22-4":"الرفع والاختلاف بعده","qasas-23":"محمد ﷺ","qasas-23-1":"الإحالة إلى قسم السيرة النبوية","qasas-24":"آسية امرأة فرعون","qasas-25":"مؤمن آل فرعون","qasas-26":"العبد الصالح مع موسى (الخضر)","qasas-27":"أصحاب الكهف","qasas-28":"أصحاب القرية ورجل من أقصى المدينة","qasas-29":"أصحاب الأخدود","qasas-37":"لقمان الحكيم"};
 function qasasStoryPick(seed) {
@@ -8518,30 +8494,7 @@ function qasasStoryPick(seed) {
   if (lab && lab.indexOf('قصة') !== 0) lab = 'قصة ' + lab;
   return { key: 'qasas:' + c.id + ':0', label: lab, text: String(c.text).slice(0, 150) };
 }
-function ayahTextOf(s, a) {
-  var A = window.AYAHS || [], i;
-  for (i = 0; i < A.length; i++) if (+A[i].s === +s && +A[i].a === +a) return String(A[i].t || '');
-  return '';
-}
-/* التفسير: نص الآية ومعاها تفسيرها. آية من غير تفسير في الملفات بتتخطى */
-function tafsirDailyPick(seed) {
-  var M = window.DAILYMIX || {}, arr = M.ayah || [], i;
-  if (!arr.length) return null;
-  for (i = 0; i < arr.length; i++) {
-    var it = arr[(seed + i) % arr.length];
-    var key = String((it && it[0]) || ''), p = key.split(':');
-    if (p.length < 3) continue;
-    var passage = String(it[2] || '').trim();
-    if (!passage) continue;
-    var ay = ayahTextOf(p[1], p[2]);
-    if (!ay) continue;
-    if (passage.length > 280) passage = passage.slice(0, 280).replace(/\s+\S*$/, '') + '…';
-    return { key: key, label: 'تفسير آية', text: '﴿' + ay + '﴾ ' + passage };
-  }
-  return null;
-}
 function dailyMixPick(kind, seed) {
-  if (kind === 'tafsir') return tafsirDailyPick(seed);
   if (kind === 'qasas') {
     var q = qasasStoryPick(seed);
     if (q) return q;
@@ -8562,12 +8515,8 @@ function dailyItem(offset, hij) {
   var occ = pickDaily(offset, hij);
   if (occ && occ.label && occ.label !== 'حديث اليوم') return { key: 'hadith:' + occ.doc, label: occ.label, text: occ.text };
   var seed = hashStr('appdaily|' + dayKey(offset));
-  var KO = notifKindsOn();
-  if (!KO.length) return null;
-  var kind = KO[seed % KO.length];
-  var pk = dailyMixPick(kind, seed);
-  if (pk) return pk;
-  return (occ && notifCatOn('hadith')) ? { key: 'hadith:' + occ.doc, label: occ.label || 'حديث اليوم', text: occ.text } : null;
+  var kind = DAILY_KINDS[seed % DAILY_KINDS.length];
+  return dailyMixPick(kind, seed) || (occ ? { key: 'hadith:' + occ.doc, label: occ.label || 'حديث اليوم', text: occ.text } : null);
 }
 /* الخانة صفر هي «عنصر اليوم» كما كان. كل خانة بعدها نوع تاني من نفس اليوم،
    فالإشعارات في اليوم الواحد مش نسخة من بعضها. */
@@ -8580,15 +8529,12 @@ function dailyKindOrder(offset) {
   d.setDate(d.getDate() + (offset || 0));
   var epochDay = Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 86400000);
   var perDay = Math.max(1, remSlots().length || 1);
-  var K = notifKindsOn();
-  if (!K.length) return [];
-  var base = (epochDay * perDay) % K.length, out = [];
+  var K = DAILY_KINDS, base = (epochDay * perDay) % K.length, out = [];
   for (var k = 0; k < perDay; k++) out.push(K[(base + k) % K.length]);
   return out;
 }
 function dailyItemSlot(offset, hij, slot, prevKind) {
-  var K = notifKindsOn();
-  if (!K.length) return null;
+  var K = DAILY_KINDS;
   var order = dailyKindOrder(offset);
   var want = order[Math.min(slot, order.length - 1)] || K[0];
   var start = K.indexOf(want);
@@ -8603,7 +8549,6 @@ function dailyItemSlot(offset, hij, slot, prevKind) {
   return dailyItem(offset, hij);
 }
 function buildReminderPayload(days, slotCount) {
-  if (!notifKindsOn().length) return null;   /* كل الأقسام مقفولة: مفيش إشعار خالص */
   var hij = hijriInfo(days);
   if (!hij) return null;
   var n = Math.max(1, Math.min(REM_MAX, slotCount || 1));
@@ -8612,7 +8557,6 @@ function buildReminderPayload(days, slotCount) {
     for (var k = 0; k < n; k++) {
       var p = dailyItemSlot(i, hij[i], k, prevKind);
       if (!p) continue;
-      if (!notifCatOn(notifKindOf(p.key))) continue;   /* قسم مقفول مايبعتش أبدًا */
       prevKind = String(p.key || '').split(':')[0];
       arr.push([dayKey(i), k, p.key, p.label, p.text]);
     }
@@ -8624,7 +8568,6 @@ function remPreviewText() {
   var hij = hijriInfo(1);
   var it = hij ? dailyItemSlot(0, hij[0], 0) : null;
   var n = remSlots().length;
-  if (!notifKindsOn().length) return 'كل الأقسام مقفولة: مش هيوصلك أي إشعار.';
   if (!it) return 'سيصلك عنصر واحد كل يوم من التطبيق.';
   return (n > 1 ? 'أول إشعار النهاردة: ' : 'النهاردة: ') + '«' + it.label + '» — ' + it.text;
 }
@@ -8713,16 +8656,6 @@ function remSlotRows() {
   });
   return out;
 }
-function notifCatRows() {
-  var c = notifCats(), out = '';
-  NOTIF_CATS.forEach(function (k) {
-    out += '<div class="row set"><div class="setrow"><div><div class="sett">' + NOTIF_CAT_LABELS[k] + '</div>' +
-      '<div class="setsub">' + NOTIF_CAT_SUB[k] + '</div></div>' +
-      '<button class="switch' + (c[k] ? ' on' : '') + '" role="switch" aria-checked="' + !!c[k] + '" data-notifcat="' + k + '"><span></span></button>' +
-      '</div></div>';
-  });
-  return out;
-}
 function remHHMM(x) { return (x.h < 10 ? '0' + x.h : x.h) + ':' + (x.m < 10 ? '0' + x.m : x.m); }
 function remTimeText(x) {
   var h = x.h % 12; if (h === 0) h = 12;
@@ -8770,8 +8703,6 @@ function pushReminderToShell() {
   if (!(window.Android && window.Android.setReminderSlots)) return;
   var slots = remSlots();
   if (!reminderOn()) { if (window.Android.cancelReminder) window.Android.cancelReminder(); return; }
-  /* كل الأقسام مقفولة: بنلغي الجدول بدل ما نبعت جدول فاضي */
-  if (!notifKindsOn().length) { if (window.Android.cancelReminder) window.Android.cancelReminder(); return; }
   /* البيان ممكن يكون فاضي لو تقويم هجري لسه ما اتحمّلش: بنعيد المحاولة،
      لأن تنبيه بلا بيان بيوصل بلا محتوى ويفتح على غير المطلوب */
   var send = function (tries) {
@@ -8784,12 +8715,8 @@ function pushReminderToShell() {
     window.Android.setReminderSlots(JSON.stringify(slots), payload);
   };
   var later = function () { setTimeout(function () { send(0); }, 0); };
-  var withTafsir = function () {
-    if (notifCatOn('tafsir') && !(window.AYAHS && window.AYAHS.length)) { loadJS('data/ayah_text.js').then(later, later); return; }
-    later();
-  };
-  if (window.DAILYMIX) return withTafsir();
-  loadJS('data/daily_mix.js').then(withTafsir, withTafsir);
+  if (window.DAILYMIX) return later();
+  loadJS('data/daily_mix.js').then(later, later);
 }
 window.openDoc = function (d) {
   var s = String(d == null ? '' : d).trim();
@@ -9265,9 +9192,6 @@ function settingsView(sec) {
           '<button class="fontchip" id="cntPlus" aria-label="أكثر">+</button>' +
         '</div>' +
         '<div class="note" id="cntNote">' + remCountNote() + '</div></div>' +
-        '<div style="margin-top:14px"><div class="sett">أقسام الإشعارات</div>' +
-        '<div class="setsub">الإشعار بييجي من الأقسام المفتوحة بس، ولو كلها مقفولة مفيش إشعار خالص.</div>' +
-        notifCatRows() + '</div>' +
         '<div style="margin-top:14px"><div class="sett">الفاصل بينهم</div>' +
         '<div class="fontchips" id="gapChips">' + remGapChips() + '</div>' +
         '<div class="note" id="gapNote">' + remGapNote() + '</div></div>' +
@@ -9437,16 +9361,6 @@ view.innerHTML = html;
     localStorage.setItem('remCount', String(Math.min(REM_MAX, remCount() + 1)));
     remApply();
   };
-  Array.prototype.forEach.call(view.querySelectorAll('[data-notifcat]'), function (b) {
-    b.onclick = function () {
-      var k = b.dataset.notifcat, now = !notifCatOn(k);
-      notifSetCat(k, now);
-      b.classList.toggle('on', now);
-      b.setAttribute('aria-checked', String(now));
-      try { remPaint(); } catch (e) { }
-      setTimeout(function () { try { pushReminderToShell(); } catch (e) { } }, 0);
-    };
-  });
   var slotAdd = $id('slotAdd');
   if (slotAdd) slotAdd.onclick = function () {
     var a = remSlots();
