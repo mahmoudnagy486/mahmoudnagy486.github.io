@@ -709,7 +709,9 @@ function placeRestore(y){y=+y||0;if(y<40)return;var ms=[80,260,600,1200];for(var
    ملفات معنى/<book>.js فيها window.SIDNA_MEANING = {"<book>:<رقم>": "النص"}.
    مفيش أي تحميل وقت فتح التطبيق: أول ما تفتح حديث في كتاب، بيتحمّل ملف الكتاب
    ده مرة واحدة ويتخزن، والزرار بيظهر بس لو فيه نص للحديث ده. */
-function meaningKey(bk,d){return bk.id+":"+String(NUMS[d]||HNO[d]||d)}
+function meaningKey(bk,d){return bk.id+":"+String(d)}
+function meaningAltKey(bk,d){return bk.id+":"+String(NUMS[d]||HNO[d]||d)}
+function meaningPick(bk,d,entry){if(!entry)return null;var map=entry.m||entry,mode=entry.mode||"n";var k1=meaningKey(bk,d),k2=meaningAltKey(bk,d);if(mode==="d"){return map[k1]||null}return map[k2]||null}
 function meanVer(){try{var r=JSON.parse(localStorage.getItem("upd_applied_hashes")||"null");if(r&&r.content)return String(r.content)}catch(e){}return "0"}
 function meanKey(book){return "mean:"+book+":"+meanVer()}
 function meanPrune(book,keep){try{var pre="mean:"+book+":";for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf(pre)===0&&k!==keep)localStorage.removeItem(k)}}catch(e){}}
@@ -717,16 +719,19 @@ function meaningCached(book){try{var r=localStorage.getItem(meanKey(book));retur
 function meaningLoad(book){
   var c=meaningCached(book); if(c) return Promise.resolve(c);
   return loadJS("meaning/"+book+".js").then(function(){
-    var m=(window.SIDNA_MEANING||{}); var out={},k;
+    var m=(window.SIDNA_MEANING||{}); var mode=(window.SIDNA_MEANING_MODE||"n"); var out={},k;
     for(k in m){ if(Object.prototype.hasOwnProperty.call(m,k)&&k.indexOf(book+":")===0) out[k]=m[k]; }
-    try{localStorage.setItem(meanKey(book),JSON.stringify(out));meanPrune(book,meanKey(book))}catch(e){}
-    try{window.SIDNA_MEANING=null}catch(e){}
-    return out;
+    try{localStorage.setItem(meanKey(book),JSON.stringify({mode:mode,m:out}));meanPrune(book,meanKey(book))}catch(e){}
+    try{window.SIDNA_MEANING=null;window.SIDNA_MEANING_MODE=null}catch(e){}
+    return {mode:mode,m:out};
   },function(){return null});
 }
 function meaningMount(bk,d){
   var host=document.querySelector("#view .hadith"); if(!host) return;
   var key=meaningKey(bk,d);
+  /* المفتاح بقى رقم الحديث في الترتيب العام (d) لأنه فريد في كل الكتب.
+     والكتب القديمة اللي اتكتبت بأرقام الصفحات (رياض، القدسية، النووية) بتتقري
+     بمفتاح تاني كبديل، فمفيش أي كتاب منشور بيتأثر. */
   /* مفيش زرار خالص لو مفيش نص: العنصر بيتعمل أول ما النص يوصل */
   var show=function(txt){
     if(!txt) return;
@@ -744,6 +749,6 @@ function meaningMount(bk,d){
     if(acts) h.insertBefore(box,acts); else h.appendChild(box);
   };
   var c=meaningCached(bk.id);
-  if(c){ if(c[key]) show(c[key]); return; }
-  meaningLoad(bk.id).then(function(map){ if(map&&map[key]) show(map[key]); });
+  if(c){ var hit=meaningPick(bk,d,c); if(hit) show(hit); return; }
+  meaningLoad(bk.id).then(function(map){ var hit=meaningPick(bk,d,map); if(hit) show(hit); });
 }
