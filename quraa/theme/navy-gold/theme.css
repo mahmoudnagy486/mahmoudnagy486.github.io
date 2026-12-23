@@ -425,3 +425,38 @@ main{background-color:var(--q-bg)}
 .onair .onair-t{font-size:11px;color:var(--q-gold);font-weight:700}
 .onair .onair-n{font-size:13.5px;color:var(--q-surface-ink);font-weight:700}
 .onair .onair-d{font-size:11px;color:var(--q-surface-muted)}
+
+/* ---------- مين القارئ؟ (بصمة صوت) ---------- */
+.whorow{padding:0 0 8px}
+.whobtn{width:100%;justify-content:center;display:flex;align-items:center;gap:8px;text-align:center}
+.whobtn .whosub{font-size:11.5px;opacity:.75;font-weight:400}
+.whowrap{padding:4px 2px 12px}
+.whocard{background:linear-gradient(160deg,var(--q-surface-a),var(--q-surface-b));border:1px solid var(--q-line);
+  border-radius:var(--q-r-card,16px);padding:16px 14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.whodrop{border:1.5px dashed rgba(233,197,121,.45);border-radius:14px;padding:20px 12px;text-align:center;margin-bottom:14px}
+.whomic{width:52px;height:52px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 35%,#F6E3B4,#E9C579 60%,#B08B3E);color:#12203C;font-size:22px}
+.whodrop b{display:block;font-size:14.5px;margin-bottom:6px;color:var(--q-ink)}
+.whodrop span{font-size:12px;color:var(--q-surface-muted);line-height:1.7}
+.whopick,.whorec{display:block;width:100%;margin-top:10px;border-radius:var(--q-r-pill,9px)}
+.whorec{font-size:13px}
+.whoload{text-align:center;padding:18px 6px;display:flex;flex-direction:column;align-items:center;gap:12px;
+  font-size:13px;color:var(--q-surface-muted);line-height:1.7}
+.whorecdot{width:14px;height:14px;border-radius:50%;background:#e2574c;animation:whopulse 1s infinite}
+@keyframes whopulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.82)}}
+.whobar{height:8px;border-radius:6px;background:#0A1730;border:1px solid var(--q-line);overflow:hidden;margin-top:10px;width:100%}
+.whobar i{display:block;height:100%;background:linear-gradient(90deg,#B08B3E,#E9C579,#F6E3B4);transition:width .25s}
+.whobadge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(233,197,121,.14);
+  color:var(--q-gold);border:1px solid rgba(233,197,121,.35);margin-bottom:10px}
+.wholabel{font-size:12px;color:var(--q-surface-muted);line-height:1.8}
+.whoname{font-size:25px;font-weight:700;color:var(--q-gold-light);margin:6px 0 2px;line-height:1.35}
+.whopct{display:flex;justify-content:space-between;font-size:12px;color:var(--q-surface-muted);margin-top:6px}
+.whoclose{margin-top:10px;font-size:12.5px;color:var(--q-gold-light);background:rgba(233,197,121,.10);
+  border:1px solid rgba(233,197,121,.3);border-radius:10px;padding:8px 10px}
+.whoalt{margin-top:14px;border-top:1px solid var(--q-line);padding-top:10px}
+.whoaltrow{display:flex;justify-content:space-between;font-size:13px;color:var(--q-surface-muted);padding:6px 0}
+.whoaltrow b{color:var(--q-ink);font-weight:600}
+.whoagain{width:100%;margin-top:14px;border-radius:var(--q-r-pill,9px)}
+.whoerr{font-size:13.5px;color:var(--q-gold-light);background:rgba(233,197,121,.10);border:1px solid rgba(233,197,121,.3);
+  border-radius:12px;padding:12px;line-height:1.8}
+.whonote{line-height:1.9;padding:2px 4px}

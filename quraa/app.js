@@ -1329,7 +1329,7 @@ function routeHash(){
   else if (s.v === 'reciter') h = '#/reciter/' + encodeURIComponent(s.rid || '');
   else if (s.v === 'evreciter') h = '#/ev/' + encodeURIComponent(s.sid || 'events') + '/' + encodeURIComponent(s.slug || '');
   else if (s.v === 'surah') h = '#/surah/' + encodeURIComponent(s.rid || '') + '/' + encodeURIComponent(s.n || '');
-  else if (s.v === 'new' || s.v === 'follow' || s.v === 'fav' || s.v === 'downloads' || s.v === 'settings' || s.v === 'fp') h = '#/' + s.v;
+  else if (s.v === 'new' || s.v === 'follow' || s.v === 'fav' || s.v === 'downloads' || s.v === 'settings' || s.v === 'fp' || s.v === 'who') h = '#/' + s.v;
   else if (s.v === 'archour') h = '#/hour/' + encodeURIComponent(s.date || '') + '/' + encodeURIComponent(s.hour || '');
   try { if (location.hash !== h) history.replaceState(null, '', h); } catch(e){}
 }
@@ -1373,7 +1373,7 @@ function openFromHash(){
     return true;
   }
   if (p[0] === 'hour' && p[1]){ stack = [root, { v: 'archour', date: p[1], hour: p[2] || '', url: '', name: '' }]; render(); scrollTopReset(); return true; }
-  if (['new','follow','fav','downloads','settings','fp'].indexOf(p[0]) > -1){ stack = [root, { v: p[0] }]; render(); scrollTopReset(); return true; }
+  if (['new','follow','fav','downloads','settings','fp','who'].indexOf(p[0]) > -1){ stack = [root, { v: p[0] }]; render(); scrollTopReset(); return true; }
   return false;
 }
 function scrollTopReset(){
@@ -1443,6 +1443,7 @@ function render(){
     else if (s.v === 'new') renderNew();
     else if (s.v === 'archour') renderArchour(s);
     else if (s.v === 'follow') renderFollow();
+    else if (s.v === 'who') renderWho();
     /* الهيرو الكبير للرئيسية بس — أى شاشة داخلية تاخد هيدر صغير */
     var _tb = document.getElementById('topbar');
     if (_tb) _tb.classList.toggle('compact', s.v !== 'home');
@@ -2469,6 +2470,183 @@ function renderArchour(p){
   });
 }
 
+/* ---------------- مين القارئ؟ (بصمة صوت) ---------------- */
+/* الموديل ٢٧.٦ ميجا مبيتحمّلش غير لما المستخدم يضغط ويختار مقطع — أول مرة بس،
+   والمتصفح بيكاشّه بعد كده. بنحمّله بنفسنا عشان نعرض نسبة تحميل حقيقية
+   بدل شاشة واقفة على نت بطيء. */
+var SPK_ST = { promise:null, ready:false, busy:false, pct:0, got:0, total:0, err:'' };
+function spkInit(onProgress){
+  if (window.SPK && SPK.ready){ SPK_ST.ready = true; return Promise.resolve(true); }
+  if (!window.SPK) return Promise.reject(new Error('no-spk'));
+  if (SPK_ST.promise) return SPK_ST.promise;
+  SPK_ST.err = '';
+  var modelUrl = 'campplus.onnx';
+  var getModel = function(){
+    if (!window.fetch || !window.ReadableStream) return Promise.resolve(null);
+    return fetch(modelUrl).then(function(r){
+      if (!r.ok || !r.body || !r.body.getReader) return null;
+      var total = parseInt(r.headers.get('content-length') || '0', 10) || 0;
+      SPK_ST.total = total;
+      var chunks = [], got = 0, reader = r.body.getReader();
+      return (function pump(){
+        return reader.read().then(function(x){
+          if (x.done){
+            var blob = new Blob(chunks, { type: 'application/octet-stream' });
+            return URL.createObjectURL(blob);
+          }
+          chunks.push(x.value); got += x.value.length;
+          SPK_ST.got = got;
+          SPK_ST.pct = total ? Math.min(99, Math.round(got * 100 / total)) : 0;
+          if (onProgress) onProgress(SPK_ST);
+          return pump();
+        });
+      })();
+    }).catch(function(){ return null; });
+  };
+  SPK_ST.promise = getModel().then(function(url){
+    var opts = url ? { modelUrl: url } : null;
+    return SPK.init(opts);
+  }).then(function(){
+    SPK_ST.ready = true; SPK_ST.pct = 100;
+    return true;
+  }).catch(function(e){
+    SPK_ST.promise = null;
+    SPK_ST.err = (e && e.message) || 'fail';
+    throw e;
+  });
+  return SPK_ST.promise;
+}
+function spkProgressText(st){
+  if (!st.total) return 'بنجهّز الموديل… (٢٧٫٦ ميجا، مرة واحدة بس)';
+  var mb = ar((st.got / 1048576).toFixed(1)).replace('.', '٫');
+  return 'بنحمّل الموديل… ' + ar(st.pct) + '٪ · ' + mb + ' من ٢٧٫٦ ميجا';
+}
+function whoBox(html){ var b = document.getElementById('whoBox'); if (b) b.innerHTML = html; }
+function whoIdle(){
+  whoBox('<div class="whocard">' +
+    '<div class="whodrop"><div class="whomic">&#9834;</div>' +
+    '<b>ارفع مقطع صوتي أو سجّل من الموبايل</b>' +
+    '<span>MP3 / M4A / WAV — ١٠ ثواني كفاية، ومش لازم المقطع يكون موجود في المكتبة</span></div>' +
+    '<button class="btn primary whopick" data-who="pick">اختار ملف</button>' +
+    '<button class="btn ghost whorec" data-who="rec">&#9679; سجّل من الموبايل</button>' +
+    '<div class="hint">التعرّف بيحصل على جهازك — المقطع مش بيتبعت لأي سيرفر</div>' +
+    '</div>');
+  wireWho();
+}
+function whoBusy(msg){
+  whoBox('<div class="whocard"><div class="whoload"><span class="spin"></span><div id="whoMsg">' + esc(msg) + '</div>' +
+    '<div class="whobar"><i id="whoBar" style="width:0%"></i></div>' +
+    '<div class="hint" style="font-size:11.5px">أول مرة بس — بعد كده الموديل متخزّن على جهازك. على نت بطيء ممكن ياخد دقيقة.</div></div></div>');
+}
+function whoResultHtml(r, secs){
+  var h = '<div class="whocard whores">';
+  if (r && r.known){
+    h += '<div class="whobadge">نتيجة التعرّف</div>' +
+      '<div class="wholabel">القارئ الأقرب للمقطع</div>' +
+      '<div class="whoname">' + esc(r.name) + '</div>' +
+      '<div class="whobar"><i style="width:' + Math.max(4, Math.min(100, r.confidence || 0)) + '%"></i></div>' +
+      '<div class="whopct"><span>نسبة الثقة ' + ar(r.confidence || 0) + '٪</span><span>' + ar(secs || 10) + ' ثواني</span></div>';
+    if (r.close) h += '<div class="whoclose">قريب منه: ' + esc(r.close) + '</div>';
+  } else {
+    h += '<div class="whobadge">نتيجة التعرّف</div>' +
+      '<div class="whoname" style="font-size:20px">مش متأكد من القارئ</div>' +
+      '<div class="wholabel">المقطع مش واضح كفاية، أو القارئ مش من الـ' + ar(97) + ' اللي في المكتبة. دي أقرب الاحتمالات:</div>';
+  }
+  var t3 = (r && r.top3) || [];
+  if (t3.length){
+    h += '<div class="whoalt">';
+    var lbl = ['الأقرب', 'اقتراح تاني', 'اقتراح تالت'];
+    t3.forEach(function(x, i){
+      h += '<div class="whoaltrow"><span>' + lbl[i] + '</span><b>' + esc(x.name) + '</b></div>';
+    });
+    h += '</div>';
+  }
+  h += '<button class="btn ghost whoagain" data-who="again">جرّب مقطع تاني</button></div>';
+  return h;
+}
+function whoErr(msg){
+  whoBox('<div class="whocard"><div class="whoerr">' + esc(msg) + '</div>' +
+    '<button class="btn ghost whoagain" data-who="again">جرّب تاني</button></div>');
+  wireWho();
+}
+function whoIdentify(file){
+  SPK_ST.busy = true;
+  whoBusy('بنجهّز الموديل… (٢٧.٦ ميجا، مرة واحدة بس)');
+  spkInit(function(st){
+    var m = document.getElementById('whoMsg'), b = document.getElementById('whoBar');
+    if (m) m.textContent = spkProgressText(st);
+    if (b && st.pct) b.style.width = st.pct + '%';
+  }).then(function(){
+    whoBusy('بنحلّل المقطع…');
+    return SPK.identifyFile(file);
+  }).then(function(r){
+    SPK_ST.busy = false;
+    whoBox(whoResultHtml(r, 10));
+    wireWho();
+  }).catch(function(e){
+    SPK_ST.busy = false;
+    var msg = (e && e.message) || '';
+    if (msg === 'too-short') whoErr('المقطع قصير جدًا — محتاج ثانيتين على الأقل.');
+    else if (msg === 'no-spk') whoErr('وحدة التعرّف مش محمّلة. جرّب تحدّث الصفحة.');
+    else whoErr('حصلت مشكلة في تحليل المقطع. جرّب مقطع تاني.');
+  });
+}
+function whoPick(){
+  var inp = document.getElementById('whoFile');
+  if (inp) inp.click();
+}
+var WHOREC = null, WHOSTREAM = null;
+function whoRec(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){ toast('التسجيل مش متاح هنا'); return; }
+  if (WHOREC && WHOREC.state === 'recording'){ WHOREC.stop(); return; }
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+    WHOSTREAM = stream;
+    var chunks = [], mr = new MediaRecorder(stream);
+    WHOREC = mr;
+    mr.ondataavailable = function(e){ if (e.data && e.data.size) chunks.push(e.data); };
+    mr.onstop = function(){
+      try { stream.getTracks().forEach(function(t){ t.stop(); }); } catch(e){}
+      var blob = new Blob(chunks, { type: (chunks[0] && chunks[0].type) || 'audio/webm' });
+      if (blob.size < 2000){ whoErr('التسجيل قصير جدًا.'); return; }
+      whoIdentify(new File([blob], 'rec.webm', { type: blob.type }));
+    };
+    mr.start();
+    whoBox('<div class="whocard"><div class="whoload"><div class="whorecdot"></div>' +
+      '<div>بنسجّل… دوس «وقف» لما تخلص (٢٠ ثانية بالكتير)</div>' +
+      '<button class="btn primary whoagain" data-who="recstop">وقف وسيبني أعرّف</button></div></div>');
+    wireWho();
+    setTimeout(function(){ try { if (mr.state === 'recording') mr.stop(); } catch(e){} }, 20000);
+  }).catch(function(){ whoErr('مش قادر أوصل للمايك. اسمح للتطبيق بالتسجيل وجرّب تاني.'); });
+}
+function wireWho(){
+  var inp = document.getElementById('whoFile');
+  if (inp && !inp.__wired){
+    inp.__wired = 1;
+    inp.addEventListener('change', function(){
+      var f = inp.files && inp.files[0];
+      inp.value = '';
+      if (f) whoIdentify(f);
+    });
+  }
+  var host = document.getElementById('whoBox');
+  if (!host) return;
+  Array.prototype.forEach.call(host.querySelectorAll('[data-who]'), function(b){
+    b.addEventListener('click', function(){
+      var k = b.getAttribute('data-who');
+      if (k === 'pick') whoPick();
+      else if (k === 'rec') whoRec();
+      else if (k === 'recstop'){ if (WHOREC && WHOREC.state === 'recording') WHOREC.stop(); }
+      else if (k === 'again') whoIdle();
+    });
+  });
+}
+function renderWho(){
+  setTop('مين القارئ؟', 'ارفع مقطع ونقولك اسم القارئ', true);
+  view.innerHTML = '<div class="whowrap"><input type="file" id="whoFile" accept="audio/*" hidden><div id="whoBox"></div>' +
+    '<div class="hint whonote">التعرّف بيشتغل على ٩٧ قارئ من مكتبة التطبيق. النتيجة دايمًا بتعرض أقرب ٣ احتمالات — لو القارئ مش واضح بنقول «مش متأكد» بدل ما نخمّن.</div></div>';
+  whoIdle();
+}
+
 /* ---------------- اتضاف النهاردة (الإذاعة) ---------------- */
 /* الملف بيتحمّل بس لما الزرار يتضغط — ومفيش أى طلب وقت فتح القسم. */
 var TODAY_DATA = null, TODAY_TRIED = false, TODAY_BY_ID = {};
@@ -3021,6 +3199,7 @@ function renderRadioGroup(){
   var rq = (renderSection.q || '').trim();
   var html = '<div class="rgwrap">';
   html += '<div class="search"><input id="rq" placeholder="دوّر على شيخ أو برنامج…" value="' + esc(renderSection.q || '') + '"><span class="mag">&#9906;</span></div>';
+  html += '<div class="whorow"><button class="btn ghost slim whobtn" data-go="who">&#9834; مين القارئ؟ <span class="whosub">ارفع مقطع ونقولك اسمه</span></button></div>';
   html += clearQChip(rq);
   html += renderLive();
   html += '<div class="onair" id="onAirNow"></div>';
@@ -4478,6 +4657,7 @@ view.addEventListener('click', function(e){
   if (g){
     var kind = g.getAttribute('data-go');
     if (kind === 'fp'){ go('fp'); return; }
+    if (kind === 'who'){ go('who'); return; }
     if (kind === 'section'){ renderSection.q = ''; go('section', { sid: g.getAttribute('data-sid') }); return; }
     if (kind === 'reciter'){ renderReciter.f = 0; renderReciter.q = '';
       go('reciter', { rid: parseInt(g.getAttribute('data-rid'),10), short: g.getAttribute('data-short') ? 1 : 0 }); }
