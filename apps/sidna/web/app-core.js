@@ -187,7 +187,12 @@ function shellStart() {
   var l = shellLatest();
   if (!l || !l.url) { shellNote("مفيش رابط نسخة جديدة. جرّب الفحص تاني."); return; }
   if (!shellAllowed()) { shellAllow(); return; }
-  if (!(window.Installer && window.Installer.start)) { shellNote("التحديث من جوّه التطبيق مش متاح في النسخة دي."); return; }
+  if (!(window.Installer && window.Installer.start)) {
+    shellNote("التحديث من جوّه التطبيق مش متاح في النسخة دي — فتحنالك صفحة التحميل.");
+    try { if (window.Android && window.Android.openUrl) { window.Android.openUrl(l.url); return; } } catch (e) { }
+    try { window.open(l.url, "_blank"); } catch (e) { }
+    return;
+  }
   if (SHELL.busy) return;
   SHELL.busy = true; SHELL.pct = 0; SHELL.done = false; SHELL.err = null;
   shellProgShow();
