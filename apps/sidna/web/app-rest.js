@@ -710,13 +710,16 @@ function placeRestore(y){y=+y||0;if(y<40)return;var ms=[80,260,600,1200];for(var
    مفيش أي تحميل وقت فتح التطبيق: أول ما تفتح حديث في كتاب، بيتحمّل ملف الكتاب
    ده مرة واحدة ويتخزن، والزرار بيظهر بس لو فيه نص للحديث ده. */
 function meaningKey(bk,d){return bk.id+":"+String(NUMS[d]||HNO[d]||d)}
-function meaningCached(book){try{var r=localStorage.getItem("mean:"+book);return r?JSON.parse(r):null}catch(e){return null}}
+function meanVer(){try{var r=JSON.parse(localStorage.getItem("upd_applied_hashes")||"null");if(r&&r.content)return String(r.content)}catch(e){}return "0"}
+function meanKey(book){return "mean:"+book+":"+meanVer()}
+function meanPrune(book,keep){try{var pre="mean:"+book+":";for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf(pre)===0&&k!==keep)localStorage.removeItem(k)}}catch(e){}}
+function meaningCached(book){try{var r=localStorage.getItem(meanKey(book));return r?JSON.parse(r):null}catch(e){return null}}
 function meaningLoad(book){
   var c=meaningCached(book); if(c) return Promise.resolve(c);
   return loadJS("meaning/"+book+".js").then(function(){
     var m=(window.SIDNA_MEANING||{}); var out={},k;
     for(k in m){ if(Object.prototype.hasOwnProperty.call(m,k)&&k.indexOf(book+":")===0) out[k]=m[k]; }
-    try{localStorage.setItem("mean:"+book,JSON.stringify(out))}catch(e){}
+    try{localStorage.setItem(meanKey(book),JSON.stringify(out));meanPrune(book,meanKey(book))}catch(e){}
     try{window.SIDNA_MEANING=null}catch(e){}
     return out;
   },function(){return null});
