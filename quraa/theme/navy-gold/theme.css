@@ -1,13 +1,13 @@
 /* قراء مصر — كحلي ليلي وذهبي: تطبيق الثيم على شاشات البرنامج.
    tokens.css بيحدد الألوان، والملف ده بيركبها على مكوّنات app.css. */
 @font-face{font-family:'Amiri';src:url('../../fonts/amiri-400.woff2') format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'Amiri';src:url('../../fonts/amiri-700.woff2') format('woff2');font-weight:700;font-display:swap}
+/* الخط العريض بقى تخليقى من المتصفح — وفّرنا ٩٨ كيلو من أول تحميل */
 
 body{
   --bg:var(--q-bg); --card:var(--q-surface-a); --ink:var(--q-ink); --muted:var(--q-ink-muted);
   --line:var(--q-line); --accent:var(--q-gold); --accent-soft:rgba(233,197,121,.13);
   --gold:var(--q-gold); --shadow:0 2px 6px rgba(0,0,0,.25);
-  background-color:var(--q-bg); background-image:var(--q-pattern); background-size:56px 56px;
+  background-color:var(--q-bg);
   color:var(--q-ink);
 }
 body.dark{--bg:var(--q-bg);--card:var(--q-surface-a);--ink:var(--q-ink);--muted:var(--q-ink-muted);--line:var(--q-line);--accent:var(--q-gold);--accent-soft:rgba(233,197,121,.13)}
@@ -407,3 +407,13 @@ main{padding-top:12px}
 .evrow-main .newtag{position:relative;top:-1px}
 .evrow-main .evrow-top{flex:1 0 100%;order:-1;display:flex;align-items:flex-start;gap:6px}
 .evrow-main .evrow-top .evrow-t{flex:1;min-width:0}
+/* ---------- خفة على الموبايل ---------- */
+/* الصفوف بره الشاشة مش بتتحسب ولا بتترسم — القوايم الطويلة (٣٦٦ قارئ) بقت رخيصة */
+.row{content-visibility:auto;contain-intrinsic-size:auto 86px;box-shadow:none}
+.evrow{content-visibility:auto;contain-intrinsic-size:auto 94px}
+.list{contain:layout style}
+/* ظل الصفوف كان أغلى حاجة فى الرسم — بقى خط بسيط */
+.row{border:1px solid var(--q-line)}
+/* نقشة الخلفية كانت بتترسم على طول الصفحة كلها — بقت على الهيدر بس */
+#topbar{background-color:var(--q-sky-1)}
+main{background-color:var(--q-bg)}

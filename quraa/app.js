@@ -975,8 +975,9 @@ function nameHue(s){
   for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 360;
   return h;
 }
+var NO_PHOTOS = false;   /* القوايم الطويلة بترسم حرف بدل الصورة — أخف بكتير على الموبايل */
 function pavHtml(name, cls){
-  var ph = personPhoto(name, cls === 'pav-big' ? 192 : 96);
+  var ph = (NO_PHOTOS && cls !== 'pav-big') ? '' : personPhoto(name, cls === 'pav-big' ? 192 : 96);
   var h = nameHue(name);
   var inner = ph ? '<img src="' + ph + '" alt="" loading="lazy">' : '<b>' + esc(avatarLetter(name)) + '</b>';
   return '<span class="pav ' + (cls || '') + (ph ? ' ph' : '') + '" style="--h:' + h + '">' + inner + '</span>';
@@ -1404,10 +1405,14 @@ function ensureIndexes(){
   });
   return jobs.length ? Promise.all(jobs) : Promise.resolve();
 }
+function recName(x){
+  if (x.__ln == null) x.__ln = lfNorm(x.name || '');
+  return x.__ln;
+}
 function globalHits(nq){
   var out = [];
   var ms = IDX.reciters.filter(function(r){
-    return pnorm(r.name).indexOf(nq) > -1 && r.moshafs.some(function(m){ return m.count >= 114; });
+    return recName(r).indexOf(nq) > -1 && r.moshafs.some(function(m){ return m.count >= 114; });
   });
   if (ms.length) out.push({ sid:'moshaf', t:'المصحف الكامل', rows: ms.map(function(r){
     var full = r.moshafs.filter(function(m){ return m.count >= 114; });
@@ -1415,7 +1420,7 @@ function globalHits(nq){
   }) });
   GSEC_ORDER.forEach(function(p){
     var idx = secIndex(p[0]) || [];
-    var hits = idx.filter(function(x){ return pnorm(x.name).indexOf(nq) > -1; });
+    var hits = idx.filter(function(x){ return recName(x).indexOf(nq) > -1; });
     if (hits.length) out.push({ sid:p[0], t:p[1], rows: hits.map(function(x){
       return { name:x.name, go:'evreciter', slug:x.slug, sid:p[0], n:x.count || 0, unit:'مقطع' };
     }) });
@@ -1443,7 +1448,7 @@ function globalCounts(nq, raw){
       return { sid:c.sid, t:c.t, ic:c.ic, unit:c.unit, n:full, q:(ms.length === 1 ? ms[0].name : (raw || '')) };
     }
     var idx = secIndex(c.sid) || [];
-    var hits = idx.filter(function(x){ return pnorm(x.name).indexOf(nq) > -1; });
+    var hits = idx.filter(function(x){ return recName(x).indexOf(nq) > -1; });
     var n = 0; hits.forEach(function(x){ n += (x.count || 0); });
     return { sid:c.sid, t:c.t, ic:c.ic, unit:c.unit, n:n, q:(hits.length === 1 ? hits[0].name : (raw || '')) };
   });
@@ -2054,6 +2059,7 @@ function toggleEvRow(row){
 }
 function paintList(host, items, rowFn, chunk){
   if (!host) return;
+  NO_PHOTOS = (items.length > 80);
   chunk = chunk || 30;
   var i = 0, token = (host.__pt = (host.__pt || 0) + 1);
   function step(){
@@ -3042,53 +3048,81 @@ function shortInfo(rid){
 /* فلترة فورية فى المكان — من غير نت ومن غير إعادة رسم */
 /* فلتر القراء: بيفلتر الصفوف فى مكانها (مش بيعيد رسم الشاشة كل حرف)،
    وبيطابق بالعربى المطبَّع (ى/ي، ة/ه، الهمزات، التشكيل، الأرقام الهندية). */
+/* فهرس موحّد لكل القراء فى كل الأقسام — بيتحسب مرة واحدة، وكل اسم متطبَّع
+   مرة واحدة كمان، عشان الفلتر يبقى فورى على أى موبايل. */
+var FILT_IDX = null;
+function filtIndex(){
+  if (FILT_IDX) return FILT_IDX;
+  var out = [];
+  var push = function(list, sid, secName, kind){
+    (list || []).forEach(function(x){
+      if (!x || !x.name) return;
+      out.push({ name: x.name, slug: x.slug || '', rid: x.id || 0, sid: sid, secName: secName,
+                 kind: kind, count: x.count || 0, n: lfNorm(x.name) });
+    });
+  };
+  var ms = (IDX && IDX.reciters ? IDX.reciters : []).filter(function(r){
+    return r.moshafs && r.moshafs.some(function(m){ return m.count >= 114; });
+  });
+  push(ms.map(function(r){
+    var full = (r.moshafs || []).filter(function(m){ return m.count >= 114; }).length;
+    return { name: r.name, id: r.id, slug: '', count: full };
+  }), 'moshaf', 'المصحف الكامل', 'moshaf');
+  GSEC_ORDER.forEach(function(p){ push(secIndex(p[0]) || [], p[0], p[1], 'ev'); });
+  FILT_IDX = out;
+  return out;
+}
 function reciterFilterApply(input, countEl, unit){
   var raw = (input.value || '').trim();
-  /* «الشيخ» لوحدها مش اسم — بنعتبرها بحث فاضى بدل ما ترجّع صفر */
   var q = lfNorm(raw.replace(/^(الشيخ|القارئ|الشيخه|الدكتور|دكتور|الحاج|الاستاذ|الأستاذ)\s*/g, '').trim());
-  if (!q && raw) q = '';
   var qc = q.replace(/\s+/g, '');
-  var hosts = document.querySelectorAll('.list');
-  var shown = 0, total = 0;
-  Array.prototype.forEach.call(hosts, function(host){
-    var rows = host.querySelectorAll('.row');
-    for (var i = 0; i < rows.length; i++){
-      var r = rows[i];
-      total++;
-      var ok = true;
-      if (q){
-        if (r.__nm == null){
-          var nmEl = r.querySelector('.nm');
-          r.__nm = lfNorm(nmEl ? nmEl.textContent : r.textContent);
-        }
-        ok = r.__nm.indexOf(q) > -1 || (qc && r.__nm.replace(/\s+/g, '').indexOf(qc) > -1);
-      }
-      r.style.display = ok ? '' : 'none';
-      if (ok) shown++;
-    }
-  });
-  if (countEl){
-    countEl.textContent = q ? (ar(shown) + ' ' + (unit || 'قارئ') + ' من ' + ar(total)) : (ar(total) + ' ' + (unit || 'قارئ'));
+  var box = input.closest ? input.closest('.search') : null;
+  if (!box || !box.parentNode) return;
+  var panel = document.getElementById('filterPanel');
+  if (!panel){
+    panel = document.createElement('div');
+    panel.id = 'filterPanel';
+    box.parentNode.insertBefore(panel, box.nextSibling);
   }
-  /* بلوكات «تسجيلات جديدة/طويلة» فى المصحف الكامل ليها عدّاداتها الخاصة —
-     بنخفيها وقت الفلتر بدل ما تفضل بأرقام مش مطابقة */
-  ['extraMoshaf', 'extraLong'].forEach(function(id){
-    var el = document.getElementById(id);
-    if (el) el.hidden = !!q;
-  });
-  var em = document.getElementById('recEmpty');
-  if (!shown && q){
-    if (!em){
-      em = document.createElement('div');
-      em.id = 'recEmpty'; em.className = 'empty';
-      em.style.padding = '18px 12px';
-      em.textContent = 'مفيش حد بالاسم ده';
-      var host0 = document.querySelector('.list');
-      if (host0 && host0.parentNode) host0.parentNode.insertBefore(em, host0);
-    }
-    em.hidden = false;
-  } else if (em) em.hidden = true;
-  lfTidyGroups();
+  if (!q){
+    panel.innerHTML = '';
+    panel.hidden = true;
+    var n0 = panel.nextElementSibling;
+    while (n0){ n0.hidden = false; n0 = n0.nextElementSibling; }
+    if (countEl) countEl.textContent = '';
+    return;
+  }
+  /* القايمة بتيجى من كل الأقسام: كل قارئ اسمه فيه اللى كتبته = صف لوحده */
+  var all = filtIndex(), hits = [];
+  for (var i = 0; i < all.length; i++){
+    var x = all[i];
+    if (x.n.indexOf(q) > -1 || (qc && x.n.replace(/\s+/g, '').indexOf(qc) > -1)) hits.push(x);
+  }
+  var html = '<div class="hint" style="padding:2px 4px 8px"><span id="secCount">' +
+    ar(hits.length) + ' قارئ بالاسم ده</span></div>';
+  if (!hits.length){
+    html += '<div class="empty" style="padding:22px 12px"><span class="big">&#9906;</span>مفيش قارئ بالاسم ده</div>';
+  } else {
+    html += '<div class="list">';
+    hits.slice(0, 120).forEach(function(x){
+      html += '<div class="row"' +
+        (x.kind === 'moshaf'
+          ? ' data-go="reciter" data-rid="' + x.rid + '"'
+          : ' data-go="evreciter" data-slug="' + esc(x.slug) + '" data-sid="' + esc(x.sid) + '"') + '>' +
+        pavHtml(x.name, 'pav-row') +
+        '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
+        '<div class="meta">' + esc(x.secName) + ' · ' + ar(x.count || 0) + (x.kind === 'moshaf' ? ' مصحف' : ' مقطع') + '</div></div>' +
+        '<div class="chev">&#8249;</div></div>';
+    });
+    html += '</div>';
+    if (hits.length > 120) html += '<div class="hint" style="padding:8px 4px">بيظهر أول ١٢٠ — اكتب حرف زيادة</div>';
+  }
+  panel.innerHTML = html;
+  panel.hidden = false;
+  var n = panel.nextElementSibling;
+  while (n){ n.hidden = true; n = n.nextElementSibling; }
+  var ce = document.getElementById('secCount');
+  if (ce) ce.textContent = ar(hits.length) + ' قارئ بالاسم ده';
 }
 function wireReciterFilter(input, countEl, unit){
   if (!input || input.__rw) return;
@@ -4399,7 +4433,7 @@ offlineBanner();
 /* بيانات الحفلات بقت من data/events — الطلب القديم لـevents.json كان بيعمل CORS error فى الكونسول */
 loadEventsIndex();
 loadZips().then(function(){ var c = cur(); if (c.v === 'section') render(); }).catch(function(){});
-if (!IS_APP) setTimeout(function(){ loadAllData().catch(function(){}); }, 800);
+/* مفيش تحميل مسبق لـ all.js (٣٦٠ كيلو) — بيتحمّل أول ما تفتح قارئ فعلاً */
 loadDownloaded().then(function(){
   render();
   setTimeout(checkUpdateSilent, 1200);
