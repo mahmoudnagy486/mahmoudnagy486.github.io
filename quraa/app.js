@@ -2473,21 +2473,23 @@ function renderArchour(p){
 /* الملف بيتحمّل بس لما الزرار يتضغط — ومفيش أى طلب وقت فتح القسم. */
 var TODAY_DATA = null, TODAY_TRIED = false;
 function todayRow(x){
-  var kind = x.kind || x.type || '';
-  var kindLabel = /مبتهل|ibtihal/i.test(kind) ? 'مبتهل' : (/برنامج|program/i.test(kind) ? 'برنامج' : 'قارئ');
-  var nm = x.title || x.clip || x.name || '';
+  var t = String(x.type || x.kind || '');
+  var kindLabel = /mubtahil|مبتهل/i.test(t) ? 'مبتهل' : (/program|برنامج/i.test(t) ? 'برنامج' : 'قارئ');
   var who = x.name || x.reciter || '';
-  var hourRaw = x.hour || x.from || x.time || '';
+  var nm = String(x.title || x.clip || x.name || '');
+  if (who && nm.indexOf(who) === 0) nm = nm.slice(who.length).replace(/^\s*[—\-–:]\s*/, '');
+  var hourRaw = x.added_hour || x.hour || x.from || x.time || '';
   var hour = hourRaw;
   var pc = parseClock(hourRaw);
   if (pc) hour = arClock(pc.h) + (pc.m ? ':' + (pc.m < 10 ? '٠' : '') + ar(pc.m) : '') + ' ' + arDayPart(pc.h);
-  var sid = x.sid || x.section || 'radio';
-  var slug = x.slug || '';
-  var attrs = slug ? (' data-go="evreciter" data-slug="' + esc(slug) + '" data-sid="' + esc(sid) + '"')
-                   : (' data-sec="' + esc(sid) + '"');
+  nm = String(nm).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+  var slug = x.section || x.slug || '';
+  var attrs = (kindLabel === 'قارئ' && slug)
+    ? (' data-go="evreciter" data-slug="' + esc(slug) + '" data-sid="radio"')
+    : ' data-sec="radio"';
   return '<div class="row"' + attrs + '>' +
     '<div class="body"><div class="nm">' + esc(nm) + '</div>' +
-    '<div class="meta">' + esc(kindLabel) + (who ? ' · ' + esc(cleanName(who)) : '') + (hour ? ' · ' + esc(hour) : '') + '</div></div>' +
+    '<div class="meta">' + esc(kindLabel) + (who ? ' · ' + esc(cleanName(who)) : '') + (hour ? ' · اتضاف ' + esc(hour) : '') + '</div></div>' +
     '<div class="chev">\u2039</div></div>';
 }
 function renderTodayPanel(){
@@ -2503,11 +2505,15 @@ function renderTodayPanel(){
   }
   var groups = { reader: [], mubtahil: [], program: [] };
   items.slice(0, 50).forEach(function(x){
-    var kind = String(x.kind || x.type || '');
-    var g = /مبتهل|ibtihal/i.test(kind) ? 'mubtahil' : (/برنامج|program/i.test(kind) ? 'program' : 'reader');
+    var kind = String(x.type || x.kind || '');
+    var g = /mubtahil|مبتهل/i.test(kind) ? 'mubtahil' : (/program|برنامج/i.test(kind) ? 'program' : 'reader');
     groups[g].push(x);
   });
+  var cnt = (TODAY_DATA && TODAY_DATA.counts) || null;
   var html = '';
+  if (cnt) html += '<div class="hint" style="padding:2px 4px 6px">' +
+    ar(cnt.reciter || 0) + ' قارئ · ' + ar(cnt.mubtahil || 0) + ' مبتهل · ' + ar(cnt.program || 0) + ' برنامج' +
+    (TODAY_DATA.added_total ? ' · ' + ar(TODAY_DATA.added_total) + ' مقطع' : '') + '</div>';
   var titles = { reader: 'قراء', mubtahil: 'مبتهلين', program: 'برامج' };
   ['reader', 'mubtahil', 'program'].forEach(function(g){
     if (!groups[g].length) return;
@@ -2537,7 +2543,7 @@ function loadToday(){
 /* بنقرا schedule-index.json، ولو أحدث يوم هو النهاردة (بتاريخ الموبايل) بنجيب
    جدول اليوم ونطابق fromTime/toTime مع الساعة الحالية. مفيش تطابق = «غير محدد»،
    والملف لو مش لليوم = «غير محدد» برضه (عمرنا ما نعرض اسم قديم). */
-var ON_AIR = null, ON_AIR_DAY = '';
+var ON_AIR = null, ON_AIR_DAY = '', ON_AIR_ITEMS = null, onAirTimer = null;
 function todayISO(){
   var d = new Date(), m = d.getMonth() + 1, dd = d.getDate();
   return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd;
@@ -2556,14 +2562,40 @@ function onAirFromSchedule(items, nowMin){
   }
   return null;
 }
+function onAirNext(items, nowMin){
+  var best = null, bestMin = null;
+  for (var i = 0; i < items.length; i++){
+    var a = clockToMin(items[i].fromTime);
+    if (a === null) continue;
+    var d = (a - nowMin + 1440) % 1440;
+    if (d <= 0) continue;
+    if (bestMin === null || d < bestMin){ bestMin = d; best = items[i]; }
+  }
+  return best ? { item: best, inMin: bestMin } : null;
+}
 function paintOnAir(){
   var el = document.getElementById('onAirNow');
   if (!el) return;
-  if (!ON_AIR){ el.innerHTML = '<span class="onair-t">شغال دلوقتي: غير محدد</span>'; return; }
-  var pc = parseClock(ON_AIR.fromTime);
-  el.innerHTML = '<span class="onair-t">شغال دلوقتي · ' + (pc ? (arClock(pc.h) + ' ' + arDayPart(pc.h)) : '') + '</span>' +
+  if (!ON_AIR){
+    var nx = ON_AIR_ITEMS ? onAirNext(ON_AIR_ITEMS, nowMinutes()) : null;
+    if (nx && nx.inMin <= 90){
+      el.innerHTML = '<span class="onair-t">مفيش حاجة شغالة دلوقتي</span>' +
+        '<span class="onair-n">اللى بعده بعد قليل: ' + esc(nx.item.title || 'غير محدد') + '</span>' +
+        '<span class="onair-d">' + arTimeShort(nx.item.fromTime) + ' – ' + arTimeShort(nx.item.toTime) + '</span>';
+      return;
+    }
+    el.innerHTML = '<span class="onair-t">شغال دلوقتي: غير محدد</span>';
+    return;
+  }
+  el.innerHTML = '<span class="onair-t">شغال دلوقتي · ' + arTimeRange(ON_AIR.fromTime, ON_AIR.toTime) + '</span>' +
     '<span class="onair-n">' + esc(ON_AIR.title || 'غير محدد') + '</span>' +
     (ON_AIR.description ? '<span class="onair-d">' + esc(String(ON_AIR.description).slice(0, 90)) + '</span>' : '');
+}
+function nowMinutes(){ var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+function tickOnAir(){
+  if (!ON_AIR_ITEMS) return;
+  ON_AIR = onAirFromSchedule(ON_AIR_ITEMS, nowMinutes());
+  paintOnAir();
 }
 function loadOnAir(){
   var st = secState('radio');
@@ -2576,10 +2608,11 @@ function loadOnAir(){
     return fetchJson(st.base + '/schedule-' + today + '.json', true);
   }).then(function(d){
     var items = (d && d.items) || [];
-    var now = new Date();
-    ON_AIR = onAirFromSchedule(items, now.getHours() * 60 + now.getMinutes());
+    ON_AIR_ITEMS = items;
+    ON_AIR = onAirFromSchedule(items, nowMinutes());
     paintOnAir();
-  }).catch(function(){ ON_AIR = null; paintOnAir(); });
+    if (!onAirTimer) onAirTimer = setInterval(tickOnAir, 30000);
+  }).catch(function(){ ON_AIR = null; ON_AIR_ITEMS = null; paintOnAir(); });
 }
 
 /* ---------------- بث مباشر ---------------- */
