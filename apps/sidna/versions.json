@@ -1,14 +1,27 @@
 {
  "app": "المكتبة الشاملة",
- "current": "14.189",
+ "current": "14.190",
  "updated": "2026-12-23",
  "prev": {
-  "version": "14.188",
-  "url": "https://mahmoudnagy486.github.io/apps/sidna/sidna-al-nabi-14.188.apk",
+  "version": "14.189",
+  "url": "https://mahmoudnagy486.github.io/apps/sidna/sidna-al-nabi-14.189.apk",
   "bytes": 34018387,
-  "sha256": "148013068c27f24305f2fd7dcdcc92e7e3769047dc060eac75bfdc9abc0bf0ab"
+  "sha256": "91ce9ae53078d5f1ef1b8899ed9efac2b5ef5ce9939c0afd25b25a8e0da7168c"
  },
  "versions": [
+  {
+   "v": "14.190",
+   "code": 321,
+   "size": 34600829,
+   "sha256": "d22115059769effe8f6abcdea84e71a3a1a5af40df93b1d2df95785630b0c9b7",
+   "url": "https://mahmoudnagy486.github.io/apps/sidna/sidna-al-nabi.apk",
+   "notes": [
+    "التطبيق بقى بيجيب تحديثاته من جيت هوب بس. مفيش أي حاجة بتتحمّل من surge خلاص.",
+    "ده التحديث الوحيد اللي محتاج تنزّله بإيدك. اللي بعده بيوصلك جوّه التطبيق لوحده.",
+    "المعنى العام تحت الأحاديث: رياض الصالحين، الأربعون النووية، القدسية، وبلوغ المرام."
+   ],
+   "date": "2026-12-23"
+  },
   {
    "v": "14.189",
    "code": 320,
