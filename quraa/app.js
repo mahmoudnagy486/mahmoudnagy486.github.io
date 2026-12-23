@@ -41,7 +41,8 @@ var SECBASE = {
   ibtihalat: 'https://mahmoudnagy486.github.io/quraa/data/ibtihalat',
   moshaf: 'https://mahmoudnagy486.github.io/quraa/data/moshaf',
   moshaf_long: 'https://mahmoudnagy486.github.io/quraa/data/moshaf_long',
-  short: 'https://mahmoudnagy486.github.io/quraa/data/short'
+  short: 'https://mahmoudnagy486.github.io/quraa/data/short',
+  ayat:  'https://mahmoudnagy486.github.io/quraa/data/ayat'
 };
 var EV = { list: [], version: '', index: [], base: SECBASE.events };
 var EVENTS_REMOTE = 'https://mahmoudnagy486.github.io/quraa/data/events.json';
@@ -52,7 +53,7 @@ var CURSEC = 'events';
 /* قايمة مختصرة مدمجة جوه البرنامج — القوايم تفتح فورًا من غير نت، والتحديث بيجى فى الخلفية */
 function snapIndex(sid){
   var list = (window.IDX_SNAP && window.IDX_SNAP[sid]) || [];
-  return list.map(normReciter).filter(function(x){ return x.slug && x.name; });
+  return list.map(normReciter).filter(function(x){ return x.slug && x.name && !x.alias_of; });
 }
 function sameIndex(a, b){
   if (!a || !b || a.length !== b.length) return false;
@@ -317,7 +318,7 @@ function loadEventsIndex(sid){
   if (!isOnline()) return Promise.resolve(st.index);
   return fetchJson(st.base + '/index.json').then(function(remote){
     var list = (remote && remote.reciters) || (Array.isArray(remote) ? remote : []);
-    list = list.map(normReciter).filter(function(x){ return x.slug && x.name; });
+    list = list.map(normReciter).filter(function(x){ return x.slug && x.name && !x.alias_of; });
     if (remote && remote.version){
       QVER[sid] = String(remote.version);
       var vk = 'qm_ver_' + sid;
@@ -392,11 +393,16 @@ function loadEventPage(slug, pageNo, sid){
     st.page = pageNo;
     /* القاعدة: بنكمل لحد ما نوصل لإجمالى الملف المعلن، مش لحد ما صفحة تيجى قصيرة.
        صفحة قصيرة بتحصل فى النص عادى (تنضيف/إعادة تقسيم)، وكانت بتقطع القايمة. */
-    var total = (data && (data.total || data.count)) || 0;
-    var rawTotal = total || (st.items.length + (st.hidden || 0));
-    st.total = Math.max(0, rawTotal - (st.hidden || 0));
-    if (total){ st.done = (st.items.length + (st.hidden || 0)) >= total; }
-    else { st.done = items.length < 300; }
+    /* إجمالى القارئ الحقيقى جاى من فهرس القسم. الصفحة نفسها بتعلن إجمالى
+       نفسها بس (صفحة ١ = ٢٨٧ مثلًا)، فمينفعش نعتمد عليه ونقول خلصنا. */
+    var idxRec = null, idxList = secIndex(sid) || [];
+    for (var ii = 0; ii < idxList.length; ii++){ if (idxList[ii].slug === slug){ idxRec = idxList[ii]; break; } }
+    var declared = (idxRec && idxRec.count) ? idxRec.count : 0;
+    var pageTotal = (data && (data.total || data.count)) || 0;
+    var have = st.items.length + (st.hidden || 0);
+    st.total = Math.max(0, (declared || Math.max(pageTotal, have)) - (st.hidden || 0));
+    if (declared){ st.done = have >= declared; }
+    else { st.done = false; st.openEnded = 1; }
     /* حماية من اللوب: صفحة فاضية أو مفيش جديد بعد الأولى = خلاص */
     if (pageNo > 1 && (items.length === 0 || added === 0)) st.done = true;
     st.loading = false;
@@ -404,6 +410,8 @@ function loadEventPage(slug, pageNo, sid){
   }).catch(function(err){
     st.loading = false;
     var em = String((err && err.message) || '');
+    /* صفحة مش موجودة بعد الأولى = آخر القايمة، مش خطأ */
+    if (pageNo > 1 && em.indexOf('404') > -1){ st.done = true; st.error = null; return st; }
     st.error = em === 'offline' ? 'محتاج نت لتحميل هذه الصفحة'
       : (em.indexOf('404') > -1 ? 'تسجيلات القارئ ده لسه مش مرفوعة على السيرفر' : 'مش قادر أحمّل الصفحة');
     return st;
@@ -1576,7 +1584,7 @@ function render(){
 }
 
 var GSEC_ORDER = [ ['radio','تسجيلات إذاعة القرآن الكريم'], ['events','الحفلات والنوادر'],
-                   ['short','مقاطع قصيرة'], ['ibtihalat','الابتهالات'], ['ruqyah','الرقية الشرعية'] ];
+                   ['short','مقاطع قصيرة'], ['ayat','آيات'], ['ibtihalat','الابتهالات'], ['ruqyah','الرقية الشرعية'] ];
 function ensureIndexes(){
   var jobs = [];
   GSEC_ORDER.forEach(function(p){
@@ -1614,6 +1622,7 @@ var GCARDS = [
   { sid:'radio',     t:'تسجيلات إذاعة القرآن الكريم', ic:'&#9834;', unit:'مقطع' },
   { sid:'events',    t:'الحفلات والنوادر', ic:'&#9835;', unit:'مقطع' },
   { sid:'short',     t:'مقاطع قصيرة', ic:'&#9834;', unit:'مقطع' },
+  { sid:'ayat',      t:'آيات', ic:'&#9770;', unit:'مقطع' },
   { sid:'ruqyah',    t:'الرقية الشرعية', ic:'&#65018;', unit:'مقطع' },
   { sid:'ibtihalat', t:'الابتهالات', ic:'&#9834;', unit:'مقطع' }
 ];
@@ -1843,6 +1852,7 @@ function renderHome(){
     { id:'radio',  t:'تسجيلات إذاعة القرآن الكريم', d:'كل اللى اتسجل فى الإذاعة', ic:'&#9834;' },
     { id:'events', t:'الحفلات والنوادر', d:'حفلات ونوادر وتسجيلات نادرة', ic:'&#9835;' },
     { id:'short', t:'مقاطع قصيرة', d:'آيات فردية ومقاطع قصيرة من الحفلات والإذاعة', ic:'&#9834;' },
+    { id:'ayat', t:'آيات', d:'تسجيلات آيات فردية من المصحف المعلم', ic:'&#9770;' },
     { id:'ruqyah', t:'الرقية الشرعية', d:'رقية بالقرآن والأدعية النبوية', ic:'&#65018;' },
     { id:'ibtihalat', t:'الابتهالات', d:'ابتهالات المنشدين والمبتهلين', ic:'&#9834;' },
     { id:'who', t:'الباحث بالبصمة', d:'ارفع مقطع ونقولك مين القارئ', ic:'', fp:true }
@@ -1982,7 +1992,7 @@ function evTitle(e){
 function evById(id, sid){
   if (id === null || id === undefined) return null;
   var found = null;
-  var secs = sid ? [sid] : ['events', 'radio', 'ruqyah', 'ibtihalat', 'short', 'moshaf', 'moshaf_long'];
+  var secs = sid ? [sid] : ['events', 'radio', 'ruqyah', 'ibtihalat', 'short', 'ayat', 'moshaf', 'moshaf_long'];
   secs.forEach(function(s){
     if (found) return;
     secState(s).list.forEach(function(x){ if (!found && String(x.id) === String(id)) found = x; });
@@ -2123,6 +2133,7 @@ function secLabels(sid){
   if (sid === 'ibtihalat') return { reciter:'المنشد', type:'النوع', place:'المكان', year:'السنة' };
   if (sid === 'radio') return { reciter:'القارئ', type:'النوع', place:'المكان', year:'السنة' };
   if (sid === 'ruqyah') return { reciter:'القارئ', type:'النوع', place:'', year:'' };
+  if (sid === 'ayat') return { reciter:'القارئ', type:'النوع', place:'', year:'' };
   return { reciter:'القارئ', type:'المناسبة', place:'المكان', year:'السنة' };
 }
 function evBodyHtml(e){
@@ -2419,6 +2430,7 @@ function secMeta(sid){
   if (sid === 'events') return { t:'الحفلات والنوادر', d:'حفلات ونوادر وتسجيلات نادرة' };
   if (sid === 'ruqyah') return { t:'الرقية الشرعية', d:'رقية بالقرآن والأدعية النبوية' };
   if (sid === 'ibtihalat') return { t:'الابتهالات', d:'ابتهالات المنشدين والمبتهلين' };
+  if (sid === 'ayat') return { t:'آيات', d:'تسجيلات آيات فردية من المصحف المعلم' };
   return { t:'', d:'' };
 }
 function renderSection(sid){
@@ -2426,7 +2438,7 @@ function renderSection(sid){
   /* قسم مش معروف (اتشال أو اتغيّر اسمه) — نرجع للرئيسية بدل صفحة فاضية */
   if (!meta.t && sid !== 'moshaf_long'){ back(); return; }
   setTop(meta.t, meta.d, true);
-  if (sid === 'events' || sid === 'radio' || sid === 'ruqyah' || sid === 'ibtihalat' || sid === 'short') return renderEventsSection(sid);
+  if (sid === 'events' || sid === 'radio' || sid === 'ruqyah' || sid === 'ibtihalat' || sid === 'short' || sid === 'ayat') return renderEventsSection(sid);
   var q = (renderSection.q || '').trim();
   var rowsAll = (sid === 'moshaf' ? IDX.reciters.filter(function(r){ return r.moshafs.some(function(m){ return m.count >= 114; }); }) : []);
   if (!renderSection.gf) renderSection.gf = {};
@@ -2750,7 +2762,7 @@ function findReciterByName(name){
       return { rid:r.id, url: whoLink('#/reciter/' + r.id) };
     }
   }
-  var secs = ['radio', 'events', 'short', 'ibtihalat', 'ruqyah'];
+  var secs = ['radio', 'events', 'short', 'ayat', 'ibtihalat', 'ruqyah'];
   for (var k = 0; k < secs.length; k++){
     var idx = secIndex(secs[k]) || [];
     for (i = 0; i < idx.length; i++){
@@ -3452,11 +3464,23 @@ function renderMubtahilList(){
     var host = document.getElementById('secList');
     if (!host) return;
     if (open){
-      fetchJson(vurl(secState('radio').base + '/ibtihal/' + open + '/page-1.json', 'radio')).then(function(d){
-        var items = (d && d.items) || [];
-        var total = (d && d.total) || items.length;
-        var who = '';
-        for (var i = 0; i < idx.length; i++){ if (idx[i].slug === open) who = idx[i].name; }
+      /* المبتهل الواحد ممكن يكون له أكتر من صفحة — بنجيب الصفحات كلها
+         لحد ما نغطى الإجمالى المعلن أو نلاقى صفحة فاضية أو 404. */
+      var ibItems = [], ibTotal = 0;
+      function ibLoad(pageNo){
+        return fetchJson(vurl(secState('radio').base + '/ibtihal/' + open + '/page-' + pageNo + '.json', 'radio')).then(function(d){
+          var its = (d && d.items) || [];
+          if (d && d.total) ibTotal = d.total;
+          if (its.length) ibItems = ibItems.concat(its);
+          if (!its.length || pageNo >= 60) return;
+          return ibLoad(pageNo + 1);
+        }).catch(function(){});
+      }
+      ibLoad(1).then(function(){
+        var items = ibItems;
+        var total = idxCount || ibTotal || items.length;
+        var who = '', idxCount = 0;
+        for (var i = 0; i < idx.length; i++){ if (idx[i].slug === open){ who = idx[i].name; idxCount = idx[i].count || 0; } }
         var rows = items.map(function(it){
           return '<div class="row" data-ibt="' + esc(it.id) + '">' +
             '<span class="lplay">&#9654;</span><div class="body">' +
@@ -4655,7 +4679,7 @@ function renderFollow(){
 /* ---------------- اللي اتضاف جديد ---------------- */
 /* بنعتمد على added_at اللى جاي مع بيانات كل قسم — مفيش تواريخ مصطنعة:
    أى قسم مش باعت added_at بيتخطى، وأى تاريخ مش فى آخر ٧ أيام مبيظهرش. */
-var NEW_SIDS = ['events', 'moshaf', 'radio', 'ibtihalat', 'short', 'ruqyah'];
+var NEW_SIDS = ['events', 'moshaf', 'radio', 'ibtihalat', 'short', 'ayat', 'ruqyah'];
 var NEW_CAP = 6;
 function ymdLocal(d){
   var m = d.getMonth() + 1, dd = d.getDate();
@@ -4692,7 +4716,7 @@ function fetchNewIndex(sid){
   var st = secState(sid);
   return fetchJson(st.base + '/index.json', true).then(function(j){
     var list = (j && j.reciters) || (Array.isArray(j) ? j : []);
-    list = list.map(normReciter).filter(function(x){ return x.slug && x.name; });
+    list = list.map(normReciter).filter(function(x){ return x.slug && x.name && !x.alias_of; });
     return list.length ? list : (secIndex(sid) || []);
   }).catch(function(){ return secIndex(sid) || []; });
 }
