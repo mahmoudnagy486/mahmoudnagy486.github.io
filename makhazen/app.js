@@ -592,8 +592,18 @@
     nb.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); toggleNight(); }, false);
   }
 
+  var lastViewKey = '';
+  function viewKey(cur) {
+    if (!cur) return '';
+    return String(cur.v || '') + '|' + (cur.sec && cur.sec.id ? cur.sec.id : '') + '|' +
+      (cur.leaf && cur.leaf.id ? cur.leaf.id : '') + '|' + (cur.unit && cur.unit.t ? cur.unit.t : '');
+  }
   function render() {
     var cur = stack[stack.length - 1];
+    /* نفس الشاشة؟ نرجع لنفس مكان السكرول بدل ما نطير لأول الصفحة */
+    var vk = viewKey(cur);
+    var keepY = (vk === lastViewKey) ? (window.scrollY || window.pageYOffset || 0) : 0;
+    lastViewKey = vk;
     if (cur && cur.v === 'quiz') {
       var md = document.getElementById('motiv');
       if (md && md.parentNode) md.parentNode.removeChild(md);
@@ -617,7 +627,7 @@
     else if (cur.v === 'q2') { if (window.Q2) window.Q2.render(); if (window.GAME) { window.GAME.paintBar(); window.GAME.afterPaint(); } return; }
     patchImgs(view);
     bindNight();
-    window.scrollTo(0, 0);
+    window.scrollTo(0, keepY);
     paintCertIfAny();
     if (window.GAME) {
       window.GAME.paintBar();
