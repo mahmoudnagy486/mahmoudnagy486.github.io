@@ -3332,7 +3332,8 @@ function renderMubtahilList(){
           return '<div class="row" data-ibt="' + esc(it.id) + '">' +
             '<span class="lplay">&#9654;</span><div class="body">' +
             '<div class="nm">' + esc(it.title || '') + '</div>' +
-            '<div class="meta">' + esc(it.size_bytes ? fmtSize(it.size_bytes) : (it.duration_sec ? fmtDur(it.duration_sec) : '')) + '</div></div></div>';
+            '<div class="meta">' + esc(it.size_bytes ? fmtSize(it.size_bytes) : (it.duration_sec ? fmtDur(it.duration_sec) : '')) + '</div>' +
+            dateLine(it.date || it.broadcast_date || '') + '</div></div>';
         }).join('');
         host.innerHTML = '<div class="row" data-ibtback="1" style="margin-bottom:6px"><div class="body">' +
           '<div class="nm">' + esc(who || open) + '</div>' +
@@ -3500,7 +3501,8 @@ function renderRadioGroup(){
       if (g === 'programs'){
         rows += '<div class="row" data-prog="' + i + '"><div class="body" style="flex:1">' +
           '<div class="nm">' + esc(it.title || '') + '</div>' +
-          '<div class="meta">' + esc(arTimeRange(it.from, it.to)) + '</div></div></div>';
+          '<div class="meta">' + esc(arTimeRange(it.from, it.to)) + '</div>' +
+          dateLine(it.date || '') + '</div></div>';
       } else {
         var mb = it.size_mb ? ar(Math.round(it.size_mb)) + ' ميجا' : '';
         var arcTitle = arArchiveTitle(it.hour || it.name || '', it.date || '');
