@@ -1,11 +1,11 @@
 {
  "date": "23-12-2026",
- "generated_at": "2026-12-23T13:15:30",
+ "generated_at": "2026-12-23T13:19:35",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
-  "reciter": 15,
+  "reciter": 16,
   "mubtahil": 6,
-  "program": 32,
+  "program": 31,
   "total": 53
  },
  "items": [
@@ -498,14 +498,16 @@
   },
   {
    "id": "seg_23-12-2026_03:00:00AM_660",
-   "type": "program",
-   "group": "programs",
+   "type": "reciter",
+   "group": "quran",
    "title": "الصلاة على النبي صلى الله عليه وسلم",
    "from": "03:11 AM",
    "to": "03:13 AM",
    "cut_at": "2026-12-23T09:02",
    "hour": "03:00:00 AM.mp3",
-   "date": "23-12-2026"
+   "date": "23-12-2026",
+   "surah": "الدخان",
+   "reciter": "القارئ ياسر الشرقاوي"
   },
   {
    "id": "seg_23-12-2026_12:00:00AM_600",
