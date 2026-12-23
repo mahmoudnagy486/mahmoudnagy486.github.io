@@ -1,10 +1,1 @@
-{
-  "version": "1.1.60",
-  "versionCode": 75,
-  "name": "قراء مصر",
-  "size": 3150991,
-  "sha256": "ad6d221c4a3f2c33df3c77d1cbb05c89504699743c861b18c2aa67c83389ad01",
-  "apk": "https://mahmoudnagy486.github.io/quraa/quraa-latest.apk",
-  "updated": "2026-12-23",
-  "notes": "أيقونة التطبيق بقت صورة الشيخ محمد رمضان من غير أي إطار ولا دايرة، معمولة على كل مقاسات الشاشات مع نسخة مستديرة للأندرويد القديم."
-}
+{"version": "1.1.61", "versionCode": 76, "name": "قراء مصر", "size": 3142799, "apk": "https://mahmoudnagy486.github.io/quraa/quraa-latest.apk", "updated": "2026-12-23", "notes": "نسخة الويب اللي جوه التطبيق بقت هي المنشورة (DATA_V 2026-12-23-9)، والتطبيق بيحدّث نفسه من الموقع أوتوماتيك من غير تثبيت."}
