@@ -1727,7 +1727,8 @@ function renderHome(){
     { id:'events', t:'الحفلات والنوادر', d:'حفلات ونوادر وتسجيلات نادرة', ic:'&#9835;' },
     { id:'short', t:'مقاطع قصيرة', d:'آيات فردية ومقاطع قصيرة من الحفلات والإذاعة', ic:'&#9834;' },
     { id:'ruqyah', t:'الرقية الشرعية', d:'رقية بالقرآن والأدعية النبوية', ic:'&#65018;' },
-    { id:'ibtihalat', t:'الابتهالات', d:'ابتهالات المنشدين والمبتهلين', ic:'&#9834;' }
+    { id:'ibtihalat', t:'الابتهالات', d:'ابتهالات المنشدين والمبتهلين', ic:'&#9834;' },
+    { id:'who', t:'الباحث بالبصمة', d:'ارفع مقطع ونقولك مين القارئ', ic:'', fp:true }
   ];
   var q = (renderHome.q || '').trim();
   /* مفيش أي اختصار بصمة فى الرئيسية — البصمة كلها جوه أيقونة «الباحث بالبصمة» فى قسم الإذاعة */
@@ -1741,8 +1742,8 @@ function renderHome(){
   html += '<div id="gres"></div>';
   html += '<div class="menu"' + (q ? ' hidden' : '') + ' id="hmenu">';
   items.forEach(function(it){
-    html += '<div class="mitem" data-sec="' + it.id + '">' +
-      '<div class="mico">' + it.ic + '</div>' +
+    html += '<div class="mitem" ' + (it.id === 'who' ? 'data-go="who"' : 'data-sec="' + it.id + '"') + '>' +
+      '<div class="mico">' + (it.fp ? ICO.fp : it.ic) + '</div>' +
       '<div class="mbody"><div class="mt">' + it.t + '</div><div class="md">' + it.d + '</div></div>' +
       '<div class="chev">&#8249;</div></div>';
   });
@@ -2560,7 +2561,53 @@ function spkProgressText(st){
   var mb = ar((st.got / 1048576).toFixed(1)).replace('.', '٫');
   return 'بنحمّل الموديل… ' + ar(st.pct) + '٪ · ' + mb + ' من ٢٧٫٦ ميجا';
 }
-function whoBox(html){ var b = document.getElementById('whoBox'); if (b) b.innerHTML = html; }
+/* اسم القارئ من نتيجة البصمة → مدخل مكتبة (صفحة قارئ أو صفحة مقاطع) */
+/* كام مقطع متحمّل فعلاً على الجهاز للقارئ ده */
+function downloadedClipsOf(hit){
+  var n = 0;
+  try {
+    Object.keys(DL || {}).forEach(function(k){
+      if (hit && hit.rid && String(k).indexOf(hit.rid + '_') === 0) n++;
+      else if (hit && hit.slug && String(k).indexOf('rec:' + (hit.sid || 'radio') + ':' + hit.slug) === 0) n++;
+    });
+  } catch(e){}
+  return n;
+}
+function findReciterByName(name){
+  var key = pnorm(name);
+  if (!key) return null;
+  var i, r;
+  for (i = 0; i < (IDX.reciters || []).length; i++){
+    r = IDX.reciters[i];
+    if (pnorm(r.name) === key && r.moshafs && r.moshafs.some(function(m){ return m.count >= 114; })){
+      return { rid:r.id, url: location.origin + location.pathname + '#/reciter/' + r.id };
+    }
+  }
+  var secs = ['radio', 'events', 'short', 'ibtihalat', 'ruqyah'];
+  for (var k = 0; k < secs.length; k++){
+    var idx = secIndex(secs[k]) || [];
+    for (i = 0; i < idx.length; i++){
+      if (pnorm(idx[i].name) === key){
+        return { sid: secs[k], slug: idx[i].slug, url: location.origin + location.pathname + '#/ev/' + secs[k] + '/' + encodeURIComponent(idx[i].slug) };
+      }
+    }
+  }
+  return null;
+}
+function whoPaintStatus(){
+  var el = document.querySelector('.whostat');
+  if (!el) return;
+  var on = isOnline();
+  el.className = 'whostat' + (on ? ' on' : ' off');
+  el.innerHTML = on
+    ? '&#9679; متصل — التعرّف على جهازك، وبعدها هنجيبلك المقطع الأصلي'
+    : '&#9679; مش متصل — التعرّف هيشتغل على جهازك من الموديل المتكاش، واللينك هيفتح لما النت يرجع';
+}
+try {
+  window.addEventListener('online', function(){ whoPaintStatus(); });
+  window.addEventListener('offline', function(){ whoPaintStatus(); });
+} catch(e){}
+function whoBox(html){ var b = document.getElementById('whoBox'); if (b) b.innerHTML = html; whoPaintStatus(); }
 function whoIdle(){
   whoBox('<div class="whocard">' +
     '<div class="whodrop"><div class="whomic">&#9834;</div>' +
@@ -2592,6 +2639,31 @@ function whoResultHtml(r, secs){
     h += '<div class="whobadge">نتيجة التعرّف</div>' +
       '<div class="whoname" style="font-size:20px">مش متأكد من القارئ</div>' +
       '<div class="wholabel">المقطع مش واضح كفاية، أو القارئ مش من الـ' + ar(97) + ' اللي في المكتبة. دي أقرب الاحتمالات:</div>';
+  }
+  /* المقطع الأصلي: أونلاين = المكتبة كلها · أوفلاين = اللي متحمّل على الجهاز بس */
+  if (r && r.known){
+    var hit = findReciterByName(r.name);
+    var online = isOnline();
+    var dcount = hit ? downloadedClipsOf(hit) : 0;
+    h += '<div class="wholink">';
+    h += '<div class="whomode">' + (online
+      ? '&#9679; البحث ده في المكتبة كلها (أونلاين)'
+      : '&#9679; البحث ده في اللي متحمّل على جهازك بس (أوفلاين)') + '</div>';
+    if (!online && !dcount){
+      h += '<div class="wholink-t">مفيش نتائج في المحمّل</div>' +
+        '<div class="wholink-off">التعرّف اشتغل على جهازك، بس مفيش تسجيلات محمّلة للقارئ ده. البحث في المكتبة كلها محتاج نت — أول ما النت يرجع هتلاقي المقطع واللينك.</div>';
+    } else if (hit && hit.url){
+      h += '<div class="wholink-t">المقطع الأصلي الكامل' + (!online ? ' · ' + ar(dcount) + ' محمّل على جهازك' : '') + '</div>' +
+        '<div class="wholink-u">' + esc(hit.url) + '</div>';
+      if (online){
+        h += '<button class="icobtn wide wholink-b" data-who="open" data-rid="' + esc(hit.rid || '') + '" data-slug="' + esc(hit.slug || '') + '" data-sid="' + esc(hit.sid || '') + '" aria-label="افتح المقطع" title="افتح المقطع">' + ICO.link + '<span>افتح المقطع</span></button>';
+      } else {
+        h += '<div class="wholink-off">اللينك محفوظ — بيفتح لما النت يرجع</div>';
+      }
+    } else {
+      h += '<div class="wholink-t">' + (online ? 'مش لاقي القارئ في مكتبة التطبيق' : 'مفيش نتائج في المحمّل') + '</div>';
+    }
+    h += '</div>';
   }
   var t3 = (r && r.top3) || [];
   if (t3.length){
@@ -2678,12 +2750,22 @@ function wireWho(){
       else if (k === 'rec') whoRec();
       else if (k === 'recstop'){ if (WHOREC && WHOREC.state === 'recording') WHOREC.stop(); }
       else if (k === 'again') whoIdle();
+      else if (k === 'open'){
+        var rid = b.getAttribute('data-rid'), slug = b.getAttribute('data-slug'), sid = b.getAttribute('data-sid');
+        if (rid) go('reciter', { rid: parseInt(rid, 10) });
+        else if (slug) go('evreciter', { slug: slug, sid: sid || 'radio' });
+      }
     });
   });
 }
 function renderWho(){
   setTop('مين القارئ؟', 'ارفع مقطع ونقولك اسم القارئ', true);
-  view.innerHTML = '<div class="whowrap"><input type="file" id="whoFile" accept="audio/*" hidden><div id="whoBox"></div>' +
+  var online = isOnline();
+  view.innerHTML = '<div class="whowrap"><input type="file" id="whoFile" accept="audio/*" hidden>' +
+    '<div class="whostat' + (online ? ' on' : ' off') + '">' + (online
+      ? '&#9679; متصل — التعرّف على جهازك، وبعدها هنجيبلك المقطع الأصلي'
+      : '&#9679; مش متصل — التعرّف هيشتغل على جهازك من الموديل المتكاش، واللينك هيفتح لما النت يرجع') + '</div>' +
+    '<div id="whoBox"></div>' +
     '<div class="hint whonote">التعرّف بيشتغل على ٩٧ قارئ من مكتبة التطبيق. النتيجة دايمًا بتعرض أقرب ٣ احتمالات — لو القارئ مش واضح بنقول «مش متأكد» بدل ما نخمّن.</div></div>';
   whoIdle();
 }
@@ -3245,7 +3327,6 @@ function renderRadioGroup(){
   html += '<div class="onair" id="onAirNow"></div>';
   html += '<div class="icorow" id="todayWrap">' +
     '<button class="icobtn" id="todayBtn" data-today="1" aria-label="اتضاف النهاردة" title="اتضاف النهاردة">' + ICO.spark + '</button>' +
-    '<button class="icobtn" data-go="who" aria-label="الباحث بالبصمة" title="الباحث بالبصمة">' + ICO.fp + '</button>' +
     '</div>';
   html += radioGroupChips();
   html += '<div id="todayPanel"></div>';
