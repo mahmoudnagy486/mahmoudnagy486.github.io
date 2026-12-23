@@ -5,7 +5,7 @@ var APP_VERSION = (typeof window !== 'undefined' && window.APP_VERSION) || '1.1.
 var $ = function(s){ return document.querySelector(s); };
 var IS_APP = !!(window.App && window.App.platform && window.App.platform() === 'android');
 /* إصدار البيانات: بيتزود كل مرة الداتا تتغير، وكل كاش الفهرس مربوط بيه */
-var DATA_V = '2026-12-23-11';
+var DATA_V = '2026-12-23-12';
 function dataKey(base){ return base + '_v' + DATA_V; }
 function purgeOldCaches(){
   try {
@@ -802,6 +802,29 @@ function pnorm(s){
   s = s.replace(/\s*[0-9٠-٩]+\s*$/, '');
   return s.toLowerCase().replace(/[^0-9a-z\u0600-\u06FF]+/g, ' ').trim();
 }
+/* مطابقة الأسماء بالكلمات مش بالنص الحرفى: كل كلمة فى البحث لازم تبدأ كلمة فى
+   الاسم، بأى ترتيب، ومن غير القارئ/الشيخ/بن/بنت والهمزات. فـ«محمد الطبلاوي»
+   بيلاقى «محمد محمود الطبلاوي»، و«الطبلاوي محمد» بيلاقيه برضه، و«الطبلا»
+   بيلاقى «الطبلاوي». الـsubstring القديم كان بيضيّع الأسماء الطويلة. */
+var NAME_SKIP = { 'بن': 1, 'بنت': 1, 'ابن': 1, 'ابنه': 1, 'ابنة': 1 };
+function stripAl(w){ return (w.length > 3 && w.indexOf('\u0627\u0644') === 0) ? w.slice(2) : w; }
+function nameMatch(name, q){
+  var nq = pnorm(q), nn = pnorm(name);
+  if (!nq) return true;
+  if (nn.indexOf(nq) > -1) return true;
+  var nw = nn.split(' ').filter(Boolean), qw = nq.split(' ').filter(Boolean);
+  if (!nw.length || !qw.length) return false;
+  if (nw.join('').indexOf(qw.join('')) > -1) return true;
+  qw = qw.filter(function(w){ return !NAME_SKIP[w]; });
+  if (!qw.length) return false;
+  return qw.every(function(q){
+    var sq = stripAl(q);
+    return nw.some(function(w){
+      var sw = stripAl(w);
+      return w.indexOf(q) === 0 || sw.indexOf(sq) === 0;
+    });
+  });
+}
 function personId(name){
   var k = pnorm(name);
   if (!k || !PIMGMAP[k]) {
@@ -1435,7 +1458,7 @@ function recName(x){
 function globalHits(nq){
   var out = [];
   var ms = IDX.reciters.filter(function(r){
-    return recName(r).indexOf(nq) > -1 && r.moshafs.some(function(m){ return m.count >= 114; });
+    return nameMatch(r.name, nq) && r.moshafs.some(function(m){ return m.count >= 114; });
   }).sort(byName);
   if (ms.length) out.push({ sid:'moshaf', t:'المصحف الكامل', rows: ms.map(function(r){
     var full = r.moshafs.filter(function(m){ return m.count >= 114; });
@@ -1443,7 +1466,7 @@ function globalHits(nq){
   }) });
   GSEC_ORDER.forEach(function(p){
     var idx = secIndex(p[0]) || [];
-    var hits = idx.filter(function(x){ return recName(x).indexOf(nq) > -1; }).sort(byName);
+    var hits = idx.filter(function(x){ return nameMatch(x.name, nq); }).sort(byName);
     if (hits.length) out.push({ sid:p[0], t:p[1], rows: hits.map(function(x){
       return { name:x.name, go:'evreciter', slug:x.slug, sid:p[0], n:x.count || 0, unit:'مقطع' };
     }) });
@@ -1464,14 +1487,14 @@ function globalCounts(nq, raw){
   return GCARDS.map(function(c){
     if (c.sid === 'moshaf'){
       var ms = IDX.reciters.filter(function(r){
-        return pnorm(r.name).indexOf(nq) > -1 && r.moshafs.some(function(m){ return m.count >= 114; });
+        return nameMatch(r.name, nq) && r.moshafs.some(function(m){ return m.count >= 114; });
       });
       var full = 0;
       ms.forEach(function(r){ full += r.moshafs.filter(function(m){ return m.count >= 114; }).length; });
       return { sid:c.sid, t:c.t, ic:c.ic, unit:c.unit, n:full, q:(ms.length === 1 ? ms[0].name : (raw || '')) };
     }
     var idx = secIndex(c.sid) || [];
-    var hits = idx.filter(function(x){ return recName(x).indexOf(nq) > -1; }).sort(byName);
+    var hits = idx.filter(function(x){ return nameMatch(x.name, nq); }).sort(byName);
     var n = 0; hits.forEach(function(x){ n += (x.count || 0); });
     return { sid:c.sid, t:c.t, ic:c.ic, unit:c.unit, n:n, q:(hits.length === 1 ? hits[0].name : (raw || '')) };
   });
@@ -1489,11 +1512,11 @@ function sugHits(qq){
     out.push({ name: cleanName(name), raw: name, sec: sec });
   };
   IDX.reciters.forEach(function(r){
-    if (pnorm(r.name).indexOf(nq) > -1) push(r.name, 'المصحف الكامل');
+    if (nameMatch(r.name, qq)) push(r.name, 'المصحف الكامل');
   });
   GSEC_ORDER.forEach(function(p){
     (secIndex(p[0]) || []).forEach(function(x){
-      if (pnorm(x.name || '').indexOf(nq) > -1) push(x.name, p[1]);
+      if (nameMatch(x.name || '', qq)) push(x.name, p[1]);
     });
   });
   /* الترتيب أبجدى جوه كل قسم، والأقسام بترتيبها — نفس byName/arKey بتاع باقى التطبيق */
@@ -4320,6 +4343,46 @@ function fpStartRecord(){
     }, 1000);
   }).catch(function(){ toast('مش قادر أفتح المايك — اختار ملف صوت'); });
 }
+/* صف باك واحد. compact = جوّه قارئ عنده أكتر من باك، فالصف بيبقى سطر القسم
+   وعدده من غير صورة — عشان القايمة تفضل مقروءة على الموبايل بإيد واحدة. */
+var FP_SEC_SHORT = { radio: 'الإذاعة', moshaf: 'المصحف', events: 'الحفلات',
+                     short: 'مقاطع قصيرة', ibtihalat: 'الابتهالات', ruqyah: 'الرقية' };
+function fpSecName(sid){
+  var k = sid || 'events';
+  return FP_SEC_SHORT[k] || secMeta(k).t;
+}
+/* مدة الباك بالنص: الساعات لو ساعة أو أكتر، ودقايق لو أقل، ومفيش حاجة خالص
+   لو صفر — «٠.٠ ساعة» كانت بتتقري كأنها عطل. */
+function fpDurText(hours){
+  var h = hours || 0;
+  if (h >= 1) return ar(Math.round(h)) + ' ساعة';
+  var m = Math.round(h * 60);
+  if (m < 1) return '';
+  return ar(m) + ((m >= 3 && m <= 10) ? ' دقائق' : ' دقيقة');
+}
+function fpPackRow(e, compact){
+  var isReady = FPS.packs[e.file];
+  var dur = fpDurText(e.hours);
+  var meta = ar(e.count || 0) + ' تسجيل' + (dur ? ' · ' + dur : '') + ' · ' + fmtSize(e.bytes || 0) +
+    (isReady ? ' · محمّل' : '');
+  if (compact){
+    return '<div class="row" style="margin:0 0 6px;padding:8px 10px;gap:9px">' +
+      '<div class="body"><div class="nm" style="font-size:.92em">' + esc(fpSecName(e.section)) + '</div>' +
+      '<div class="meta" style="white-space:normal;line-height:1.55">' + meta + '</div></div>' +
+      '<button class="btn slim ' + (isReady ? 'ghost' : 'primary') + '" style="flex:0 0 auto;padding:8px 14px" data-fpdl="' + esc(e.file) + '">' +
+      (FPS.busy === 'dl:' + e.file ? 'بينزّل…' : (isReady ? 'منزّل ✓' : 'نزّل')) + '</button>' +
+      (isReady ? '<button class="icobtn" data-fpdel="' + esc(e.file) + '" aria-label="مسح الملف" title="مسح الملف">&#128465;</button>' : '') +
+      '</div>';
+  }
+  return '<div class="row" style="margin-bottom:8px">' +
+    pavHtml(e.reciter, 'pav-row') +
+    '<div class="body"><div class="nm">' + esc(cleanName(e.reciter)) + '</div>' +
+    '<div class="meta" style="white-space:normal;line-height:1.65">' + meta + '</div></div>' +
+    '<button class="btn ' + (isReady ? 'ghost' : 'primary') + '" data-fpdl="' + esc(e.file) + '">' +
+    (FPS.busy === 'dl:' + e.file ? 'بينزّل…' : (isReady ? 'منزّل ✓' : 'نزّل')) + '</button>' +
+    (isReady ? '<button class="icobtn" data-fpdel="' + esc(e.file) + '" aria-label="مسح الملف" title="مسح الملف">&#128465;</button>' : '') +
+    '</div>';
+}
 function renderFp(){
   setTop('بصمة صوت', 'سجّل أو اختار مقطع ونقولك التسجيل الأصلى', true);
   if (!FPS.idx) fpIndex().then(function(){ render(); });
@@ -4357,46 +4420,60 @@ function renderFp(){
     }
   }
   var allIdx = FPS.idx || [];
-  var pq = lfNorm((FPS.packQ || '').trim());
-  var idx = pq ? allIdx.filter(function(e){ return lfNorm(e.reciter || '').indexOf(pq) > -1; }) : allIdx;
+  var qraw = (FPS.packQ || '').trim();
+  var pq = pnorm(qraw);
   var SEC_ORDER = ['radio', 'moshaf', 'events', 'ibtihalat', 'ruqyah'];
+  /* قارئ واحد = صف واحد: باكات القارئ من كل الأقسام بتتجمع تحت اسمه، والصف
+     بيتفتح ويتقفل. القارئ اللي عنده باك واحد صفه زى ما هو بالحرف. */
+  var gmap = {}, glist = [];
+  allIdx.forEach(function(e){
+    var gk = pnorm(e.reciter || '');
+    var g = gmap[gk];
+    if (!g){ g = gmap[gk] = { key: gk, name: cleanName(e.reciter || ''), packs: [] }; glist.push(g); }
+    g.packs.push(e);
+  });
+  glist.forEach(function(g){
+    g.packs.sort(function(a, b){
+      var ia = SEC_ORDER.indexOf(a.section || 'events'), ib = SEC_ORDER.indexOf(b.section || 'events');
+      if (ia < 0) ia = 9;
+      if (ib < 0) ib = 9;
+      return (ia - ib) || String(a.file).localeCompare(String(b.file));
+    });
+    g.count = 0; g.hours = 0; g.bytes = 0; g.ready = 0;
+    g.packs.forEach(function(e){
+      g.count += (e.count || 0); g.hours += (e.hours || 0); g.bytes += (e.bytes || 0);
+      if (FPS.packs[e.file]) g.ready++;
+    });
+  });
+  glist.sort(function(a, b){ return arCmp(a.name, b.name); });
+  var shown = pq ? glist.filter(function(g){ return nameMatch(g.name, qraw); }) : glist;
   html += '<div class="search"><input id="qfp" placeholder="دوّر على قارئ…" value="' + esc(FPS.packQ || '') + '"><span class="mag">&#9906;</span></div>';
   html += '<div class="sec-title" id="fpCount">باكات البصمات' +
-    (pq ? ' — ' + ar(idx.length) + ' من ' + ar(allIdx.length) : ' — ' + ar(allIdx.length)) + '</div>';
+    (pq ? ' — ' + ar(shown.length) + ' من ' + ar(glist.length) + ' قارئ'
+        : ' — ' + ar(glist.length) + ' قارئ · ' + ar(allIdx.length) + ' باك') + '</div>';
   if (!allIdx.length) html += '<div class="hint" style="padding:8px 4px">مفيش باكات متاحة دلوقتى.</div>';
-  else if (pq && !idx.length) html += '<div class="empty" style="padding:18px 12px">مفيش نتايج</div>';
-  SEC_ORDER.forEach(function(sid){
-    var list = idx.filter(function(e){ return (e.section || 'events') === sid; });
-    if (!list.length) return;
-    var ready = list.filter(function(e){ return FPS.packs[e.file]; }).length;
-    var totMB = 0, gotMB = 0;
-    list.forEach(function(e){ totMB += (e.bytes || 0); if (FPS.packs[e.file]) gotMB += (e.bytes || 0); });
-    html += '<div class="sec-title" style="margin-top:12px">' + esc(secMeta(sid).t) + ' — ' +
-      ar(ready) + ' من ' + ar(list.length) + ' باكيت · ' + fmtSize(gotMB) + ' من ' + fmtSize(totMB) + '</div>';
-    list.forEach(function(e){
-      var isReady = FPS.packs[e.file];
-      var mb = fmtSize(e.bytes || 0);
-      html += '<div class="row" style="margin-bottom:8px">' +
-        pavHtml(e.reciter, 'pav-row') +
-        '<div class="body"><div class="nm">' + esc(cleanName(e.reciter)) + '</div>' +
-        '<div class="meta" style="white-space:normal;line-height:1.65">' + ar(e.count || 0) + ' تسجيل · ' +
-        ar(Math.round(e.hours || 0)) + ' ساعة · ' + mb + (isReady ? ' · محمّل' : '') + '</div></div>' +
-        '<button class="btn ' + (isReady ? 'ghost' : 'primary') + '" data-fpdl="' + esc(e.file) + '">' +
-        (FPS.busy === 'dl:' + e.file ? 'بينزّل…' : (isReady ? 'منزّل ✓' : 'نزّل')) + '</button>' +
-        (isReady ? '<button class="icobtn" data-fpdel="' + esc(e.file) + '" aria-label="مسح الملف" title="مسح الملف">&#128465;</button>' : '') +
-        '</div>';
-    });
+  else if (pq && !shown.length) html += '<div class="empty" style="padding:18px 12px">مفيش نتايج</div>';
+  shown.forEach(function(g){
+    if (g.packs.length === 1){ html += fpPackRow(g.packs[0], false); return; }
+    var open = !!(FPS.open && FPS.open[g.key]);
+    html += '<div class="row" data-fpg="' + esc(g.key) + '" style="margin-bottom:8px">' +
+      pavHtml(g.name, 'pav-row') +
+      '<div class="body"><div class="nm">' + esc(g.name) + '</div>' +
+      '<div class="meta" style="white-space:normal;line-height:1.65">' + ar(g.packs.length) + ' باكات · ' +
+      ar(g.count) + ' تسجيل · ' + fmtSize(g.bytes) + (g.ready ? ' · محمّل ' + ar(g.ready) : '') + '</div></div>' +
+      '<span class="chev" style="display:inline-block;transition:transform .15s;transform:rotate(' + (open ? '90' : '0') + 'deg)">&#8250;</span>' +
+      '</div>';
+    if (open){
+      html += '<div style="margin:0 10px 10px 0;padding-right:9px;border-right:2px solid var(--line)">';
+      g.packs.forEach(function(e){ html += fpPackRow(e, true); });
+      html += '</div>';
+    }
   });
   view.innerHTML = html;
   var qf = document.getElementById('qfp');
   if (qf) qf.addEventListener('input', function(){
     FPS.packQ = qf.value;
     var pos = qf.selectionStart;
-    var cnt = document.getElementById('fpCount');
-    var allI = FPS.idx || [];
-    var nq = lfNorm((qf.value || '').trim());
-    var hit = nq ? allI.filter(function(e){ return lfNorm(e.reciter || '').indexOf(nq) > -1; }) : allI;
-    if (cnt) cnt.textContent = 'باكات البصمات' + (nq ? ' — ' + ar(hit.length) + ' من ' + ar(allI.length) : ' — ' + ar(allI.length));
     renderFp.q = pos;
     renderFp.value = qf.value;
     render();
@@ -4412,7 +4489,7 @@ function renderFp(){
     var f = fi.files && fi.files[0]; if (!f) return;
     f.arrayBuffer().then(function(ab){ fpRun(ab, f.name); });
   });
-  idx.forEach(function(e){ fpPackReady(e.file); });
+  allIdx.forEach(function(e){ fpPackReady(e.file); });
 }
 
 function renderSettings(){
@@ -4867,6 +4944,17 @@ view.addEventListener('click', function(e){
     dlChoice('تحميل المقطع', function(){
       dlGeneric('fp_' + FPS.res.id, FPS.res.url, 'quraa-' + FPS.res.id + '.mp3');
     }, FPS.res.url, { bytes: FPS.res.size_bytes || FPS.res.size || 0 });
+    return;
+  }
+  var fpg = e.target.closest('[data-fpg]');
+  if (fpg && !e.target.closest('button')){
+    var gk = fpg.getAttribute('data-fpg');
+    FPS.open = FPS.open || {};
+    FPS.open[gk] = FPS.open[gk] ? 0 : 1;
+    var gsc = 0;
+    try { var gmain = document.querySelector('main'); gsc = gmain ? gmain.scrollTop : 0; } catch(e){}
+    render();
+    try { var gmain2 = document.querySelector('main'); if (gmain2) gmain2.scrollTop = gsc; } catch(e){}
     return;
   }
   var fdel = e.target.closest('[data-fpdel]');
