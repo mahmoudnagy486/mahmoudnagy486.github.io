@@ -1382,16 +1382,31 @@ function scrollTopReset(){
   try { var m = document.querySelector('main'); if (m) m.scrollTop = 0; } catch(e){}
   try { if (document.scrollingElement) document.scrollingElement.scrollTop = 0; } catch(e){}
 }
+/* موضع السكرول لكل شاشة فى الـstack: الرجوع بيرجّعك لنفس المكان فى القايمة */
+function saveScroll(){
+  try { var m = document.querySelector('main'); var s = cur(); if (m && s) s.__st = m.scrollTop || 0; } catch(e){}
+}
+function restoreScroll(){
+  try {
+    var m = document.querySelector('main'); var s = cur();
+    if (!m || !s) return;
+    var y = s.__st || 0;
+    m.scrollTop = y;
+    if (document.scrollingElement) document.scrollingElement.scrollTop = y;
+  } catch(e){}
+}
 function go(v, params){
+  saveScroll();
   params = params || {};
   params.v = v;
   stack.push(params);
   render();
-  scrollTopReset();
+  restoreScroll();
   try { routeHash(); } catch(e){}
 }
 function back(){
-  if (stack.length > 1){ stack.pop(); render(); scrollTopReset(); try { routeHash(); } catch(e){} return true; }
+  saveScroll();
+  if (stack.length > 1){ stack.pop(); render(); restoreScroll(); try { routeHash(); } catch(e){} return true; }
   return false;
 }
 window.__back = function(){ return back(); };
@@ -1693,14 +1708,17 @@ function mediaMeta(title, sub){ LAST_META.t = title || LAST_META.t; LAST_META.s 
 function renderHome(){
   setTop('قراء مصر', 'القرآن الكريم — تسجيلات القراء المصريين', false);
   if (UPD){
-    var bh = '<div class="updbar" data-upd="1">' +
-      '<span class="upd-ic">&#8681;</span>' +
-      '<div class="upd-t"><b>فيه تحديث جديد' + (UPD.version ? ' — ' + ar(UPD.version) : '') + '</b>' +
-      '<span>دوس هنا تنزّل النسخة الجديدة' + (UPD.size ? ' (' + fmtSize(UPD.size) + ')' : '') + '</span></div>' +
-      '<span class="upd-go">نزّل</span></div>';
+    var bh = '<div class="updline" data-upd="1">' +
+      '<span class="updline-t">&#8681; تحديث جديد' + (UPD.version ? ' — ' + ar(UPD.version) : '') +
+      (UPD.size ? ' · ' + fmtSize(UPD.size) : '') + '</span>' +
+      '<b class="updline-go">نزّل</b></div>';
     setTimeout(function(){
       var v = document.getElementById('view');
-      if (v && cur().v === 'home' && !document.querySelector('.updbar')) v.insertAdjacentHTML('afterbegin', bh);
+      if (!v || cur().v !== 'home' || document.querySelector('.updline')) return;
+      /* البحث أول حاجة خالص — سطر التحديث بيتحط بعده على طول */
+      var sw = v.querySelector('.searchwrap');
+      if (sw) sw.insertAdjacentHTML('afterend', bh);
+      else v.insertAdjacentHTML('afterbegin', bh);
     }, 0);
   }
   var items = [
@@ -1712,18 +1730,8 @@ function renderHome(){
     { id:'ibtihalat', t:'الابتهالات', d:'ابتهالات المنشدين والمبتهلين', ic:'&#9834;' }
   ];
   var q = (renderHome.q || '').trim();
-  /* الترتيب المطلوب: كارت بصمة صوت، وبعده الزرارين، وبعده البحث، وبعده الكروت */
-  var html = '<div class="fpcard">' +
-    '<div class="fpcard-top" data-fpopen="1">' +
-      '<span class="fpb-ic">&#9835;</span><span class="fpb-t">بصمة صوت</span><span class="chev">&#8249;</span>' +
-    '</div>' +
-    '<div class="fpcard-d">سجّل ٢٠ ثانية والتطبيق يقولك التسجيل الأصلى وقسمه</div>' +
-    '</div>';
-  html += '<div class="fphome">' +
-    '<button class="btn primary" data-fpgo="rec"><span class="ic">&#9673;</span> سجّل ٢٠ ثانية</button>' +
-    '<button class="btn ghost" data-fpgo="pick"><span class="ic">&#128206;</span> إرفاق ملف صوت</button>' +
-    '</div>';
-  html += '<div class="searchwrap"><div class="search homeq"><input id="gq" placeholder="دوّر على قارئ بالاسم فى كل الأقسام…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>' +
+  /* مفيش أي اختصار بصمة فى الرئيسية — البصمة كلها جوه أيقونة «الباحث بالبصمة» فى قسم الإذاعة */
+  var html = '<div class="searchwrap"><div class="search homeq"><input id="gq" placeholder="دوّر على قارئ بالاسم فى كل الأقسام…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>' +
     '<div id="gsug" class="sug" hidden></div></div>';
   html += '<div class="favrow"><button class="favgo" data-favgo="1"><span class="fstar">\u2605</span> المفضلة' +
     (favCount() ? ' <b>' + ar(favCount()) + '</b>' : '') + '</button>' +
@@ -3251,6 +3259,8 @@ function renderRadioGroup(){
     html += '<div class="list" id="secList"></div></div>';
     view.innerHTML = html;
     var host = document.getElementById('secList');
+    /* تحميل بيانات القوايم فى الخلفية بعد ما القايمة ترسم — أول ضغطة على قارئ تبقى فورية */
+    setTimeout(function(){ try { if (isOnline() && !window.ALL) loadAllData().catch(function(){}); } catch(e){} }, 1200);
     if (host) paintList(host, idx, function(x){
       return '<div class="row" data-evrec="' + esc(x.slug) + '" data-sid="radio">' +
         pavHtml(x.name, 'pav-row') +
@@ -3424,7 +3434,15 @@ function renderReciter(rid){
   var shortMode = !!(cur() && cur().short);
   if (shortMode) setTop('مقاطع قصيرة — ' + rec.name, 'أقل من ٥ دقايق', true);
   else setTop(rec.name, 'المصحف الكامل', true);
-  view.innerHTML = '<div class="empty">…</div>';
+  /* رسم فورى من الفهرس الموجود فى الذاكرة — الشاشة ما تستناش النت */
+  var full0 = (rec.moshafs || []).filter(function(m){ return m.count >= 114; });
+  var mb0 = 0; full0.forEach(function(m){ mb0 += (m.mb || 0); });
+  view.innerHTML = '<div class="rhead rh-pav">' + pavHtml(rec.name, 'pav-big') + '<div class="rh-body">' +
+    '<h2>' + esc(rec.name) + '</h2>' +
+    '<div class="sub">' + (shortMode ? 'أقل من ٥ دقايق' : (ar(full0.length) + ' مصحف كامل · ' + fmtMB(mb0))) + '</div>' +
+    '</div></div>' +
+    '<div id="recBody"><div class="empty" style="padding:18px"><span class="spin"></span>بجيب السور…</div></div>';
+  restoreScroll();
   loadReciter(rid).then(function(){
     var full = rec.moshafs.filter(function(m){ return m.count >= 114; });
     var avail = {};
@@ -3447,10 +3465,20 @@ function renderReciter(rid){
       html += '<div class="sec-title" style="margin-top:14px">' + esc(m.label) +
         (m.kbps ? ' <span style="font-size:.8em;font-weight:400;color:var(--muted)">' + ar(m.kbps) + ' ك.ب/ث</span>' : '') + '</div>';
       if (m.note) html += '<div class="hint" style="padding:0 4px 6px;line-height:1.7">' + esc(m.note) + '</div>';
-      html += '<div class="list">' + surahRows(rid, m.mid, q) + '</div>';
+      html += '<div class="list" data-mid="' + esc(m.mid) + '"></div>';
     });
     if (!shown.length) html += '<div class="empty">مفيش مصاحف فى الفلتر ده</div>';
-    view.innerHTML = html;
+    var rb = document.getElementById('recBody');
+    if (rb){ rb.innerHTML = html; } else { view.innerHTML = html; }
+    restoreScroll();
+    /* السور بترسم على دفعات: أول ٣٠ سورة فورًا والباقى بعد كده — الشاشة ما تتجمّدش */
+    var hosts = Array.prototype.slice.call(document.querySelectorAll('#recBody .list[data-mid]'));
+    hosts.forEach(function(h0){
+      var mid = h0.getAttribute('data-mid');
+      var items = (RECS[rid] && RECS[rid].surahs) || [];
+      items = items.slice().sort(function(a, b){ return arCmp(surahName(a[0]), surahName(b[0])); });
+      paintSurahList(h0, items, rid, mid, q, 30);
+    });
     var q2 = $('#q2');
     if (q2){
       Array.prototype.forEach.call(document.querySelectorAll('.list'), function(l){ liveFilter(q2, l, '.row'); });
@@ -3644,6 +3672,50 @@ function liveFilter(input, host, rowSel){
   host.__lf = apply;
   input.addEventListener('input', apply);
   if (input.value) apply();
+}
+/* صف سورة واحد — نفس شكل surahRows بالظبط، بس منفصل عشان نقدر نرسم على دفعات */
+function surahRowHtml(rid, row, filt, q){
+  var n = row[0], recs = row[1] || [];
+  if (filt) recs = recs.filter(function(x){ return String(x[0]) === String(filt); });
+  if (cur() && cur().short) recs = recs.filter(function(x){ return (x[2] || 0) < 300; });
+  if (!recs.length) return '';
+  var nm = surahName(n);
+  if (q){
+    var qq = String(q).replace(/[٠-٩]/g, function(d){ return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }).trim();
+    var numOk = qq && /^[0-9]+$/.test(qq) && String(n).indexOf(qq) === 0;
+    var nameOk = nm.indexOf(q) > -1 || nm.indexOf(qq) > -1;
+    if (!numOk && !nameOk) return '';
+  }
+  var mb = 0, cnt = recs.length;
+  recs.forEach(function(x){ mb += x[1]; });
+  return '<div class="row" data-go="surah" data-rid="' + rid + '" data-n="' + n + '">' +
+    '<div class="num">' + ar(n) + '</div>' +
+    '<div class="body"><div class="nm">سورة ' + esc(nm) + '</div>' +
+    '<div class="meta">' + (cnt > 1 ? ar(cnt) + ' تسجيلات' : 'تسجيل واحد') + ' · ' + fmtSize(mb) + '</div></div>' +
+    '<div class="chev">&#8249;</div></div>';
+}
+function paintSurahList(host, items, rid, mid, q, first){
+  if (!host) return;
+  var n = items.length, i = 0;
+  var render = function(from, count){
+    var out = '';
+    var end = Math.min(from + count, n);
+    for (var k = from; k < end; k++){
+      var h = surahRowHtml(rid, items[k], mid, q);
+      if (h) out += h;
+    }
+    return out;
+  };
+  host.innerHTML = render(0, first);
+  i = Math.min(first, n);
+  if (i >= n) return;
+  var step = function(){
+    if (!document.body.contains(host)) return;
+    host.insertAdjacentHTML('beforeend', render(i, 60));
+    i += 60;
+    if (i < n) setTimeout(step, 0);
+  };
+  setTimeout(step, 30);
 }
 function surahRows(rid, filt, q){
   var data = RECS[rid];
