@@ -3282,7 +3282,6 @@ function radioProgramsView(htmlHead){
     var back = host.querySelector('[data-progback]');
     if (back) back.addEventListener('click', function(){ renderSection.rprog = ''; render(); });
   });
-  rows.sort(function(a, b){ return arCmp(a.name, b.name); });
 }
 /* ---- الابتهالات: من الإذاعة بس ---- */
 function ibtihalatSegView(){
@@ -4479,7 +4478,8 @@ function renderFollow(){
              secName: f.secName || (secMeta(r.sid) || {}).t || '', count: (r.item && r.item.count) || 0,
              added_at: (r.item && r.item.added_at) || '', isNew: followIsNew(r.key) };
   });
-  rows.sort(function(a, b){ return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0) || (a.added_at < b.added_at ? 1 : -1); });
+  /* الترتيب الأبجدي بالاسم (نفس دالة الترتيب المستخدمة في كل التطبيق) */
+  rows.sort(function(a, b){ return arCmp(a.name, b.name); });
   var html = '<div class="hint" style="padding:2px 4px 10px">' + ar(rows.length) + ' قارئ فى المتابعة</div><div class="list">';
   rows.forEach(function(r){
     html += '<div class="row" data-evrec="' + esc(r.slug) + '" data-sid="' + esc(r.sid) + '">' +
