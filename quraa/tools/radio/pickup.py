@@ -13,8 +13,16 @@
 
 مفيش أي رابط خارجي بيتكتب في الداتا: كل مقطع لازم يكون نسخة على حساب
 archive.org بتاع التطبيق، والمرحلة copy هي اللي بتعمل النسخة دي.
+
+قاعدة قسم الإذاعة (مهمة — أي إضافة جديدة لازم تمشي عليها):
+قسم الإذاعة = تسجيلات بث حقيقية بس: قرآن الصلوات (فجر/ظهر/عصر/مغرب/عشاء)،
+الجمعة، الأمسيات، والمقاطع المجودة. المصحف الكامل (مرتل أو مجرد أو معلم)
+ممنوع يدخل هنا بأي شكل، لأن مكانه قسم «المصحف الكامل» (data/moshaf) وأي نسخة
+منه هنا بتبقى تكرار لنفس التسجيل في القسمين. القاعدة متطبقة في stage_build
+(بترفض المقطع وقت الإدخال) وفي stage_purge (بتمسح أي حاجة دخلت قبل كده).
 """
 import argparse
+import glob
 import json
 import os
 import re
@@ -74,6 +82,31 @@ def norm(s):
     s = (s or "").replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ٱ", "ا")
     s = re.sub(r"[\u064B-\u065F\u0670\u0640]", "", s)
     return re.sub(r"\s+", " ", s.replace("ة", "ه").replace("ى", "ي")).strip()
+
+
+# ---------------------------------------------------------------- قاعدة الإذاعة
+
+# علامات المصحف الكامل اللي ممنوع تدخل قسم الإذاعة. لو العنوان فيه واحدة منها
+# يبقى ده مصحف كامل مش تسجيل بث، ومكانه قسم المصاحف.
+FULL_MUSHAF_MARKERS = (
+    "المصحف المرتل",   # المصحف المرتل: مقاطع من المصحف الكامل بالمرتل
+    "المصحف المجرد",   # نفس الحكاية بالاسم التاني
+    "المصحف المعلم",   # المصحف المعلم (بترديد المعلم)
+    "مصحف معلم",       # نفس المعلم بعنوان قصير
+    "مقسم اثمان",      # القرآن مقسم أثمان = مصحف كامل بس مقسّم
+)
+
+
+def is_full_mushaf(it):
+    """المقطع ده مصحف كامل (مرتل/مجرد/معلم)؟ لو أيوه ممنوع في قسم الإذاعة."""
+    title = (it or {}).get("title") or ""
+    if (it or {}).get("section") == "moshaf":
+        return True
+    if "دعاء" in title:          # أدعية ختم القرآن مذكورة في عنوانها «المصحف المرتل»
+        return False
+    if "مرتل" in title and "مجود" not in title:
+        return True
+    return any(m in title for m in FULL_MUSHAF_MARKERS)
 
 
 TITLES = ("الشيخ", "القارئ", "القارىء", "د", "دكتور", "فضيلة", "الاستاذ", "الأستاذ")
@@ -469,6 +502,63 @@ def stage_mirror(args):
 # ---------------------------------------------------------------- build
 
 
+def stage_purge(args):
+    """مسح أي مصحف كامل دخل قسم الإذاعة بالغلط.
+
+    قاعدة القسم: تسجيلات بث حقيقية بس (صلوات، جمعة، أمسيات، مقاطع مجودة). أي
+    مقطع عنوانه مصحف كامل (مرتل/مجرد/معلم/مقسوم أثمان) بيتشال من هنا، ومكانه
+    قسم المصاحف. الملفات الصوتية على archive.org مابتتمسحش — بنشيل السجل من
+    الداتا بس، فالصوت موجود لو احتجناه في قسم المصاحف.
+    """
+    base = os.path.join(DATA, "radio")
+    idx_path = os.path.join(base, "index.json")
+    idx = read_json(idx_path) or {"groups": [], "reciters": []}
+    total_out = 0
+    for slug in sorted(os.listdir(base)):
+        folder = os.path.join(base, slug)
+        if not os.path.isdir(folder):
+            continue
+        pages = sorted([p for p in os.listdir(folder) if re.match(r"page-\d+\.json$", p)],
+                       key=lambda p: int(p.split("-")[1].split(".")[0]))
+        items = []
+        for p in pages:
+            items += (read_json(os.path.join(folder, p)) or {}).get("items", [])
+        keep = [it for it in items if not is_full_mushaf(it)]
+        if len(keep) == len(items):
+            continue
+        print("  %s: %d → %d" % (slug, len(items), len(keep)))
+        total_out += len(items) - len(keep)
+        if args.dry_run:
+            continue
+        for p in pages:
+            os.remove(os.path.join(folder, p))
+        for i in range(0, len(keep), 300):
+            n = i // 300 + 1
+            write_json(os.path.join(folder, "page-%d.json" % n),
+                       {"total": len(keep), "page": n, "items": keep[i:i + 300]})
+    if args.dry_run:
+        print("dry-run: هيتشال %d مقطع" % total_out)
+        return
+    if not total_out:
+        print("مفيش مصاحف كاملة في الإذاعة — نضيف")
+        return
+    # العدادات بتتظبط من الواقع: عدد مقاطع كل قارئ، وإجمالي جروب القرآن
+    for rec in idx.get("reciters", []):
+        n = 0
+        for p in glob.glob(os.path.join(base, rec["slug"], "page-*.json")):
+            n += len((read_json(p) or {}).get("items", []))
+        rec["count"] = n
+    idx["reciters"] = [r for r in idx.get("reciters", []) if r["count"]]
+    idx["count"] = sum(r["count"] for r in idx["reciters"])
+    for g in idx.get("groups", []):
+        if g.get("id") == "quran":
+            g["count"] = idx["count"]
+    idx["version"] = time.strftime("%Y-%m-%d") + "-p"
+    write_json(idx_path, idx)
+    print("اتشال %d مقطع — الإذاعة بقت %d تسجيل / %d قارئ"
+          % (total_out, idx["count"], len(idx["reciters"])))
+
+
 def stage_build(args):
     """بناء ملفات الداتا من المقاطع اللي اترفعت خلاص (نسخ archive.org)."""
     plan = read_json(os.path.join(WORK, "plan.json")) or {}
@@ -492,7 +582,7 @@ def stage_build(args):
             by_name[key] = rec
         slug = rec["slug"]
         page = pages.setdefault(slug, read_json(os.path.join(DATA, "radio", slug, "page-1.json")) or {"total": 0, "page": 1, "items": []})
-        page["items"].append({
+        item = {
             "id": "off_" + it["api_id"],
             "title": name + " — " + it["title"],
             "reciter": name,
@@ -506,7 +596,12 @@ def stage_build(args):
             "src": "misrquran",
             "section": "radio",
             "surah": it["surah"] or "",
-        })
+        }
+        # قاعدة القسم: ممنوع مصحف كامل في الإذاعة — مكانه قسم المصاحف
+        if is_full_mushaf(item):
+            print("  ✗ %s: مصحف كامل — مش بتاع الإذاعة" % it["ref"])
+            continue
+        page["items"].append(item)
         page["total"] = len(page["items"])
         rec["count"] = page["total"]
         added += 1
@@ -561,11 +656,13 @@ def stage_build(args):
 
 def main():
     ap = argparse.ArgumentParser(description="مكتبة الإذاعة: سحب، تخطيط، نسخ على archive.org، بناء الداتا")
-    ap.add_argument("stage", choices=["fetch", "plan", "copy", "build", "hours", "mirror"])
+    ap.add_argument("stage", choices=["fetch", "plan", "copy", "build", "purge", "hours", "mirror"])
     ap.add_argument("--limit", type=int, default=5, help="أقصى عدد مقاطع في دورة النسخ الواحدة")
     ap.add_argument("--days", type=int, default=2, help="عدد أيام أرشيف البث اللي نفحصها")
+    ap.add_argument("--dry-run", action="store_true", help="للـpurge: اعرض اللي هيتشال من غير ما تكتب")
     args = ap.parse_args()
-    {"fetch": stage_fetch, "plan": stage_plan, "copy": stage_copy, "build": stage_build, "hours": stage_hours, "mirror": stage_mirror}[args.stage](args)
+    {"fetch": stage_fetch, "plan": stage_plan, "copy": stage_copy, "build": stage_build, "purge": stage_purge,
+     "hours": stage_hours, "mirror": stage_mirror}[args.stage](args)
 
 
 if __name__ == "__main__":
