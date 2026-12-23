@@ -715,16 +715,93 @@ function meaningPick(bk,d,entry){if(!entry)return null;var map=entry.m||entry,mo
 function meanVer(){try{var r=JSON.parse(localStorage.getItem("upd_applied_hashes")||"null");if(r&&r.content)return String(r.content)}catch(e){}return "0"}
 function meanKey(book){return "mean:"+book+":"+meanVer()}
 function meanPrune(book,keep){try{var pre="mean:"+book+":";for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf(pre)===0&&k!==keep)localStorage.removeItem(k)}}catch(e){}}
-function meaningCached(book){try{var r=localStorage.getItem(meanKey(book));return r?JSON.parse(r):null}catch(e){return null}}
+/* ===== كاش المعنى العام: طبقتين =====
+   ١) localStorage: آخر الكتب اللي اتقريت بس، بحد أقصى MEAN_BUDGET حرف — القراية منه فورية (sync).
+   ٢) CacheStorage: كل الكتب اللي اتقرت قبل كده، من غير سقف ٥ ميجا — القراية منه promise سريع من غير نت.
+   ٣) لو الاتنين فاضيين: تحميل الملف من الموقع زي الأول.
+   الكتب القديمة اللي متخزنة عند المستخدم بتتنقل لـCacheStorage أول مرة، فمفيش كتاب هيتحمّل تاني. */
+var MEAN_BUDGET=2500000;
+function meanLru(){try{var a=JSON.parse(localStorage.getItem("mean_lru")||"[]");return Object.prototype.toString.call(a)==="[object Array]"?a:[]}catch(e){return[]}}
+function meanLruSave(a){try{localStorage.setItem("mean_lru",JSON.stringify(a.slice(0,40)))}catch(e){}}
+function meanTouch(book){try{var a=meanLru().filter(function(x){return x!==book});a.unshift(book);meanLruSave(a)}catch(e){}}
+function meanUsage(){var n=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("mean:")===0)n+=k.length+(localStorage.getItem(k)||"").length}}catch(e){}return n}
+/* يفضّي أقدم الكتب لحد ما الاستخدام يرجع تحت السقف، وبيشيل أي نسخة قديمة من المحتوى */
+function meanEvict(protect){
+  try{
+    var v=meanVer(),live={};
+    var a=meanLru();
+    a.forEach(function(b){live["mean:"+b+":"+v]=1});
+    for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);
+      if(k&&k.indexOf("mean:")===0&&k!==protect&&(!live[k]||k.slice(-v.length-1)!==":"+v))localStorage.removeItem(k)}
+    var order=meanLru().filter(function(b){return "mean:"+b+":"+v!==protect});
+    var n=0;
+    while(meanUsage()>MEAN_BUDGET&&n<order.length){localStorage.removeItem("mean:"+order[order.length-1-n]+":"+v);n++}
+    if(n){meanLruSave(meanLru().slice(0,Math.max(0,meanLru().length-n)))}
+  }catch(e){}
+}
+function meanStore(book,obj){
+  var txt=JSON.stringify(obj);
+  meanTouch(book);
+  try{localStorage.setItem(meanKey(book),txt);meanPrune(book,meanKey(book))}
+  catch(e){meanEvict(meanKey(book));try{localStorage.setItem(meanKey(book),txt);meanPrune(book,meanKey(book))}catch(e2){}}
+  meanEvict(meanKey(book));
+}
+function meaningCached(book){try{var r=localStorage.getItem(meanKey(book));if(!r)return null;var o=JSON.parse(r);meanTouch(book);return o}catch(e){return null}}
+/* الطبقة التانية: CacheStorage (لو متاح). أي فشل هنا بيرجع null وبنكمل عادي. */
+function meanCacheName(){return "sidna-mean-"+meanVer()}
+function meanCacheOpen(){
+  try{
+    if(!window.caches||!caches.open)return Promise.resolve(null);
+    var cur=meanCacheName();
+    try{caches.keys().then(function(ks){ks.forEach(function(k){if(k.indexOf("sidna-mean-")===0&&k!==cur){try{caches.delete(k)}catch(e){}}})})}catch(e){}
+    return caches.open(cur).catch(function(){return null});
+  }catch(e){return Promise.resolve(null)}
+}
+function meanCacheGet(book){
+  return meanCacheOpen().then(function(c){
+    if(!c)return null;
+    return c.match("/mean/"+book).then(function(r){return r?r.json():null}).catch(function(){return null});
+  }).catch(function(){return null});
+}
+function meanCachePut(book,obj){
+  return meanCacheOpen().then(function(c){
+    if(!c)return null;
+    try{return c.put("/mean/"+book,new Response(JSON.stringify(obj),{headers:{"Content-Type":"application/json"}})).catch(function(){})}catch(e){return null}
+  }).catch(function(){return null});
+}
+/* نقل الكتب المتخزنة قبل التحديث لـCacheStorage مرة واحدة */
+function meanMigrate(){
+  try{
+    var v=meanVer();
+    if(localStorage.getItem("mean_mig")===v)return;
+    localStorage.setItem("mean_mig",v);
+    var found=[],i,k;
+    for(i=0;i<localStorage.length;i++){k=localStorage.key(i);
+      if(k&&k.indexOf("mean:")===0&&k.slice(-v.length-1)===":"+v)found.push([k.slice(5,k.length-v.length-1),k])}
+    if(!found.length)return;
+    var lru=meanLru();
+    found.forEach(function(p){
+      try{var o=JSON.parse(localStorage.getItem(p[1])||"null");if(o)meanCachePut(p[0],o)}catch(e){}
+      if(lru.indexOf(p[0])<0)lru.push(p[0]);
+    });
+    meanLruSave(lru);
+    meanEvict(null);
+  }catch(e){}
+}
 function meaningLoad(book){
   var c=meaningCached(book); if(c) return Promise.resolve(c);
-  return loadJS("meaning/"+book+".js").then(function(){
-    var m=(window.SIDNA_MEANING||{}); var mode=(window.SIDNA_MEANING_MODE||"n"); var out={},k;
-    for(k in m){ if(Object.prototype.hasOwnProperty.call(m,k)&&k.indexOf(book+":")===0) out[k]=m[k]; }
-    try{localStorage.setItem(meanKey(book),JSON.stringify({mode:mode,m:out}));meanPrune(book,meanKey(book))}catch(e){}
-    try{window.SIDNA_MEANING=null;window.SIDNA_MEANING_MODE=null}catch(e){}
-    return {mode:mode,m:out};
-  },function(){return null});
+  meanMigrate();
+  return meanCacheGet(book).then(function(hit){
+    if(hit){ meanStore(book,hit); return hit; }
+    return loadJS("meaning/"+book+".js").then(function(){
+      var m=(window.SIDNA_MEANING||{}); var mode=(window.SIDNA_MEANING_MODE||"n"); var out={},k;
+      for(k in m){ if(Object.prototype.hasOwnProperty.call(m,k)&&k.indexOf(book+":")===0) out[k]=m[k]; }
+      var obj={mode:mode,m:out};
+      meanStore(book,obj); meanCachePut(book,obj);
+      try{window.SIDNA_MEANING=null;window.SIDNA_MEANING_MODE=null}catch(e){}
+      return obj;
+    },function(){return null});
+  });
 }
 function meaningMount(bk,d){
   var host=document.querySelector("#view .hadith"); if(!host) return;
