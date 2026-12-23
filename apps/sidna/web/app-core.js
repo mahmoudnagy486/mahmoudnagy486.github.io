@@ -86,6 +86,7 @@ function appUpdSync() {
     if (old && old.parentNode) old.parentNode.removeChild(old);
     return;
   }
+  appUpdDialog();
   if (old) {
     var t0 = old.querySelector(".appupd-t");
     if (t0) t0.textContent = shellBarText();

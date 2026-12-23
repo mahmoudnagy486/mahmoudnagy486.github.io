@@ -28,7 +28,8 @@
    "icon": "center/assets/sidna-icon-192.png",
    "kind": "دين",
    "updated": "2026-12-23",
-   "sizeBytes": 34600829
+   "sizeBytes": 34600829,
+   "versionCode": 321
   },
   {
    "id": "homecare",
@@ -41,7 +42,8 @@
    "web": "homecare/",
    "icon": "center/assets/homecare-icon-192.png",
    "kind": "صيانة",
-   "sizeBytes": 5754218
+   "sizeBytes": 5754218,
+   "versionCode": 27
   },
   {
    "id": "shaghly",
@@ -55,7 +57,8 @@
    "icon": "center/assets/shaghly-icon-192.png",
    "kind": "وظايف",
    "updated": "2026-12-22",
-   "sizeBytes": 1743724
+   "sizeBytes": 1743724,
+   "versionCode": 40
   },
   {
    "id": "shafa",
@@ -68,7 +71,8 @@
    "web": "apps/shafa/",
    "icon": "center/assets/shafa-icon-192.png",
    "kind": "صحة",
-   "sizeBytes": 5101917
+   "sizeBytes": 5101917,
+   "versionCode": 47101
   },
   {
    "id": "routermate",
@@ -81,7 +85,8 @@
    "web": "",
    "icon": "center/assets/routermate-icon-192.png",
    "kind": "شبكة",
-   "sizeBytes": 949044
+   "sizeBytes": 949044,
+   "versionCode": 29
   },
   {
    "id": "makhazen",
@@ -110,7 +115,8 @@
    "icon": "center/assets/microsoft-icon-192.png",
    "updated": "2026-12-21",
    "apk": "https://mahmoudnagy486.github.io/apps/microsoft/microsoft.apk",
-   "sizeBytes": 2694130
+   "sizeBytes": 2694130,
+   "versionCode": 8
   },
   {
    "id": "kegel",
@@ -133,7 +139,7 @@
    "sub": "",
    "desc": "متصفح ومُنزّل: يكمّل التحميل بعد القطع، ويجدّد الرابط المنتهي، وصيغ فيديو بأعلى جودة تشتغل على جهازك.",
    "version": "1.12",
-   "versionCode": 5,
+   "versionCode": 14,
    "size": 152611,
    "apk": "https://mahmoudnagy486.github.io/dm/dm-latest.apk",
    "web": "https://mahmoudnagy486.github.io/dm/app/",
