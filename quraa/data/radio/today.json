@@ -1,14 +1,58 @@
 {
  "date": "23-12-2026",
- "generated_at": "2026-12-23T19:07:49",
+ "generated_at": "2026-12-23T20:04:47",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
   "reciter": 24,
   "mubtahil": 9,
-  "program": 58,
-  "total": 91
+  "program": 62,
+  "total": 95
  },
  "items": [
+  {
+   "id": "seg_23-12-2026_07:00:00PM_1860",
+   "type": "program",
+   "group": "programs",
+   "title": "تقدمة التلاوة",
+   "from": "07:31 PM",
+   "to": "07:35 PM",
+   "cut_at": "2026-12-23T20:03",
+   "hour": "07:00:00 PM.mp3",
+   "date": "23-12-2026"
+  },
+  {
+   "id": "seg_23-12-2026_07:00:00PM_1680",
+   "type": "program",
+   "group": "programs",
+   "title": "ومضة تفسيرية",
+   "from": "07:28 PM",
+   "to": "07:30 PM",
+   "cut_at": "2026-12-23T20:03",
+   "hour": "07:00:00 PM.mp3",
+   "date": "23-12-2026"
+  },
+  {
+   "id": "seg_23-12-2026_07:00:00PM_180",
+   "type": "program",
+   "group": "programs",
+   "title": "القرآن المجود",
+   "from": "07:03 PM",
+   "to": "07:17 PM",
+   "cut_at": "2026-12-23T20:03",
+   "hour": "07:00:00 PM.mp3",
+   "date": "23-12-2026"
+  },
+  {
+   "id": "seg_23-12-2026_07:00:00PM_0",
+   "type": "program",
+   "group": "programs",
+   "title": "كتابات إسلامية",
+   "from": "07:00 PM",
+   "to": "07:02 PM",
+   "cut_at": "2026-12-23T20:02",
+   "hour": "07:00:00 PM.mp3",
+   "date": "23-12-2026"
+  },
   {
    "id": "seg_23-12-2026_06:00:00PM_3480",
    "type": "program",
@@ -515,50 +559,6 @@
    "to": "11:19 AM",
    "cut_at": "2026-12-23T12:31",
    "hour": "11:00:00 AM.mp3",
-   "date": "23-12-2026"
-  },
-  {
-   "id": "seg_23-12-2026_11:00:00AM_0",
-   "type": "program",
-   "group": "programs",
-   "title": "من المكتبة الإسلامية",
-   "from": "11:00 AM",
-   "to": "11:09 AM",
-   "cut_at": "2026-12-23T12:31",
-   "hour": "11:00:00 AM.mp3",
-   "date": "23-12-2026"
-  },
-  {
-   "id": "seg_23-12-2026_10:00:00AM_2700",
-   "type": "reciter",
-   "group": "quran",
-   "title": "تسجيل إذاعة",
-   "from": "10:45 AM",
-   "to": "10:59 AM",
-   "cut_at": "2026-12-23T11:48",
-   "hour": "10:00:00 AM.mp3",
-   "date": "23-12-2026"
-  },
-  {
-   "id": "seg_23-12-2026_10:00:00AM_2100",
-   "type": "program",
-   "group": "programs",
-   "title": "قراءة في كتب التفسير",
-   "from": "10:35 AM",
-   "to": "10:44 AM",
-   "cut_at": "2026-12-23T11:48",
-   "hour": "10:00:00 AM.mp3",
-   "date": "23-12-2026"
-  },
-  {
-   "id": "seg_23-12-2026_10:00:00AM_1800",
-   "type": "program",
-   "group": "programs",
-   "title": "من كنوز المعرفة",
-   "from": "10:30 AM",
-   "to": "10:34 AM",
-   "cut_at": "2026-12-23T11:48",
-   "hour": "10:00:00 AM.mp3",
    "date": "23-12-2026"
   }
  ],
