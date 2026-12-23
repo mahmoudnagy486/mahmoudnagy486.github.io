@@ -5,7 +5,7 @@ var APP_VERSION = (typeof window !== 'undefined' && window.APP_VERSION) || '1.1.
 var $ = function(s){ return document.querySelector(s); };
 var IS_APP = !!(window.App && window.App.platform && window.App.platform() === 'android');
 /* إصدار البيانات: بيتزود كل مرة الداتا تتغير، وكل كاش الفهرس مربوط بيه */
-var DATA_V = '2026-12-23-9';
+var DATA_V = '2026-12-23-10';
 function dataKey(base){ return base + '_v' + DATA_V; }
 function purgeOldCaches(){
   try {
@@ -2804,8 +2804,19 @@ function renderWho(){
       ? '&#9679; متصل — التعرّف على جهازك، وبعدها هنجيبلك المقطع الأصلي'
       : '&#9679; مش متصل — التعرّف هيشتغل على جهازك من الموديل المتكاش، واللينك هيفتح لما النت يرجع') + '</div>' +
     '<div id="whoBox"></div>' +
-    '<div class="hint whonote">التعرّف بيشتغل على ٩٧ قارئ من مكتبة التطبيق. النتيجة دايمًا بتعرض أقرب ٣ احتمالات — لو القارئ مش واضح بنقول «مش متأكد» بدل ما نخمّن.</div></div>';
+    '<div class="hint whonote">التعرّف بيشتغل على ٩٧ قارئ من مكتبة التطبيق. النتيجة دايمًا بتعرض أقرب ٣ احتمالات — لو القارئ مش واضح بنقول «مش متأكد» بدل ما نخمّن.</div>' +
+    /* الباكات: نفس صفحة «بصمة صوت» فيها قايمة باكات القراء وبحث بالاسم —
+       بنوصّلها من هنا عشان تبقى فى وش المستخدم بدل ما يدوّر عليها. */
+    '<div class="card" data-go="fp" style="padding:14px;margin-top:12px;display:flex;align-items:center;gap:12px;cursor:pointer">' +
+      '<div style="flex:1"><div class="lbl" style="font-weight:700">باكات القراء — للبحث أوف لاين</div>' +
+      '<div class="hint">نزّل باك أى قارئ مرة واحدة، وبعدها التعرّف والبحث بيشتغلوا من غير نت. وفيه بحث باسم القارئ<span id="whoPacksN"></span></div></div>' +
+      '<div class="mono" style="background:var(--accent-soft);color:var(--accent)">&#8681;</div></div>' +
+    '</div>';
   whoIdle();
+  fpIndex().then(function(list){
+    var el = document.getElementById('whoPacksN');
+    if (el && list && list.length) el.textContent = ' · ' + ar(list.length) + ' باك';
+  }).catch(function(){});
 }
 
 /* ---------------- اتضاف النهاردة (الإذاعة) ---------------- */
