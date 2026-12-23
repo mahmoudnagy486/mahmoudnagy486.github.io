@@ -2258,12 +2258,29 @@ function bioHtml(slug, name){
   return h + '</div>';
 }
 
+/* اسم القارئ من الـslug: بنشيل بادئة off وبندوّر على الاسم في الفهرس أو في
+   حقل reciter جوه المقاطع، عشان الشاشة ما تعرضش slug خام زي offمحمودخليلالحصري */
+function reciterNameFromSlug(slug, sid){
+  var raw = String(slug || '');
+  var s = raw.replace(/^off/i, '');
+  var idx = secIndex(sid) || [];
+  for (var i = 0; i < idx.length; i++){
+    if (idx[i].slug === raw || idx[i].slug === s) return idx[i].name || s;
+  }
+  try {
+    for (var k = 0; k < (SEGS || []).length; k++){
+      var x = SEGS[k];
+      if (String(x.slug || '') === raw && x.reciter) return x.reciter;
+    }
+  } catch(e){}
+  return s || raw;
+}
 function renderEventsReciter(slug, sid){
   sid = sid || 'events';
   CURSEC = sid;
   var meta = null;
   (secIndex(sid) || []).forEach(function(x){ if (x.slug === slug) meta = x; });
-  var name = cleanName(meta ? meta.name : slug);
+  var name = cleanName(meta ? meta.name : reciterNameFromSlug(slug, sid));
   setTop(name, secMeta(sid).t, true);
   var st = evReciterState(slug, sid);
   if (!st.page && !st.loading) loadEventPage(slug, 1, sid).then(function(){ render(); });
@@ -2437,10 +2454,22 @@ function hourTo24(h){
   if (!/PM/i.test(h) && hh === 12) hh = 0;
   return hh;
 }
+/* التواريخ بتيجي بصيغتين (2026-12-23 و23-12-2026) والساعات مرة بـ.mp3 ومرة من غيره —
+   بنوحّد الاتنين قبل أي مقارنة، وإلا الساعة تفضل فاضية */
+function sameHour(a, b){
+  if (String(a) === String(b)) return true;
+  var x = parseClock(String(a || '').replace(/\.mp3$/i, '')), y = parseClock(String(b || '').replace(/\.mp3$/i, ''));
+  return !!(x && y && x.h === y.h && x.m === y.m);
+}
+function sameDate(a, b){
+  var x = isoFromAnyDate(a), y = isoFromAnyDate(b);
+  return !!(x && y && x === y);
+}
 function hourSegments(date, hour, url){
   var out = (SEGS || []).filter(function(x){
+    if (isMoshafSeg(x)) return false;
     if (url && x.url === url) return true;
-    return date && hour && x.date === date && (x.hour === hour || x.hour === hour + '.mp3');
+    return !!(date && hour && sameDate(x.date, date) && sameHour(x.hour, hour));
   });
   out.sort(function(a, b){ return (a.start || 0) - (b.start || 0); });
   return out;
@@ -2459,12 +2488,22 @@ function renderArchour(p){
     var item = null;
     for (var i = 0; i < hours.length; i++){
       if (p.url && hours[i].url === p.url){ item = hours[i]; break; }
-      if (!item && p.date && p.hour && hours[i].date === p.date && hours[i].hour === p.hour) item = hours[i];
+      if (!item && p.date && p.hour && sameDate(hours[i].date, p.date) && sameHour(hours[i].hour, p.hour)) item = hours[i];
     }
     /* البرامج بتيجى جوه الساعة نفسها (item.programs). لو مش موجودة بنجرّب
        المقاطع القديمة، ولو الاتنين مش موجودين بنقول «غير محدد» بصراحة. */
     var progs = (item && item.programs) || [];
-    var rowsData = progs.map(function(x, k){
+    /* المقاطع المقصوصة الأول: عليها اسم القارئ/المبتهل واسم السورة وتاريخ البث */
+    var cutSegs = hourSegments(p.date, p.hour, p.url);
+    var rowsData = cutSegs.map(function(x){
+      var who = cleanName(x.reciter || '');
+      var sub = [arTimeRange(x.from, x.to), who].filter(Boolean).join(' · ');
+      return { id: x.id, title: x.title || x.prog || 'غير محدد', from: x.from || '', to: x.to || '',
+               start: x.start || 0, end: x.end || 0, desc: '', url: x.url || p.url,
+               date: x.date || p.date, sub: sub };
+    });
+    if (rowsData.length) progs = [];
+    var rowsData2 = progs.map(function(x, k){
       return { id: 'hp_' + (item && item.id ? item.id : p.date + '_' + p.hour) + '_' + k,
                title: x.title || x.prog || 'غير محدد',
                from: x.from || '', to: x.to || '',
@@ -2474,12 +2513,7 @@ function renderArchour(p){
                url: (item && item.url) || p.url,
                date: (item && item.date) || p.date };
     });
-    if (!rowsData.length){
-      rowsData = hourSegments(p.date, p.hour, p.url).map(function(x){
-        return { id: x.id, title: x.title || x.prog || 'غير محدد', from: x.from || '', to: x.to || '',
-                 start: x.start || 0, end: x.end || 0, desc: '', url: x.url || p.url, date: x.date || p.date };
-      });
-    }
+    if (!rowsData.length) rowsData = rowsData2;
     var dur = (item && item.duration_sec) || 0;
     var sizeMb = (item && item.size_mb) || p.size || '';
     var html = '<div class="card" style="padding:12px 14px">' +
@@ -2501,7 +2535,7 @@ function renderArchour(p){
         html += '<div class="row" data-hseg="' + esc(x.id) + '">' +
           '<span class="lplay">&#9654;</span><div class="body" style="flex:1">' +
           '<div class="nm">' + esc(x.title) + '</div>' +
-          '<div class="meta">' + esc(arTimeRange(x.from, x.to)) + '</div>' +
+          '<div class="meta">' + esc(x.sub || arTimeRange(x.from, x.to)) + '</div>' +
           dateLine(x.date || (cur() && cur().date) || '') +
           (x.desc ? '<div class="meta" style="opacity:.8">' + esc(x.desc) + '</div>' : '') +
           '</div></div>';
@@ -3175,9 +3209,16 @@ function loadSegs(){
     return SEGS;
   }).catch(function(){ SEGS = []; return SEGS; });
 }
+/* تسجيلات المصحف الكامل (مرتل/مجود) مكانها قسم المصحف مش الإذاعة — بنستبعدها هنا
+   حتى لو رجعت في البيانات بالغلط */
+var MOSHAF_SEG = /المصحف\s*(المرتل|المجود)/;
+function isMoshafSeg(x){
+  if (!x) return false;
+  return MOSHAF_SEG.test(String(x.title || '')) || MOSHAF_SEG.test(String(x.prog || ''));
+}
 function segsFor(group, slug){
   if (!SEGS) return [];
-  return SEGS.filter(function(x){ return x.group === group && (!slug || x.slug === slug); });
+  return SEGS.filter(function(x){ return x.group === group && (!slug || x.slug === slug) && !isMoshafSeg(x); });
 }
 function arDM(date){
   var d = String(date || '').split('-');
@@ -3346,6 +3387,16 @@ function renderMubtahilList(){
         });
         var back = host.querySelector('[data-ibtback]');
         if (back) back.addEventListener('click', function(){ renderSection.rmin = ''; render(); });
+        /* المقاطع المقصوصة من الإذاعة واللي عليها اسم المبتهل: بتيجي الأول وبسطر تاريخ البث */
+        try {
+          loadSegs().then(function(){
+            var segs = segsFor('ibtihalat').filter(function(it){ return String(it.slug || '') === open; });
+            if (!segs.length || !document.getElementById('secList')) return;
+            var head = '<div class="sec-title">من الإذاعة — ' + ar(segs.length) + '</div>' + segs.map(segRow).join('');
+            host.insertAdjacentHTML('afterbegin', head);
+            wireSegs(host);
+          }).catch(function(){});
+        } catch(e){}
       }).catch(function(){ host.innerHTML = '<div class="empty" style="padding:26px">مفيش ابتهالات للمبتهل ده</div>'; });
       return;
     }
