@@ -2558,7 +2558,7 @@ function renderArchour(p){
     var rowsData = cutSegs.map(function(x){
       var who = cleanName(x.reciter || '');
       var sub = [arTimeRange(x.from, x.to), who].filter(Boolean).join(' · ');
-      return { id: x.id, title: x.title || x.prog || 'غير محدد', from: x.from || '', to: x.to || '',
+      return { id: x.id, title: segTitle(x), from: x.from || '', to: x.to || '',
                start: x.start || 0, end: x.end || 0, desc: '', url: x.url || p.url,
                date: x.date || p.date, sub: sub };
     });
