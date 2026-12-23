@@ -5,7 +5,7 @@ var APP_VERSION = (typeof window !== 'undefined' && window.APP_VERSION) || '1.1.
 var $ = function(s){ return document.querySelector(s); };
 var IS_APP = !!(window.App && window.App.platform && window.App.platform() === 'android');
 /* إصدار البيانات: بيتزود كل مرة الداتا تتغير، وكل كاش الفهرس مربوط بيه */
-var DATA_V = '2026-12-23-6';
+var DATA_V = '2026-12-23-7';
 function dataKey(base){ return base + '_v' + DATA_V; }
 function purgeOldCaches(){
   try {
@@ -3614,11 +3614,13 @@ function renderEventsSection(sid){
       pavHtml(x.name, 'pav-row') +
       '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
       '<div class="meta">' + ar(x.count || 0) + ' مقطع · المصحف الكامل</div></div>' +
+      favBtn('rec:moshaf:' + x.local, {kind:'rec', name:x.name, slug:'', sid:'moshaf', secName:'المصحف الكامل'}) +
       '<div class="chev">&#8249;</div></div>';
     return '<div class="row" data-evrec="' + esc(x.slug) + '" data-sid="' + esc(sid) + '">' +
       pavHtml(x.name, 'pav-row') +
       '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
       '<div class="meta">' + ar(x.count || 0) + ' مقطع</div>' + bioLine(x.slug, x.name) + '</div>' +
+      favBtn('rec:' + sid + ':' + x.slug, {kind:'rec', name:x.name, slug:x.slug, sid:sid, secName:secMeta(sid).t}) +
       '<div class="chev">&#8249;</div></div>';
   }, 24);
   wireReciterFilter($('#q'), document.getElementById('secCount'), 'قارئ');
