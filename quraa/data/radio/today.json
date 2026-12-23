@@ -1,14 +1,36 @@
 {
  "date": "23-12-2026",
- "generated_at": "2026-12-23T15:05:32",
+ "generated_at": "2026-12-23T16:01:10",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
   "reciter": 21,
   "mubtahil": 7,
-  "program": 44,
-  "total": 72
+  "program": 46,
+  "total": 74
  },
  "items": [
+  {
+   "id": "seg_23-12-2026_03:00:00PM_720",
+   "type": "program",
+   "group": "programs",
+   "title": "الإسلام والحياة",
+   "from": "03:12 PM",
+   "to": "03:59 PM",
+   "cut_at": "2026-12-23T16:01",
+   "hour": "03:00:00 PM.mp3",
+   "date": "23-12-2026"
+  },
+  {
+   "id": "seg_23-12-2026_03:00:00PM_60",
+   "type": "program",
+   "group": "programs",
+   "title": "مع القرآن الكريم",
+   "from": "03:01 PM",
+   "to": "03:11 PM",
+   "cut_at": "2026-12-23T16:01",
+   "hour": "03:00:00 PM.mp3",
+   "date": "23-12-2026"
+  },
   {
    "id": "seg_23-12-2026_02:00:00PM_3420",
    "type": "program",
@@ -536,30 +558,6 @@
    "title": "خواطر الشيخ محمد متولي الشعراوي",
    "from": "07:43 AM",
    "to": "07:55 AM",
-   "cut_at": "2026-12-23T09:02",
-   "hour": "07:00:00 AM.mp3",
-   "date": "23-12-2026"
-  },
-  {
-   "id": "seg_23-12-2026_06:00:00AM_2400",
-   "type": "reciter",
-   "group": "quran",
-   "title": "تسجيل إذاعة",
-   "from": "06:40 AM",
-   "to": "06:44 AM",
-   "cut_at": "2026-12-23T09:02",
-   "hour": "06:00:00 AM.mp3",
-   "date": "23-12-2026",
-   "surah": "الحديد",
-   "reciter": "كامل يوسف البهتيمي"
-  },
-  {
-   "id": "seg_23-12-2026_07:00:00AM_2400",
-   "type": "mubtahil",
-   "group": "ibtihalat",
-   "title": "ابتهال",
-   "from": "07:40 AM",
-   "to": "07:42 AM",
    "cut_at": "2026-12-23T09:02",
    "hour": "07:00:00 AM.mp3",
    "date": "23-12-2026"
