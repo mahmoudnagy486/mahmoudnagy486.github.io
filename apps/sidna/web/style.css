@@ -6,3 +6,13 @@
   font-size:19px;line-height:1;color:var(--accent);cursor:pointer}
 .savedrow .favdel:active{opacity:.55}
 .t-actions button.onsave{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+
+/* ===== المعنى العام: زرار صغير تحت الحديث، والنص يبان لما يتفتح ===== */
+.meanbox{margin:12px 2px 0}
+.meanbtn{font:inherit;font-size:14px;line-height:1.4;padding:7px 14px;border-radius:999px;
+  border:1px solid var(--line,#d9d9d9);background:transparent;color:inherit;cursor:pointer}
+.meanbtn[aria-expanded="true"]{background:rgba(0,0,0,.05)}
+.meantxt{margin:9px 2px 0;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.04);
+  font-size:15px;line-height:1.75}
+[data-mode="night"] .meantxt{background:rgba(255,255,255,.06)}
+[data-mode="night"] .meanbtn{border-color:rgba(255,255,255,.25)}
