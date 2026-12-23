@@ -5,7 +5,7 @@ var APP_VERSION = (typeof window !== 'undefined' && window.APP_VERSION) || '1.1.
 var $ = function(s){ return document.querySelector(s); };
 var IS_APP = !!(window.App && window.App.platform && window.App.platform() === 'android');
 /* إصدار البيانات: بيتزود كل مرة الداتا تتغير، وكل كاش الفهرس مربوط بيه */
-var DATA_V = '2026-12-23-10';
+var DATA_V = '2026-12-23-11';
 function dataKey(base){ return base + '_v' + DATA_V; }
 function purgeOldCaches(){
   try {
@@ -2741,13 +2741,62 @@ function whoIdentify(file){
     else whoErr('حصلت مشكلة في تحليل المقطع. جرّب مقطع تاني.');
   });
 }
+/* جوه التطبيق مستكشف الملفات مش موجود (الـWebView مش بيفتحه)، والمايك بيقف
+   على طبقة الويب. بدل زرار مبيعملش حاجة، بنقول الحقيقة ونعرض الصفحة فى المتصفح. */
+function inAppBlocked(){
+  try {
+    if (window.App && window.App.platform && window.App.platform() === 'android') return true;
+  } catch(e){}
+  return IS_APP || location.protocol === 'file:';
+}
+function micAvailable(){
+  return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+}
+function browserAltUrl(hash){
+  if (location.protocol === 'file:') return 'https://mahmoudnagy486.github.io/quraa/' + (hash || '');
+  return location.href;
+}
+function helpCardHtml(hash, kind){
+  var url = browserAltUrl(hash);
+  var line = kind === 'mic'
+    ? 'التسجيل من جوه التطبيق مش شغال فى النسخة دى — هيتظبط فى التحديث الجاى.'
+    : 'رفع ملف من جوه التطبيق مش شغال فى النسخة دى — هيتظبط فى التحديث الجاى.';
+  return '<div class="whocard"><div class="whoerr">' + line + '</div>' +
+    '<div class="hint" style="line-height:1.8;text-align:center">افتح نفس الصفحة من المتصفح واعملها من هناك</div>' +
+    '<div class="hint" style="direction:ltr;word-break:break-all;text-align:center;font-size:11.5px">' + esc(url) + '</div>' +
+    '<div class="icorow whoricorow">' +
+      '<button class="icobtn wide" data-openurl="' + esc(url) + '">افتح فى المتصفح</button>' +
+      '<button class="icobtn wide" data-helpclose="1">تمام</button>' +
+    '</div></div>';
+}
+function showHelpCard(hash, kind){
+  var old = document.getElementById('helpCard');
+  if (old && old.parentNode) old.parentNode.removeChild(old);
+  var wrap = document.createElement('div');
+  wrap.id = 'helpCard';
+  wrap.innerHTML = helpCardHtml(hash, kind);
+  var host = document.querySelector('.whowrap') || document.getElementById('view');
+  if (!host) return;
+  host.insertBefore(wrap, host.firstChild);
+  try { window.scrollTo(0, 0); } catch(e){}
+}
+document.addEventListener('click', function(e){
+  var t = e.target;
+  if (!t || !t.closest) return;
+  var o = t.closest('[data-openurl]');
+  if (o){ try { window.open(o.getAttribute('data-openurl'), '_blank'); } catch(err){} return; }
+  var c = t.closest('[data-helpclose]');
+  if (c){ var card = document.getElementById('helpCard'); if (card && card.parentNode) card.parentNode.removeChild(card); }
+});
+
 function whoPick(){
+  if (inAppBlocked()){ showHelpCard('#/who', 'pick'); return; }
   var inp = document.getElementById('whoFile');
   if (inp) inp.click();
 }
 var WHOREC = null, WHOSTREAM = null;
 function whoRec(){
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){ toast('التسجيل مش متاح هنا'); return; }
+  if (!micAvailable()){ showHelpCard('#/who', 'mic'); return; }
   if (WHOREC && WHOREC.state === 'recording'){ WHOREC.stop(); return; }
   navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
     WHOSTREAM = stream;
@@ -4251,7 +4300,7 @@ function fpRun(ab, label){
 }
 var FPREC = { mr: null, chunks: [], timer: null, left: 0 };
 function fpStartRecord(){
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast('التسجيل مش متاح — اختار ملف بدله'); return; }
+  if (!micAvailable()){ showHelpCard('#/fp', 'mic'); return; }
   navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
     var mr = new MediaRecorder(stream); FPREC.mr = mr; FPREC.chunks = [];
     mr.ondataavailable = function(e){ if (e.data && e.data.size) FPREC.chunks.push(e.data); };
@@ -4355,7 +4404,10 @@ function renderFp(){
     if (n2){ n2.focus(); try { n2.setSelectionRange(pos, pos); } catch(e){} }
   });
   var rb = document.getElementById('fpRec'); if (rb) rb.addEventListener('click', fpStartRecord);
-  var pb = document.getElementById('fpPick'); if (pb) pb.addEventListener('click', function(){ document.getElementById('fpFile').click(); });
+  var pb = document.getElementById('fpPick'); if (pb) pb.addEventListener('click', function(){
+    if (inAppBlocked()){ showHelpCard('#/fp', 'pick'); return; }
+    document.getElementById('fpFile').click();
+  });
   var fi = document.getElementById('fpFile'); if (fi) fi.addEventListener('change', function(){
     var f = fi.files && fi.files[0]; if (!f) return;
     f.arrayBuffer().then(function(ab){ fpRun(ab, f.name); });
