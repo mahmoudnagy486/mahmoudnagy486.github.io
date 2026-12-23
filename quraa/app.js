@@ -5,7 +5,7 @@ var APP_VERSION = (typeof window !== 'undefined' && window.APP_VERSION) || '1.1.
 var $ = function(s){ return document.querySelector(s); };
 var IS_APP = !!(window.App && window.App.platform && window.App.platform() === 'android');
 /* إصدار البيانات: بيتزود كل مرة الداتا تتغير، وكل كاش الفهرس مربوط بيه */
-var DATA_V = '2026-12-23-7';
+var DATA_V = '2026-12-23-8';
 function dataKey(base){ return base + '_v' + DATA_V; }
 function purgeOldCaches(){
   try {
@@ -2219,6 +2219,7 @@ function renderEventsReciter(slug, sid){
   }
   var html = '<div class="rhead rh-pav">' + pavHtml(name, 'pav-big') + '<div class="rh-body"><h2>' + esc(name) + '</h2>' +
     '<div class="sub">' + (mosHead || secMeta(sid).t) + '</div></div>' +
+    favBtn('rec:' + sid + ':' + slug, {kind:'rec', name:(meta ? meta.name : name), slug:slug, sid:sid, secName:secMeta(sid).t}) +
     followBtn(sid, slug, meta ? meta.name : name, secMeta(sid).t) + '</div>' + bioHtml(slug, meta ? meta.name : name) + segHtml;
   if (!st.items.length){
     /* صفحة رجعت فاضية من غير خطأ = القسم فاضى فعلًا، مش تحميل شغال */
@@ -3648,7 +3649,7 @@ function renderReciter(rid){
   view.innerHTML = '<div class="rhead rh-pav">' + pavHtml(rec.name, 'pav-big') + '<div class="rh-body">' +
     '<h2>' + esc(rec.name) + '</h2>' +
     '<div class="sub">' + (shortMode ? 'أقل من ٥ دقايق' : (ar(full0.length) + ' مصحف كامل · ' + fmtMB(mb0))) + '</div>' +
-    '</div></div>' +
+    '</div>' + favBtn('rec:moshaf:' + rid, {kind:'rec', name:rec.name, slug:'', sid:'moshaf', secName:'المصحف الكامل'}) + '</div>' +
     '<div id="recBody"><div class="empty" style="padding:18px"><span class="spin"></span>بجيب السور…</div></div>';
   restoreScroll();
   loadReciter(rid).then(function(){
@@ -3666,7 +3667,7 @@ function renderReciter(rid){
       '<div class="chips"><button class="chip' + (filt ? '' : ' on') + '" data-style="0">الكل</button>' +
       STYLES.filter(function(st){ return avail[st.k]; }).map(function(st){
         return '<button class="chip' + (filt === st.k ? ' on' : '') + '" data-style="' + st.k + '">' + st.n + '</button>';
-      }).join('') + '</div></div>' + '</div>';
+      }).join('') + '</div></div>' + favBtn('rec:moshaf:' + rid, {kind:'rec', name:rec.name, slug:'', sid:'moshaf', secName:'المصحف الكامل'}) + '</div>';
     html += '<div class="search"><input id="q2" placeholder="دوّر على سورة…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
     var shown = full.filter(function(m){ return !filt || moshafStyle(m.label, m.form) === filt; });
     shown.forEach(function(m){
@@ -4658,7 +4659,10 @@ function renderFav(){
     html += '<div class="sec-title">قراء ومبتهلين — ' + ar(recs.length) + '</div><div class="list">';
     recs.forEach(function(k){
       var m = QFAV[k] || {};
-      html += '<div class="row" data-go="evreciter" data-slug="' + esc(m.slug || '') + '" data-sid="' + esc(m.sid || 'events') + '">' +
+      var moshafId = (k.indexOf('rec:moshaf:') === 0) ? k.slice('rec:moshaf:'.length) : '';
+      html += '<div class="row"' + (moshafId
+        ? ' data-go="reciter" data-rid="' + esc(moshafId) + '"'
+        : ' data-go="evreciter" data-slug="' + esc(m.slug || '') + '" data-sid="' + esc(m.sid || 'events') + '"') + '>' +
         pavHtml(m.name || '', 'pav-row') +
         '<div class="body"><div class="nm">' + esc(cleanName(m.name || '')) + '</div>' +
         '<div class="meta">' + esc(m.secName || '') + '</div></div>' + favBtn(k) + '</div>';
