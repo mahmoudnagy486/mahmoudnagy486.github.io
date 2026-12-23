@@ -2,119 +2,180 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <title>DM — متصفح ومُنزّل</title>
-<meta name="description" content="DM — متصفح بيكمّل التحميل بعد قفل التطبيق، بيجدّد الرابط اللي انتهى، بينزّل من يوتيوب، وبيقص جزء من الفيديو.">
-<meta name="theme-color" content="#f5f2ea">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
+<meta name="description" content="متصفح ومُنزّل أندرويد: تحميل بيكمّل بعد القطع، تجديد الرابط اللي انتهى، وصيغ فيديو بأعلى جودة تشتغل على جهازك.">
+<link rel="icon" href="https://mahmoudnagy486.github.io/favicon.svg" type="image/svg+xml">
 <style>
-:root{
-  --bg:#f5f2ea;--surface:#fffdf8;--ink:#1d2724;--ink-soft:#43514c;--muted:#77827c;
-  --line:#e4ded1;--accent:#1f5f52;--accent-dark:#17463d;--accent-soft:#e7efec;--gold:#a3823d;
-  --radius:18px;--shadow:0 1px 2px rgba(29,39,36,.04),0 8px 24px -14px rgba(29,39,36,.22);
-}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);background-image:radial-gradient(1200px 420px at 50% -180px,#fbf8f0 0%,rgba(251,248,240,0) 70%);color:var(--ink);font-family:"Tajawal","Segoe UI","Noto Naskh Arabic",Tahoma,sans-serif;font-size:17px;line-height:1.75}
-.wrap{max-width:640px;margin:0 auto;padding:28px 20px 64px}
-.eyebrow{margin:0 0 6px;color:var(--gold);font-size:13.5px;letter-spacing:.06em;font-weight:500}
-h1{margin:0;font-family:"Amiri",serif;font-size:34px;line-height:1.3;font-weight:700}
-.sub{margin:6px 0 0;color:var(--ink-soft);font-size:17px}
-.card{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
-.meta{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
-.meta li{background:var(--accent-soft);color:var(--accent-dark);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:500}
-.meta li.gold{background:#f6efe0;color:#7d6228}
-h2{margin:22px 0 10px;font-size:19px;font-weight:700}
-ul.feat{margin:0;padding:0 18px 0 0}
-ul.feat li{margin:7px 0;color:var(--ink-soft)}
-ul.feat b{color:var(--ink);font-weight:700}
-.actions{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
-.btn{flex:1 1 150px;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:14px;text-decoration:none;font-weight:700;font-size:17px;border:1.5px solid transparent;transition:transform .12s ease}
-.btn:active{transform:scale(.985)}
-.btn-primary{background:var(--accent);color:#fff;box-shadow:0 8px 20px -12px rgba(31,95,82,.9)}
-.btn-primary:hover{background:var(--accent-dark)}
-.btn-ghost{background:transparent;color:var(--accent-dark);border-color:var(--line)}
-.btn-ghost:hover{background:var(--accent-soft)}
-.btn svg{flex:0 0 auto}
-.note{margin:16px 0 0;color:var(--muted);font-size:14.5px;line-height:1.65}
-.note b{color:var(--ink-soft)}
-.back{display:inline-block;margin-top:26px;color:var(--accent);text-decoration:none;font-weight:500;font-size:15px}
-.back:hover{text-decoration:underline}
-@media(max-width:420px){h1{font-size:29px}.wrap{padding:22px 16px 56px}}
+  :root{
+    --bg:#f5f2ea; --card:#fffdf8; --ink:#1d2724; --muted:#6b7772;
+    --line:#e2ddd0; --accent:#1f5f52; --accent-ink:#fff; --chip:#eee9dc;
+    --shadow:0 1px 2px rgba(29,39,36,.06), 0 8px 24px rgba(29,39,36,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#121917; --card:#18211f; --ink:#e9eeea; --muted:#9aa8a2; --line:#26312e;
+      --accent:#4bb597; --accent-ink:#08120f; --chip:#1e2a27;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 28px rgba(0,0,0,.35); }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Tajawal","Segoe UI","Noto Naskh Arabic",Tahoma,system-ui,-apple-system,sans-serif;
+    line-height:1.75; -webkit-text-size-adjust:100%;
+    padding:0 0 env(safe-area-inset-bottom);
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+  a{color:var(--accent)}
+  header{padding:26px 0 8px}
+  .back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-size:.9rem}
+  .hero{display:flex;gap:16px;align-items:flex-start;margin:14px 0 0}
+  .appicon{width:72px;height:72px;border-radius:18px;background:var(--chip);display:grid;place-items:center;
+    font-weight:700;font-size:1.4rem;color:var(--accent);flex:0 0 auto;border:1px solid var(--line)}
+  h1{font-size:1.6rem;margin:0 0 4px;letter-spacing:-.2px}
+  .lead{margin:0;color:var(--muted);font-size:.98rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+  .facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin:16px 0 0;font-size:.88rem;color:var(--muted)}
+  .facts b{color:var(--ink);font-weight:600}
+  .cta{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .btn{flex:1;min-width:180px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:13px 18px;border-radius:14px;text-decoration:none;font-weight:700;font-size:1rem}
+  .btn.primary{background:var(--accent);color:var(--accent-ink)}
+  .btn.ghost{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
+  .note{margin:10px 2px 0;font-size:.8rem;color:var(--muted)}
+  section{margin:26px 0 0}
+  h2{font-size:1.1rem;margin:0 0 10px}
+  ul.features{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  ul.features li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;
+    box-shadow:var(--shadow);display:flex;gap:10px;align-items:flex-start}
+  ul.features li b{display:block;font-size:.98rem}
+  ul.features li span{color:var(--muted);font-size:.86rem}
+  .tick{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--chip);color:var(--accent);
+    display:grid;place-items:center;font-size:.8rem;font-weight:700;margin-top:2px}
+  .shots{display:grid;gap:14px;grid-template-columns:1fr}
+  @media (min-width:620px){ .shots{grid-template-columns:1fr 1fr} }
+  figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:var(--shadow)}
+  figure img{width:100%;height:auto;border-radius:10px;display:block;background:#fff}
+  figcaption{font-size:.78rem;color:var(--muted);padding-top:8px}
+  .tag{display:inline-block;font-size:.7rem;background:var(--chip);color:var(--muted);
+    border-radius:999px;padding:2px 9px;margin-inline-start:6px}
+  .pending{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:16px;color:var(--muted);font-size:.9rem}
+  footer{margin:34px 0 40px;color:var(--muted);font-size:.82rem;text-align:center}
+  .err{color:#b3261e}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <p class="eyebrow">مركز التطبيقات</p>
-  <h1>DM</h1>
-  <p class="sub">متصفح ومُنزّل في تطبيق واحد.</p>
+
+  <header>
+    <a class="back" href="https://mahmoudnagy486.github.io/">‹ مركز التطبيقات</a>
+    <div class="hero">
+      <div class="appicon">DM</div>
+      <div>
+        <h1>DM</h1>
+        <p class="lead">متصفح ومُنزّل في تطبيق واحد: يكمّل التحميل بعد القطع، ويجدّد الرابط اللي انتهى، وينزّل الفيديو بأعلى جودة تشتغل على جهازك.</p>
+      </div>
+    </div>
+  </header>
 
   <div class="card">
-    <ul class="meta">
-      <li id="m-ver">النسخة …</li>
-      <li id="m-size">الحجم …</li>
-      <li class="gold" id="m-date">…</li>
-    </ul>
-
-    <h2>بيعمل إيه</h2>
-    <ul class="feat">
-      <li>بيكمّل التحميل بعد قفل التطبيق أو إعادة تشغيل الموبايل.</li>
-      <li>بيجدّد الرابط اللي انتهى ويكمّل من مكانه.</li>
-      <li>بينزّل من يوتيوب بأعلى جودة تشتغل على أندرويد ٨.</li>
-      <li>بينزّل جزء معيّن من فيديو أو ملف صوتي.</li>
-      <li>مانع إعلانات من غير رسائل «اقفل مانع الإعلانات».</li>
-      <li>بيستقبل اللينكات من قائمة المشاركة.</li>
-      <li>بيفتح HLS.</li>
-    </ul>
-
-    <div class="actions">
-      <a class="btn btn-primary" id="dl" href="https://mahmoudnagy486.github.io/dm/dm-latest.apk" download>
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M7.5 10.2 12 14.7l4.5-4.5"/><path d="M5 19h14"/></svg>
-        تحميل
-      </a>
-      <a class="btn btn-ghost" id="open" href="https://mahmoudnagy486.github.io/dm/" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg>
-        فتح
-      </a>
+    <div class="facts" id="facts">
+      <span>النسخة <b id="v-name">…</b></span>
+      <span>رقم البناء <b id="v-code">…</b></span>
+      <span>الحجم <b id="v-size">…</b></span>
+      <span>تاريخ النشر <b id="v-date">…</b></span>
     </div>
-
-    <p class="note"><b>النسخة دي لسه في التجربة</b>، والصورة بتاعة الأيقونة جايه. شاشات التطبيق هتنزل هنا أول ما تخلص.</p>
+    <div class="cta">
+      <a class="btn primary" id="dl" href="dm-latest.apk" download>نزّل نسخة الأندرويد</a>
+    </div>
+    <p class="note" id="note">بيانات النسخة بتتقري من ملف التحديث نفسه، فالصفحة والتطبيق ما يختلفوش.</p>
   </div>
 
-  <a class="back" href="https://mahmoudnagy486.github.io/center/">&#8250; رجوع للمركز</a>
+  <section>
+    <h2>بيعمل إيه</h2>
+    <ul class="features">
+      <li><span class="tick">✓</span><div><b>يكمّل من نفس المكان</b>
+        <span>التحميل بيكمّل بعد ما تقفل التطبيق أو الموبايل يعيد التشغيل، من غير ما يبدأ من الأول.</span></div></li>
+      <li><span class="tick">✓</span><div><b>يجدّد الرابط اللي انتهى</b>
+        <span>لو الرابط انتهت صلاحيته في نص التحميل، بيرجع للصفحة ويجيب رابط جديد ويكمّل لوحده.</span></div></li>
+      <li><span class="tick">✓</span><div><b>صيغ الفيديو</b>
+        <span>بتختار الجودة أو الصوت لوحده، والافتراضي أعلى جودة تتشغّل فعلاً على أندرويد ٨.</span></div></li>
+      <li><span class="tick">✓</span><div><b>تنزيل جزء من ملف</b>
+        <span>تحدد من وإلى، فبينزّل الجزء المطلوب بس (MP4 و M4A و MP3).</span></div></li>
+      <li><span class="tick">✓</span><div><b>مانع إعلانات بلا حواجز</b>
+        <span>بيمنع طلبات الإعلانات ويخفي مساحاتها، ومن غير ما المواقع تطلب منك تقفل المانع.</span></div></li>
+      <li><span class="tick">✓</span><div><b>يستقبل المشاركة</b>
+        <span>لما تشارك رابط من أي تطبيق، بيتفتح على شاشة التحميل وهو مليان بالرابط.</span></div></li>
+      <li><span class="tick">✓</span><div><b>بث HLS</b>
+        <span>بيجيب قايمة البث ويجمّع المقاطع في ملف واحد، ويكمّل لو وقف.</span></div></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>الشاشات</h2>
+    <p class="note">الشاشات الحقيقية من الموبايل هتتحط هنا أول ما توصل. لحد ساعتها، الصور اللي تحت
+      <b>رسومات من كود الواجهة نفسه</b> (مش صور من جهاز)، وعشان كده مكتوب عليها «رسم من الواجهة».</p>
+    <div class="shots">
+      <figure>
+        <img src="shots/downloads.png" alt="شاشة التحميلات" loading="lazy">
+        <figcaption>شاشة التحميلات<span class="tag">رسم من الواجهة</span></figcaption>
+      </figure>
+      <figure>
+        <img src="shots/settings.png" alt="شاشة الإعدادات" loading="lazy">
+        <figcaption>الإعدادات، مجمّعة<span class="tag">رسم من الواجهة</span></figcaption>
+      </figure>
+      <figure>
+        <img src="shots/formats.png" alt="شاشة صيغ الفيديو" loading="lazy">
+        <figcaption>صيغ الفيديو والصوت<span class="tag">رسم من الواجهة</span></figcaption>
+      </figure>
+      <figure>
+        <img src="shots/trim.png" alt="نافذة تنزيل جزء" loading="lazy">
+        <figcaption>تنزيل جزء من ملف<span class="tag">رسم من الواجهة</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <footer>
+    <p>DM · <a href="https://mahmoudnagy486.github.io/">باقي التطبيقات</a></p>
+  </footer>
 </div>
 
 <script>
 (function(){
-  var VER_URL = 'version.json?t=' + Date.now();
-  function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.charAt(+d); }); }
-  function size(b){
-    if (!b || isNaN(b)) return '';
-    var kb = b / 1024;
-    return kb < 1024 ? Math.round(kb) + ' كيلوبايت' : (Math.round(kb / 10) / 100).toFixed(2) + ' ميجا';
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+  function arNum(x){ return String(x).replace(/[0-9]/g, function(c){ return AR[+c]; }); }
+  function fmtSize(b){
+    if (!b) return '…';
+    var mb = b / 1048576;
+    var s = mb >= 10 ? mb.toFixed(1) : mb.toFixed(2);
+    s = s.replace(/\.?0+$/, '');
+    return arNum(s.replace('.', '٫')) + ' ميجا';
   }
-  function date(d){
-    if (!d) return '';
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
-    if (!m) return d;
-    return ar(+m[3]) + '/' + ar(+m[2]) + '/' + ar(m[1]);
+  function fmtDate(d){
+    if (!d) return '…';
+    var p = String(d).split('-');
+    if (p.length !== 3) return d;
+    return arNum(p[2]) + '/' + arNum(p[1]) + '/' + arNum(p[0]);
   }
-  fetch(VER_URL, {cache:'no-store'}).then(function(r){
-    if (!r.ok) throw new Error('http ' + r.status);
-    return r.json();
-  }).then(function(v){
-    document.getElementById('m-ver').textContent = 'النسخة ' + ar(v.versionName || '') + (v.versionCode ? ' (' + ar(v.versionCode) + ')' : '');
-    document.getElementById('m-size').textContent = 'الحجم ' + ar(size(v.size));
-    document.getElementById('m-date').textContent = 'نزلت ' + ar(date(v.date));
-    if (v.apk) document.getElementById('dl').href = v.apk;
-  }).catch(function(){
-    document.getElementById('m-ver').textContent = 'النسخة ١.٢';
-    document.getElementById('m-size').textContent = 'الحجم ١٢١ كيلوبايت';
-    document.getElementById('m-date').textContent = 'نزلت ٢٣/١٢/٢٠٢٦';
-  });
+  fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(function(d){
+      document.getElementById('v-name').textContent = arNum(d.versionName || '');
+      document.getElementById('v-code').textContent = arNum(d.versionCode || '');
+      document.getElementById('v-size').textContent = fmtSize(d.size);
+      document.getElementById('v-date').textContent = fmtDate(d.date);
+      if (d.apk) document.getElementById('dl').setAttribute('href', d.apk);
+      if (d.sha256) {
+        document.getElementById('note').textContent =
+          'بصمة الملف SHA-256: ' + d.sha256 + ' — نفس البصمة اللي التطبيق بيتأكد منها قبل التثبيت.';
+      }
+    })
+    .catch(function(){
+      var n = document.getElementById('note');
+      n.className = 'note err';
+      n.textContent = 'مش قادر أقرأ بيانات النسخة دلوقتي — زر التنزيل لسه شغال.';
+    });
 })();
 </script>
 </body>
