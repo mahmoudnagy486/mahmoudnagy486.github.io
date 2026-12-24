@@ -1742,6 +1742,7 @@
       if (!window.SYNC) return;
       if (m2) { m2.style.color = ''; m2.textContent = 'بيرفع آخر نسخة للسيرفر…'; }
       window.SYNC.pushNow().then(function (r) {
+        m2 = document.getElementById('syncLinkMsg');
         if (!r || !r.ok) {
           if (m2) {
             m2.style.color = '#B4544B';
@@ -1756,6 +1757,7 @@
         var inp = document.getElementById('mkCode'); if (inp) { inp.value = sc; try { inp.focus(); inp.select(); } catch (e0) { } }
         var ln2 = document.getElementById('mkCodeLen'); if (ln2) { ln2.textContent = digits(String(sc.length)) + ' حرف'; ln2.style.color = ''; }
         copyVerify(sc, function (okCopy) {
+          m2 = document.getElementById('syncLinkMsg');
           var msgC = okCopy
             ? ('الكود اتنسخ ✓ · ' + sc + ' · XP ' + digits(String(r.xp || 0)) + ' · شهادات ' + digits(String(r.certs || 0)))
             : ('الكود جاهز ومحدد (' + sc + ') — اضغط Ctrl+C أو ضغطة طويلة ← نسخ');

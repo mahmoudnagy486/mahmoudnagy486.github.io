@@ -1,14 +1,14 @@
 {
- "version": "5.31.4",
- "code": 113,
+ "version": "5.31.5",
+ "code": 114,
  "apk": "https://mahmoudnagy486.github.io/makhazen/makhazen.apk",
  "size": 8090461,
  "sha256": "eb34736cba8541a5609659487227101bf97a5c712d8b287e5e0da5bfe3d6449a",
  "icon": "https://mahmoudnagy486.github.io/makhazen/icon-512.png",
- "content": "2026122410",
+ "content": "2026122411",
  "bundle": "bundle.js",
  "bundleSize": 640184,
  "imgs": "imgs.json",
- "notes": "5.31.4 (كود ١١٣): إصلاح تأكيد الرفع قبل عرض الكود (كان بيقرا الرد غلط فبيقول «الرفع مش متأكد» وهو واصل)، مع ٣ محاولات قراءة للتأكد.",
+ "notes": "5.31.5 (كود ١١٤): صفحة الإعدادات مابتعيدش الرسم وقت المزامنة فرسالة «الكود اتنسخ ✓» بتفضل ظاهرة، والرسالة بتتكتب فى العنصر الحالى.",
  "updated": "2026-12-24"
 }

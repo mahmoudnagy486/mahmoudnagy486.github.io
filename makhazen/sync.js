@@ -141,7 +141,7 @@
     try { if (window.GAME && window.GAME.reload) window.GAME.reload(); } catch (e) { }
     try {
       var cur = window.__MK && window.__MK.current && window.__MK.current();
-      if (cur && cur.v === 'q2') return;      /* مش بنقاطع اختبار شغال */
+      if (cur && (cur.v === 'q2' || cur.v === 'settings')) return;   /* مش بنقاطع اختبار شغال ولا بنمسح رسالة الإعدادات */
       if (window.__MK && window.__MK.render) window.__MK.render();
     } catch (e2) { }
   }
