@@ -44,11 +44,13 @@
   function lqRec(id) { G.lq = G.lq || {}; G.lq[id] = G.lq[id] || { stars: 0, pct: 0, passed: 0 }; return G.lq[id]; }
   var FLAT = null;
   function flatLessons() {
+    try { if (FLAT && FLAT._n !== (window.SECTIONS || []).length) FLAT = null; } catch (e) { }
     if (FLAT) return FLAT;
     FLAT = [];
     sections().forEach(function (sec) {
       lessonList(sec).forEach(function (l, i) { FLAT.push({ id: l.id, t: l.t, min: l.min, sec: sec, i: i }); });
     });
+    try { FLAT._n = (window.SECTIONS || []).length; } catch (e) { }
     return FLAT;
   }
   function flatIdx(id) { var f = flatLessons(); for (var i = 0; i < f.length; i++) if (f[i].id === id) return i; return -1; }

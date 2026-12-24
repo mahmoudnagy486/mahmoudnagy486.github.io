@@ -1,14 +1,14 @@
 {
- "version": "5.29.4",
- "code": 93,
+ "version": "5.29.5",
+ "code": 94,
  "apk": "https://mahmoudnagy486.github.io/makhazen/makhazen.apk",
  "size": 8090461,
  "sha256": "34cb8dd25c4820b3765256d128d843e4ccfb2d8311a85269876502d8d8f0f390",
  "icon": "https://mahmoudnagy486.github.io/makhazen/icon-512.png",
- "content": "2026122402",
+ "content": "2026122403",
  "bundle": "bundle.js",
  "bundleSize": 640184,
  "imgs": "imgs.json",
- "notes": "5.29.4 (كود ٩٣): الفتح بيستنى المحتوى يجهز ويفتح أول درس لسه ما نجحش فيه.",
+ "notes": "5.29.5 (كود ٩٤): الفتح بيستنى تحميل كل الأقسام قبل ما يفتح أول درس لسه ما نجحش فيه.",
  "updated": "2026-12-24"
 }
