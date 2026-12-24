@@ -1,14 +1,47 @@
 {
  "date": "24-12-2026",
- "generated_at": "2026-12-24T22:01:36",
+ "generated_at": "2026-12-24T23:00:35",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
   "reciter": 18,
-  "mubtahil": 8,
-  "program": 76,
-  "total": 102
+  "mubtahil": 9,
+  "program": 78,
+  "total": 105
  },
  "items": [
+  {
+   "id": "seg_24-12-2026_10:00:00PM_900",
+   "type": "program",
+   "group": "programs",
+   "title": "حديث فضيلة الشيخ محمد متولي الشعراوي",
+   "from": "10:15 PM",
+   "to": "10:59 PM",
+   "cut_at": "2026-12-24T23:00",
+   "hour": "10:00:00 PM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_10:00:00PM_720",
+   "type": "mubtahil",
+   "group": "ibtihalat",
+   "title": "ابتهال",
+   "from": "10:12 PM",
+   "to": "10:14 PM",
+   "cut_at": "2026-12-24T23:00",
+   "hour": "10:00:00 PM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_10:00:00PM_120",
+   "type": "program",
+   "group": "programs",
+   "title": "بريد الإسلام",
+   "from": "10:02 PM",
+   "to": "10:11 PM",
+   "cut_at": "2026-12-24T23:00",
+   "hour": "10:00:00 PM.mp3",
+   "date": "24-12-2026"
+  },
   {
    "id": "seg_24-12-2026_09:00:00PM_1620",
    "type": "program",
@@ -524,39 +557,6 @@
    "to": "01:08 PM",
    "cut_at": "2026-12-24T14:00",
    "hour": "01:00:00 PM.mp3",
-   "date": "24-12-2026"
-  },
-  {
-   "id": "seg_24-12-2026_12:00:00PM_3540",
-   "type": "program",
-   "group": "programs",
-   "title": "الأسرة والمجتمع",
-   "from": "12:59 PM",
-   "to": "12:59 PM",
-   "cut_at": "2026-12-24T13:01",
-   "hour": "12:00:00 PM.mp3",
-   "date": "24-12-2026"
-  },
-  {
-   "id": "seg_24-12-2026_12:00:00PM_3240",
-   "type": "program",
-   "group": "programs",
-   "title": "القرآن المجود",
-   "from": "12:54 PM",
-   "to": "12:58 PM",
-   "cut_at": "2026-12-24T13:01",
-   "hour": "12:00:00 PM.mp3",
-   "date": "24-12-2026"
-  },
-  {
-   "id": "seg_24-12-2026_12:00:00PM_2640",
-   "type": "program",
-   "group": "programs",
-   "title": "براعم الإيمان",
-   "from": "12:44 PM",
-   "to": "12:53 PM",
-   "cut_at": "2026-12-24T13:00",
-   "hour": "12:00:00 PM.mp3",
    "date": "24-12-2026"
   }
  ],
