@@ -4019,6 +4019,42 @@ function renderDownloadsInner(){
 }
 
 
+function renderSettings(){
+  setTop('الإعدادات', '', false);
+  var keys = Object.keys(DL), total = 0;
+  keys.forEach(function(k){ total += DL[k] || 0; });
+  var themes = [
+    { id:'t-zumurrud', name:'زمردى', c:'#0e6b4d' },
+    { id:'t-azraq', name:'أزرق', c:'#14518f' },
+    { id:'t-anabi', name:'عنابى', c:'#7c1f36' },
+    { id:'t-ramadi', name:'رمادى', c:'#3a4a55' }
+  ];
+  var html = '';
+  html += '<div class="card"><h3>الشكل</h3>' +
+    '<div class="line" style="display:block"><div class="lbl" style="margin-bottom:9px">مدة المعاينة</div><div class="sizes">' +
+    [[30,'٣٠ ثانية'],[45,'٤٥ ثانية'],[60,'دقيقة']].map(function(x){ return '<button class="' + (S.pv === x[0] ? 'on' : '') + '" data-pv="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
+    '</div></div>' +
+    '<div class="line" style="display:block"><div class="lbl" style="margin-bottom:9px">حجم الخط</div><div class="sizes">' +
+    [[15,'صغير'],[17,'عادى'],[20,'كبير'],[23,'أكبر']].map(function(x){ return '<button class="' + (S.fs === x[0] ? 'on' : '') + '" data-fs="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
+    '</div></div></div>';
+
+  html += '<div class="card"><h3>التخزين</h3>' +
+    '<div class="line"><div><div class="lbl">المحمّل داخل البرنامج</div><div class="hint">' + ar(keys.length) + ' مقطع · ' + fmtSize(total) + '</div></div></div>' +
+    '<div class="line"><button class="icobtn" data-act="clearAll" style="flex:0 0 auto" aria-label="مسح كل المحمّل" title="مسح كل المحمّل">&#128465;</button><div class="lbl" style="margin-inline-start:9px">مسح كل المحمّل</div></div></div>';
+
+  html += updCardHtml();
+
+  html += '<div class="card"><h3>المصادر</h3>' +
+    '<div class="line"><div><div class="lbl">المقاطع الصوتية</div><div class="hint">mp3quran.net — خادم الصوتيات</div></div></div>' +
+    '<div class="line"><div><div class="lbl">أسماء السور وترتيبها</div><div class="hint">المصحف الشريف — ' + ar(114) + ' سورة</div></div></div>' +
+    '<div class="small" style="margin-top:8px">كل التسجيلات الصوتية ملك أصحابها، والبرنامج بيجيبها من الخادم الرسمى لموقع mp3quran.</div></div>';
+
+  html += '<div class="card"><h3>عن البرنامج</h3><div class="small">قراء مصر — تطبيق يجمع تسجيلات قرّاء مصر لكل سورة. ' +
+    'التحميل بيحصل جوه البرنامج، وبعد كده تقدر تحفظ المقطع فى ذاكرة الموبايل.</div></div>';
+  view.innerHTML = html;
+  if (UPD_STATE === 'idle') checkUpdateSilent();
+}
+
 /* ---------------- المفضلة والنجوم ---------------- */
 var QFAV = {};
 try { QFAV = JSON.parse(localStorage.getItem('q_fav') || '{}') || {}; } catch(e){ QFAV = {}; }
