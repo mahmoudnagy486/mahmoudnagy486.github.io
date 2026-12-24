@@ -2864,7 +2864,7 @@ function browserAltUrl(hash){
   if (location.protocol === 'file:') return 'https://mahmoudnagy486.github.io/quraa/' + (hash || '');
   return location.href;
 }
-function helpCardHtml(hash, kind, reason){
+function helpCardHtml(hash, kind, reason, code){
   var url = browserAltUrl(hash);
   var line = reason || (kind === 'mic'
     ? 'التسجيل من جوه التطبيق مش شغال فى النسخة دى — هيتظبط فى التحديث الجاى.'
@@ -2872,18 +2872,19 @@ function helpCardHtml(hash, kind, reason){
   return '<div class="whocard"><div class="whoerr">' + line + '</div>' +
     '<div class="hint" style="line-height:1.8;text-align:center">افتح نفس الصفحة من المتصفح واعملها من هناك</div>' +
     '<div class="hint" style="direction:ltr;word-break:break-all;text-align:center;font-size:11.5px">' + esc(url) + '</div>' +
+    (code ? '<div class="hint" style="text-align:center;font-size:11px;opacity:.7;direction:ltr">' + esc(code) + '</div>' : '') +
     '<div class="icorow whoricorow">' +
       (kind === 'mic' ? '<button class="icobtn wide" data-micretry="1">جرّب تاني</button>' : '') +
       '<button class="icobtn wide" data-openurl="' + esc(url) + '">افتح فى المتصفح</button>' +
       '<button class="icobtn wide" data-helpclose="1">تمام</button>' +
     '</div></div>';
 }
-function showHelpCard(hash, kind, reason){
+function showHelpCard(hash, kind, reason, code){
   var old = document.getElementById('helpCard');
   if (old && old.parentNode) old.parentNode.removeChild(old);
   var wrap = document.createElement('div');
   wrap.id = 'helpCard';
-  wrap.innerHTML = helpCardHtml(hash, kind, reason);
+  wrap.innerHTML = helpCardHtml(hash, kind, reason, code);
   var host = document.querySelector('.whowrap') || document.getElementById('view');
   if (!host) return;
   host.insertBefore(wrap, host.firstChild);
@@ -4488,7 +4489,7 @@ function fpMicGet(attempt){
 }
 function fpStartRecord(){
   var md = (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? navigator.mediaDevices : null;
-  if (!md || !window.MediaRecorder){ showHelpCard('#/fp', 'mic', micFailReason(null)); return; }
+  if (!md || !window.MediaRecorder){ showHelpCard('#/fp', 'mic', micFailReason(null), (!md ? 'no-getUserMedia' : 'no-MediaRecorder') + ' / ' + (location.protocol || '?')); return; }
   fpStopStream();                       /* مفيش محاولتين شغالين فى نفس الوقت */
   fpQuietAudio();                       /* مفيش صوت شغال وقت ما بنطلب المايك */
   new Promise(function(res){ setTimeout(res, 250); }).then(function(){ return fpMicGet(0); }).then(function(stream){
@@ -4519,7 +4520,7 @@ function fpStartRecord(){
       FPS.msg = 'بيسمع… ' + ar(FPREC.left) + ' ثانية';
       var el = document.getElementById('fpMsg'); if (el) el.textContent = FPS.msg;
     }, 1000);
-  }).catch(function(err){ fpStopStream(); showHelpCard('#/fp', 'mic', micFailReason(err)); });
+  }).catch(function(err){ fpStopStream(); showHelpCard('#/fp', 'mic', micFailReason(err), (err && err.name) || 'Error'); });
 }
 /* لو المستخدم مشى من صفحة بصمة الصوت والتسجيل شغال، التراك يتقفل */
 window.addEventListener('hashchange', function(){
