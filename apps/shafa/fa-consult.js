@@ -341,7 +341,9 @@ var FAQ={
       name.innerHTML=askHtml;
       el.innerHTML='';
       var fb0=document.getElementById('fabox'); if(fb0)fb0.innerHTML='';
-      hideDis=!!(CALL123[c.id]&&!r.soft);
+      /* بنخفي نتايج الأمراض بس لما الإسعاف يبقى مطابق بكلمة المستخدم نفسها،
+         مش لما يكون «أقرب حاجة» — عشان تخمين غلط مياكلش نتيجة الاستشارة */
+      hideDis=!!(CALL123[c.id]&&!r.soft&&exactMatch>0);
       moveResults();
       return;
     }
@@ -362,7 +364,7 @@ var FAQ={
       });
     }
     el.innerHTML=h;
-    hideDis=!!(CALL123[c.id]&&!r.soft);
+    hideDis=!!(CALL123[c.id]&&!r.soft&&exactMatch>0);
     moveResults();
   }
   document.addEventListener('click',function(e){

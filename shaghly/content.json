@@ -1,0 +1,65 @@
+{
+ "app": "shaghly",
+ "contentVersion": "1.4.20.1",
+ "contentNotes": [
+  "٣٩٦ إعلان وظيفة محدّث من المصادر (وظِّف، فرصنا، دوبيزل، تنقيب، بيت.كوم، لينكدإن، ريموتيف وغيرها).",
+  "الأوصاف الكاملة للتقديم بالإيميل، وسجل الوظايف اللي اتقدّم عليها."
+ ],
+ "appVersion": "1.4.20",
+ "appUrl": "app/shaghly.apk",
+ "appBytes": 1743724,
+ "appSha256": "59bec9ac3cfdf0be0fa59450333006030715381e4e70749ea502334dfcffc0ec",
+ "appNotes": [
+  "عناوين البيانات جوه التطبيق نفسه (DEX) اتحوّلت على GitHub Pages بدل السيرفر الخارجي."
+ ],
+ "files": {
+  "jobs.json": {
+   "b": 544444,
+   "h": "559702673d012bfbd9498eada0c16bfcae1582cf96301b4796da382534b1c6ef",
+   "c": true
+  },
+  "desc.json": {
+   "b": 2125171,
+   "h": "23e590452c2ed00650e5220964a78dd5025be192d8ec09a0ff58c9ee2e6a525e",
+   "c": true
+  },
+  "desc.js": {
+   "b": 2125187,
+   "h": "bfdce65974b8a00a85453d140152ab56d444e5544be523310dc2ee8114632f03",
+   "c": true
+  },
+  "applied.json": {
+   "b": 151083,
+   "h": "606fac7e30ac8de59547ed871f3e7b3b4a0f35a0be8187d77fa3e2b4c5314522",
+   "c": true
+  },
+  "applied.js": {
+   "b": 145174,
+   "h": "20256cc4e9fe979a50fa7b420a9e9eacf3438d8609539b8cb199262e59827001",
+   "c": true
+  },
+  "freelance.json": {
+   "b": 13,
+   "h": "2f057bef3b56b4458275a4a6aa796c052d309f3316ed28d6767cc5644a9f0b1b",
+   "c": true
+  },
+  "accounts.json": {
+   "b": 16,
+   "h": "26660a5bc70a63109c8e93da44553c58ee65a5ba40a6344ae147c64669cb19e1",
+   "c": true
+  }
+ },
+ "builtin": {
+  "contentVersion": "1.4.20.1",
+  "appVersion": "1.4.20",
+  "files": {
+   "jobs.json": "559702673d012bfbd9498eada0c16bfcae1582cf96301b4796da382534b1c6ef",
+   "desc.json": "23e590452c2ed00650e5220964a78dd5025be192d8ec09a0ff58c9ee2e6a525e",
+   "desc.js": "bfdce65974b8a00a85453d140152ab56d444e5544be523310dc2ee8114632f03",
+   "applied.json": "606fac7e30ac8de59547ed871f3e7b3b4a0f35a0be8187d77fa3e2b4c5314522",
+   "applied.js": "20256cc4e9fe979a50fa7b420a9e9eacf3438d8609539b8cb199262e59827001",
+   "freelance.json": "2f057bef3b56b4458275a4a6aa796c052d309f3316ed28d6767cc5644a9f0b1b",
+   "accounts.json": "26660a5bc70a63109c8e93da44553c58ee65a5ba40a6344ae147c64669cb19e1"
+  }
+ }
+}

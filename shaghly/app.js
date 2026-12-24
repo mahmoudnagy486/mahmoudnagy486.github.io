@@ -225,14 +225,14 @@
     var d = state.data || { jobs: [] };
     var list = (d.jobs || []).filter(function (j) { return j.section === state.tab; });
     if (state.savedOnly) list = list.filter(function (j) { return state.saved[j.id]; });
-    if (state.chip !== 'all') {
+    if (state.chip === 'new') {
+      /* «الجديد» شريحة زمنية مش دولة ولا تاج: بنفلتر بالتاريخ بس */
+      var cut = Date.now() - 48 * 3600 * 1000;
+      list = list.filter(function (j) { return parseTs(j.posted_at || j.posted) >= cut; });
+    } else if (state.chip !== 'all') {
       list = list.filter(function (j) {
         return (j.country_key === state.chip) || (j.tag_key === state.chip);
       });
-    }
-    if (state.chip === 'new') {
-      var cut = Date.now() - 48 * 3600 * 1000;
-      list = list.filter(function (j) { return parseTs(j.posted_at || j.posted) >= cut; });
     }
     if (state.q) {
       var q = norm(state.q);
@@ -485,8 +485,8 @@
       j.summary_ar ? Promise.resolve(j.summary_ar) : trOne(j.summary)
     ]).then(function (v) {
       if (v[0]) j.title_ar = v[0];
-      if (v[2]) j.place_ar = v[2];
-      if (v[3]) j.summary_ar = v[3];
+      if (v[1]) j.place_ar = v[1];
+      if (v[2]) j.summary_ar = v[2];
       cb();
     });
   }
@@ -639,7 +639,7 @@
     if (j.place) kv.push('<span>المكان: <b>' + esc(arOn && j.place_ar ? j.place_ar : j.place) + '</b></span>');
     if (j.salary) kv.push('<span>الراتب: <b>' + esc(j.salary) + '</b></span>');
     if (j.type) kv.push('<span>النوع: <b>' + esc(j.type) + '</b></span>');
-    if (fmtPosted(j)) kv.push('<span>النشر: <b>' + esc(fmtPosted(j)) + '</b></span>' + (j.time_known ? '' : ' <span style="opacity:.7">(تاريخ النشر غير معلن من المصدر)</span>'));
+    if (fmtPosted(j)) kv.push('<span>النشر: <b>' + esc(fmtPosted(j)) + '</b></span>' + (j.time_known ? '' : ' <span style="opacity:.7">(الوقت مش معلن من المصدر)</span>'));
     kv.push('<span>المصدر: <b>' + esc(srcLabel(j)) + '</b></span>');
 
     var actions = '';
@@ -792,10 +792,11 @@
       var save = e.target.closest('[data-save]');
       if (save) { e.stopPropagation(); toggleSaved(save.getAttribute('data-save')); return; }
       var op = e.target.closest('[data-open]');
-      if (op) { e.stopPropagation(); var jo = findJob(op.getAttribute('data-open')); if (jo) openSource(applyTarget(jo)); return; }
+      if (op) { e.stopPropagation(); var jo = findJob(op.getAttribute('data-open'));
+        if (jo) { recordApplied(jo); openSource(applyTarget(jo)); } return; }
       var ap = e.target.closest('[data-apply]');
       if (ap) { e.stopPropagation(); var jj2 = findJob(ap.getAttribute('data-apply'));
-        if (jj2) openUrl(mailLink(jj2) || waLink(jj2) || adUrl(jj2)); return; }
+        if (jj2) { recordApplied(jj2); openUrl(mailLink(jj2) || waLink(jj2) || adUrl(jj2)); } return; }
       var apd = e.target.closest('[data-applied-detail]');
       if (apd) { e.stopPropagation(); openAppliedRow(apd.getAttribute('data-applied-detail')); return; }
       var aplo = e.target.closest('[data-applied-open]');
