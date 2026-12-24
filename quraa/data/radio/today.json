@@ -1,14 +1,69 @@
 {
  "date": "24-12-2026",
- "generated_at": "2026-12-24T06:02:36",
+ "generated_at": "2026-12-24T07:10:52",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
   "reciter": 6,
   "mubtahil": 4,
-  "program": 10,
-  "total": 20
+  "program": 15,
+  "total": 25
  },
  "items": [
+  {
+   "id": "seg_24-12-2026_06:00:00AM_3360",
+   "type": "program",
+   "group": "programs",
+   "title": "دعاء الخروج من المنزل",
+   "from": "06:56 AM",
+   "to": "06:57 AM",
+   "cut_at": "2026-12-24T07:10",
+   "hour": "06:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_06:00:00AM_3240",
+   "type": "program",
+   "group": "programs",
+   "title": "الصلاة على النبي صلى الله عليه وسلم",
+   "from": "06:54 AM",
+   "to": "06:55 AM",
+   "cut_at": "2026-12-24T07:10",
+   "hour": "06:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_06:00:00AM_3000",
+   "type": "program",
+   "group": "programs",
+   "title": "حديث الصباح",
+   "from": "06:50 AM",
+   "to": "06:53 AM",
+   "cut_at": "2026-12-24T07:10",
+   "hour": "06:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_06:00:00AM_2400",
+   "type": "program",
+   "group": "programs",
+   "title": "القرآن المجود",
+   "from": "06:40 AM",
+   "to": "06:49 AM",
+   "cut_at": "2026-12-24T07:10",
+   "hour": "06:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_06:00:00AM_1800",
+   "type": "program",
+   "group": "programs",
+   "title": "بريد الإسلام -ص",
+   "from": "06:30 AM",
+   "to": "06:39 AM",
+   "cut_at": "2026-12-24T07:09",
+   "hour": "06:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
   {
    "id": "seg_24-12-2026_05:00:00AM_3180",
    "type": "mubtahil",
