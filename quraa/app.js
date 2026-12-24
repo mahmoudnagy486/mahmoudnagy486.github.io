@@ -4,6 +4,8 @@ var IDX = window.IDX;
 var APP_VERSION = (typeof window !== 'undefined' && window.APP_VERSION) || '1.1.0';
 var $ = function(s){ return document.querySelector(s); };
 var IS_APP = !!(window.App && window.App.platform && window.App.platform() === 'android');
+/* إشعار التشغيل مطلوب يتشال — بطلب منه صريح */
+var NOTIF = false;
 /* إصدار البيانات: بيتزود كل مرة الداتا تتغير، وكل كاش الفهرس مربوط بيه */
 var DATA_V = '2026-12-23-14';
 function dataKey(base){ return base + '_v' + DATA_V; }
@@ -72,6 +74,16 @@ function secIndex(sid){ return (sid && sid !== 'events') ? secState(sid).index :
 
 /* بيطلّع الرابط بره التطبيق: intent مباشر لـ1DM لو موجود، وإلا external view
    intent (openUrl) اللى 1DM بيلقطه، وإلا نافذة المتصفح فى نسخة الويب. */
+/* برنامج التحميل بتاعنا (DM) */
+var DM_PKG = 'app.nazzel.browser';
+function dmBridge(){
+  try { return !!(IS_APP && window.App && typeof window.App.openWith === 'function'); } catch(e){ return false; }
+}
+function sendToDM(url){
+  if (!url) return false;
+  try { if (dmBridge()) return !!window.App.openWith(url, DM_PKG); } catch(e){}
+  return false;
+}
 function sendTo1DM(url){
   if (!url) return false;
   if (IS_APP && window.App){
@@ -152,6 +164,49 @@ function normEvent(x, fallbackId){
     added_at: x.added_at || x.addedAt || ''
   };
 }
+/* نفس القارئ ممكن يبقى له أكتر من سجل فى فهرس الحفلات (nainea/naeenaa…):
+   صف واحد، والعدد بيتجمع، والتانى بيبقى ورا زرار صغير. */
+function foldEventReciters(list){
+  var out = [], by = {};
+  (list || []).forEach(function(x){
+    if (x && x._fold){ out.push(x); if (x.name) by[pnorm(x.name)] = x; return; }
+    var k = pnorm(x.name || '');
+    var e = by[k];
+    if (!k || !e){ if (k) by[k] = x; out.push(x); return; }
+    var keep = ((x.count || 0) > (e.count || 0)) ? x : e;
+    var other = (keep === x) ? e : x;
+    keep.extra = (keep.extra || []).concat([{ slug: other.slug, count: other.count || 0, sid: other.sid || 'events' }]);
+    keep.count = (keep.count || 0) + (other.count || 0);
+    if (keep !== e){
+      var i = out.indexOf(e);
+      if (i > -1) out[i] = keep;
+      by[k] = keep;
+    }
+  });
+  out.forEach(function(x){ if (x) x._fold = 1; });
+  return out;
+}
+/* هل القارئ ده له حفلات/نوادر؟ الاسم بعد التنضيف، وبعد كده نفس اسم العيلة
+   وكل كلمات الاسم الأقصر موجودة فى الأطول (محمد الطبلاوي = محمد محمود الطبلاوي). */
+function evMatchFor(name){
+  var list = (EV && EV.index) || [];
+  var k = pnorm(name || '');
+  if (!k) return null;
+  var i;
+  for (i = 0; i < list.length; i++){ if (pnorm(list[i].name || '') === k) return list[i]; }
+  var W = k.split(' ');
+  if (W.length < 2) return null;
+  for (i = 0; i < list.length; i++){
+    var L = pnorm(list[i].name || '').split(' ');
+    if (L.length < 2) continue;
+    var sh = W.length <= L.length ? W : L, lg = W.length <= L.length ? L : W;
+    if (sh[sh.length - 1] !== lg[lg.length - 1]) continue;
+    var okAll = true;
+    for (var j = 0; j < sh.length; j++){ if (lg.indexOf(sh[j]) < 0){ okAll = false; break; } }
+    if (okAll) return list[i];
+  }
+  return null;
+}
 function loadEventsIndex(sid){
   sid = sid || 'events';
   var st = secState(sid);
@@ -162,14 +217,18 @@ function loadEventsIndex(sid){
       if (n.slug && n.name && !local.some(function(y){ return y.slug === n.slug; })) local.push(n);
     });
   }
+  if (sid === 'events') local = foldEventReciters(local);
   var ck = dataKey('qm_' + sid + '_index');
   var cached = null;
   try { cached = JSON.parse(localStorage.getItem(ck) || 'null'); } catch(e){}
   st.index = (cached && cached.length > local.length) ? cached : local;
+  /* الكاش القديم ممكن يكون فيه نفس القارئ مرتين — الطىّ بيتعمل كل مرة وبأمان */
+  if (sid === 'events') st.index = foldEventReciters(st.index);
   if (!isOnline()) return Promise.resolve(st.index);
   return fetchJson(st.base + '/index.json').then(function(remote){
     var list = (remote && remote.reciters) || (Array.isArray(remote) ? remote : []);
     list = list.map(normReciter).filter(function(x){ return x.slug && x.name && !x.alias_of; });
+    if (sid === 'events') list = foldEventReciters(list);
     if (remote && remote.version){
       QVER[sid] = String(remote.version);
       var vk = 'qm_ver_' + sid;
@@ -931,6 +990,7 @@ function rangeProbe(u){
 var NATIVE_LAST = 0;
 function nativeProgress(){
   try {
+    if (!NOTIF) return;                      /* مفيش إشعار = مفيش تحديث موضع */
     if (!window.App || !window.App.mediaProgress) return;
     var now = Date.now();
     if (now - NATIVE_LAST < 900) return;   /* حوالى مرة كل ثانية */
@@ -1201,7 +1261,7 @@ function closePlayback(skipNative){
   var cu = $('#plCur'); if (cu) cu.textContent = fmtDur(0);
   var pl = $('#player'); if (pl) pl.hidden = true;
   try { if (navigator.mediaSession) navigator.mediaSession.playbackState = 'none'; } catch(e){}
-  if (!skipNative && !MEDIA_ECHO && IS_APP && window.App && window.App.mediaStop){ try { window.App.mediaStop(); } catch(e){} }
+  if (NOTIF && !skipNative && !MEDIA_ECHO && IS_APP && window.App && window.App.mediaStop){ try { window.App.mediaStop(); } catch(e){} }
   NAT.on = false; NAT.want = false; NAT.playing = false;
   if (NAT.timer){ clearTimeout(NAT.timer); NAT.timer = null; }
 }
@@ -1220,7 +1280,7 @@ function paintPlayBtn(){
    على أمر التشغيل فى 1200 مللى، بنرجع لـAU على طول — أسوأ حالة هى سلوك 1.1.66. */
 var NAT = { on:false, want:false, playing:false, pos:0, dur:0, key:'', title:'', sub:'', err:'', timer:null };
 function nativeReady(){
-  /* نسخة الطوارئ: المحرك الأصلى مقفول، والتشغيل كله على مشغل الـWebView */
+  /* المحرك الأصلى مقفول: تشغيل الصوت كله على مشغل الـWebView (نسخة 1.1.93 اللى اتأكد إنها شغالة) */
   try { return false; } catch(e){ return false; }
 }
 function natSend(obj){
@@ -1245,7 +1305,7 @@ function natFallback(why){
   if (NAT.timer){ clearTimeout(NAT.timer); NAT.timer = null; }
   var wasOn = NAT.on;
   NAT.on = false; NAT.want = false; NAT.playing = false; NAT.err = why || '';
-  try { if (window.App && window.App.mediaStop) window.App.mediaStop(); } catch(e){}
+  try { if (NOTIF && window.App && window.App.mediaStop) window.App.mediaStop(); } catch(e){}
   if (wasOn){ toast('رجعت للتشغيل العادى'); }
   try {
     if (PLAY && PLAY.key && AU.src && AU.paused) playGuarded();
@@ -1790,6 +1850,7 @@ function engineReallyPlaying(){
 }
 var MEDIA_ON = false;
 function mediaSync(playing, title, sub){
+  if (!NOTIF) return;                       /* مفيش إشعار دائم فى الخلفية */
   if (MEDIA_ECHO) return;
   if (!IS_APP || !window.App) return;
   try {
@@ -2558,6 +2619,10 @@ function paintExtra(sid, title){
         '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
         '<div class="meta">' + (isMos ? ar(x.surahs || x.count || 0) + ' سورة' + ((x.surahs || 0) >= 114 ? ' · مصحف كامل' : '')
                                   : ar(x.count || 0) + ' مقطع') + '</div></div>' +
+        (x.extra && x.extra.length
+          ? '<button class="icobtn" data-go="evreciter" data-slug="' + esc(x.extra[0].slug) + '" data-sid="' + esc(x.extra[0].sid || sid) +
+            '" aria-label="تسجيل تانى" title="تسجيل تانى">&#9834;</button>'
+          : '') +
         favBtn('rec:' + sid + ':' + x.slug, {kind:'rec', name:x.name, slug:x.slug, sid:sid, secName:secMeta(sid).t}) +
         '<div class="chev">&#8249;</div></div>';
     });
@@ -3535,6 +3600,10 @@ function renderEventsSection(sid){
       pavHtml(x.name, 'pav-row') +
       '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
       '<div class="meta">' + ar(x.count || 0) + ' مقطع</div>' + bioLine(x.slug, x.name) + '</div>' +
+      (x.extra && x.extra.length
+        ? '<button class="icobtn" data-evrec="' + esc(x.extra[0].slug) + '" data-sid="' + esc(x.extra[0].sid || sid) +
+          '" aria-label="تسجيل تانى" title="تسجيل تانى">&#9834;</button>'
+        : '') +
       favBtn('rec:' + sid + ':' + x.slug, {kind:'rec', name:x.name, slug:x.slug, sid:sid, secName:secMeta(sid).t}) +
       '<div class="chev">&#8249;</div></div>';
   }, 24);
@@ -3587,6 +3656,15 @@ function renderReciter(rid){
     if (oldHead){ oldHead.outerHTML = headHtml; }
     else { view.insertAdjacentHTML('afterbegin', headHtml); }
     var html = '<div class="search"><input id="q2" placeholder="دوّر على سورة…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
+    /* لو للقارئ حفلات ونوادر، لازم تبان من صفحته — مش مدفونة فى قسم تانى */
+    var evm = evMatchFor(rec.name);
+    if (evm){
+      html += '<div class="row evcard" data-go="evreciter" data-slug="' + esc(evm.slug) + '" data-sid="events">' +
+        pavHtml(evm.name || rec.name, 'pav-row') +
+        '<div class="body"><div class="nm">حفلات ونوادر<span class="badge">' + ar(evm.count || 0) + ' مقطع</span></div>' +
+        '<div class="meta">تسجيلات نادرة وحفلات للقارئ ده</div></div>' +
+        '<div class="chev">&#8249;</div></div>';
+    }
     var shown = full.filter(function(m){ return !filt || moshafStyle(m.label, m.form) === filt; });
     shown.forEach(function(m){
       html += '<div class="sec-title" style="margin-top:14px">' + esc(m.label) +
@@ -4419,31 +4497,45 @@ function dlChoice(title, inApp, urls, opt){
       if (el && el.textContent === head) el.textContent = title + dlSizeNote(n, parts);
     });
   }
-  openSheet(head, [
-    { label:'تحميل بواسطة 1DM', fn: function(){ handOut(list, 'dm'); } },
-    { label:'تحميل من المتصفح', fn: function(){ handOut(list, 'browser'); } },
-    { label:'تحميل في البرنامج', fn: function(){ inApp(); } }
-  ]);
+  var rows = [];
+  /* برنامج التحميل بتاعنا أول اختيار — ولو مش متثبت بنكمّل تحميل جوه البرنامج */
+  /* صف DM بيظهر بس لما البريدج يكون فيه openWith — من غيرها الشيت زى ما هو ٣ اختيارات */
+  if (dmBridge()) rows.push({ label:'تحميل بواسطة DM', fn: function(){
+    var sent = 0;
+    list.forEach(function(u){ if (sendToDM(u)) sent++; });
+    if (sent){ toast('اتحوّل ' + ar(sent) + ' على DM', 3000); return; }
+    inApp();
+    toast('برنامج DM مش متثبت — بنحمّل جوه البرنامج', 3500);
+  } });
+  rows.push({ label:'تحميل بواسطة 1DM', fn: function(){ handOut(list, 'dm'); } });
+  rows.push({ label:'تحميل من المتصفح', fn: function(){ handOut(list, 'browser'); } });
+  rows.push({ label:'تحميل في البرنامج', fn: function(){ inApp(); } });
+  openSheet(head, rows);
 }
 function openInBrowser(url){
   if (IS_APP && window.App && window.App.openUrl){ try { window.App.openUrl(url); return true; } catch(e){} }
   try { window.open(url, '_blank'); return true; } catch(e){ return false; }
 }
 function handOut(list, mode){
-  if (!list.length){ toast('مفيش رابط للتحميل'); return; }
+  if (!list.length){ toast('مفيش رابط للتحميل'); return false; }
   var ok = 0, n = list.length;
   /* أول رابط بيتسلّم فوراً جوه نفس اللمسة: كده المتصفح بيعتبره download
      مش popup، فبينزل على طول من غير تاب فاضى. الأجزاء اللى بعده بفاصل. */
   var fire = function(u, i){
-    var done = (mode === 'dm') ? sendTo1DM(u) : openInBrowser(u);
+    var done = (mode === 'dmapp') ? sendToDM(u) : (mode === 'dm' ? sendTo1DM(u) : openInBrowser(u));
     if (done) ok++;
     if (i === n - 1){
-      toast(ok ? (mode === 'dm' ? ('اتحوّل ' + ar(ok) + ' على 1DM') : ('اتفتح ' + ar(ok) + ' فى المتصفح'))
-               : 'مش قادر أفتح الرابط', 3000);
+      if (mode === 'dmapp'){
+        if (ok) toast('اتحوّل ' + ar(ok) + ' على DM', 3000);
+      } else {
+        toast(ok ? (mode === 'dm' ? ('اتحوّل ' + ar(ok) + ' على 1DM') : ('اتفتح ' + ar(ok) + ' فى المتصفح'))
+                 : 'مش قادر أفتح الرابط', 3000);
+      }
     }
   };
   fire(list[0], 0);
   for (var i = 1; i < n; i++) (function(u, k){ setTimeout(function(){ fire(u, k); }, 900 * k); })(list[i], i);
+  return ok > 0;
 }
 
 /* ---------------- events ---------------- */
