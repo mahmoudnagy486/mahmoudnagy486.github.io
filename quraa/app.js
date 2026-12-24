@@ -5,7 +5,7 @@ var APP_VERSION = (typeof window !== 'undefined' && window.APP_VERSION) || '1.1.
 var $ = function(s){ return document.querySelector(s); };
 var IS_APP = !!(window.App && window.App.platform && window.App.platform() === 'android');
 /* إشعار التشغيل مطلوب يتشال — بطلب منه صريح */
-var NOTIF = true;    /* إشعار ميديا حقيقى (زرار إيقاف/إغلاق) — بطلب منه */
+var NOTIF = false;
 /* إصدار البيانات: بيتزود كل مرة الداتا تتغير، وكل كاش الفهرس مربوط بيه */
 var DATA_V = '2026-12-23-14';
 function dataKey(base){ return base + '_v' + DATA_V; }
@@ -1261,8 +1261,7 @@ function closePlayback(skipNative){
   var cu = $('#plCur'); if (cu) cu.textContent = fmtDur(0);
   var pl = $('#player'); if (pl) pl.hidden = true;
   try { if (navigator.mediaSession) navigator.mediaSession.playbackState = 'none'; } catch(e){}
-  natWatchStop();
-  if (NOTIF && MEDIA_UP && !skipNative && !MEDIA_ECHO && IS_APP && window.App && window.App.mediaStop){ MEDIA_UP = false; try { window.App.mediaStop(); } catch(e){} }
+  if (NOTIF && !skipNative && !MEDIA_ECHO && IS_APP && window.App && window.App.mediaStop){ try { window.App.mediaStop(); } catch(e){} }
   NAT.on = false; NAT.want = false; NAT.playing = false;
   if (NAT.timer){ clearTimeout(NAT.timer); NAT.timer = null; }
 }
@@ -1279,26 +1278,10 @@ function paintPlayBtn(){
 /* ===== محرك التشغيل: باك-إند أصلي جوه التطبيق، وAU للويب =====
    الأصلي بيشغّل من السيرفس (فالشاشة المقفولة تشتغل). لو السيرفس ما ردّتش
    على أمر التشغيل فى 1200 مللى، بنرجع لـAU على طول — أسوأ حالة هى سلوك 1.1.66. */
-var NAT = { on:false, want:false, playing:false, pos:0, dur:0, key:'', title:'', sub:'', err:'', timer:null, dead:false };
-/* حارس المحرك الأصلى: لو قال «بشغّل» والموضع مش بيتقدّم، بنرجع للـWebView
-   بدل ما يفضل ساكت. فحص كل ١.٥ ثانية، والقرار بعد فحصين (≈٣ ثوانى). */
-var NATW = { last: -1, stuck: 0, t: null };
-function natWatchStop(){ if (NATW.t){ clearInterval(NATW.t); NATW.t = null; } NATW.last = -1; NATW.stuck = 0; }
-function natWatchStart(){
-  natWatchStop();
-  NATW.t = setInterval(function(){
-    try {
-      if (!NAT.on || !NAT.playing){ NATW.last = -1; NATW.stuck = 0; return; }
-      var p = NAT.pos || 0;
-      if (NATW.last >= 0 && p <= NATW.last + 200) NATW.stuck++; else NATW.stuck = 0;
-      NATW.last = p;
-      if (NATW.stuck >= 2){ natWatchStop(); natFallback('stuck'); }
-    } catch(e){}
-  }, 1500);
-}
+var NAT = { on:false, want:false, playing:false, pos:0, dur:0, key:'', title:'', sub:'', err:'', timer:null };
 function nativeReady(){
-  /* المحرك الأصلى رجع. لو ما ردّش أو وقف عن التقدّم، بنرجع للـWebView لوحدنا */
-  try { return !!(!NAT.dead && IS_APP && window.App && typeof window.App.nativePlay === 'function'); } catch(e){ return false; }
+  /* المحرك الأصلى مقفول: تشغيل الصوت كله على مشغل الـWebView (نسخة 1.1.93 اللى اتأكد إنها شغالة) */
+  try { return false; } catch(e){ return false; }
 }
 function natSend(obj){
   if (!nativeReady()) return false;
@@ -1319,9 +1302,6 @@ function enginePause(){
 }
 /* رجوع كامل لسلوك النسخة الحالية */
 function natFallback(why){
-  natWatchStop();
-  /* المحرك فشل: منرجعش نجرّبه تانى فى الجلسة دى */
-  NAT.dead = true;
   if (NAT.timer){ clearTimeout(NAT.timer); NAT.timer = null; }
   var wasOn = NAT.on;
   NAT.on = false; NAT.want = false; NAT.playing = false; NAT.err = why || '';
@@ -1365,9 +1345,8 @@ function playGuarded(){
       if (NAT.timer) clearTimeout(NAT.timer);
       NAT.timer = setTimeout(function(){
         NAT.timer = null;
-        if (!NAT.on && NAT.want) natFallback('no-response');   /* ١.٢ ثانية من غير رد */
+        if (!NAT.on && NAT.want) natFallback('no-response');
       }, 1200);
-      natWatchStart();
       paintPlayBtn();
       return null;
     }
@@ -1869,10 +1848,9 @@ function engineReallyPlaying(){
     return !AU.paused && AU.currentTime > 0 && AU.readyState >= 2;
   } catch(e){ return false; }
 }
-var MEDIA_ON = false, MEDIA_UP = false;
+var MEDIA_ON = false;
 function mediaSync(playing, title, sub){
-  if (!NOTIF) return;
-  if (NAT.dead) return;   /* المحرك فشل: مفيش إشعار — الصوت على الـWebView */
+  if (!NOTIF) return;                       /* مفيش إشعار دائم فى الخلفية */
   if (MEDIA_ECHO) return;
   if (!IS_APP || !window.App) return;
   try {
@@ -1880,7 +1858,7 @@ function mediaSync(playing, title, sub){
        startForeground مااتناداش فى ٥ ثوانى. فبنناديها بس لما الصوت يبقى شغال
        بجد؛ وقبل كده mediaUpdate (startService عادى) ومفيش مهلة. */
     if (playing && engineReallyPlaying()){
-      if (window.App.mediaStart && !MEDIA_ON){ MEDIA_ON = true; MEDIA_UP = true; window.App.mediaStart(title || 'قراء مصر', sub || ''); }
+      if (window.App.mediaStart && !MEDIA_ON){ MEDIA_ON = true; window.App.mediaStart(title || 'قراء مصر', sub || ''); }
       else if (window.App.mediaUpdate) window.App.mediaUpdate(title || 'قراء مصر', sub || '', true);
     } else {
       if (!playing) MEDIA_ON = false;
@@ -1900,13 +1878,11 @@ window.__media = function(cmd){
       if (!AU.src && PLAY && PLAY.direct){ try { armSrc(PLAY.direct, true); } catch(e){} }
       if (!AU.src) return;                       /* مفيش حاجة نكمّلها */
       if ($('#player').hidden && LAST_META.t) showPlayer(LAST_META.t, LAST_META.s, PLAY.label || 'تشغيل');
-      if (NAT.on){ NAT.playing = true; NAT.want = true; natCmd('play'); natWatchStart(); paintPlayBtn(); }
-      else playGuarded();
+      playGuarded();
       paintPlayBtn();
       mediaSync(true, LAST_META.t, LAST_META.s);
     }
     else if (cmd === 'pause'){                    /* إيقاف مؤقت: الصوت بس، والمشغل يفضل مفتوح */
-      if (NAT.on){ NAT.playing = false; natCmd('pause'); }
       try { AU.pause(); } catch(e){}
       paintPlayBtn();
       mediaSync(false, LAST_META.t, LAST_META.s);
