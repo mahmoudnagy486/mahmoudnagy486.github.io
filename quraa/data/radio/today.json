@@ -1,14 +1,102 @@
 {
  "date": "24-12-2026",
- "generated_at": "2026-12-24T11:00:36",
+ "generated_at": "2026-12-24T12:02:56",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
   "reciter": 10,
-  "mubtahil": 5,
-  "program": 27,
-  "total": 42
+  "mubtahil": 6,
+  "program": 34,
+  "total": 50
  },
  "items": [
+  {
+   "id": "seg_24-12-2026_11:00:00AM_3480",
+   "type": "program",
+   "group": "programs",
+   "title": "دعاء ختم الأذان للشيخ محمد متولي الشعراوي",
+   "from": "11:58 AM",
+   "to": "11:59 AM",
+   "cut_at": "2026-12-24T12:02",
+   "hour": "11:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_11:00:00AM_3240",
+   "type": "program",
+   "group": "programs",
+   "title": "أذان الظهر",
+   "from": "11:54 AM",
+   "to": "11:57 AM",
+   "cut_at": "2026-12-24T12:02",
+   "hour": "11:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_11:00:00AM_3060",
+   "type": "mubtahil",
+   "group": "ibtihalat",
+   "title": "ابتهال",
+   "from": "11:51 AM",
+   "to": "11:53 AM",
+   "cut_at": "2026-12-24T12:02",
+   "hour": "11:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_11:00:00AM_2220",
+   "type": "program",
+   "group": "programs",
+   "title": "قرآن الظهيرة",
+   "from": "11:37 AM",
+   "to": "11:50 AM",
+   "cut_at": "2026-12-24T12:02",
+   "hour": "11:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_11:00:00AM_2100",
+   "type": "program",
+   "group": "programs",
+   "title": "الصلاة على النبي صلى الله عليه وسلم",
+   "from": "11:35 AM",
+   "to": "11:36 AM",
+   "cut_at": "2026-12-24T12:02",
+   "hour": "11:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_11:00:00AM_1980",
+   "type": "program",
+   "group": "programs",
+   "title": "من أقوال الرسول (صلى الله عليه وسلم)",
+   "from": "11:33 AM",
+   "to": "11:34 AM",
+   "cut_at": "2026-12-24T12:02",
+   "hour": "11:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_11:00:00AM_600",
+   "type": "program",
+   "group": "programs",
+   "title": "القرآن المجود",
+   "from": "11:10 AM",
+   "to": "11:32 AM",
+   "cut_at": "2026-12-24T12:02",
+   "hour": "11:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_11:00:00AM_0",
+   "type": "program",
+   "group": "programs",
+   "title": "في رحاب السيرة العطرة",
+   "from": "11:00 AM",
+   "to": "11:09 AM",
+   "cut_at": "2026-12-24T12:02",
+   "hour": "11:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
   {
    "id": "seg_24-12-2026_10:00:00AM_2700",
    "type": "reciter",
