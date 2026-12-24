@@ -1,0 +1,26 @@
+{
+ "total": 1,
+ "page": 1,
+ "items": [
+  {
+   "id": "7fd8eb4de56e",
+   "title": "052 - At-Tur (The Mount) سورة الطور",
+   "reciter": "حسن بن محمد",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الطور",
+   "duration_sec": 382,
+   "size_bytes": 6178265,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/052-2021/052%20-%20%D8%B3%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D8%B7%D9%88%D8%B1%20-%20%D8%AD%D8%B3%D9%86%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B5%D8%A7%D9%84%D8%AD%20%D8%AE%D8%AA%D9%85%D8%A9%20%D8%AB%D8%A7%D9%84%D8%AB%D8%A9%20%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9%202021%20%D8%B1%D9%88%D8%A7%D9%8A%D8%A9%20%D8%AD%D9%81%D8%B5.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}
