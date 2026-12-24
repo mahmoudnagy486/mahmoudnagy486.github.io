@@ -850,3 +850,264 @@ function meaningMount(bk,d){
   if(c){ var hit=meaningPick(bk,d,c); if(hit) show(hit); return; }
   meaningLoad(bk.id).then(function(map){ var hit=meaningPick(bk,d,map); if(hit) show(hit); });
 }
+
+/* ===== حفظ الموضوعات =====
+   زرار «حفظ ★» كان في شاشة الحديث بس. كل صفحة موضوع في المكتبة (تفسير، فقه،
+   عقيدة وشبهاتها، قصص الأنبياء، الآثار، السيرة، حصن المسلم) بقى فيها الزرار،
+   وبتتحفظ في نفس قائمة المحفوظات بنفس الشكل ونفس السلوك: نجمة بتشيله،
+   والضغط على السطر بيفتحه تاني من نفس المكان. */
+var SAVEDTOP = [];
+try { SAVEDTOP = JSON.parse(localStorage.getItem('saved_topics') || '[]') || []; } catch (e) { SAVEDTOP = []; }
+if (!(SAVEDTOP instanceof Array)) SAVEDTOP = [];
+function savedTopWrite() { try { localStorage.setItem('saved_topics', JSON.stringify(SAVEDTOP)); } catch (e) { } }
+function savedTopKey(o) {
+  return String(o.sec || '') + '|' + String(o.k || '') + '|' + String(o.d == null ? '' : o.d) + (o.i == null ? '' : '|' + o.i);
+}
+function savedTopHas(k) { for (var i = 0; i < SAVEDTOP.length; i++) if (SAVEDTOP[i] && SAVEDTOP[i].key === k) return true; return false; }
+function savedTopRemove(k) {
+  for (var i = 0; i < SAVEDTOP.length; i++) if (SAVEDTOP[i] && SAVEDTOP[i].key === k) { SAVEDTOP.splice(i, 1); savedTopWrite(); return true; }
+  return false;
+}
+function savedTopToggle(k, o) {
+  if (savedTopRemove(k)) return false;
+  var e = { key: k, sec: o.sec || '', k: o.k || '', d: o.d, t: o.t || '', s: o.s, a: o.a, i: o.i, br: o.br || '', note: o.note || '', at: Date.now() };
+  if (o.o) e.o = o.o;
+  SAVEDTOP.push(e);
+  if (SAVEDTOP.length > 300) SAVEDTOP = SAVEDTOP.slice(SAVEDTOP.length - 300);
+  savedTopWrite(); return true;
+}
+var SAVED_SEC = { sunna: 'السنة', tafsir: 'التفسير', fiqh: 'الفقه', aqeedah: 'العقيدة', qasas: 'قصص الأنبياء', athar: 'الآثار', sira: 'السيرة', seerah: 'السيرة', adhkar: 'حصن المسلم' };
+function savedSecName(s) { return SAVED_SEC[s] || 'المكتبة'; }
+/* صفحات العقيدة والقصص والآثار بتبلّغ عن نفسها بـ «سيرة» ساعات، فبنعرف القسم
+   من صيغة المعرّف: aq- للعقيدة، qasas- للقصص، athar- للآثار */
+function savedSecOf(o) {
+  var id = String(o && o.d == null ? '' : o.d);
+  if (/^aq-/.test(id)) return 'aqeedah';
+  if (/^qasas-/.test(id)) return 'qasas';
+  if (/^athar-/.test(id)) return 'athar';
+  return (o && o.sec) || 'sira';
+}
+/* الفرع اللي فيه السجل: بيتحفظ مع الموضوع عشان الرجوع يفتح الفرع الصح */
+function savedBranchOf(sec, id) {
+  var T = window.TREEEV || {};
+  for (var b in T) {
+    var recs = T[b] || [];
+    for (var i = 0; i < recs.length; i++) if (recs[i] && String(recs[i].id) === String(id)) return b;
+  }
+  return '';
+}
+var SAVETOP = null;
+function curTitle() { var t = document.getElementById('title'); return t ? (t.textContent || '') : ''; }
+function saveTopText() {
+  var v = document.getElementById('view'); if (!v) return '';
+  var el = v.querySelector('.qayah') || v.querySelector('#htxt') || v.querySelector('.sevbody') || v.querySelector('.inctxt');
+  if (!el) { var qb = v.querySelectorAll('.qblock .qbody'); el = qb.length > 1 ? qb[1] : qb[0]; }
+  var s = el ? (el.textContent || '') : '';
+  s = s.replace(/\s+/g, ' ').trim();
+  return s.length > 110 ? s.slice(0, 110) : s;
+}
+function saveTopNote(o) {
+  if (!o || !o.k) return;
+  if (o.k === 'h') { SAVETOP = null; saveTopPaint(); return; }   /* الحديث ليه زرّاره في مكانه */
+  var sec = savedSecOf(o);
+  SAVETOP = {
+    sec: sec, k: o.k, d: o.d, t: o.t || '', s: o.s, a: o.a, i: o.i,
+    br: (o.k === 'v' || o.k === 'w') ? savedBranchOf(sec, o.d) : '', o: o.o, title: curTitle()
+  };
+  saveTopPaint();
+}
+function saveTopPaint() {
+  var v = document.getElementById('view'); if (!v) return;
+  var old = document.getElementById('saveTopBar');
+  var t = SAVETOP;
+  if (t && t.title !== undefined && t.title !== curTitle()) t = SAVETOP = null;
+  if (!t || v.querySelector('#saveBtn') || v.querySelector('[data-own-save]')) {
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    return;
+  }
+  var key = savedTopKey(t), on = savedTopHas(key), label = on ? 'محفوظ ★' : 'حفظ ★';
+  if (!old) {
+    old = document.createElement('div');
+    old.id = 'saveTopBar';
+    old.className = 't-actions topsave';
+    old.innerHTML = '<button type="button" id="saveTopicBtn" data-topic-save="1">' + label + '</button>';
+    old.querySelector('button').onclick = saveTopClick;
+    v.appendChild(old);
+  }
+  old.setAttribute('data-key', key);
+  var b = old.querySelector('button');
+  if (b) { b.textContent = label; b.className = on ? 'onsave' : ''; }
+}
+function saveTopClick(ev) {
+  if (ev && ev.stopPropagation) ev.stopPropagation();
+  var t = SAVETOP; if (!t) return;
+  var on = savedTopToggle(savedTopKey(t), {
+    sec: t.sec, k: t.k, d: t.d, t: t.t, s: t.s, a: t.a, i: t.i, br: t.br, o: t.o, note: saveTopText()
+  });
+  var b = document.getElementById('saveTopicBtn');
+  if (b) { b.textContent = on ? 'محفوظ ★' : 'حفظ ★'; b.className = on ? 'onsave' : ''; }
+}
+/* حصن المسلم مابيبلّغش عن صفحته زي باقي الصفحات، فبنعرف الباب من الشاشة نفسها */
+function saveTopSync() {
+  var v = document.getElementById('view'); if (!v) return;
+  if (!v.querySelector('#saveBtn') && !v.querySelector('[data-own-save]')) {
+    var ad = v.querySelector('.adhlist[data-adhchapter]');
+    if (ad) {
+      var id = ad.getAttribute('data-adhchapter');
+      var h1 = v.querySelector('.adhhead .t-h1');
+      var tt = h1 ? (h1.textContent || '').trim() : curTitle();
+      if (!SAVETOP || SAVETOP.sec !== 'adhkar' || String(SAVETOP.d) !== String(id)) {
+        SAVETOP = { sec: 'adhkar', k: 'a', d: id, t: tt || 'أذكار', title: curTitle() };
+      }
+    }
+  }
+  saveTopPaint();
+}
+/* فتح موضوع محفوظ: كل نوع بيرجع لصفحته هو */
+function savedOpenAq(e) {
+  aqFlat(function (all) {
+    var rec = null, obj = false;
+    for (var i = 0; i < all.length; i++) {
+      if (all[i] && all[i].rec && String(all[i].rec.id) === String(e.d)) { rec = all[i].rec; obj = !!all[i].obj; break; }
+    }
+    if (!rec) return;
+    push(function () { obj ? aqObjectionView(rec) : aqArticleQuestions(rec); }, e.t || '');
+  });
+}
+function savedOpenTree(sec, e) {
+  var go = function (ev) {
+    if (!ev) return;
+    if (e.k === 'w' && (ev.sections || [])[e.i]) return push(function () { seerahSection(ev, e.i); }, e.t || '');
+    return push(function () { seerahEvent(ev); }, ev.title || '');
+  };
+  if (sec === 'sira' || sec === 'seerah') {
+    var ev0 = siraEventById(e.d);
+    if (ev0) return go(ev0);
+    return loadSeerah().then(function () { go(siraEventById(e.d)); }, function () { go(null); });
+  }
+  loadTreeManifest().then(function () {
+    var d = treeDef(sec) || {}, B = d.branches || [], br = null, i;
+    for (i = 0; i < B.length; i++) if (String(B[i].id) === String(e.br)) br = B[i];
+    var tryLoad = function (b) {
+      if (!b) return Promise.resolve(null);
+      return loadTreeBranch(sec, b).then(function (recs) {
+        var hit = null;
+        (recs || []).forEach(function (r) { if (String(r.id) === String(e.d)) hit = r; });
+        return hit;
+      }, function () { return null; });
+    };
+    (br ? tryLoad(br) : Promise.resolve(null)).then(function (hit) {
+      if (hit) return go(hit);
+      var j = 0;
+      var next = function () {
+        if (j >= B.length) return go(null);
+        tryLoad(B[j++]).then(function (r) { if (r) go(r); else next(); });
+      };
+      next();
+    });
+  });
+}
+function openSavedTopic(e) {
+  if (!e) return;
+  if (e.k === 'a') return push(function () { adhkarChapter(e.d); }, e.t || 'أذكار');
+  if (e.k === 'q' && e.o) return push(function () { fiqhQ(e.o); }, 'مسألة');
+  if (e.k === 't') return push(function () { tafsirSurah(+e.s, +e.a); }, e.t || 'التفسير');
+  if (e.k === 'j') return savedOpenAq(e);
+  if (e.k === 'v' || e.k === 'w' || e.k === 's') return savedOpenTree(e.sec || 'sira', e);
+}
+/* قائمة المحفوظات: الأماكن المحفوظة من الأحاديث + الموضوعات المحفوظة، بقائمة واحدة */
+savedView = function () {
+  setTitle('المحفوظات'); setBack(true);
+  var ids = SAVED.slice().reverse();
+  var total = ids.length + SAVEDTOP.length;
+  var html = screenHead('المحفوظات', total
+    ? ar(total) + (total === 1 ? ' مكان محفوظ' : ' أماكن محفوظة') + ' · دوس على النجمة تشيله'
+    : '');
+  if (!total) {
+    view.innerHTML = html + '<div class="hint">مفيش مكان محفوظ لسه.<br>افتح حديث أو أي موضوع في المكتبة (فقه، تفسير، عقيدة، قصص، آثار، سيرة، أذكار) ودوس «حفظ ★» — وبترجع لنفس المكان من هنا.</div>';
+    return;
+  }
+  var i;
+  for (i = SAVEDTOP.length - 1; i >= 0; i--) {
+    var e = SAVEDTOP[i]; if (!e) continue;
+    html += '<div class="row hrow savedrow" data-topidx="' + i + '">' +
+      '<div class="href"><span>' + esc(e.t || 'موضوع') + '</span>' +
+      '<span class="grade">' + esc(savedSecName(e.sec)) + '</span></div>' +
+      (e.note ? '<div class="hopen">«' + esc(e.note) + '…»</div>' : '') +
+      '<button type="button" class="favdel" data-topdel="' + esc(e.key) + '" aria-label="شيل من المحفوظات">★</button>' +
+      '</div>';
+  }
+  ids.forEach(function (d) {
+    var m = SAVEDINFO[d] || SAVEDINFO[+d] || {};
+    html += '<div class="row hrow savedrow" data-sdoc="' + d + '"><div class="href"><span>' + esc(m.t || 'حديث') + ' · حديث ' + esc(ar(savedNum(m.n || d))) + (m.p ? ' · صفحة ' + esc(ar(m.p)) : '') + '</span>' +
+      (m.g ? '<span class="grade">' + esc(m.g) + '</span>' : '') + '</div>' +
+      (m.o ? '<div class="hopen">«' + esc(m.o) + '…»</div>' : '') +
+      '<button type="button" class="favdel" data-favdel="' + d + '" aria-label="شيل من المحفوظات">★</button></div>';
+  });
+  view.innerHTML = html;
+  view.onclick = function (ev) {
+    var del = ev.target.closest ? ev.target.closest('[data-topdel]') : null;
+    if (del) { ev.preventDefault(); ev.stopPropagation(); savedTopRemove(del.getAttribute('data-topdel')); savedView(); return; }
+    var fd = ev.target.closest ? ev.target.closest('[data-favdel]') : null;
+    if (fd) { ev.preventDefault(); ev.stopPropagation(); toggleSave(+fd.getAttribute('data-favdel')); savedView(); return; }
+    var tr = ev.target.closest ? ev.target.closest('[data-topidx]') : null;
+    if (tr) { var e2 = SAVEDTOP[+tr.getAttribute('data-topidx')]; if (e2) openSavedTopic(e2); return; }
+    var rw = ev.target.closest ? ev.target.closest('[data-sdoc]') : null;
+    if (rw) {
+      var sd = +rw.getAttribute('data-sdoc'), sm = SAVEDINFO[sd] || SAVEDINFO[+sd] || {};
+      push(function () { hadithView(sd); placeRestore(sm.y); }, 'حديث');
+    }
+  };
+};
+/* الخطّافات: كل صفحة محتوى بتبلّغ عن نفسها بـ recPush، فبنعرف موضوعها من هناك */
+var __recPush0 = recPush;
+recPush = function (o) { __recPush0(o); try { saveTopNote(o); } catch (e) { } };
+/* الشبهات وصفحات مقالات العقيدة مابتنادي recPush، فبناخدها من مكان فتحها */
+var __aqObj0 = aqObjectionView;
+aqObjectionView = function (rec) {
+  var r = __aqObj0(rec);
+  try {
+    if (rec && rec.id) {
+      SAVETOP = { sec: 'aqeedah', k: 'j', d: rec.id, t: rec.title || '', br: '', title: curTitle() };
+      saveTopPaint();
+    }
+  } catch (e) { }
+  return r;
+};
+var __aqArt0 = aqArticleQuestions;
+aqArticleQuestions = function (rec) {
+  var r = __aqArt0(rec);
+  try {
+    if (rec && rec.id && !(!(rec.sections || []).length && rec.question && rec.answer)) {
+      SAVETOP = { sec: 'aqeedah', k: 'j', d: rec.id, t: rec.title || '', br: '', title: curTitle() };
+      saveTopPaint();
+    }
+  } catch (e) { }
+  return r;
+};
+/* الرجوع والتنقل بيقفلوا الموضوع السابق عشان الزرار مايفضلش على شاشة تانية */
+var __push0 = push;
+push = function () { SAVETOP = null; saveTopPaint(); return __push0.apply(this, arguments); };
+var __back0 = back;
+back = function () { SAVETOP = null; saveTopPaint(); return __back0.apply(this, arguments); };
+/* الشاشات اللي بترسم بعد التنقل (تحميل ملف، بحث) بتعمل الشريط بعد الرسم */
+(function () {
+  var v = document.getElementById('view');
+  if (!v || typeof MutationObserver === 'undefined') return;
+  var tm = null, busy = false;
+  var kick = function () {
+    if (tm) return;
+    tm = setTimeout(function () {
+      tm = null;
+      if (busy) return;
+      busy = true;
+      try { saveTopSync(); } catch (e) { }
+      busy = false;
+    }, 120);
+  };
+  try {
+    new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) if (muts[i].type === 'childList') return kick();
+    }).observe(v, { childList: true, subtree: true });
+  } catch (e) { }
+})();
