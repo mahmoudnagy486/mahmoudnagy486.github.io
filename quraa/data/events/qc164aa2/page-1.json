@@ -1,5 +1,5 @@
 {
- "total": 3,
+ "total": 5,
  "page": 1,
  "items": [
   {
@@ -59,6 +59,46 @@
    "quality": "",
    "quality_measured": false,
    "url": "https://download.quranicaudio.com/quran/muhammad_jibreel/hidayah/055.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  },
+  {
+   "id": "8afe395124c5",
+   "title": "سورة الواقعة",
+   "reciter": "محمد جبريل - غير مكتمل",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الواقعة",
+   "duration_sec": 0,
+   "size_bytes": 10444928,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://download.quranicaudio.com/quran/muhammad_jibreel/hidayah/056.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  },
+  {
+   "id": "81add48adf1e",
+   "title": "سورة الإخلاص",
+   "reciter": "محمد جبريل - غير مكتمل",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الإخلاص",
+   "duration_sec": 0,
+   "size_bytes": 370816,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://download.quranicaudio.com/quran/muhammad_jibreel/hidayah/112.mp3",
    "start": null,
    "added_at": "2026-12-24"
   }
