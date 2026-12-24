@@ -712,7 +712,7 @@ function placeRestore(y){y=+y||0;if(y<40)return;var ms=[80,260,600,1200];for(var
 function meaningKey(bk,d){return bk.id+":"+String(d-(bk.start||0))}
 function meaningAltKey(bk,d){return bk.id+":"+String(NUMS[d]||HNO[d]||d)}
 function meaningPick(bk,d,entry){if(!entry)return null;var map=entry.m||entry,mode=entry.mode||"n";var k1=meaningKey(bk,d),k2=meaningAltKey(bk,d);if(mode==="d"){return map[k1]||null}return map[k2]||null}
-function meanVer(){try{var cv=localStorage.getItem("content_ver");if(cv)return String(cv)}catch(e){}try{var s=JSON.parse(localStorage.getItem("upd_site")||"null");if(s&&s.content&&s.content.version)return String(s.content.version)}catch(e){}try{var r=JSON.parse(localStorage.getItem("upd_applied_hashes")||"null");if(r&&r.content)return String(r.content)}catch(e){}return "0"}
+function meanVer(){try{var cv=localStorage.getItem("content_ver");if(cv)return String(cv)}catch(e){}try{var s=JSON.parse(localStorage.getItem("upd_site")||"null");if(s&&s.content&&s.content.version)return String(s.content.version)}catch(e){}try{var r=JSON.parse(localStorage.getItem("upd_applied_hashes")||"null");if(r&&r.content)return String(r.content)}catch(e){}return "?"}
 function meanKey(book){return "mean:"+book+":"+meanVer()}
 function meanPrune(book,keep){try{var pre="mean:"+book+":";for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf(pre)===0&&k!==keep)localStorage.removeItem(k)}}catch(e){}}
 /* ===== كاش المعنى العام: طبقتين =====
