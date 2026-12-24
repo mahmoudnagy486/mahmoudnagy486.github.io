@@ -1,0 +1,95 @@
+/* قراء مصر — الوضع النهاري: نفس الشكل بالظبط، أسطح فاتحة.
+   بيتحمّل بعد flat.css فبيغلب عليه. اللي بيتغيّر هو التوكنز، زائد الأماكن
+   القليلة اللى كان فيها اللون الكحلى مكتوب بالأيد فى flat.css. */
+
+html.day body{
+  --q-bg:            #F2F6FC;
+  --q-bg-2:          #FFFFFF;
+  --q-ink:           #10203A;
+  --q-ink-muted:     #56678A;
+  --q-line:          #D5DFEF;
+
+  --q-gold:          #2E6FD0;
+  --q-gold-light:    #5C93E0;
+  --q-gold-dark:     #1E4E9C;
+  --q-on-gold:       #FFFFFF;
+  --q-glow:          #2E6FD0;
+
+  --q-sky-1:         #EAF1FB;
+  --q-sky-2:         #DCE8F8;
+  --q-sky-3:         #C9DBF3;
+  --q-dome:          #DCE8F8;
+  --q-far-city:      #C9DBF3;
+  --q-hero-ink:      #10203A;
+  --q-hero-sub:      #46587A;
+  --q-hero-scrim:    rgba(255,255,255,.55);
+
+  --q-surface-a:     #FFFFFF;
+  --q-surface-b:     #F5F8FD;
+  --q-surface-ink:   #10203A;
+  --q-surface-muted: #56678A;
+
+  --q-strip-bg:      #FFFFFF;
+  --q-tab-bg:        #FFFFFF;
+  --q-btn-bg:        rgba(16,32,58,.06);
+
+  --q-shadow-row:    0 1px 2px rgba(16,32,58,.06), inset 0 1px 0 rgba(255,255,255,.9);
+  --q-shadow-search: inset 0 0 0 1px rgba(16,32,58,.05);
+  --q-shadow-plaque: 0 1px 3px rgba(16,32,58,.10), inset 0 0 0 1px rgba(16,32,58,.05);
+  --q-shadow-play:   0 0 0 3px rgba(46,111,208,.14), 0 2px 6px rgba(16,32,58,.18);
+  --q-shadow-hero-text: none;
+
+  --q-pattern:       none;
+  --q-pattern-op:    0;
+}
+
+/* الهيدر: كان سطح كحلى مكتوب فى flat.css */
+html.day #topbar, html.day #topbar.compact{
+  background: #FFFFFF !important;
+  border-bottom: 1px solid #D5DFEF !important;
+}
+
+/* الشريط السفلى */
+html.day #tabs{
+  background: #FFFFFF !important;
+  border-top: 1px solid #D5DFEF !important;
+  box-shadow: 0 -1px 3px rgba(16,32,58,.05);
+}
+html.day #tabs .tab{ color: #56678A !important; }
+html.day #tabs .tab.active{ color: #1E4E9C !important; background: rgba(46,111,208,.12) !important; }
+
+/* المشغل */
+html.day #player{
+  background: #FFFFFF !important;
+  border-top: 1px solid #D5DFEF !important;
+}
+html.day #player #plClose{
+  background: rgba(16,32,58,.08) !important;
+  color: #1E4E9C !important;
+  border-color: rgba(16,32,58,.12) !important;
+}
+html.day #player #plSeek{ background: rgba(16,32,58,.14) !important; }
+html.day #player .pl-badge{ background: rgba(46,111,208,.14) !important; color: #1E4E9C !important; }
+
+/* الشيتات (القوايم اللى بتطلع من تحت) */
+html.day .sheet-body button{
+  background: #F2F6FC;
+  border: 1px solid #D5DFEF;
+  color: #10203A;
+}
+html.day .sheet-body button:active{ background: rgba(46,111,208,.12); }
+html.day .sheet-bg{ background: rgba(16,32,58,.35); }
+
+/* الحاجات اللى كان فيها كحلى مكتوب بالأيد */
+html.day .whobar{ background: #E6EDF8; border-color: #D5DFEF; }
+html.day .toast{ background: #10203A; color: #FFFFFF; }
+html.day .sizes button{ background: #F2F6FC; border-color: #D5DFEF; color: #33456A; }
+html.day .sizes button.on{ background: #2E6FD0; border-color: #2E6FD0; color: #FFFFFF; }
+
+/* خلفية الصفحة نفسها (html) عشان مايبقاش فيه كحلى ورا أى حتة */
+html.day{ background: #F2F6FC; }
+
+/* عنوان الهيدر: فى الليلى كان على صورة غامقة، هنا على أبيض */
+html.day #pageTitle{ color: #10203A !important; text-shadow: none !important; }
+html.day #pageSub{ color: #46587A !important; text-shadow: none !important; }
+html.day #backBtn{ color: #1E4E9C !important; border-color: #C9D9F0 !important; background: #F2F6FC !important; }
