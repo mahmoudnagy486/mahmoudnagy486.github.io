@@ -71,8 +71,11 @@
   }
   function lessonUnlocked(sec, i, ls) { return lessonUnlockedById(ls[i].id); }
   function firstUndoneId() {
-    var f = flatLessons();
-    for (var i = 0; i < f.length; i++) { if (!lqRec(f[i].id).passed) return f[i].id; }
+    var f = flatLessons(), i;
+    /* أول درس لسه ما اتعداش وفاتح فعلًا */
+    for (i = 0; i < f.length; i++) { if (!lqRec(f[i].id).passed && lessonUnlockedById(f[i].id)) return f[i].id; }
+    /* لو كله مقفول لأى سبب: أول درس لسه ما اتعداش */
+    for (i = 0; i < f.length; i++) { if (!lqRec(f[i].id).passed) return f[i].id; }
     return f.length ? f[f.length - 1].id : null;
   }
   function openFirstUndone() {
@@ -437,12 +440,26 @@
     RES = { sec: sec, level: level, pct: pct, stars: stars };
     return h;
   }
+  /* بعد ما درس يتعدّى: نحدّث قايمة دروس المرحلة اللى ظاهرة تحت الدرس من غير ما نعيد تحميل الصفحة */
+  function refreshStageList() {
+    try {
+      var top = document.querySelector('.lnav-top'); if (!top) return;
+      var cur = window.__MK && window.__MK.current && window.__MK.current();
+      if (!cur || cur.v !== 'page' || !cur.leaf) return;
+      var map = buildIdx(), m = map[cur.leaf.id]; if (!m) return;
+      var ls = lessonList(m.sec), old = top.querySelector('.slist');
+      var hid = old ? old.hidden : true;
+      var tmp = document.createElement('div'); tmp.innerHTML = stageListHtml(m, ls);
+      var nw = tmp.firstChild; if (!nw) return; nw.hidden = hid;
+      if (old) old.parentNode.replaceChild(nw, old); else top.appendChild(nw);
+    } catch (e) { }
+  }
   function lessonResultHtml(ST) {
     var total = ST.list.length, ok = ST.ok, pct = total ? Math.round(ok / total * 100) : 0;
     var lid = ST.opts.leaf, rec = lqRec(lid), stars = starsFor(pct), passed = pct >= 70;
     var first = !rec.passed;
     var coins = first ? 8 : 2, xp = first ? 12 : 3;
-    if (passed) { if (pct > (rec.pct || 0)) rec.pct = pct; if (stars > rec.stars) rec.stars = stars; rec.passed = 1; grant(coins, xp); activity(); save(); paintBar(); }
+    if (passed) { if (pct > (rec.pct || 0)) rec.pct = pct; if (stars > rec.stars) rec.stars = stars; rec.passed = 1; grant(coins, xp); activity(); save(); paintBar(); refreshStageList(); }
     var map = buildIdx(), m = map[lid] || { i: 0, n: 1 }, ls = m.sec ? lessonList(m.sec) : [];
     var next = (m.i + 1 < ls.length) ? ls[m.i + 1] : null;
     var h = '<div class="res" id="reswrap"><div class="res-ttl">اختبار الدرس — ' + window.__MK.rich(window.__MK.lessonTitle((window.__MK.findLeaf(lid) || {}).t || '')) + '</div>' +
@@ -688,6 +705,8 @@
     var k;
     for (k in G) if (Object.prototype.hasOwnProperty.call(G, k)) delete G[k];
     for (k in DEF) G[k] = (n && (k in n)) ? n[k] : DEF[k];
+    /* مفاتيح مش فى DEF (lq الدروس، الشهادات) لازم تترجع كمان — من غيرها كل تقدّم الدروس بيتمسح عند كل reload */
+    if (n) for (k in n) if (Object.prototype.hasOwnProperty.call(n, k) && !(k in G)) G[k] = n[k];
     if (typeof G.lv !== 'object' || !G.lv) G.lv = {};
     if (typeof G.fin !== 'object' || !G.fin) G.fin = {};
     if (typeof G.lessons !== 'object' || !G.lessons) G.lessons = {};

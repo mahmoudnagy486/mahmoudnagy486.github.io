@@ -712,6 +712,12 @@
     if (quizNewer && window.Q2 && window.Q2.resume && window.Q2.resume()) return true;
     if (p && p.leaf) {
       var lf = findLeaf(p.leaf);
+      var wasPassed = false;
+      try { var gs = window.GAME && window.GAME.state && window.GAME.state(); wasPassed = !!(gs && gs.lq && gs.lq[p.leaf] && gs.lq[p.leaf].passed); } catch (e) { }
+      if (lf && wasPassed) {
+        /* الدرس اللى وقفت عنده خلص خلاص — نكمّل من أول درس لسه ما اتعداش */
+        try { if (window.GAME && window.GAME.openFirstUndone && window.GAME.openFirstUndone()) return true; } catch (e) { }
+      }
       if (lf) {
         S.last = lf.id; saveSettings();
         go({ v: 'page', leaf: lf });
