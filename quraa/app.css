@@ -452,3 +452,7 @@ body.dark .updbar2{background:rgba(255,255,255,.14)}
 .wholocal-n{font-weight:600;font-size:.95em}
 .wholocal-t2{font-size:.85em;opacity:.85}
 .wholocal-p{font-size:.8em;color:var(--accent);font-weight:600}
+
+/* السطر اللي عليه المقطع المطابق في صفحة القارئ */
+.row.hitseg{background:rgba(14,122,79,.12);box-shadow:inset 3px 0 0 var(--accent);border-radius:10px}
+.row.hitseg .meta{color:var(--accent);font-weight:600}

@@ -2799,17 +2799,47 @@ function downloadedClipsOf(hit){
 var M_WIN = 10, M_HOP = 2, M_MIN = 0.60, M_NEAR = 0.45;
 var MIDX = {};                       /* كاش في الذاكرة للفهارس */
 function mIdxKey(key){ return 'spkidx:' + key; }
+function mXhrBuf(u){
+  return new Promise(function(res){
+    try {
+      var x = new XMLHttpRequest();
+      x.open('GET', u, true); x.responseType = 'arraybuffer';
+      x.onload = function(){ res((x.status === 200 || x.status === 0) ? x.response : null); };
+      x.onerror = function(){ res(null); };
+      setTimeout(function(){ try { x.abort(); } catch(e){} res(null); }, 20000);
+      x.send();
+    } catch(e){ res(null); }
+  });
+}
 function mClipBuf(key){
   return new Promise(function(res){
     function done(v){ res(v || null); }
+    var tries = [];
+    /* ١) من طبقة الأندرويد لو فيه دالة تقرا الملف مباشرة */
+    try {
+      if (IS_APP && window.App && window.App.readBase64){
+        var b64 = window.App.readBase64(key);
+        if (b64){ var bin = atob(b64), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); done(u8.buffer); return; }
+      }
+    } catch(e){}
+    /* ٢) رابط الملف المحلى (أندرويد) أو الـblob (ويب) */
     try {
       if (IS_APP && window.App && window.App.localUrl){
         var u = window.App.localUrl(key);
-        if (u){ fetch(u).then(function(r){ return r.arrayBuffer(); }).then(done, function(){ done(null); }); return; }
+        if (u) tries.push(u);
       }
     } catch(e){}
-    if (WEBURL[key]){ fetch(WEBURL[key]).then(function(r){ return r.arrayBuffer(); }).then(done, function(){ done(null); }); return; }
-    DB.get(key).then(function(b){ if (!b){ done(null); return; } b.arrayBuffer().then(done, function(){ done(null); }); }, function(){ done(null); });
+    if (WEBURL[key]) tries.push(WEBURL[key]);
+    var k = 0;
+    function next(){
+      if (k >= tries.length){ fromDb(); return; }
+      var u = tries[k++];
+      fetch(u).then(function(r){ return r.ok ? r.arrayBuffer() : null; }).then(function(b){ if (b && b.byteLength) done(b); else next(); }, function(){ mXhrBuf(u).then(function(b){ if (b && b.byteLength) done(b); else next(); }); });
+    }
+    function fromDb(){
+      DB.get(key).then(function(b){ if (!b){ done(null); return; } b.arrayBuffer().then(done, function(){ done(null); }); }, function(){ done(null); });
+    }
+    next();
   });
 }
 function mCos(a, b){ var s = 0, i, n = Math.min(a.length, b.length); for (i = 0; i < n; i++) s += a[i] * b[i]; return s; }
@@ -2874,13 +2904,21 @@ function whoMatchLocal(pcm, onProg){
     });
   }).catch(function(){ return []; });
 }
-/* فتح المشغّل على الثانية المطلوبة وواقف مكانه */
-function playLocalAt(key, at){
-  var p = String(key).split('_');
-  var rid = parseInt(p[0], 10), mid = parseInt(p[1], 10), n = parseInt(p[2], 10);
-  if (!rid || !mid || !n) return;
-  var t = Math.max(0, +at || 0);
-  playLocal(rid, mid, n);
+/* فتح المقطع من نتيجة «موجود على جهازك»: نروح صفحة القارئ، نعلّم السطر، والمشغّل يفتح واقف على الثانية */
+function openHitSegment(rid, mid, n, t, key){
+  var row = document.querySelector('.row[data-rid="' + rid + '"][data-n="' + n + '"]');
+  if (row){
+    row.classList.add('hitseg');
+    row.setAttribute('data-hitseg', '1');
+    var meta = row.querySelector('.meta');
+    if (meta && meta.textContent.indexOf('الدقيقة') < 0) meta.textContent = 'الدقيقة ' + mFmt(t) + ' · ' + meta.textContent;
+    try { row.scrollIntoView({ block: 'center' }); } catch(e){}
+  }
+  playLocalPaused(rid, mid, n, t, key);
+}
+function playLocalPaused(rid, mid, n, t, key){
+  key = key || keyOf(rid, mid, n);
+  if (typeof playLocal === 'function') playLocal(rid, mid, n);
   function seek(){
     try { AU.currentTime = t; } catch(e){}
     try { AU.pause(); } catch(e){}
@@ -2889,10 +2927,27 @@ function playLocalAt(key, at){
   }
   if (AU.readyState >= 1) setTimeout(seek, 150);
   else {
-    var once = function(){ AU.removeEventListener('loadedmetadata', once); setTimeout(seek, 200); };
+    var once = function(){ AU.removeEventListener('loadedmetadata', once); setTimeout(seek, 250); };
     AU.addEventListener('loadedmetadata', once);
+    setTimeout(seek, 1500);
   }
 }
+function playLocalAt(key, at){
+  var p = String(key).split('_');
+  var rid = parseInt(p[0], 10), mid = parseInt(p[1], 10), n = parseInt(p[2], 10);
+  if (!rid || !n) return;
+  var t = Math.max(0, +at || 0);
+  HIT = { rid: rid, mid: mid, n: n, at: t, key: key };
+  try { go('reciter', { rid: rid }); } catch(e){}
+  var tries = 0;
+  (function waitRow(){
+    tries++;
+    var row = document.querySelector('.row[data-rid="' + rid + '"][data-n="' + n + '"]');
+    if (row || tries > 25){ openHitSegment(rid, mid, n, t, key); return; }
+    setTimeout(waitRow, 160);
+  })();
+}
+var HIT = null;
 function findReciterByName(name){
   var key = pnorm(name);
   if (!key) return null;
@@ -4181,6 +4236,22 @@ function renderReciter(rid){
     var q2 = $('#q2');
     if (q2){
       Array.prototype.forEach.call(document.querySelectorAll('.list'), function(l){ liveFilter(q2, l, '.row'); });
+    }
+    /* لو جايين من نتيجة «موجود على جهازك»: السطر يتعلّم تانى بعد الرسم ويترجع له */
+    if (HIT && HIT.rid === rid){
+      var tries2 = 0;
+      (function reMark(){
+        tries2++;
+        var r2 = document.querySelector('.row[data-rid="' + rid + '"][data-n="' + HIT.n + '"]');
+        if (r2){
+          r2.classList.add('hitseg'); r2.setAttribute('data-hitseg','1');
+          var mt = r2.querySelector('.meta');
+          if (mt && mt.textContent.indexOf('الدقيقة') < 0) mt.textContent = 'الدقيقة ' + mFmt(HIT.at) + ' · ' + mt.textContent;
+          try { r2.scrollIntoView({ block: 'center' }); } catch(e){}
+          return;
+        }
+        if (tries2 < 30) setTimeout(reMark, 150);
+      })();
     }
   }).catch(function(){ view.innerHTML = '<div class="empty">مش قادر أحمّل البيانات</div>'; });
 }
