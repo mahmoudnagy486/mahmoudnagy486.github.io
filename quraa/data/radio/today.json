@@ -1,14 +1,58 @@
 {
  "date": "24-12-2026",
- "generated_at": "2026-12-24T20:01:36",
+ "generated_at": "2026-12-24T21:03:08",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
-  "reciter": 16,
+  "reciter": 17,
   "mubtahil": 8,
-  "program": 71,
-  "total": 95
+  "program": 74,
+  "total": 99
  },
  "items": [
+  {
+   "id": "seg_24-12-2026_08:00:00PM_2940",
+   "type": "program",
+   "group": "programs",
+   "title": "تقدمة التلاوة",
+   "from": "08:49 PM",
+   "to": "08:52 PM",
+   "cut_at": "2026-12-24T21:02",
+   "hour": "08:00:00 PM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_08:00:00PM_1080",
+   "type": "reciter",
+   "group": "quran",
+   "title": "تسجيل إذاعة",
+   "from": "08:18 PM",
+   "to": "08:46 PM",
+   "cut_at": "2026-12-24T21:02",
+   "hour": "08:00:00 PM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_08:00:00PM_780",
+   "type": "program",
+   "group": "programs",
+   "title": "حديث ديني",
+   "from": "08:13 PM",
+   "to": "08:17 PM",
+   "cut_at": "2026-12-24T21:02",
+   "hour": "08:00:00 PM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_08:00:00PM_180",
+   "type": "program",
+   "group": "programs",
+   "title": "الدين المعاملة",
+   "from": "08:03 PM",
+   "to": "08:12 PM",
+   "cut_at": "2026-12-24T21:02",
+   "hour": "08:00:00 PM.mp3",
+   "date": "24-12-2026"
+  },
   {
    "id": "seg_24-12-2026_07:00:00PM_1920",
    "type": "program",
@@ -511,50 +555,6 @@
    "title": "دعاء ختم الأذان للشيخ محمد متولي الشعراوي",
    "from": "11:58 AM",
    "to": "11:59 AM",
-   "cut_at": "2026-12-24T12:02",
-   "hour": "11:00:00 AM.mp3",
-   "date": "24-12-2026"
-  },
-  {
-   "id": "seg_24-12-2026_11:00:00AM_3240",
-   "type": "program",
-   "group": "programs",
-   "title": "أذان الظهر",
-   "from": "11:54 AM",
-   "to": "11:57 AM",
-   "cut_at": "2026-12-24T12:02",
-   "hour": "11:00:00 AM.mp3",
-   "date": "24-12-2026"
-  },
-  {
-   "id": "seg_24-12-2026_11:00:00AM_3060",
-   "type": "mubtahil",
-   "group": "ibtihalat",
-   "title": "ابتهال",
-   "from": "11:51 AM",
-   "to": "11:53 AM",
-   "cut_at": "2026-12-24T12:02",
-   "hour": "11:00:00 AM.mp3",
-   "date": "24-12-2026"
-  },
-  {
-   "id": "seg_24-12-2026_11:00:00AM_2220",
-   "type": "program",
-   "group": "programs",
-   "title": "قرآن الظهيرة",
-   "from": "11:37 AM",
-   "to": "11:50 AM",
-   "cut_at": "2026-12-24T12:02",
-   "hour": "11:00:00 AM.mp3",
-   "date": "24-12-2026"
-  },
-  {
-   "id": "seg_24-12-2026_11:00:00AM_2100",
-   "type": "program",
-   "group": "programs",
-   "title": "الصلاة على النبي صلى الله عليه وسلم",
-   "from": "11:35 AM",
-   "to": "11:36 AM",
    "cut_at": "2026-12-24T12:02",
    "hour": "11:00:00 AM.mp3",
    "date": "24-12-2026"
