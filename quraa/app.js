@@ -1425,7 +1425,7 @@ function routeHash(){
   else if (s.v === 'reciter') h = '#/reciter/' + encodeURIComponent(s.rid || '');
   else if (s.v === 'evreciter') h = '#/ev/' + encodeURIComponent(s.sid || 'events') + '/' + encodeURIComponent(s.slug || '');
   else if (s.v === 'surah') h = '#/surah/' + encodeURIComponent(s.rid || '') + '/' + encodeURIComponent(s.n || '');
-  else if (s.v === 'new' || s.v === 'follow' || s.v === 'fav' || s.v === 'downloads' || s.v === 'settings' || s.v === 'fp' || s.v === 'who') h = '#/' + s.v;
+  else if (s.v === 'new' || s.v === 'follow' || s.v === 'fav' || s.v === 'downloads' || s.v === 'settings' ) h = '#/' + s.v;
   else if (s.v === 'archour') h = '#/hour/' + encodeURIComponent(s.date || '') + '/' + encodeURIComponent(s.hour || '');
   try { if (location.hash !== h) history.replaceState(null, '', h); } catch(e){}
 }
@@ -1469,7 +1469,7 @@ function openFromHash(){
     return true;
   }
   if (p[0] === 'hour' && p[1]){ stack = [root, { v: 'archour', date: p[1], hour: p[2] || '', url: '', name: '' }]; render(); scrollTopReset(); return true; }
-  if (['new','follow','fav','downloads','settings','fp','who'].indexOf(p[0]) > -1){ stack = [root, { v: p[0] }]; render(); scrollTopReset(); return true; }
+  if (['new','follow','fav','downloads','settings'].indexOf(p[0]) > -1){ stack = [root, { v: p[0] }]; render(); scrollTopReset(); return true; }
   return false;
 }
 function scrollTopReset(){
@@ -1547,14 +1547,12 @@ function render(){
     else if (s.v === 'surah') renderSurah(s.rid, s.n);
     else if (s.v === 'evreciter') renderEventsReciter(s.slug, s.sid || 'events');
     else if (s.v === 'section') renderSection(s.sid);
-    else if (s.v === 'fp') renderFp();
     else if (s.v === 'downloads') renderDownloads();
     else if (s.v === 'settings') renderSettings();
     else if (s.v === 'fav') renderFav();
     else if (s.v === 'new') renderNew();
     else if (s.v === 'archour') renderArchour(s);
     else if (s.v === 'follow') renderFollow();
-    else if (s.v === 'who') renderWho();
     /* الهيرو الكبير للرئيسية بس — أى شاشة داخلية تاخد هيدر صغير */
     var _tb = document.getElementById('topbar');
     if (_tb) _tb.classList.toggle('compact', s.v !== 'home');
@@ -1850,7 +1848,6 @@ function renderHome(){
     { id:'short', t:'مقاطع قصيرة', d:'آيات فردية ومقاطع قصيرة من الحفلات والإذاعة', ic:'&#9834;' },
     { id:'ruqyah', t:'الرقية الشرعية', d:'رقية بالقرآن والأدعية النبوية', ic:'&#65018;' },
     { id:'ibtihalat', t:'الابتهالات', d:'ابتهالات المنشدين والمبتهلين', ic:'&#9834;' },
-    { id:'who', t:'الباحث بالبصمة', d:'ارفع مقطع ونقولك مين القارئ', ic:'', fp:true }
   ];
   var q = (renderHome.q || '').trim();
   /* مفيش أي اختصار بصمة فى الرئيسية — البصمة كلها جوه أيقونة «الباحث بالبصمة» فى قسم الإذاعة */
@@ -2027,7 +2024,7 @@ function eventCard(e){
 }
 function eventsHomeBlock(){
   var html = '<div class="sec-title" style="margin-top:2px">الحفلات والنوادر</div>';
-  html += '<div class="card fpcall" data-go="fp" style="padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer">' +
+  margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer">' +
     '<div style="flex:1"><div class="lbl" style="font-weight:700">بصمة صوت</div>' +
     '<div class="hint">سجّل ٢٠ ثانية من أى تلاوة والتطبيق يقولك التسجيل الأصلى</div></div>' +
     '<div class="mono" style="background:var(--accent-soft);color:var(--accent)">&#9835;</div></div>';
@@ -5852,8 +5849,6 @@ view.addEventListener('click', function(e){
   var g = e.target.closest('[data-go]');
   if (g){
     var kind = g.getAttribute('data-go');
-    if (kind === 'fp'){ go('fp'); return; }
-    if (kind === 'who'){ go('who'); return; }
     if (kind === 'section'){ renderSection.q = ''; go('section', { sid: g.getAttribute('data-sid') }); return; }
     if (kind === 'reciter'){ renderReciter.f = 0; renderReciter.q = '';
       go('reciter', { rid: parseInt(g.getAttribute('data-rid'),10), short: g.getAttribute('data-short') ? 1 : 0 }); }
@@ -5865,7 +5860,6 @@ view.addEventListener('click', function(e){
 
 $('#backBtn').addEventListener('click', function(){ back(); });
 var _fpBar = document.getElementById('fpBar');
-if (_fpBar) _fpBar.addEventListener('click', function(){ go('fp'); });
 $('#nightBtn').addEventListener('click', function(){ S.dark = !S.dark; saveS(); applyLook(); if (cur().v === 'settings') render(); });
 $('#sheetClose').addEventListener('click', closeSheet);
 $('.sheet-bg').addEventListener('click', closeSheet);
