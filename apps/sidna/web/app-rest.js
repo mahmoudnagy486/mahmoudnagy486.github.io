@@ -796,14 +796,14 @@ function meanMigrate(){
 var CVP=null;
 function cvReady(){
   if(CVP) return CVP;
-  CVP=Promise.race([
-    fetch("version.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
-      var cv=j&&j.content&&j.content.version;
-      if(cv){ try{localStorage.setItem("content_ver",String(cv))}catch(e){} return String(cv); }
-      return null;
-    }).catch(function(){return null}),
-    new Promise(function(res){ setTimeout(function(){ res(null); },2500); })
-  ]);
+  var stored=null; try{stored=localStorage.getItem("content_ver")}catch(e){}
+  var p=fetch("version.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
+    var cv=j&&j.content&&j.content.version;
+    if(cv){ try{localStorage.setItem("content_ver",String(cv))}catch(e){} return String(cv); }
+    return stored;
+  }).catch(function(){return stored});
+  if(stored){ CVP=Promise.resolve(stored); p.then(function(){},function(){}); return CVP; }
+  CVP=Promise.race([p,new Promise(function(res){setTimeout(function(){res(null)},6000)})]);
   return CVP;
 }
 function meaningLoad(book){
