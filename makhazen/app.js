@@ -1294,6 +1294,7 @@
           '<div class="r-s" id="mkCodeLen" style="opacity:.7">0 حرف</div>' +
         '</div></div>' +
         '<div class="row" style="flex:1;align-items:center"><button class="btn" data-mk-link="1" style="flex:1 1 100%;white-space:nowrap">اربط</button></div>' +
+        '<div class="row" style="flex:1;align-items:center"><button class="btn ghost" data-mk-copy="1" style="flex:1 1 100%;white-space:nowrap">انسخ كود النسخة</button></div>' +
         '<div class="r-s" id="syncLinkMsg" style="min-height:18px"></div>' +
         '<div class="row" style="flex:1;flex-wrap:wrap;align-items:flex-start;gap:8px"><div style="flex:1 1 190px;min-width:0"><div class="r-l">استرجع من ملف</div><div class="r-s">لو الكود ضاع بعد إعادة التثبيت: اختار ملف النسخة الاحتياطية وهو بيرجع لك الكود.</div></div><button class="btn ghost" data-sync-fromfile="1" style="flex:0 0 auto;white-space:nowrap;align-self:flex-start">اختار ملف</button></div>' +
         '<div class="row" style="flex:1;flex-wrap:wrap;align-items:flex-start;gap:8px"><div style="flex:1 1 190px;min-width:0"><div class="r-l">احفظ ملف النسخة</div><div class="r-s">بيحفظ ملف النسخة (مشفّر) في المكان اللي تختاره — درايف أو التنزيلات — عشان ترجّعه في أى وقت أو تبعته لنفسك.</div></div><button class="btn ghost" data-sync-savefile="1" style="flex:0 0 auto;white-space:nowrap;align-self:flex-start">احفظ</button></div>' +
@@ -1673,6 +1674,23 @@
       var ta = document.getElementById('bkCode');
       if (ta) { ta.select(); try { document.execCommand('copy'); } catch (e) { } if (navigator.clipboard) navigator.clipboard.writeText(ta.value); }
       try { if (window.GAME && window.GAME.toast) window.GAME.toast('الكود اتنسخ.'); } catch (e) { }
+      return;
+    }
+    if ((el = t.closest('[data-mk-copy]'))) {
+      var ta2 = document.getElementById('mkCode');
+      var m2 = document.getElementById('syncLinkMsg');
+      if (!window.SYNC) return;
+      if (m2) { m2.style.color = ''; m2.textContent = 'بيطلع الكود…'; }
+      window.SYNC.exportCode().then(function (cc) {
+        if (ta2) { ta2.value = cc; try { ta2.focus(); ta2.select(); } catch (e0) { } }
+        try { if (navigator.clipboard) navigator.clipboard.writeText(cc); } catch (e1) { }
+        try { document.execCommand('copy'); } catch (e2) { }
+        if (m2) m2.textContent = 'الكود اتنسخ ✓ (' + digits(String(cc.length)) + ' حرف) — حطه في مكان آمن';
+        var ln2 = document.getElementById('mkCodeLen');
+        if (ln2) ln2.textContent = digits(String(cc.length)) + ' حرف';
+      }).catch(function () {
+        if (m2) { m2.style.color = '#B4544B'; m2.textContent = 'مش قادر أطلع الكود دلوقتى — جرّب تانى.'; }
+      });
       return;
     }
     if ((el = t.closest('[data-mk-link]'))) {
