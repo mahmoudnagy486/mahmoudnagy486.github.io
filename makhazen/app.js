@@ -1297,7 +1297,7 @@
               'لو عندك جهاز تانى مربوط، ادخل عليه الكود الجديد.</div></div></div>';
           }
           return '<div class="row" style="flex:1;flex-wrap:wrap;align-items:flex-start;gap:8px"><div style="flex:1 1 190px;min-width:0">' +
-            '<div class="r-l">كود المزامنة (حسابك)</div>' +
+            '<div class="r-l">كود المزامنة (للربط بين جهازين)</div>' +
             '<div class="r-s" id="syncCodeBox" style="direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;letter-spacing:0;line-height:1.5;word-break:break-all;overflow-wrap:anywhere;white-space:normal;min-width:0">' + esc(window.SYNC.code()) + '</div>' +
             '<div class="r-s" style="color:#B4544B">ده سرّك: أى حد يعرفه يقدر يقرا بياناتك — متبعتهوش لحد.</div></div>' +
             '<button class="btn ghost" data-copy-synccode="1" style="flex:0 0 auto;white-space:nowrap;align-self:flex-start">نسخ</button></div>' + chg;
@@ -1311,7 +1311,7 @@
       ) : '') +
       '<button class="btn ghost" data-backup-out="1">اطلع كود نسخة احتياطية</button>' +
       '<div id="bkOut"></div>' +
-      '<div class="row"><input id="bkIn" class="set-in" placeholder="الصق كود النسخة الاحتياطية"><button class="btn ghost" data-backup-in="1">استرجع</button></div>' +
+      '<div class="row" style="flex:1;flex-wrap:wrap;align-items:center;gap:8px"><input id="bkIn" class="set-in" placeholder="الصق كود النسخة الاحتياطية (MK1-…)" style="flex:1 1 190px;min-width:0"><button class="btn ghost" data-backup-in="1">استرجع</button></div>' +
       '<p class="note">كود النسخة بيشيل كل تقدمك وشهاداتك. احفظه فى مكان آمن، وبيه ترجّع كل حاجة لو غيّرت الموبايل.</p></div>';
     h += '<div class="set-group"><h3>تحديث المحتوى</h3>' +
       '<div class="note" id="upset">' + (UPD.msg || ('انت على أحدث نسخة (' + verTxt() + ')' + (bundleVer() ? ' · محتوى ' + verTxt(bundleVer()) : ''))) + '</div>' +
@@ -1762,15 +1762,9 @@
       if (!sc || !window.SYNC) return;
       var c = String(sc.value || '').trim();
       if (!c) return;
-      /* لو اللي اتلصق كود نسخة احتياطية (MK1-…) يبقى المطلوب استرجاع، مش ربط حساب */
+      /* كود النسخة الاحتياطية (MK1-…) مش كود ربط: بنقول للمستخدم يحطه فين */
       if (/^MK1-/i.test(c.replace(/\s+/g, ''))) {
-        try { if (window.GAME && window.GAME.toast) window.GAME.toast('بيرجّع نسختك…'); } catch (e0) { }
-        window.SYNC.importCode(c).then(function () {
-          try { if (window.GAME && window.GAME.toast) window.GAME.toast('اترجعت كل حاجة ✓'); } catch (e1) { }
-          render();
-        }).catch(function () {
-          try { if (window.GAME && window.GAME.toast) window.GAME.toast('الكود مش سليم — راجع إنك نسخته كامل.'); } catch (e2) { }
-        });
+        try { if (window.GAME && window.GAME.toast) window.GAME.toast('ده كود نسخة احتياطية، حطه في خانة «استرجع من ملف» أو «الصق كود النسخة الاحتياطية» تحت.', 6000); } catch (e0) { }
         return;
       }
       try { if (window.GAME && window.GAME.toast) window.GAME.toast('بيتم الربط…'); } catch (e0) { }
