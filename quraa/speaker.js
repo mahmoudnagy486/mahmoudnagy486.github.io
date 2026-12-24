@@ -23,9 +23,11 @@
   var CFG = {
     modelUrl: 'campplus.onnx',
     embUrl: 'spk-embeddings.json',
-    /* onnxruntime بقى جوه التطبيق: مفيش تحميل أول استخدام */
+    /* onnxruntime جوه التطبيق؛ ولو مش موجود (النسخة الويب) بنرجع للـCDN */
     ortUrl: 'ort.min.js',
-    ortWasmPath: ''
+    ortAltUrl: 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/ort.min.js',
+    ortWasmPath: '',
+    ortAltWasmPath: 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/'
   };
 
   // ---------- FFT ----------
@@ -202,7 +204,11 @@
 
   function init(opts) {
     if (opts) for (var k in opts) CFG[k] = opts[k];
-    return loadScript(CFG.ortUrl).then(function () {
+    return loadScript(CFG.ortUrl).catch(function () {
+      /* النسخة الويب: الملف المحلى مش موجود، نجرّب الـCDN */
+      CFG.ortWasmPath = CFG.ortAltWasmPath;
+      return loadScript(CFG.ortAltUrl);
+    }).then(function () {
       root.ort.env.wasm.wasmPaths = CFG.ortWasmPath;
       root.ort.env.wasm.numThreads = 1;   // أضمن على موبايلات قديمة بدون cross-origin isolation
       return Promise.all([
