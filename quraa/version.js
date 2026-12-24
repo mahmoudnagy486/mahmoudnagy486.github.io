@@ -1,1 +1,1 @@
-window.APP_VERSION='1.1.73';window.APP_VCODE=88;window.APP_SIZE=0;window.APP_SHA='';
+window.APP_VERSION='1.1.74';window.APP_VCODE=89;window.APP_SIZE=0;window.APP_SHA='';
