@@ -1,11 +1,11 @@
 {
   "versionName": "2.0",
-  "versionCode": 30,
+  "versionCode": 31,
   "size": 418624,
-  "sha256": "3d08f913706225433017a86da6179fe3093c9fb8f052cedc4c3a3560d12d4ecb",
+  "sha256": "ab02f49b9fe5780e6374b6a622cebc3d869c9853629b86269349503e99a9e631",
   "apk": "https://mahmoudnagy486.github.io/dm/dm-latest.apk",
   "id": "dm",
   "name": "DM",
   "date": "2026-12-24",
-  "notes": "نسخة ٢٫٠ (كود ٣٠) — المتصفح بيفتح على جوجل، والصفحة اللي يفتحها مش بتحوّله لمكان تاني لوحدها. والتطبيق بيحدّث نفسه من dm/version.json وdm/web.json."
+  "notes": "نسخة ٢٫٠ (كود ٣١) — خانة العنوان مخفية لحد ما يكتب، والصفحة اللي يفتحها مش بتحوّله لمكان تاني لوحدها. والتطبيق بيحدّث نفسه من dm/version.json وdm/web.json."
 }
