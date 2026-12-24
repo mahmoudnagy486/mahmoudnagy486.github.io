@@ -1520,16 +1520,6 @@ function setTop(title, sub, showBack){
 /* ---------------- views ---------------- */
 var view = $('#view');
 
-function updateFpBar(){
-  if (!bar) return;
-  var s = cur();
-  var show = (s.v === 'home');   /* الزرار فى الرئيسية بس — مش جوه أى قسم */
-  bar.hidden = !show;
-  if (show){
-    var tb = document.getElementById('topbar');
-    if (tb) bar.style.top = tb.offsetHeight + 'px';
-  }
-}
 function safeView(msg, backTo){
   try {
     view.innerHTML = '<div class="empty" style="padding:26px 16px"><span class="big">&#9888;</span>' +
@@ -1555,7 +1545,6 @@ function render(){
     /* الهيرو الكبير للرئيسية بس — أى شاشة داخلية تاخد هيدر صغير */
     var _tb = document.getElementById('topbar');
     if (_tb) _tb.classList.toggle('compact', s.v !== 'home');
-    updateFpBar();
   } catch(err){
     try { console.log('render error: ' + (err && err.message)); } catch(e){}
     safeView('تعذّر فتح الشاشة دى — جرّب تانى', 'home');
