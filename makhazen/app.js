@@ -1268,6 +1268,7 @@
 
     h += '<div class="set-group"><h3>المصادر</h3><button class="btn ghost" data-sources-row="1">المصادر والاعتمادات</button><p class="note">كل صور الدروس ومصادرها فى صفحة واحدة، عشان حقوق الرخصة محفوظة من غير ما تتكرر تحت كل صورة.</p></div>';
     h += '<div class="set-group"><h3>شهاداتى</h3><button class="btn" data-mycerts-row="1">شهاداتى' + (window.GAME && window.GAME.state && window.GAME.state().certs ? ' (' + digits(String(window.GAME.state().certs.length)) + ')' : '') + '</button><p class="note">كل شهادة بتطلع من الامتحان النهائى بتتسجل هنا، وتقدر تعرضها أو تنزّلها تانى فى أى وقت.</p></div>';
+    function mkLastMsg() { try { return localStorage.getItem('mk_last_restore') || ''; } catch (e) { return ''; } }
     function syncStatus() {
       try {
         if (!window.SYNC || !window.SYNC.available()) return '';
@@ -1295,7 +1296,7 @@
         '</div></div>' +
         '<div class="row" style="flex:1;align-items:center"><button class="btn" data-mk-link="1" style="flex:1 1 100%;white-space:nowrap">اربط</button></div>' +
         '<div class="row" style="flex:1;align-items:center"><button class="btn ghost" data-mk-copy="1" style="flex:1 1 100%;white-space:nowrap">انسخ كود النسخة</button></div>' +
-        '<div class="r-s" id="syncLinkMsg" style="min-height:18px"></div>' +
+        '<div class="r-s" id="syncLinkMsg" style="min-height:18px">' + esc(mkLastMsg()) + '</div>' +
         '<div class="row" style="flex:1;flex-wrap:wrap;align-items:flex-start;gap:8px"><div style="flex:1 1 190px;min-width:0"><div class="r-l">استرجع من ملف</div><div class="r-s">لو الكود ضاع بعد إعادة التثبيت: اختار ملف النسخة الاحتياطية وهو بيرجع لك الكود.</div></div><button class="btn ghost" data-sync-fromfile="1" style="flex:0 0 auto;white-space:nowrap;align-self:flex-start">اختار ملف</button></div>' +
         '<div class="row" style="flex:1;flex-wrap:wrap;align-items:flex-start;gap:8px"><div style="flex:1 1 190px;min-width:0"><div class="r-l">احفظ ملف النسخة</div><div class="r-s">بيحفظ ملف النسخة (مشفّر) في المكان اللي تختاره — درايف أو التنزيلات — عشان ترجّعه في أى وقت أو تبعته لنفسك.</div></div><button class="btn ghost" data-sync-savefile="1" style="flex:0 0 auto;white-space:nowrap;align-self:flex-start">احفظ</button></div>' +
         '<div class="r-s" id="syncSaveMsg"></div>' +
@@ -1701,11 +1702,14 @@
       var lc = String(ta.value || '').trim();
       if (!lc) { sayLink('الصق الكود الأول.', 1); return; }
       function restored() {
-        var stt = (window.GAME && window.GAME.state) ? window.GAME.state() : {};
-        var xpN = stt.xp || 0, crN = (stt.certs || []).length;
-        sayLink('اترجعت ✓ · XP ' + digits(String(xpN)) + ' · شهادات ' + digits(String(crN)));
+        var pl = {};
+        try { pl = window.SYNC.payload() || {}; } catch (eP) { pl = {}; }
+        var xpN = pl.xp || 0, crN = (pl.certs || []).length;
+        var msg2 = 'اترجعت ✓ · XP ' + digits(String(xpN)) + ' · شهادات ' + digits(String(crN));
+        try { localStorage.setItem('mk_last_restore', msg2); } catch (eL) { }
         if (navigator.onLine !== false && window.SYNC.syncNow) { try { window.SYNC.syncNow({ full: true }); } catch (eS) { } }
-        render();
+        sayLink(msg2);
+        try { setTimeout(function () { location.reload(); }, 900); } catch (eR) { }
       }
       if (/^MK1-/i.test(lc.replace(/\s+/g, ''))) {
         sayLink('بيرجّع نسختك…');
