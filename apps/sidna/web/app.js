@@ -2860,7 +2860,7 @@ function updLoadBundled() {
   var txt = null;
   try { if (window.Android && window.Android.updateBundled) txt = window.Android.updateBundled(); } catch (e) { txt = null; }
   if (txt) { try { UPD.bundled = JSON.parse(txt); return Promise.resolve(UPD.bundled); } catch (e) { } }
-  return fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+  return fetch('version.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) {
     UPD.bundled = j; return j;
   }).catch(function () { UPD.bundled = null; return null; });
 }
