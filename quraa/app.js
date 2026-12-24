@@ -1220,7 +1220,8 @@ function paintPlayBtn(){
    على أمر التشغيل فى 1200 مللى، بنرجع لـAU على طول — أسوأ حالة هى سلوك 1.1.66. */
 var NAT = { on:false, want:false, playing:false, pos:0, dur:0, key:'', title:'', sub:'', err:'', timer:null };
 function nativeReady(){
-  try { return !!(IS_APP && window.App && window.App.nativePlay); } catch(e){ return false; }
+  /* نسخة الطوارئ: المحرك الأصلى مقفول، والتشغيل كله على مشغل الـWebView */
+  try { return false; } catch(e){ return false; }
 }
 function natSend(obj){
   if (!nativeReady()) return false;

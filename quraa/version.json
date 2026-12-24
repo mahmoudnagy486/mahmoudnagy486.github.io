@@ -1,10 +1,10 @@
 {
- "version": "1.1.92",
- "versionCode": 107,
+ "version": "1.1.93",
+ "versionCode": 108,
  "name": "قراء مصر",
  "size": 3134549,
- "sha256": "8ab7083630bb7a319ff891c98a1f2c4f5249d8af7e4d20ce36affdd3b451a5a9",
+ "sha256": "75d01f2d643267152a6169d6ff6553e5f6b883ecd0e710eaf9d7fa1f214cf6bb",
  "apk": "https://mahmoudnagy486.github.io/quraa/quraa-latest.apk",
  "updated": "2026-12-24",
- "notes": "1.1.92 (كود ١٠٧): تحديث أونلاين — التطبيق بيحمّل app.js من الموقع لو النسخة الجديدة موجودة، فالتصليحات توصل من غير APK جديد."
+ "notes": "1.1.93 (كود ١٠٨): محرّك التشغيل الأصلي اتقفل — nativeReady بترجع false، فمفيش خدمة ولا مشغّل أصلي، والصوت شغال على مشغّل الويب عشان التطبيق ميقفلش."
 }
