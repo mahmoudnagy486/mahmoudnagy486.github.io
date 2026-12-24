@@ -2853,7 +2853,7 @@ function micFailReason(err){
   if (n === 'NotFoundError' || n === 'DevicesNotFoundError')
     return 'مفيش مايك متاح على الجهاز ده.';
   if (n === 'NotReadableError' || n === 'TrackStartError')
-    return 'المايك مشغول بتطبيق تانى — اقفله وجرّب تانى.';
+    return 'مش قادر أفتح المايك — يا إما تطبيق تاني شغال عليه، يا إما الجهاز مانع التسجيل للتطبيق من إعدادات الخصوصية. اقفل أى تطبيق بيستخدم المايك وجرّب تاني، ولو فضل كده بص على صلاحية المايك للتطبيق.';
   if (n === 'OverconstrainedError')
     return 'المايك مش بيدعم التسجيل بالشكل المطلوب.';
   if (location.protocol === 'file:')
@@ -4465,6 +4465,15 @@ function fpStopStream(cancel){
 /* المايك مشغول (NotReadableError) بيرجع كتير لما يكون فيه ستريم قديم معلّق من
    محاولة سابقة فى نفس الصفحة. بنقفل أى حاجة مفتوحة، نستنى لحظة، ونجرب مرة
    واحدة كمان قبل ما نطلع الكارت. */
+/* قبل التسجيل: لو فيه صوت شغال نقفله. المايك بيترفض على أجهزة كتير والتطبيق
+   بيشغّل صوت، والصوت الشغال بيخلّى الـWebView ماسك تركيز الصوت. بنوقف ونستنى
+   لحظة قبل ما نطلب المايك. */
+function fpQuietAudio(){
+  try { if (AU && !AU.paused) AU.pause(); } catch(e){}
+  try { if (WARMAU && !WARMAU.paused) WARMAU.pause(); } catch(e){}
+  try { if (IS_APP && window.App && window.App.mediaStop) window.App.mediaStop(); } catch(e){}
+  try { paintPlayBtn(); } catch(e){}
+}
 function fpMicGet(attempt){
   return navigator.mediaDevices.getUserMedia({ audio: true }).catch(function(err){
     var n = (err && err.name) || '';
@@ -4481,7 +4490,8 @@ function fpStartRecord(){
   var md = (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? navigator.mediaDevices : null;
   if (!md || !window.MediaRecorder){ showHelpCard('#/fp', 'mic', micFailReason(null)); return; }
   fpStopStream();                       /* مفيش محاولتين شغالين فى نفس الوقت */
-  fpMicGet(0).then(function(stream){
+  fpQuietAudio();                       /* مفيش صوت شغال وقت ما بنطلب المايك */
+  new Promise(function(res){ setTimeout(res, 250); }).then(function(){ return fpMicGet(0); }).then(function(stream){
     FPREC.stream = stream;
     var mr;
     try { mr = new MediaRecorder(stream); }
