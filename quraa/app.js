@@ -2875,8 +2875,6 @@ function whoMatchLocal(pcm, onProg){
   }).catch(function(){ return []; });
 }
 /* فتح المشغّل على الثانية المطلوبة وواقف مكانه */
-/* تشخيص مؤقت: بيفتح دوال المطابقة للتجربة من الكنسول */
-try { window.__QM = { clipIndex: clipIndex, whoMatchLocal: whoMatchLocal, whoResultHtml: whoResultHtml, dl: function(){ return DL; }, spk: function(){ return window.SPK; } }; } catch(e){}
 function playLocalAt(key, at){
   var p = String(key).split('_');
   var rid = parseInt(p[0], 10), mid = parseInt(p[1], 10), n = parseInt(p[2], 10);
