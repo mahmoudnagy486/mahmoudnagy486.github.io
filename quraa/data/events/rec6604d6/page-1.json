@@ -1,0 +1,46 @@
+{
+ "total": 2,
+ "page": 1,
+ "items": [
+  {
+   "id": "89d247b6378a",
+   "title": "سورة الجن",
+   "reciter": "عبدالعزيز الزهراني",
+   "type": "حفلة",
+   "place": "",
+   "year": "",
+   "surah": "الجن",
+   "duration_sec": 389,
+   "size_bytes": 3214336,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/1435Low_201506/%D8%B3%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D8%AC%D9%86%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B2%D9%8A%D8%B2%20%D8%A8%D9%86%20%D8%B5%D8%A7%D9%84%D8%AD%20%D8%A7%D9%84%D8%B2%D9%87%D8%B1%D8%A7%D9%86%D9%8A%20%D9%85%D9%86%20%D9%84%D9%8A%D8%A7%D9%84%D9%8A%20%D8%B1%D9%85%D8%B6%D8%A7%D9%86%201435%D9%87%D9%80_low.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  },
+  {
+   "id": "0f20c7853508",
+   "title": "سورة المعارج",
+   "reciter": "عبدالعزيز الزهراني",
+   "type": "حفلة",
+   "place": "",
+   "year": "",
+   "surah": "المعارج",
+   "duration_sec": 321,
+   "size_bytes": 2694656,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/1435HDLow_20150606_1337/%D8%AA%D9%84%D8%A7%D9%88%D8%A9%20%D9%85%D8%B1%D8%A6%D9%8A%D8%A9%20%D9%84%D8%B3%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D8%B1%D8%AC%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B2%D9%8A%D8%B2%20%D8%A7%D9%84%D8%B2%D9%87%D8%B1%D8%A7%D9%86%D9%8A%20%D9%85%D9%86%20%D9%84%D9%8A%D8%A7%D9%84%D9%8A%20%D8%B1%D9%85%D8%B6%D8%A7%D9%86%201435%D9%87%D9%80%20HD_low.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

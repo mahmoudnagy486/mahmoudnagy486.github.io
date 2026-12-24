@@ -1,0 +1,46 @@
+{
+ "total": 2,
+ "page": 1,
+ "items": [
+  {
+   "id": "a235f0bc56f2",
+   "title": "سورة البينة",
+   "reciter": "أحمد محمد سلامة",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "البينة",
+   "duration_sec": 2565,
+   "size_bytes": 41041920,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/9issarSowarAhmadSalama/9issar-sowar-ahmad-salama.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  },
+  {
+   "id": "d97069ca9760",
+   "title": "سورة الشمس",
+   "reciter": "أحمد محمد سلامة",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الشمس",
+   "duration_sec": 1199,
+   "size_bytes": 19185580,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/surat-ashams-Anas-Salama/surat-ashams-Anas-Salama.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

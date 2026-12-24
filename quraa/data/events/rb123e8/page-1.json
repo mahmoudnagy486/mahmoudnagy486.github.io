@@ -1,0 +1,46 @@
+{
+ "total": 2,
+ "page": 1,
+ "items": [
+  {
+   "id": "0e74c0a83e67",
+   "title": "سورة آل عمران",
+   "reciter": "محمد عارف العسيلي",
+   "type": "غير معروف",
+   "place": "",
+   "year": "",
+   "surah": "آل عمران",
+   "duration_sec": 1217,
+   "size_bytes": 4870485,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx0077xxxx/%D8%A7%D9%84%D9%82%D8%A7%D8%B1%D8%A6%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B9%D8%B3%D9%8A%D9%84%D9%8A%20II%20%D8%AA%D9%84%D8%A7%D9%88%D8%A9%20%D8%B1%D9%85%D8%B6%D8%A7%D9%86%D9%8A%D8%A9%20%D8%B1%D8%A7%D8%A6%D8%B9%D8%A9%20%D9%85%D9%86%20%D8%B3%D9%88%D8%B1%D8%A9%20%D8%A2%D9%84%20%D8%B9%D9%85%D8%B1%D8%A7%D9%86%20HQ%20%200760076.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  },
+  {
+   "id": "7b715bfd15c7",
+   "title": "سورة الأعراف",
+   "reciter": "محمد عارف العسيلي",
+   "type": "غير معروف",
+   "place": "",
+   "year": "",
+   "surah": "الأعراف",
+   "duration_sec": 4168,
+   "size_bytes": 16674697,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx0077xxxx/%D8%A7%D9%84%D9%82%D8%A7%D8%B1%D8%A6%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B9%D8%B3%D9%8A%D9%84%D9%8A%20II%20%D8%AA%D9%84%D8%A7%D9%88%D8%A9%20%D8%B1%D9%85%D8%B6%D8%A7%D9%86%D9%8A%D8%A9%20%D9%84%D8%B3%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D8%A3%D8%B9%D8%B1%D8%A7%D9%81%20%D9%83%D8%A7%D9%85%D9%84%D8%A9%20HQ%20%200770077.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

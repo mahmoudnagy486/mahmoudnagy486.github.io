@@ -1,0 +1,46 @@
+{
+ "total": 2,
+ "page": 1,
+ "items": [
+  {
+   "id": "f892e252ce5d",
+   "title": "At-Thariq",
+   "reciter": "عبدالعزيز مسلم",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الطارق",
+   "duration_sec": 228,
+   "size_bytes": 3661952,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/abdelazizmosalamm3raj/1--%D8%A7%D9%84%D8%B7%D8%A7%D8%B1%D9%82.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  },
+  {
+   "id": "0f35e12754f7",
+   "title": "Al-A'la",
+   "reciter": "عبدالعزيز مسلم",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "العلق",
+   "duration_sec": 353,
+   "size_bytes": 5653441,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/abdelazizmosalamm3raj/2--%D8%A7%D9%84%D8%B9%D9%84%D9%82.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

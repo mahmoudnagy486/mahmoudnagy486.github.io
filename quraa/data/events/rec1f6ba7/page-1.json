@@ -1,0 +1,46 @@
+{
+ "total": 2,
+ "page": 1,
+ "items": [
+  {
+   "id": "17324e1c748a",
+   "title": "45 الربع الخامس و الأربعون فارس عباد حفص عن عاصم صوتي تلاوة ربع رقم",
+   "reciter": "فارس عباد",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "",
+   "duration_sec": 283,
+   "size_bytes": 4538389,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/45_20221125/45%20%20%D8%A7%D9%84%D8%B1%D8%A8%D8%B9%20%D8%A7%D9%84%D8%AE%D8%A7%D9%85%D8%B3%20%D9%88%20%D8%A7%D9%84%D8%A3%D8%B1%D8%A8%D8%B9%D9%88%D9%86%20%20%D9%81%D8%A7%D8%B1%D8%B3%20%D8%B9%D8%A8%D8%A7%D8%AF%20%20%D8%AD%D9%81%D8%B5%20%D8%B9%D9%86%20%D8%B9%D8%A7%D8%B5%D9%85%20%20%D8%B5%D9%88%D8%AA%D9%8A%20%20%20%D8%AA%D9%84%D8%A7%D9%88%D8%A9%20%20%D8%B1%D8%A8%D8%B9%20%20%D8%B1%D9%82%D9%85%20%20%20%20.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  },
+  {
+   "id": "a10fe165f8ed",
+   "title": "As-Saaffat ( Those Ranges in Ranks ) [037] ÓæÑÉ ÇáÕÇÝÇÊ",
+   "reciter": "فارس عباد",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الصافات",
+   "duration_sec": 1036,
+   "size_bytes": 16584936,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/sadek_abdo_yahoo_037_20180316_0148/037.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

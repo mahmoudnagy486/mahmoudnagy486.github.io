@@ -1,0 +1,26 @@
+{
+ "total": 1,
+ "page": 1,
+ "items": [
+  {
+   "id": "5d21cab7d178",
+   "title": "سورة الفرقان",
+   "reciter": "ماهر بن حمد المعيقلي",
+   "type": "غير معروف",
+   "place": "",
+   "year": "",
+   "surah": "الفرقان",
+   "duration_sec": 359,
+   "size_bytes": 5830283,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/259-mp-3-quran/259%20%D8%B3%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D9%81%D8%B1%D9%82%D8%A7%D9%86%20%20%D8%A7%D9%84%D8%A2%D9%8A%D8%A9%20%20%20%20%20%D9%85%D8%A7%D9%87%D8%B1%20%D8%A7%D9%84%D9%85%D8%B9%D9%8A%D9%82%D9%84%D9%8A%20%D8%AA%D9%84%D8%A7%D9%88%D8%A9%20%D9%82%D8%B1%D8%A2%D9%86%20%D8%AE%D8%A7%D8%B4%D8%B9%D8%A9%20%D9%82%D8%B5%D9%8A%D8%B1%D8%A9%20%20mp3%20quran%20.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "total": 2,
+ "page": 1,
+ "items": [
+  {
+   "id": "1c8be22f8271",
+   "title": "سورة المطففين",
+   "reciter": "محمد عمر الجنايني",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "المطففين",
+   "duration_sec": 219,
+   "size_bytes": 3572794,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/083-mp-3_20240313/%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D9%85%D8%B1%20%D8%A7%D9%84%D8%AC%D9%86%D8%A7%D9%8A%D9%86%D9%8A%20%D8%B1%D9%88%D8%A7%D9%8A%D8%A9%20%D9%82%D8%A7%D9%84%D9%88%D9%86%20%D8%B3%D9%88%D8%B1%D8%A9%20083%20%20%D8%A7%D9%84%D9%85%D8%B7%D9%81%D9%81%D9%8A%D9%86%20%20mp3.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  },
+  {
+   "id": "4ba7445e73fc",
+   "title": "سورة القلم",
+   "reciter": "محمد عمر الجنايني",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "القلم",
+   "duration_sec": 365,
+   "size_bytes": 5914202,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/068-mp-3_20240313/%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D9%85%D8%B1%20%D8%A7%D9%84%D8%AC%D9%86%D8%A7%D9%8A%D9%86%D9%8A%20%D8%B1%D9%88%D8%A7%D9%8A%D8%A9%20%D9%82%D8%A7%D9%84%D9%88%D9%86%20%D8%B3%D9%88%D8%B1%D8%A9%20068%20%20%D8%A7%D9%84%D9%82%D9%84%D9%85%20%20mp3.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "total": 1,
+ "page": 1,
+ "items": [
+  {
+   "id": "8aa11aa936fb",
+   "title": "سورة الكهف للشيخ فهد بن سالم الكندري PIN:29922562 خدمة بحور الاستغفار",
+   "reciter": "فهد بن سالم الكندري",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الكهف",
+   "duration_sec": 2363,
+   "size_bytes": 94633164,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/alkhaili_20131004_0305/%D8%B3%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D9%83%D9%87%D9%81%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D9%81%D9%87%D8%AF%20%D8%A8%D9%86%20%D8%B3%D8%A7%D9%84%D9%85%20%D8%A7%D9%84%D9%83%D9%86%D8%AF%D8%B1%D9%8A.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

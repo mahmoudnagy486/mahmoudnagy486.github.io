@@ -1,0 +1,26 @@
+{
+ "total": 1,
+ "page": 1,
+ "items": [
+  {
+   "id": "db8e0cba8414",
+   "title": "محمد سعيد - قالوا عليكي",
+   "reciter": "محمود عبدالباسط الحسيني",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "محمد",
+   "duration_sec": 178,
+   "size_bytes": 7336126,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/mahmoud-hussainy-devil-mp-3-320-k/%D9%85%D8%AD%D9%85%D8%AF%20%D8%B3%D8%B9%D9%8A%D8%AF%20-%20%D9%82%D8%A7%D9%84%D9%88%D8%A7%20%D8%B9%D9%84%D9%8A%D9%83%D9%8A%20__%20Mohammed%20Saeed%20%5BOfficial%20Music%5D%28MP3_320K%29.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

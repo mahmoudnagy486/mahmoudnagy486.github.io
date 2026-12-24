@@ -1,0 +1,46 @@
+{
+ "total": 2,
+ "page": 1,
+ "items": [
+  {
+   "id": "deb951e71d0a",
+   "title": "التلاوة الأولى للشيخ الخشت من سورة البقرة",
+   "reciter": "القارئ محمود محمد الخشت",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "البقرة",
+   "duration_sec": 1252,
+   "size_bytes": 5008706,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/fajr050814/1.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  },
+  {
+   "id": "047732ca929e",
+   "title": "التلاوة الثانية للشيخ الخشت من سورة الشعراء",
+   "reciter": "القارئ محمود محمد الخشت",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الشعراء",
+   "duration_sec": 1225,
+   "size_bytes": 4903458,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/fajr050814/3.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

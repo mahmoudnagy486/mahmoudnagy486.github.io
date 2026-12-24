@@ -1,0 +1,46 @@
+{
+ "total": 2,
+ "page": 1,
+ "items": [
+  {
+   "id": "0cd18ccd7ec1",
+   "title": "سورة آل عمران",
+   "reciter": "عبدالرؤوف مرعي",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "آل عمران",
+   "duration_sec": 1792,
+   "size_bytes": 28790841,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/abdelroofmareem3raj/1--%D8%A2%D9%84%20%D8%B9%D9%85%D8%B1%D8%A7%D9%86%20%D8%B3%D8%AA%D9%88%D8%AF%D9%8A%D9%88.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  },
+  {
+   "id": "d3b7ae9d700b",
+   "title": "سورة التوبة",
+   "reciter": "عبدالرؤوف مرعي",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "التوبة",
+   "duration_sec": 594,
+   "size_bytes": 9623093,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/abdelroofmareem3raj/2--%D8%A7%D9%84%D8%AA%D9%88%D8%A8%D8%A9%20%D8%B3%D8%AA%D9%88%D8%AF%D9%8A%D9%88.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

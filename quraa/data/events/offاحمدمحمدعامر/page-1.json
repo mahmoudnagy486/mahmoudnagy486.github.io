@@ -1,0 +1,46 @@
+{
+ "total": 2,
+ "page": 1,
+ "items": [
+  {
+   "id": "afb5fdaac5d7",
+   "title": "القارئ عامر الكاظمي الجزء الثاني والعشرون",
+   "reciter": "القارئ أحمد محمد عامر",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "",
+   "duration_sec": 3507,
+   "size_bytes": 56243226,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/20220723_20220723_1514/%D8%A7%D9%84%D9%82%D8%B1%D8%A7%D9%86%20%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85%20%D8%A8%D8%B5%D9%88%D8%AA%20%D8%A7%D9%84%D9%82%D8%A7%D8%B1%D9%89%20%D8%B9%D8%A7%D9%85%D8%B1%20%D8%A7%D9%84%D9%83%D8%A7%D8%B8%D9%85%D9%8A%20%D8%A7%D9%84%D8%AC%D8%B2%D8%A1%20%D8%A7%D9%84%D8%AB%D8%A7%D9%86%D9%8A%20%D9%88%D8%A7%D9%84%D8%B9%D8%B4%D8%B1%D9%88%D9%86.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  },
+  {
+   "id": "00151cee3804",
+   "title": "القارئ عامر الكاظمي الجزء السادس",
+   "reciter": "القارئ أحمد محمد عامر",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "",
+   "duration_sec": 3541,
+   "size_bytes": 56780304,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/20220723_20220723_1314/%D8%A7%D9%84%D9%82%D8%B1%D8%A7%D9%86%20%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85%20%D8%A8%D8%B5%D9%88%D8%AA%20%D8%A7%D9%84%D9%82%D8%A7%D8%B1%D9%89%20%D8%B9%D8%A7%D9%85%D8%B1%20%D8%A7%D9%84%D9%83%D8%A7%D8%B8%D9%85%D9%8A%20%D8%A7%D9%84%D8%AC%D8%B2%D8%A1%20%D8%A7%D9%84%D8%B3%D8%A7%D8%AF%D8%B3.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

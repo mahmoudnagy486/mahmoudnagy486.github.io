@@ -1,0 +1,46 @@
+{
+ "total": 2,
+ "page": 1,
+ "items": [
+  {
+   "id": "1640f1d5fd66",
+   "title": "الشيخ عبد العزيز حربي رحمه الله ( من الآية ٧٤ الى الآية ٩٤ ) من سورة الأنعام",
+   "reciter": "عبد العزيز حربي",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الأنعام",
+   "duration_sec": 1529,
+   "size_bytes": 24472488,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/055_20220316/055--%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%20%D8%A7%D9%84%D8%B9%D8%B2%D9%8A%D8%B2%20%D8%AD%D8%B1%D8%A8%D9%8A%20%D8%B1%D8%AD%D9%85%D9%87%20%D8%A7%D9%84%D9%84%D9%87%20%28%20%D9%85%D9%86%20%D8%A7%D9%84%D8%A2%D9%8A%D8%A9%20%D9%A7%D9%A4%20%D8%A7%D9%84%D9%89%20%D8%A7%D9%84%D8%A2%D9%8A%D8%A9%20%D9%A9%D9%A4%20%29%20%D9%85%D9%86%20%D8%B3%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D8%A3%D9%86%D8%B9%D8%A7%D9%85.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  },
+  {
+   "id": "43782fa0b7e8",
+   "title": "سورة التوبة",
+   "reciter": "عبد العزيز حربي",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "التوبة",
+   "duration_sec": 1631,
+   "size_bytes": 26105584,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/075_20220316/075--%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%20%D8%A7%D9%84%D8%B9%D8%B2%D9%8A%D8%B2%20%D8%AD%D8%B1%D8%A8%D9%8A%20%20%28%20%D9%85%D9%86%20%D8%A7%D9%88%D9%84%20%D8%B3%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D8%AA%D9%88%D8%A8%D8%A9%20%D8%A5%D9%84%D9%89%20%D8%A7%D9%84%D8%A2%D9%8A%D8%A9%20%D9%A1%D9%A8%20%D9%85%D9%86%20%D8%A7%D9%84%D8%B3%D9%88%D8%B1%D8%A9%20%29.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

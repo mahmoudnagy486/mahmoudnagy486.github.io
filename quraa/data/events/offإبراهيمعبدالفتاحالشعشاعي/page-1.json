@@ -1,0 +1,46 @@
+{
+ "total": 2,
+ "page": 1,
+ "items": [
+  {
+   "id": "800bb26e0c61",
+   "title": "سورة إبراهيم",
+   "reciter": "إبراهيم عبد الفتاح الشعشاعي",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "إبراهيم",
+   "duration_sec": 1446,
+   "size_bytes": 5938203,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/way2sona_20160406_1928/001--_up_by_muslem.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  },
+  {
+   "id": "1db8146f541a",
+   "title": "سورة إبراهيم",
+   "reciter": "إبراهيم عبد الفتاح الشعشاعي",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "إبراهيم",
+   "duration_sec": 1598,
+   "size_bytes": 6546186,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/way2sona_20160406_1928/005-1_up_by_muslem.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}
