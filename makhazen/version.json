@@ -1,14 +1,14 @@
 {
- "version": "5.29.6",
- "code": 95,
+ "version": "5.29.7",
+ "code": 96,
  "apk": "https://mahmoudnagy486.github.io/makhazen/makhazen.apk",
  "size": 8090461,
  "sha256": "3e9c0b045fde554eb931f66273ae5e632fa5b01fc2460631f9bfaab32c85e394",
  "icon": "https://mahmoudnagy486.github.io/makhazen/icon-512.png",
- "content": "2026122404",
+ "content": "2026122405",
  "bundle": "bundle.js",
  "bundleSize": 640184,
  "imgs": "imgs.json",
- "notes": "5.29.6 (كود ٩٥): الفتح بيستنى كل الدروس تتحمل قبل ما يفتح أول درس لسه ما نجحش فيه.",
+ "notes": "5.29.7 (كود ٩٦): الفتح بيتأكد إنه واقف على أول درس لسه ما نجحش فيه ويثبت عليه.",
  "updated": "2026-12-24"
 }
