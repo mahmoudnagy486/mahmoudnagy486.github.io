@@ -294,7 +294,7 @@
     return file.arrayBuffer().then(decodeToMono16k).then(identifyFromPcm);
   }
 
-  root.SPK = { init: init, identifyFile: identifyFile, identifyFromPcm: identifyFromPcm,
+  root.SPK = { init: init, identifyFile: identifyFile, identifyFromPcm: identifyFromPcm, embed: embed,
                decodeToMono16k: decodeToMono16k, fbank: fbank, toMono16k: toMono16k,
                get ready() { return state.ready; }, Z_ACCEPT: Z_ACCEPT };
 })(typeof module !== 'undefined' && module.exports ? module.exports : window);
