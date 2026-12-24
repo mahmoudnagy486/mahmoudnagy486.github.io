@@ -807,6 +807,10 @@ function deleteKey(key){
 
 /* ---------------- audio player ---------------- */
 var AU = new Audio();
+/* أول ما الصوت يشتغل بجد: نفتح الإشعار/السيرفس وقتها، مش قبلها */
+AU.addEventListener('playing', function(){
+  try { if (!NAT.on) mediaSync(true, LAST_META.t, LAST_META.s); } catch(e){}
+});
 window.__au = AU;
 AU.preload = 'metadata';
 var PLAY = { key:null, mode:null, cap:0, label:'' };
@@ -1256,6 +1260,7 @@ function natApplyState(json){
   NAT.pos = +o.pos || 0;
   NAT.dur = +o.dur || 0;
   NAT.err = o.err || '';
+  if (NAT.playing && !MEDIA_ON){ try { mediaSync(true, o.title || LAST_META.t, o.sub || LAST_META.s); } catch(e){} }
   if (o.title) NAT.title = o.title;
   if (o.sub) NAT.sub = o.sub;
   if (NAT.timer){ clearTimeout(NAT.timer); NAT.timer = null; }
@@ -1774,12 +1779,29 @@ window.__apk = function(pct, done, err){
 
 /* ---------------- تشغيل فى الخلفية (إشعار + MediaSession) ---------------- */
 var MEDIA_ECHO = false;   /* بننفّذ أمر جاي من الإشعار: مش هنبعته تانى لنفس المكان */
+/* الصوت شغال فعلاً؟ (مش نيّة تشغيل) — ده اللى بيفرق بين إشعار بيتفتح
+   وسيرفس بتتفتح قبل ما يبقى فيها حاجة. */
+function engineReallyPlaying(){
+  try {
+    if (NAT.on) return !!NAT.playing;
+    return !AU.paused && AU.currentTime > 0 && AU.readyState >= 2;
+  } catch(e){ return false; }
+}
+var MEDIA_ON = false;
 function mediaSync(playing, title, sub){
   if (MEDIA_ECHO) return;
   if (!IS_APP || !window.App) return;
   try {
-    if (playing && window.App.mediaStart) window.App.mediaStart(title || 'قراء مصر', sub || '');
-    else if (window.App.mediaUpdate) window.App.mediaUpdate(title || 'قراء مصر', sub || '', !!playing);
+    /* mediaStart بيعمل startForegroundService، وأندرويد بيقتل التطبيق لو
+       startForeground مااتناداش فى ٥ ثوانى. فبنناديها بس لما الصوت يبقى شغال
+       بجد؛ وقبل كده mediaUpdate (startService عادى) ومفيش مهلة. */
+    if (playing && engineReallyPlaying()){
+      if (window.App.mediaStart && !MEDIA_ON){ MEDIA_ON = true; window.App.mediaStart(title || 'قراء مصر', sub || ''); }
+      else if (window.App.mediaUpdate) window.App.mediaUpdate(title || 'قراء مصر', sub || '', true);
+    } else {
+      if (!playing) MEDIA_ON = false;
+      if (window.App.mediaUpdate) window.App.mediaUpdate(title || 'قراء مصر', sub || '', !!playing);
+    }
   } catch(e){}
 }
 window.__media = function(cmd){

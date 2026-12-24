@@ -1,10 +1,10 @@
 {
- "version": "1.1.90",
- "versionCode": 105,
+ "version": "1.1.91",
+ "versionCode": 106,
  "name": "قراء مصر",
  "size": 3134549,
- "sha256": "d44e34a951649c45b3220c2da522913bbbc172d8105f14a8e6c9f86ac59f5da7",
+ "sha256": "d1514e75ff14fe6d98113c8c92a2b57ad58de19a972ede45822138a63d388cbb",
  "apk": "https://mahmoudnagy486.github.io/quraa/quraa-latest.apk",
  "updated": "2026-12-24",
- "notes": "1.1.90 (كود ١٠٥): رجّعت شاشة الإعدادات اللي اتشالت بالغلط مع قسم البصمة."
+ "notes": "1.1.91 (كود ١٠٦): إصلاح إغلاق التطبيق عند التشغيل — mediaStart مبقى بيتنادى غير لما الصوت يشتغل فعلاً."
 }
