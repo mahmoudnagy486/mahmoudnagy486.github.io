@@ -1295,6 +1295,34 @@ function playGuarded(){
   return pr;
 }
 
+/* ===== المسجّل الأصلى جوه التطبيق =====
+   getUserMedia جوه الـWebView مش مضمون، فبنستخدم مسجّل أندرويد نفسه
+   وبعد ما نوقف بنقرا الملف ونكمّل بيه على طول. */
+var NREC = { on:false, flow:'', timer:null };
+function natRecOk(){
+  try { return !!(window.App && window.App.recStart && window.App.recStop); } catch(e){ return false; }
+}
+function natRecStart(cb){
+  var r = '';
+  try { r = String(window.App.recStart() || ''); } catch(e){ r = 'error'; }
+  if (r === 'ok'){ NREC.on = true; cb(true, ''); return; }
+  if (r === 'ask'){ cb(false, 'اسمح للتطبيق بالمايك من الرسالة اللى ظهرت، وبعدين دوس «سجّل» تانى.'); return; }
+  if (r === 'denied'){ cb(false, 'المايك مرفوض — اسمح للتطبيق بالمايك من إعدادات الموبايل وجرّب تانى.'); return; }
+  cb(false, 'مش قادر أفتح المايك جوه التطبيق — اختار ملف صوت بدل التسجيل.');
+}
+function natRecStop(cb){
+  NREC.on = false;
+  var raw = '', o = null;
+  try { raw = String(window.App.recStop() || ''); } catch(e){}
+  try { o = JSON.parse(raw); } catch(e){ o = null; }
+  if (!o || o.error){ cb(null, 'التسجيل فشل — جرّب تانى.'); return; }
+  if (!o.size || o.size < 1024){ cb(null, 'التسجيل طلع فاضى — المايك اتفتح بس مفيش صوت وصلك. جرّب تانى.'); return; }
+  try {
+    var bin = atob(o.b64 || ''), u8 = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    cb(new Blob([u8], { type: 'audio/mp4' }), '');
+  } catch(e){ cb(null, 'مقدرتش أقرا التسجيل — جرّب تانى.'); }
+}
 function showPlayer(title, sub, badge){
   $('#plTitle').textContent = title;
   $('#plSub').textContent = sub;
@@ -1721,12 +1749,22 @@ function paintUpdBar(){
     go.textContent = 'نزّل';
   }
 }
+/* شريط التحديث: يظهر فور الضغط، يبدأ من ٠٪، ويتحرك لحد ١٠٠٪ ويفضل ظاهر */
+function updFillPaint(){
+  var b = document.querySelector('[data-updbar]');
+  if (!b) return;
+  b.hidden = false;
+  var i = b.querySelector('i');
+  if (i) i.style.width = Math.max(0, Math.min(100, APK_DL.pct || 0)) + '%';
+  var t = b.querySelector('b');
+  if (t) t.textContent = ar(APK_DL.pct) + '٪';
+}
 function startApkUpdate(){
   if (!UPD || !UPD.url) return;
   if (APK_DL.running) { toast('التنزيل شغال — ' + ar(APK_DL.pct) + '٪', 2000); return; }
   if (IS_APP && window.App && window.App.downloadApk){
     APK_DL.running = true; APK_DL.pct = 0;
-    paintUpdBar();
+    paintUpdBar(); updFillPaint();
     try { window.App.downloadApk(UPD.url); }
     catch(e){ APK_DL.running = false; paintUpdBar(); toast('مش قادر أبدأ التنزيل', 3000); }
     return;
@@ -1735,10 +1773,11 @@ function startApkUpdate(){
 }
 window.__apk = function(pct, done, err){
   if (pct >= 0){ APK_DL.pct = pct; if (!done && !err) APK_DL.running = true; }
-  if (err){ APK_DL.running = false; paintUpdBar(); toast(err, 4000); return; }
+  if (err){ APK_DL.running = false; paintUpdBar(); updFillPaint(); toast(err, 4000); return; }
   if (done){
+    APK_DL.pct = 100;
     APK_DL.running = false;
-    paintUpdBar();
+    paintUpdBar(); updFillPaint();
     toast('خلص التنزيل — بيفتح التثبيت', 3000);
     try { if (window.App && window.App.installApk) window.App.installApk(); } catch(e){}
     return;
@@ -1791,9 +1830,10 @@ function renderHome(){
   setTop('قراء مصر', 'القرآن الكريم — تسجيلات القراء المصريين', false);
   if (UPD){
     var bh = '<div class="updline" data-upd="1">' +
-      '<span class="updline-t">&#8681; تحديث جديد' + (UPD.version ? ' — ' + ar(UPD.version) : '') +
+      '<div class="updrow"><span class="updline-t">&#8681; تحديث جديد' + (UPD.version ? ' — ' + ar(UPD.version) : '') +
       (UPD.size ? ' · ' + fmtSize(UPD.size) : '') + '</span>' +
-      '<b class="updline-go">نزّل</b></div>';
+      '<b class="updline-go">نزّل</b></div>' +
+      '<div class="updbar2" data-updbar hidden><i></i><b>0٪</b></div></div>';
     setTimeout(function(){
       var v = document.getElementById('view');
       if (!v || cur().v !== 'home' || document.querySelector('.updline')) return;
@@ -3007,8 +3047,30 @@ function whoStopStream(){
   try { if (WHOSTREAM && WHOSTREAM.getTracks) WHOSTREAM.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); } catch(e){}
   WHOSTREAM = null;
 }
+function natWhoRec(){
+  natRecStart(function(ok, why){
+    if (!ok){ whoErr(why); return; }
+    NREC.flow = 'who';
+    whoBox('<div class="whocard"><div class="whoload"><div class="whorecdot"></div>' +
+      '<div>بنسجّل… دوس «وقف» لما تخلص (٢٠ ثانية بالكتير)</div>' +
+      '<button class="icobtn wide whoagain" data-who="recstop" aria-label="وقف" title="وقف">&#9632;<span>وقف</span></button></div></div>');
+    wireWho();
+    NREC.timer = setTimeout(function(){ try { natWhoStop(); } catch(e){} }, 20000);
+  });
+}
+function natWhoStop(){
+  if (NREC.timer){ clearTimeout(NREC.timer); NREC.timer = null; }
+  if (!NREC.on) return;
+  whoBusy('بنجهّز التسجيل…');
+  natRecStop(function(blob, why){
+    if (!blob){ whoErr(why); return; }
+    whoIdentify(new File([blob], 'rec.m4a', { type: 'audio/mp4' }));
+  });
+}
 function whoRec(){
+  if (NREC.on){ natWhoStop(); return; }
   if (WHOREC && WHOREC.state === 'recording'){ WHOREC.stop(); return; }
+  if (natRecOk()){ natWhoRec(); return; }
   var md = (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? navigator.mediaDevices : null;
   if (!md || !window.MediaRecorder){ whoErr(micFailReason(null)); return; }
   whoStopStream();
@@ -3061,7 +3123,7 @@ function wireWho(){
       var k = b.getAttribute('data-who');
       if (k === 'pick') whoPick();
       else if (k === 'rec') whoRec();
-      else if (k === 'recstop'){ if (WHOREC && WHOREC.state === 'recording') WHOREC.stop(); }
+      else if (k === 'recstop'){ if (NREC.on) natWhoStop(); else if (WHOREC && WHOREC.state === 'recording') WHOREC.stop(); }
       else if (k === 'again') whoIdle();
       else if (k === 'out'){ var u = b.getAttribute('data-out'); if (u){ try { window.open(u, '_blank'); } catch(e){} } }
       else if (k === 'open'){
@@ -4566,7 +4628,34 @@ function fpMicGet(attempt){
     throw err;
   });
 }
+function natFpRecord(){
+  fpStopStream(); fpQuietAudio();
+  natRecStart(function(ok, why){
+    if (!ok){ showHelpCard('#/fp', 'mic', why); return; }
+    NREC.flow = 'fp';
+    FPREC.cancel = false;
+    FPREC.left = 20; FPS.busy = 'rec'; FPS.msg = 'بيسمع… ' + ar(20) + ' ثانية'; render();
+    if (NREC.timer){ clearInterval(NREC.timer); NREC.timer = null; }
+    NREC.timer = setInterval(function(){
+      FPREC.left--;
+      if (FPREC.left <= 0){ clearInterval(NREC.timer); NREC.timer = null; natFpStop(); return; }
+      FPS.msg = 'بيسمع… ' + ar(FPREC.left) + ' ثانية';
+      var el = document.getElementById('fpMsg'); if (el) el.textContent = FPS.msg;
+    }, 1000);
+  });
+}
+function natFpStop(){
+  if (NREC.timer){ clearInterval(NREC.timer); NREC.timer = null; }
+  if (!NREC.on) return;
+  natRecStop(function(blob, why){
+    FPS.busy = ''; FPS.msg = '';
+    if (!blob){ render(); showHelpCard('#/fp', 'mic', why); return; }
+    render();
+    blob.arrayBuffer().then(function(ab){ fpRun(ab, 'تسجيل من المايك'); });
+  });
+}
 function fpStartRecord(){
+  if (natRecOk()){ natFpRecord(); return; }
   var md = (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? navigator.mediaDevices : null;
   if (!md || !window.MediaRecorder){ showHelpCard('#/fp', 'mic', micFailReason(null), (!md ? 'no-getUserMedia' : 'no-MediaRecorder') + ' / ' + (location.protocol || '?')); return; }
   fpStopStream();                       /* مفيش محاولتين شغالين فى نفس الوقت */
