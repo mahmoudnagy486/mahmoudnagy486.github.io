@@ -1,14 +1,14 @@
 {
- "version": "5.30.0",
- "code": 99,
+ "version": "5.30.1",
+ "code": 100,
  "apk": "https://mahmoudnagy486.github.io/makhazen/makhazen.apk",
- "size": 8153408,
- "sha256": "35c87cc039de4d6d67b24ef8fa240f6b375ea62f4a4633cadc76673c975a80fe",
+ "size": 8157504,
+ "sha256": "033f12b7df83d90bd3371dc74750fd654bd6d1efe229cbc894a9b93e3cbf4ecd",
  "icon": "https://mahmoudnagy486.github.io/makhazen/icon-512.png",
  "content": "2026122405",
  "bundle": "bundle.js",
  "bundleSize": 640184,
  "imgs": "imgs.json",
- "notes": "5.30.0 (كود ٩٩): شريط تقدم التحميل بيظهر فورًا عند الضغط على «تنزيل التحديث» ويكمل لـ١٠٠٪ ويفضل ظاهر. وكارت كود المزامنة فى أول الإعدادات.",
+ "notes": "5.30.1 (كود ١٠٠): النسخة المحفوظة من الكود بقت مشفّرة باسم مش واضح، وزاد «استرجع من ملف» باختيار الملف من النظام — الطريق المضمون بعد إعادة التثبيت. وشريط التحميل بيفضل ظاهر لحد ١٠٠٪.",
  "updated": "2026-12-24"
 }

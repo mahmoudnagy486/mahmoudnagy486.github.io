@@ -1274,6 +1274,8 @@
             '<div class="r-s" style="color:#B4544B">ده سرّك: أى حد يعرفه يقدر يقرا بياناتك — متبعتهوش لحد.</div></div><button class="btn ghost" data-copy-synccode="1">نسخ</button></div>' + chg;
         })() +
         '<div class="row"><input id="syncCodeIn" class="set-in" placeholder="الصق كود الجهاز التانى هنا"><button class="btn ghost" data-sync-link="1">اربط</button></div>' +
+        '<div class="row"><div><div class="r-l">استرجع من ملف</div><div class="r-s">لو الكود ضاع بعد إعادة التثبيت: اختار ملف النسخة الاحتياطية وهو بيرجع لك الكود.</div></div><button class="btn ghost" data-sync-fromfile="1">اختار ملف</button></div>' +
+        '<div class="r-s" id="syncFileMsg"></div>' +
         '<p class="note">الكود هو حسابك: ادخله على أى جهاز تانى، والجهازين بيبقوا بيقروا ويكتبوا نفس التقدم والاسم والشهادات. البيانات اللى على الجهازين بتتدمج مش بتتلغى، وكل حاجة بتظهر على التانى خلال ثوانى. لو الكود اتغيّر على الجهاز التانى، اربط بالكود الجديد وهو هيمسك مكان القديم. خلى التطبيق يفتح مرة كل شهر على الأقل: المخزن المجانى بيتمسح لو عدّ ٣٠ يوم من غير كتابة.</p>'
       ) : '') +
       '<button class="btn ghost" data-backup-out="1">اطلع كود نسخة احتياطية</button>' +
@@ -1668,6 +1670,29 @@
     if ((el = t.closest('[data-sync-reveal]'))) {
       syncReveal = 1;
       render();
+      return;
+    }
+    if ((el = t.closest('[data-sync-fromfile]'))) {
+      var msg = document.getElementById('syncFileMsg');
+      function say(x) { if (msg) msg.textContent = x; }
+      if (!(window.Native && window.Native.pickSyncFile)) { say('الاسترجاع من ملف بيشتغل جوه التطبيق بس — على الويب الصق الكود.'); return; }
+      try { window.Native.pickSyncFile(); } catch (e) { say('مش قادر يفتح اختيار الملف.'); return; }
+      say('اختار الملف…');
+      var tries = 0;
+      var iv = setInterval(function () {
+        tries++;
+        var got = '';
+        try { got = String(window.Native.pickedSyncCode() || '').trim(); } catch (e) { }
+        if (got) {
+          clearInterval(iv);
+          try { window.SYNC.setCode(got, false); } catch (e) { }
+          try { if (window.SYNC.syncNow) window.SYNC.syncNow({ full: true }); } catch (e) { }
+          say('اتقرا الكود من الملف ✓');
+          render();
+          return;
+        }
+        if (tries > 120) { clearInterval(iv); say('مفيش ملف اتقرا. جرب تانى أو الصق الكود بيدك.'); }
+      }, 500);
       return;
     }
     if ((el = t.closest('[data-copy-homecode]'))) {
