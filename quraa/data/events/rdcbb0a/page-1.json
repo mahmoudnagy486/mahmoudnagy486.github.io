@@ -1,0 +1,46 @@
+{
+ "total": 2,
+ "page": 1,
+ "items": [
+  {
+   "id": "138129bd31ff",
+   "title": "مصحف الشيخ فؤاد الخامري برواية شعبة عن عاصم -- فؤاد الخامرى روايه شعبه -- القرآن مقسم اجزاء أجزاء كامل 30 جزء المصحف المرتل كامل بجودة رهيبة 128 ك ب",
+   "reciter": "فؤاد الخامري",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "",
+   "duration_sec": 2870,
+   "size_bytes": 45930403,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/alfirdwsiy2018_gmail_02S/01---.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  },
+  {
+   "id": "8f638cd0a5c7",
+   "title": "مصحف الشيخ فؤاد الخامري برواية شعبة عن عاصم -- فؤاد الخامرى روايه شعبه -- القرآن مقسم اجزاء أجزاء كامل 30 جزء المصحف المرتل كامل بجودة رهيبة 128 ك ب",
+   "reciter": "فؤاد الخامري",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "",
+   "duration_sec": 2974,
+   "size_bytes": 47593881,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/alfirdwsiy2018_gmail_02S/02---.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

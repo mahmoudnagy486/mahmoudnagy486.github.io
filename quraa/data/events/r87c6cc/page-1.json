@@ -1,0 +1,26 @@
+{
+ "total": 1,
+ "page": 1,
+ "items": [
+  {
+   "id": "d416821bdccf",
+   "title": "سورة مريم الشيخ زياد العبادي خاص",
+   "reciter": "زياد العبادي",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "مريم",
+   "duration_sec": 1508,
+   "size_bytes": 25498862,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/ziad.abbadi.quran1/ziad.abbadi.maryam.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}
