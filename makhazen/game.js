@@ -17,7 +17,9 @@
   if (typeof G.lq !== 'object' || !G.lq) G.lq = {};
   G.certs = G.certs || [];
   function save() {
-    ss(K, G);
+    var ok = false;
+    try { if (window.__MK && window.__MK.safeSet) ok = window.__MK.safeSet(K, JSON.stringify(G), true); } catch (e) { }
+    if (!ok) ss(K, G);
     try { if (window.SYNC && window.SYNC.soon) window.SYNC.soon(); } catch (e) { }
   }
 
@@ -57,6 +59,20 @@
     return !!lqRec(flatLessons()[i - 1].id).passed;
   }
   function lessonUnlocked(sec, i, ls) { return lessonUnlockedById(ls[i].id); }
+  function firstUndoneId() {
+    var f = flatLessons();
+    for (var i = 0; i < f.length; i++) { if (!lqRec(f[i].id).passed) return f[i].id; }
+    return f.length ? f[f.length - 1].id : null;
+  }
+  function openFirstUndone() {
+    try {
+      var id = firstUndoneId();
+      if (!id || !window.__MK || !window.__MK.openLeaf) return false;
+      var cur = window.__MK.current && window.__MK.current();
+      if (cur && cur.v === 'page' && cur.leaf && cur.leaf.id === id) return true;
+      return window.__MK.openLeaf(id);
+    } catch (e) { return false; }
+  }
   function firstOpenLesson(sec) {
     var ls = lessonList(sec);
     for (var i = 0; i < ls.length; i++) if (!lqRec(ls[i].id).passed && lessonUnlocked(sec, i, ls)) return ls[i];
@@ -289,7 +305,6 @@
       if (next) h += '<button class="btn lnav-next" data-open="' + next.id + '">الدرس اللى بعده: ' + window.__MK.rich(window.__MK.lessonTitle(next.t)) + ' ‹</button>';
       else h += '<button class="btn lnav-next" data-stagedone="1">خلصت دروس المرحلة · اختبر نفسك ‹</button>';
       h += '<button class="btn ghost" data-home="1">الرئيسية</button>';
-      h += '<button class="btn ghost" data-lessonquiz="' + leaf.id + '">أعد اختبار الدرس</button>';
     }
     ftr.innerHTML = h;
     view.appendChild(ftr);
@@ -649,6 +664,8 @@
 
   window.GAME = {
     reload: reload,
+    openFirstUndone: openFirstUndone,
+    firstUndoneId: firstUndoneId,
     isUnlocked: function (id) { return lessonUnlockedById(id); },
     toast: function (t) { toastMsg(t); },
     homeHtml: homeHtml, stageHtml: stageHtml, resultHtml: resultHtml, paintBar: paintBar,

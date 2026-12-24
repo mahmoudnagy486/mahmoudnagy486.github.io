@@ -158,8 +158,31 @@
       }
     } catch (e) { }
   }
+  /* ---------- كتابة آمنة: التقدم عمره ما يفشل فى صمت ---------- */
+  function storeWarn() {
+    try {
+      if (document.getElementById('storewarn')) return;
+      var d = document.createElement('div');
+      d.id = 'storewarn';
+      d.style.cssText = 'position:fixed;bottom:10px;left:10px;right:10px;background:#7a1f1f;color:#fff;padding:9px 12px;border-radius:12px;font-size:12px;line-height:1.6;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,.35)';
+      d.textContent = 'مش قادر أحفظ تقدمك — مساحة التخزين على الجهاز مليانة. اقفل التطبيق وافتحه تاني، ولو الحكاية اتكررت بلّغني.';
+      document.body.appendChild(d);
+    } catch (e) { }
+  }
+  function freeSpace() {
+    try { if (localStorage.getItem('mk_imgc')) localStorage.removeItem('mk_imgc'); } catch (e) { }
+    try { if (localStorage.getItem('mk_bundle_prev')) localStorage.removeItem('mk_bundle_prev'); } catch (e) { }
+  }
+  function safeSet(k, v, critical) {
+    try { localStorage.setItem(k, v); return true; } catch (e) { }
+    freeSpace();
+    try { localStorage.setItem(k, v); return true; } catch (e2) { }
+    try { localStorage.removeItem('mk_bundle'); localStorage.setItem(k, v); return true; } catch (e3) { }
+    if (critical) storeWarn();
+    return false;
+  }
   function saveSettings() {
-    try { localStorage.setItem('makhazen.settings', JSON.stringify(S)); } catch (e) { }
+    safeSet('makhazen.settings', JSON.stringify(S), true);
   }
 
   function firstWord(s) {
@@ -710,7 +733,9 @@
       var r = readJSON('makhazen.resume'), p = readJSON('makhazen.pos');
       return !!((r && r.ids && r.ids.length && (r.i || 0) < r.ids.length) || (p && p.leaf) || S.last);
     },
-    savePos: savePos
+    savePos: savePos,
+    safeSet: safeSet,
+    storeWarn: storeWarn
   };
   /* ---------- راجع الجزء: يفتح الدرس، يظلل الجزء الصح، ويكتب «راجع دى» ---------- */
   function normAr(t) {
@@ -1447,7 +1472,13 @@
       }
       function finish() {
         try {
-          localStorage.setItem('mk_imgc', JSON.stringify(cache));
+          /* سقف كاش الصور: 400 كيلو، والأحدث بس هو اللى يفضل */
+          try {
+            var CAP = 400 * 1024, tot = 0, ks = [], ii;
+            for (ii in cache) if (cache.hasOwnProperty(ii)) ks.push(ii);
+            for (ii = ks.length - 1; ii >= 0; ii--) { tot += (cache[ks[ii]] || '').length; if (tot > CAP) delete cache[ks[ii]]; }
+          } catch (e0) { }
+          safeSet('mk_imgc', JSON.stringify(cache), false);
           var prev = {};
           try { prev = JSON.parse(localStorage.getItem('mk_img_man') || '{}'); } catch (e) { }
           for (var kk in add) prev[kk] = add[kk];
@@ -1796,6 +1827,14 @@
   applyNotify();
   bindNight();
   render();
+  /* الفتح: نروح على أول درس لسه ما نجحش فيه (أو نكمل اختبار مفتوح) */
+  setTimeout(function () {
+    try {
+      var r = readJSON('makhazen.resume');
+      if (r && r.ids && r.ids.length && (r.i || 0) < r.ids.length && window.Q2 && window.Q2.resume) { if (window.Q2.resume()) return; }
+      if (window.GAME && window.GAME.openFirstUndone) window.GAME.openFirstUndone();
+    } catch (e) { }
+  }, 60);
   /* فحص التحديث فى الخلفية — مش بيعطّل الفتح */
   setTimeout(function () { try { bootCheck(); } catch (e) { } }, 1800);
 })();
