@@ -1,5 +1,5 @@
 {
- "total": 43,
+ "total": 44,
  "page": 1,
  "items": [
   {
@@ -859,6 +859,26 @@
    "quality": "",
    "quality_measured": false,
    "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/051.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  },
+  {
+   "id": "76734917e459",
+   "title": "77 الربع السابع و السبعون عبد الله عواد الجهني حفص عن عاصم مرقق الصوت تلاوة ربع رقم",
+   "reciter": "عبدالله عواد الجهني",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "",
+   "duration_sec": 257,
+   "size_bytes": 4113319,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/77_20221125_20221125/77%20%20%D8%A7%D9%84%D8%B1%D8%A8%D8%B9%20%D8%A7%D9%84%D8%B3%D8%A7%D8%A8%D8%B9%20%D9%88%20%D8%A7%D9%84%D8%B3%D8%A8%D8%B9%D9%88%D9%86%20%20%D8%B9%D8%A8%D8%AF%20%D8%A7%D9%84%D9%84%D9%87%20%D8%B9%D9%88%D8%A7%D8%AF%20%D8%A7%D9%84%D8%AC%D9%87%D9%86%D9%8A%20%20%D8%AD%D9%81%D8%B5%20%D8%B9%D9%86%20%D8%B9%D8%A7%D8%B5%D9%85%20%20%D9%85%D8%B1%D9%82%D9%82%20%D8%A7%D9%84%D8%B5%D9%88%D8%AA%20%D8%AA%D9%84%D8%A7%D9%88%D8%A9%20%20%D8%B1%D8%A8%D8%B9%20%20%D8%B1%D9%82%D9%85%20%20%20%20.mp3",
    "start": null,
    "added_at": "2026-12-24"
   }
