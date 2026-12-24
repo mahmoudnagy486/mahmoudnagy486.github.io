@@ -318,7 +318,7 @@
     h += '<div class="sec"><div class="sech"><h2>التذكير</h2></div>' +
       '<div class="card inforow"><div class="ic"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4.4a5.4 5.4 0 0 0-5.4 5.4v3l-1.4 2.6h13.6L17.4 12.8v-3A5.4 5.4 0 0 0 12 4.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 18.2a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>' +
       '<div class="tx"><h3>' + (DB.settings.remOn ? (nextRem ? 'التذكير الجاي ' + nextRem : 'مفيش تذكير باقي النهاردة') : 'التذكير مقفول') + '</h3>' +
-      '<p>' + (DB.settings.remOn ? DB.settings.reminders.map(num).join(' · ') : 'تقدر تشغّله وتحدّد المواعيد') + '</p></div>' +
+      '<p>' + (DB.settings.remOn ? DB.settings.reminders.map(num).join(' · ') + (native() ? '' : ' · الإشعارات من تطبيق الأندرويد') : 'تقدر تشغّله وتحدّد المواعيد') + '</p></div>' +
       '<button class="go" data-act="settings" style="background:none;border:0;cursor:pointer">ظبط</button></div></div>';
 
     var tip = TIPS[Math.floor(Date.now() / 86400000) % TIPS.length];
@@ -621,7 +621,7 @@
         '<span>:</span><select data-remm="' + i + '" aria-label="الدقيقة">' + mo + '</select></div></div>';
     }
     var html = '<h2>الإعدادات</h2><div class="sub">كل حاجة بتتظبط على جهازك وبس.</div>' +
-      '<div class="field"><div class="lab">التذكير اليومي<small>إشعار في المواعيد اللي تحت</small></div>' +
+      '<div class="field"><div class="lab">التذكير اليومي<small>' + (native() ? 'إشعار في المواعيد اللي تحت' : 'الإشعارات بتوصل من تطبيق الأندرويد — المواعيد هنا للضبط بس') + '</small></div>' +
       '<button class="sw' + (s.remOn ? ' on' : '') + '" data-act="tog" data-k="remOn" aria-label="التذكير"></button></div>' +
       rems +
       '<div class="field"><div class="lab">الصوت<small>تنبيه بسيط مع كل مرحلة</small></div>' +
