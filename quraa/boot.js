@@ -9,9 +9,17 @@
    - لو الموقع رجع أى حاجة غلط، بنكمل باللى عندنا. */
 (function () {
   'use strict';
-  var IS_FILE = (location.protocol === 'file:');
+  /* التطبيق بيفتح الصفحة من سيرفر محلى على http://127.0.0.1:<port>، مش من file://.
+     عشان كده «إحنا جوه التطبيق» بيتحدد من جسر App أو من العنوان المحلى أو file:.
+     الموقع المنشور نفسه (github.io) مش تطبيق: بيشغّل نسخته الجاهزة زى ما هى. */
+  var HOST = String(location.hostname || '');
+  var IS_APP = !!(window.App || location.protocol === 'file:' ||
+                  HOST === '127.0.0.1' || HOST === 'localhost' ||
+                  HOST === '::1' || HOST === '[::1]');
   var ORIGIN = window.QWEB_ORIGIN || 'https://mahmoudnagy486.github.io/quraa/';
-  var KEY = 'qweb_v1';
+  var KEY = 'qweb_v1';        /* كاش دائم — بيتصمد لو العنوان ثابت */
+  var SKEY = 'qweb_sess';     /* كاش الفتحة — بيصمد جوّه نفس الفتحة */
+  var TKEY = 'qweb_try';      /* آخر توكن جرّبنا نطبّقه، عشان مفيش ريفريش بيمشى فى حلقة */
   var BUNDLED = String(window.APP_VERSION || '0');
   var me = document.currentScript;
   var APPJS = (me && me.getAttribute('data-appjs')) || 'app.js';
@@ -87,9 +95,14 @@
     s.textContent = txt;
     root().appendChild(s);
   }
-  function readCache(){
+  function sget(k){ try { return window.sessionStorage.getItem(k); } catch (e) { return null; } }
+  function sset(k, v){ try { window.sessionStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function lget(k){ try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+  /* window.name بيتصمد مع الريفريش من غير ما يعتمد على تخزين الـfile:// */
+  function nameGet(){ try { var n = window.name || ''; return n.indexOf('qweb:') === 0 ? n.slice(5) : null; } catch (e) { return null; } }
+  function nameSet(v){ try { window.name = 'qweb:' + v; return true; } catch (e) { return false; } }
+  function parseBundle(raw){
     try {
-      var raw = localStorage.getItem(KEY);
       if (!raw) return null;
       var o = JSON.parse(raw);
       if (!o || !o.js || !o.token) return null;
@@ -99,6 +112,7 @@
       return o;
     } catch (e) { return null; }
   }
+  function readCache(){ return parseBundle(lget(KEY)) || parseBundle(sget(SKEY)) || parseBundle(nameGet()); }
   function applyCache(o){
     try {
       if (o.css){
@@ -118,7 +132,9 @@
       catch (e2) { return false; }
     }
   }
-  function get(url, cb){
+  /* XHR الأول: غير متزامن فمش بيجمّد الواجهة. النداء الأصلى httpGet متزامن،
+     فبنستخدمه بس لو الـXHR فشل (CORS مثلاً) — ساعتها بيبلوك الـJS شوية. */
+  function nativeGet(url, cb){
     try {
       if (window.App && window.App.httpGet && /^https?:/.test(url)){
         var t = null;
@@ -126,6 +142,11 @@
         if (t && t.length > 40) return cb(t);
       }
     } catch (e) {}
+    cb(null);
+  }
+  function get(url, cb){
+    var done = false;
+    function fin(t){ if (done) return; done = true; cb(t); }
     try {
       var x = new XMLHttpRequest();
       x.open('GET', url, true);
@@ -133,38 +154,52 @@
       x.onreadystatechange = function () {
         if (x.readyState !== 4) return;
         var ok = (x.status >= 200 && x.status < 300) || (x.status === 0 && !!x.responseText);
-        cb(ok ? x.responseText : null);
+        if (ok) fin(x.responseText); else nativeGet(url, fin);
       };
-      x.onerror = x.ontimeout = function () { cb(null); };
+      x.onerror = x.ontimeout = function () { nativeGet(url, fin); };
       x.send();
-    } catch (e) { cb(null); }
+    } catch (e) { nativeGet(url, fin); }
   }
-  function update(){
+  /* بنجيب أحدث نسخة، ولو فيها كود جديد بنحفظها فى كاش الفتحة ونعمل ريفريش
+     واحد، فالنسخة الجديدة تبقى هى اللى شغالة على طول — من غير ما نستنى فتحة تانية. */
+  function canReload(){
+    try {
+      if (document.visibilityState && document.visibilityState !== 'visible') return false;
+      var a = window.AU;
+      if (a && a.src && !a.paused && a.currentTime > 0) return false;   /* فيه صوت شغال */
+      if (window.NAT && window.NAT.playing) return false;
+    } catch (e) { return false; }
+    return true;
+  }
+  function diag(v){ try { window.__QWEB_STATE.diag = v; } catch (e) {} }
+  function check(){
     get(ORIGIN + 'version.json?t=' + Date.now(), function (txt) {
-      if (!txt) return;
+      if (!txt) return diag('no-version');
       var meta = null;
       try { meta = JSON.parse(txt); } catch (e) { return; }
-      if (!meta || !meta.version) return;
-      var cur = readCache();
-      if (cur && cmp(cur.ver, meta.version) > 0) return;               /* اللى عندنا أحدث */
-      if (!cur && cmp(meta.version, BUNDLED) < 0) return;              /* مفيش كاش والموقع أقدم */
+      if (!meta || !meta.version) return diag('bad-version');
+      if (cmp(meta.version, RUN.ver) < 0) return diag('site-older:' + meta.version);   /* اللى شغال أحدث */
       get(ORIGIN + 'index.html?t=' + Date.now(), function (html) {
         if (!html) return;
         var m = /app\.js\?v=([0-9a-zA-Z]+)/.exec(html);
-        if (!m) return;
+        if (!m) return diag('no-token');
         var tok = m[1];
-        /* نفس اللى شغال عندنا؟ مفيش حاجة ننزّلها */
-        if (cur && cur.token === tok) return;
-        if (!cur){
-          var bt = /\.js\?v=([0-9a-zA-Z]+)/.exec(APPJS);
-          if (bt && bt[1] === tok) return;
-        }
+        if (tok === RUN.token) return diag('up-to-date:' + tok);      /* نفس اللى شغال */
+        if (sget(TKEY) === tok) return diag('tried:' + tok);          /* جرّبناه قبل كده ومشي */
         get(ORIGIN + 'app.js?v=' + tok, function (js) {
-          if (!syntaxOK(js)) return;
-          if (sha256(js).slice(0, 8) !== tok.slice(0, 8)) return;   /* الملف مش مطابق للتوكن */
+          if (!js || !syntaxOK(js)) return diag('bad-js');
+          if (sha256(js).slice(0, 8) !== tok.slice(0, 8)) return diag('token-mismatch:' + tok);
           var cm = /app\.css\?v=([0-9a-zA-Z]+)/.exec(html);
           get(ORIGIN + 'app.css?v=' + (cm ? cm[1] : '1'), function (css) {
-            store({ ver: meta.version, token: tok, js: js, css: css || '', at: Date.now() });
+            var o = { ver: meta.version, token: tok, js: js, css: css || '', at: Date.now() };
+            var blob = JSON.stringify(o);
+            var saved = sset(SKEY, blob) || nameSet(blob);             /* واحد منهم يكفى */
+            store(o);                                                  /* أحسن جهد، لو المكان ثابت */
+            if (!saved) return diag('no-storage');
+            if (!canReload()) return diag('busy:' + tok);
+            sset(TKEY, tok);
+            diag('reload:' + tok);
+            location.reload();
           });
         });
       });
@@ -173,14 +208,18 @@
 
   /* ---------- التشغيل ---------- */
   window.__QWEB_STATE = { mode: 'bundled', ver: BUNDLED, token: '' };
+  var bt = /\.js\?v=([0-9a-zA-Z]+)/.exec(APPJS);
+  var RUN = { ver: BUNDLED, token: bt ? bt[1] : '' };
   var started = false;
-  if (IS_FILE){
+  if (IS_APP){
     var cached = readCache();
-    if (cached){
-      started = applyCache(cached);
-      if (started) window.__QWEB_STATE = { mode: 'cache', ver: cached.ver, token: cached.token };
+    if (cached && applyCache(cached)){
+      started = true;
+      RUN = { ver: cached.ver, token: cached.token };
+      try { window.APP_VERSION = cached.ver; } catch (e) {}   /* الإصدار المعروض يطابق اللى شغال */
+      window.__QWEB_STATE = { mode: 'cache', ver: cached.ver, token: cached.token };
     }
   }
   if (!started) runBundled();
-  if (IS_FILE) setTimeout(update, 2500);   /* بعد ما التطبيق يفتح، من غير ما يعطّله */
+  if (IS_APP) setTimeout(check, 800);   /* بعد ما التطبيق يفتح، من غير ما يعطّله */
 })();
