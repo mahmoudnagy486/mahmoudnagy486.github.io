@@ -1198,18 +1198,93 @@ function closePlayback(skipNative){
   var pl = $('#player'); if (pl) pl.hidden = true;
   try { if (navigator.mediaSession) navigator.mediaSession.playbackState = 'none'; } catch(e){}
   if (!skipNative && !MEDIA_ECHO && IS_APP && window.App && window.App.mediaStop){ try { window.App.mediaStop(); } catch(e){} }
+  NAT.on = false; NAT.want = false; NAT.playing = false;
+  if (NAT.timer){ clearTimeout(NAT.timer); NAT.timer = null; }
 }
 
 /* زرار التشغيل بيعكس حالة الصوت الحقيقية — سواء اتغيّرت من الشاشة أو من إشعار الخلفية */
 function paintPlayBtn(){
   var b = $('#plPlay'); if (!b) return;
-  b.innerHTML = AU.paused ? '&#9654;' : '&#10074;&#10074;';
-  b.setAttribute('aria-label', AU.paused ? 'تشغيل' : 'إيقاف مؤقت');
+  b.innerHTML = enginePlaying() ? '&#10074;&#10074;' : '&#9654;';
+  b.setAttribute('aria-label', enginePlaying() ? 'إيقاف مؤقت' : 'تشغيل');
   var m = document.getElementById('plPlayMini');
   if (m){ m.innerHTML = b.innerHTML; m.setAttribute('aria-label', b.getAttribute('aria-label')); }
 }
 /* كل مسارات التشغيل بتمر من هنا: لو التشغيل اترفض، الشاشة تقول الحقيقة بدل ما تفضل "بيحمّل…" */
+/* ===== محرك التشغيل: باك-إند أصلي جوه التطبيق، وAU للويب =====
+   الأصلي بيشغّل من السيرفس (فالشاشة المقفولة تشتغل). لو السيرفس ما ردّتش
+   على أمر التشغيل فى 1200 مللى، بنرجع لـAU على طول — أسوأ حالة هى سلوك 1.1.66. */
+var NAT = { on:false, want:false, playing:false, pos:0, dur:0, key:'', title:'', sub:'', err:'', timer:null };
+function nativeReady(){
+  try { return !!(IS_APP && window.App && window.App.nativePlay); } catch(e){ return false; }
+}
+function natSend(obj){
+  if (!nativeReady()) return false;
+  try { window.App.nativePlay(JSON.stringify(obj)); return true; } catch(e){ return false; }
+}
+function natCmd(cmd, extra){
+  var o = { cmd: cmd };
+  if (extra) for (var k in extra) o[k] = extra[k];
+  return natSend(o);
+}
+function enginePlaying(){
+  return NAT.on ? !!NAT.playing : !AU.paused;
+}
+function enginePause(){
+  if (NAT.on){ NAT.playing = false; natCmd('pause'); paintPlayBtn(); return; }
+  try { AU.pause(); } catch(e){}
+  paintPlayBtn();
+}
+/* رجوع كامل لسلوك النسخة الحالية */
+function natFallback(why){
+  if (NAT.timer){ clearTimeout(NAT.timer); NAT.timer = null; }
+  var wasOn = NAT.on;
+  NAT.on = false; NAT.want = false; NAT.playing = false; NAT.err = why || '';
+  try { if (window.App && window.App.mediaStop) window.App.mediaStop(); } catch(e){}
+  if (wasOn){ toast('رجعت للتشغيل العادى'); }
+  try {
+    if (PLAY && PLAY.key && AU.src && AU.paused) playGuarded();
+  } catch(e){}
+  paintPlayBtn();
+}
+function natApplyState(json){
+  var o = null;
+  try { o = JSON.parse(json); } catch(e){ return; }
+  if (!o) return;
+  NAT.on = true;
+  NAT.playing = !!o.playing;
+  NAT.pos = +o.pos || 0;
+  NAT.dur = +o.dur || 0;
+  NAT.err = o.err || '';
+  if (o.title) NAT.title = o.title;
+  if (o.sub) NAT.sub = o.sub;
+  if (NAT.timer){ clearTimeout(NAT.timer); NAT.timer = null; }
+  try { AU.pause(); } catch(e){}          /* الأصلي هو اللي بيشغّل: منسيبش الاتنين */
+  if (NAT.dur){
+    var c = $('#plCur'), d = $('#plDur'), sk = $('#plSeek');
+    if (c) c.textContent = fmtDur(NAT.pos / 1000);
+    if (d && !PLAY.cap) d.textContent = fmtDur(NAT.dur / 1000);
+    if (sk) sk.value = Math.min(1000, Math.round(NAT.pos / Math.max(1, NAT.dur) * 1000));
+  }
+  if (NAT.err && !NAT.playing && NAT.want) natFallback(NAT.err);
+  paintPlayBtn();
+}
 function playGuarded(){
+  /* جوه التطبيق: جرّب السيرفس الأول، وبمهلة قصيرة، وإلا ارجع لـAU */
+  if (nativeReady() && !NAT.on && PLAY && PLAY.key && AU.src){
+    NAT.want = true;
+    var sent = natSend({ items: [{ url: AU.src, title: LAST_META.t || '', sub: LAST_META.s || '', key: PLAY.key }],
+                         index: 0, play: true });
+    if (sent){
+      if (NAT.timer) clearTimeout(NAT.timer);
+      NAT.timer = setTimeout(function(){
+        NAT.timer = null;
+        if (!NAT.on && NAT.want) natFallback('no-response');
+      }, 1200);
+      paintPlayBtn();
+      return null;
+    }
+  }
   var pr = null;
   try { pr = AU.play(); } catch(e){}
   if (pr && pr.catch) pr.catch(function(){
@@ -1683,6 +1758,10 @@ function mediaSync(playing, title, sub){
   } catch(e){}
 }
 window.__media = function(cmd){
+  if (typeof cmd === 'string' && cmd.indexOf('state:') === 0){
+    natApplyState(cmd.slice(6));
+    return;
+  }
   var echo = (cmd === 'play' || cmd === 'pause' || cmd === 'stop');
   if (echo) MEDIA_ECHO = true;
   try {
@@ -5356,7 +5435,7 @@ var _plMiniPlay = document.getElementById('plPlayMini');
 if (_plMiniPlay) _plMiniPlay.addEventListener('click', function(e){
   e.stopPropagation();
   if (!AU.src && PLAY && PLAY.direct){ try { armSrc(PLAY.direct, true); } catch(err){} }
-  if (AU.paused) playGuarded(); else AU.pause();
+  if (!enginePlaying()) playGuarded(); else enginePause();
   paintPlayBtn();
 });
 var _plMiniBtn = document.getElementById('plMini');
@@ -5386,7 +5465,7 @@ $('#plPlay').addEventListener('click', function(){
   if (!AU.src && PLAY && PLAY.direct){ try { armSrc(PLAY.direct, true); } catch(e){} }
   if (!AU.src) return;
   /* جوه البرنامج: إيقاف = وقف الصوت بس والنافذة تفضل مفتوحة */
-  if (AU.paused){ playGuarded(); }
+  if (!enginePlaying()){ playGuarded(); }
   else { AU.pause(); mediaSync(false, LAST_META.t, LAST_META.s); }
   paintPlayBtn();
 });
