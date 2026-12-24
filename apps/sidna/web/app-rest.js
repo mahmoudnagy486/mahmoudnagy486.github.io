@@ -793,8 +793,22 @@ function meanMigrate(){
     meanEvict(null);
   }catch(e){}
 }
+var CVP=null;
+function cvReady(){
+  if(CVP) return CVP;
+  CVP=Promise.race([
+    fetch("version.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
+      var cv=j&&j.content&&j.content.version;
+      if(cv){ try{localStorage.setItem("content_ver",String(cv))}catch(e){} return String(cv); }
+      return null;
+    }).catch(function(){return null}),
+    new Promise(function(res){ setTimeout(function(){ res(null); },2500); })
+  ]);
+  return CVP;
+}
 function meaningLoad(book){
-  var c=meaningCached(book); if(c) return Promise.resolve(c);
+  return cvReady().then(function(){
+  var c=meaningCached(book); if(c) return c;
   meanMigrate();
   return meanCacheGet(book).then(function(hit){
     if(hit){ meanStore(book,hit); return hit; }
@@ -806,6 +820,7 @@ function meaningLoad(book){
       try{window.SIDNA_MEANING=null;window.SIDNA_MEANING_MODE=null}catch(e){}
       return obj;
     },function(){return null});
+  });
   });
 }
 function meaningMount(bk,d){
