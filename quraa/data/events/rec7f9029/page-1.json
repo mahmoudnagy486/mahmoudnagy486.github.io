@@ -1,0 +1,46 @@
+{
+ "total": 2,
+ "page": 1,
+ "items": [
+  {
+   "id": "eee16204f2ee",
+   "title": "سورة البقرة",
+   "reciter": "سيد احمد السبع",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "البقرة",
+   "duration_sec": 1890,
+   "size_bytes": 45399654,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/saidahmedalsabaam3raj/1--%D8%A7%D9%84%D8%A8%D9%82%D8%B1%D8%A9%201.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  },
+  {
+   "id": "49d7c33b5593",
+   "title": "سورة آل عمران",
+   "reciter": "سيد احمد السبع",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "آل عمران",
+   "duration_sec": 787,
+   "size_bytes": 15773382,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/saidahmedalsabaam3raj/3--%D8%A2%D9%84%20%D8%B9%D9%85%D8%B1%D8%A7%D9%86%20%D8%B3%D8%AA%D9%88%D8%AF%D9%8A%D9%88.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}
