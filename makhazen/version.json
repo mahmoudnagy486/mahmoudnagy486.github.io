@@ -1,14 +1,14 @@
 {
- "version": "5.30.2",
- "code": 101,
+ "version": "5.30.3",
+ "code": 102,
  "apk": "https://mahmoudnagy486.github.io/makhazen/makhazen.apk",
  "size": 8136963,
- "sha256": "27acd1eb2ebfdcb5406f9b8b7e59e039464d27c8d4b39e56822ccb9de2f9e2aa",
+ "sha256": "8dc204f295171aa79d4d70109f7c8eacc5d7f47b2f0c25e350031b732949d319",
  "icon": "https://mahmoudnagy486.github.io/makhazen/icon-512.png",
  "content": "2026122405",
  "bundle": "bundle.js",
  "bundleSize": 640184,
  "imgs": "imgs.json",
- "notes": "5.30.2 (كود ١٠١): زرار «احفظ ملف» في الإعدادات بيحفظ ملف النسخة المشفّر في المكان اللي تختاره (درايف أو التنزيلات) — ترجّعه بعدين أو تبعته لنفسك. و«استرجع من ملف» زي ما هو.",
+ "notes": "5.30.3 (كود ١٠٢): أى خطأ غير متوقع بقى يظهر فى شريط أحمر بدل صفحة بيضا — عشان نعرف سبب مشكلة شاشة الإعدادات.",
  "updated": "2026-12-24"
 }

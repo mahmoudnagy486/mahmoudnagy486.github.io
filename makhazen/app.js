@@ -1,5 +1,31 @@
 /* مخازن — engine */
 (function () {
+
+  /* شبكة أمان: أى خطأ غير متوقع يظهر فى شريط أحمر بدل ما الشاشة تبيض.
+     من غير كده الخطأ بيقتل الرسم كله والمستخدم بيشوف صفحة فاضية. */
+  function mkFatal(msg) {
+    try {
+      var d = document.getElementById('mkFatal');
+      if (!d) {
+        d = document.createElement('div');
+        d.id = 'mkFatal';
+        d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#8a1c1c;' +
+          'color:#fff;padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.6;direction:rtl';
+        document.body.appendChild(d);
+      }
+      d.textContent = 'حصل خطأ: ' + msg;
+    } catch (e) { }
+  }
+  window.addEventListener('error', function (e) {
+    var m = (e && e.message) ? e.message : 'خطأ غير معروف';
+    if (e && e.lineno) m += ' (سطر ' + e.lineno + ')';
+    mkFatal(m);
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e && e.reason;
+    mkFatal(r && r.message ? r.message : String(r || 'وعد فشل'));
+  });
+
   var syncReveal = 0;
   'use strict';
   if (!Element.prototype.closest) {
