@@ -2970,6 +2970,12 @@ function playUrlPaused(url, title, sub, t){
     try { AU.pause(); } catch(e){}
     try { $('#plPlay').innerHTML = '&#9654;'; } catch(e){}
     try { $('#plBadge').textContent = (landed ? 'واقف عند ' : 'بنوصّل لـ ') + mFmt(t); } catch(e){}
+    if (landed){
+      /* المشغّل واقف، فمفيش timeupdate — لازم نحدّث الوقت والمؤشر بإيدينا */
+      try { $('#plCur').textContent = fmtDur(AU.currentTime); } catch(e){}
+      try { if (isFinite(AU.duration) && AU.duration > 0) $('#plDur').textContent = fmtDur(AU.duration); } catch(e){}
+      try { var sk = $('#plSeek'); if (sk && isFinite(AU.duration) && AU.duration > 0) sk.value = Math.round(1000 * AU.currentTime / AU.duration); } catch(e){}
+    }
     if (!landed && tries < 30) setTimeout(seek, 300);
   }
   setTimeout(seek, 150);
