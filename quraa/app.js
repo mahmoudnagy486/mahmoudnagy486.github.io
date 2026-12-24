@@ -2024,10 +2024,6 @@ function eventCard(e){
 }
 function eventsHomeBlock(){
   var html = '<div class="sec-title" style="margin-top:2px">الحفلات والنوادر</div>';
-  margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer">' +
-    '<div style="flex:1"><div class="lbl" style="font-weight:700">بصمة صوت</div>' +
-    '<div class="hint">سجّل ٢٠ ثانية من أى تلاوة والتطبيق يقولك التسجيل الأصلى</div></div>' +
-    '<div class="mono" style="background:var(--accent-soft);color:var(--accent)">&#9835;</div></div>';
   var idx = EV.index || [];
   if (idx.length){
     var total = 0;
