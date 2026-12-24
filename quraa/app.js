@@ -2886,23 +2886,27 @@ function clipWindows(idx, i){
 /* بيدوّر بصمة المقطع المرفوع جوه كل مقطع محمّل، ويرجّع أفضل مكان لكل واحد */
 function whoMatchLocal(pcm, onProg){
   var keys = Object.keys(DL || {}).filter(function(k){ return DL[k]; });
-  if (!keys.length) return Promise.resolve([]);
+  var info = { clips: keys.length, indexed: 0, best: 0, why: '' };
+  if (!keys.length){ info.why = 'no-clips'; var e0 = []; e0.info = info; return Promise.resolve(e0); }
   return SPK.embed(pcm).then(function(v){
     var out = [];
     return keys.reduce(function(chain, k){
       return chain.then(function(){
         return clipIndex(k, function(i, n){ if (onProg) onProg(k, i, n); }).then(function(idx){
           if (!idx || !idx.n) return;
+          info.indexed++;
           var best = -2, bi = -1, i, s;
           for (i = 0; i < idx.n; i++){ s = mCos(clipWindows(idx, i), v); if (s > best){ best = s; bi = i; } }
+          if (best > info.best) info.best = +best.toFixed(3);
           if (bi >= 0 && best >= M_NEAR) out.push({ key: k, at: idx.t[bi] || 0, score: +best.toFixed(3), hit: best >= M_MIN });
-        }).catch(function(){});
+        }).catch(function(){ info.why = 'read-fail'; });
       });
     }, Promise.resolve()).then(function(){
       out.sort(function(a, b){ return b.score - a.score; });
+      out.info = info;
       return out;
     });
-  }).catch(function(){ return []; });
+  }).catch(function(){ info.why = 'embed-fail'; var e1 = []; e1.info = info; return e1; });
 }
 /* فتح المقطع من نتيجة «موجود على جهازك»: نروح صفحة القارئ، نعلّم السطر، والمشغّل يفتح واقف على الثانية */
 function openHitSegment(rid, mid, n, t, key){
@@ -3031,6 +3035,17 @@ function whoResultHtml(r, secs, ms, fromCache){
       '<div class="whoname" style="font-size:20px">مش متأكد من القارئ</div>' +
       '<div class="wholabel">المقطع مش واضح كفاية، أو القارئ مش من الـ' + ar(97) + ' اللي في المكتبة. دي أقرب الاحتمالات:</div>';
   }
+  /* مفيش مطابقة؟ نقول بالظبط الفهرس فيه إيه — عشان السبب يبان من غير تخمين */
+  if (!loc.length && r.localInfo){
+    var li = r.localInfo;
+    var line = li.clips === 0
+      ? 'مفيش مقاطع صوت محمّلة على جهازك — نزّل تسجيل من المكتبة (أو من التحميلات) عشان المطابقة تشتغل'
+      : ('فهرس جهازك: ' + ar(li.indexed) + ' من ' + ar(li.clips) + ' مقاطع' +
+         (li.best ? ' · أقرب تطابق ' + ar(Math.round(li.best * 100)) + '٪' : '') +
+         (li.why === 'read-fail' ? ' · مش قادر أقرا ملفات التحميل' : (li.why === 'embed-fail' ? ' · البصمة مش اشتغلت' : '')));
+    h += '<div class="wholocal wholocal-none"><div class="wholocal-t">مفيش مقطع مطابق على جهازك</div>' +
+      '<div class="wholocal-n" style="font-size:.85em;opacity:.85">' + line + '</div></div>';
+  }
   /* المقطع الأصلي: أونلاين = المكتبة كلها · أوفلاين = اللي متحمّل على الجهاز بس */
   if (r && r.known){
     var hit = findReciterByName(r.name);
@@ -3106,6 +3121,7 @@ function whoIdentify(file){
         .then(function(pcm){ return whoMatchLocal(pcm); })
         .then(function(m){
           cached.r.local = m || [];
+          cached.r.localInfo = (m && m.info) || null;
           whoBox(whoResultHtml(cached.r, 10, Math.round(performance.now() - T0), true));
           wireWho();
           SPK_ST.busy = false;
@@ -3129,11 +3145,11 @@ function whoIdentify(file){
     return SPK.identifyFile(file);
   }).then(function(r){
     /* بعد معرفة القارئ: بندوّر المقطع نفسه جوه اللي محمّل على الجهاز */
-    if (!Object.keys(DL || {}).length) return r;
+    if (!Object.keys(DL || {}).length) { r.localInfo = { clips: 0, indexed: 0, best: 0, why: 'no-clips' }; return r; }
     whoBusy('بندوّر على المقطع في اللي محمّل على جهازك…');
     return file.arrayBuffer().then(function(buf){ return SPK.decodeToMono16k(buf); })
       .then(function(pcm){ return whoMatchLocal(pcm); })
-      .then(function(m){ r.local = m || []; return r; }, function(){ return r; });
+      .then(function(m){ r.local = m || []; r.localInfo = (m && m.info) || null; return r; }, function(){ return r; });
   }).then(function(r){
     SPK_ST.busy = false;
     whoCacheSet(ck, r);

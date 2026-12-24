@@ -456,3 +456,5 @@ body.dark .updbar2{background:rgba(255,255,255,.14)}
 /* السطر اللي عليه المقطع المطابق في صفحة القارئ */
 .row.hitseg{background:rgba(14,122,79,.12);box-shadow:inset 3px 0 0 var(--accent);border-radius:10px}
 .row.hitseg .meta{color:var(--accent);font-weight:600}
+.wholocal-none{background:transparent;border-style:dashed}
+.wholocal-none .wholocal-t{opacity:.85;font-weight:600}
