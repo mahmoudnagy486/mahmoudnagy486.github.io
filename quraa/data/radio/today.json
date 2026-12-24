@@ -1,14 +1,80 @@
 {
  "date": "24-12-2026",
- "generated_at": "2026-12-24T02:01:14",
+ "generated_at": "2026-12-24T03:03:34",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
-  "reciter": 1,
+  "reciter": 4,
   "mubtahil": 1,
-  "program": 2,
-  "total": 4
+  "program": 5,
+  "total": 10
  },
  "items": [
+  {
+   "id": "seg_24-12-2026_02:00:00AM_3420",
+   "type": "reciter",
+   "group": "quran",
+   "title": "تسجيل إذاعة",
+   "from": "02:57 AM",
+   "to": "02:59 AM",
+   "cut_at": "2026-12-24T03:03",
+   "hour": "02:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_02:00:00AM_3300",
+   "type": "program",
+   "group": "programs",
+   "title": "قيم وسلوكيات",
+   "from": "02:55 AM",
+   "to": "02:56 AM",
+   "cut_at": "2026-12-24T03:03",
+   "hour": "02:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_02:00:00AM_2400",
+   "type": "reciter",
+   "group": "quran",
+   "title": "تسجيل إذاعة",
+   "from": "02:40 AM",
+   "to": "02:54 AM",
+   "cut_at": "2026-12-24T03:03",
+   "hour": "02:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_02:00:00AM_2220",
+   "type": "program",
+   "group": "programs",
+   "title": "الصلاة على النبي صلى الله عليه وسلم",
+   "from": "02:37 AM",
+   "to": "02:39 AM",
+   "cut_at": "2026-12-24T03:03",
+   "hour": "02:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_02:00:00AM_420",
+   "type": "reciter",
+   "group": "quran",
+   "title": "تسجيل إذاعة",
+   "from": "02:07 AM",
+   "to": "02:36 AM",
+   "cut_at": "2026-12-24T03:03",
+   "hour": "02:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_02:00:00AM_120",
+   "type": "program",
+   "group": "programs",
+   "title": "أسماء الله الحسنى",
+   "from": "02:02 AM",
+   "to": "02:06 AM",
+   "cut_at": "2026-12-24T03:02",
+   "hour": "02:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
   {
    "id": "seg_24-12-2026_01:00:00AM_1620",
    "type": "mubtahil",
