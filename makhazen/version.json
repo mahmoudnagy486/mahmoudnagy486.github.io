@@ -1,14 +1,14 @@
 {
- "version": "5.29.7",
- "code": 96,
+ "version": "5.29.8",
+ "code": 97,
  "apk": "https://mahmoudnagy486.github.io/makhazen/makhazen.apk",
- "size": 8090461,
- "sha256": "eb34736cba8541a5609659487227101bf97a5c712d8b287e5e0da5bfe3d6449a",
+ "size": 8153408,
+ "sha256": "ccc5d2652f62c897f43d3f4318a571210a8f6788051384d3ea65bb8ac9b9d7c6",
  "icon": "https://mahmoudnagy486.github.io/makhazen/icon-512.png",
  "content": "2026122405",
  "bundle": "bundle.js",
  "bundleSize": 640184,
  "imgs": "imgs.json",
- "notes": "5.29.7 (كود ٩٦): الفتح بيتأكد إنه واقف على أول درس لسه ما نجحش فيه ويثبت عليه.",
+ "notes": "5.29.8 (كود ٩٧): كود المزامنة بيتحفظ فى ملف على الموبايل (Download) وبيرجع بعد إعادة التثبيت، تنبيه لو الكود اتغيّر، وتجديد المخزن عند كل فتح بدل كل يوم.",
  "updated": "2026-12-24"
 }

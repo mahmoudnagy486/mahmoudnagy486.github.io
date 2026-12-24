@@ -249,7 +249,9 @@
     return {
       create: function (p) {
         return createBin(JSON.stringify({ v: 1, p: p })).then(function (j) {
-          var cfg = readCfg(); cfg.key = j.key; cfg.code = j.id; cfg.made = 1; cfg.seen = 0; writeCfg(cfg);
+          var cfg = readCfg();
+          if (cfg.code && cfg.code !== j.id) { cfg.prevCode = cfg.code; cfg.changedAt = Date.now(); }
+          cfg.key = j.key; cfg.code = j.id; cfg.made = 1; cfg.seen = 0; writeCfg(cfg);
           return putBin(j.id, j.key, JSON.stringify({ v: 1, k: j.key, p: p })).then(function (r) {
             if (!r.ok) throw new Error('push ' + r.status);
             return j.id;
@@ -294,6 +296,16 @@
     if (m) c = m[1];
     return c.replace(/\s+/g, '');
   }
+  /* ملف صغير على التخزين المشترك بيحمل الكود، عشان يفضل موجود بعد إلغاء التثبيت.
+     الويب مالوش جسر، فبيرجع فاضى وبنكمل بالكود العشوائى زى الأول. */
+  function nativeLoad() {
+    try { if (window.Native && window.Native.loadSyncCode) return cleanCode(String(window.Native.loadSyncCode() || '')); } catch (e) { }
+    return '';
+  }
+  function nativeSave(c) {
+    try { if (window.Native && window.Native.saveSyncCode && c) window.Native.saveSyncCode(String(c)); } catch (e) { }
+  }
+
   function code() { return readCfg().code || ''; }
   function setCode(c, locked) { var cfg = readCfg(); cfg.code = cleanCode(c); cfg.key = ''; cfg.locked = locked ? 1 : 0; cfg.made = 0; cfg.seen = 1; cfg.err = ''; cfg.dirty = 1; writeCfg(cfg); }
   function locked() { return !!readCfg().locked; }
@@ -339,6 +351,7 @@
   function createIdentity() {
     return API.create(payload()).then(function (id) {
       var cfg = readCfg(); cfg.last = Date.now(); cfg.lastPull = Date.now(); cfg.lastWrite = Date.now(); cfg.dirty = 0; cfg.fails = 0; cfg.err = ''; writeCfg(cfg);
+      nativeSave(cfg.code);
       notify(true);
       return { ok: true, created: id };
     });
@@ -349,6 +362,10 @@
     if (runningP) return runningP;
     var cfg0 = readCfg();
     runningP = spaced(function () {
+      if (!code()) {
+        var f = nativeLoad();               /* الكود المحفوظ على الموبايل قبل أى كود جديد */
+        if (f) { var cN = readCfg(); cN.code = f; cN.made = 1; cN.seen = 1; cN.dirty = 1; writeCfg(cN); }
+      }
       if (!code()) return createIdentity();
       var c = code();
       return API.pull(c).then(function (remote) {
@@ -358,6 +375,7 @@
         var merged = payload();
         var changed = !remote || !samePayload(merged, remote);
         var stale = Date.now() - (+cfg.lastWrite || 0) > DAY;   /* تجديد عمر المخزن */
+        if (opts && opts.renew) stale = true;
         if (!changed && !stale && !cfg.dirty) {
           var c2 = readCfg(); c2.last = Date.now(); c2.dirty = 0; c2.fails = 0; writeCfg(c2);
           notify(true);
@@ -373,9 +391,19 @@
         var msg = String((e && e.message) || e);
         /* المخزن مش موجود (انتهت صلاحيته أو الكود غلط) */
         if (e && (e.gone || (msg === 'pull 404'))) {
+          /* مش بنحكم من أول مرة: بنستنى شوية ونجرب تانى — ممكن يكون قطع نت أو
+             السيرفر لسه بيجهّز المخزن. الكود القديم بيتعرض للمستخدم لو اتغيّر. */
+          var tries = (+cfg.fails || 0);
+          if (tries < 2) {
+            cfg.fails = tries + 1; cfg.dirty = 1; cfg.err = 'retry'; writeCfg(cfg);
+            notify(false);
+            return new Promise(function (res) {
+              setTimeout(function () { res(syncNow({ full: true })); }, 4000 + tries * 6000);
+            });
+          }
           if (cfg.key) {                      /* الجهاز صاحب الحساب: يعمل مخزن جديد بكود جديد */
             return createIdentity().then(function (r) {
-              var c4 = readCfg(); c4.recreated = 1; c4.err = 'recreated'; writeCfg(c4);
+              var c4 = readCfg(); c4.recreated = 1; c4.err = 'recreated'; c4.fails = 0; writeCfg(c4);
               notify(false);
               return { ok: true, recreated: r.created };
             });
@@ -430,8 +458,21 @@
 
   setBackend(jsBackend());
 
+  /* تجديد عمر المخزن عند كل فتح للتطبيق: المخازن المجانية بتتمسح بعد ٣٠ يوم
+     من آخر كتابة، فبنكتب على الأقل مرة كل ساعة حتى لو مفيش تغيير. */
+  var RENEW_MS = 60 * 60 * 1000;
+  function touch() {
+    if (!API || !code()) return Promise.resolve({ ok: false, reason: 'no-code' });
+    nativeSave(code());
+    var cfg = readCfg();
+    if (cfg.lastWrite && Date.now() - cfg.lastWrite < RENEW_MS) return Promise.resolve({ ok: true, skipped: true });
+    return syncNow({ full: true, renew: true });
+  }
+
   window.SYNC = {
-    init: init, soon: soon,
+    init: init, soon: soon, touch: touch,
+    prevCode: function () { return readCfg().prevCode || ''; },
+    changedAt: function () { return readCfg().changedAt || 0; },
     payload: payload, merge: merge, apply: apply,
     exportCode: exportCode, importCode: importCode,
     setBackend: setBackend, newCode: newCode,

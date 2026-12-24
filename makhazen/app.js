@@ -713,6 +713,8 @@
   setTimeout(function () {
     try {
       if (window.SYNC && window.SYNC.available()) window.SYNC.syncNow({ full: true });
+      if (window.SYNC && window.SYNC.touch) window.SYNC.touch();
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && window.SYNC && window.SYNC.touch) window.SYNC.touch(); });
     } catch (e) { }
   }, 1200);
 
@@ -1240,6 +1242,7 @@
         if (!window.SYNC.hasCode()) return navigator.onLine === false ? 'بيشتغل أوفلاين — المزامنة هتجهّز أول ما النت يرجع.' : 'بيجهّز المزامنة…';
         var err = window.SYNC.error ? window.SYNC.error() : '';
         if (err === 'missing') return 'الكود ده مش موجود على السيرفر — خد الكود الحالى من الجهاز التانى وادخله هنا.';
+        if (err === 'retry') return 'بيحاول يوصل للمخزن تانى…'
         if (err === 'recreated') return 'الكود القديم خلص — اتعمل كود جديد، ادخل الكود الجديد على الجهاز التانى.';
         if (navigator.onLine === false) return 'مفيش نت دلوقتى — المزامنة هتكمل أول ما يرجع.';
         if (window.SYNC.dirty()) return 'فيه تغييرات لسه بترفع…';
@@ -1255,10 +1258,17 @@
         (function () {
           if (!window.SYNC.hasCode()) return '<div class="row"><div><div class="r-l">كود المزامنة</div><div class="r-s">بيتجهّز لوحده أول ما النت يبقى متاح — مش محتاج تعمل حاجة.</div></div></div>';
           if (window.SYNC.fresh()) window.SYNC.markSeen();
-          return '<div class="row" style="flex:1"><div><div class="r-l">كود المزامنة (حسابك)</div><div class="r-s" id="syncCodeBox" style="direction:ltr;text-align:right;font-size:14px;letter-spacing:.5px;user-select:text">' + esc(window.SYNC.code()) + '</div></div><button class="btn ghost" data-copy-synccode="1">نسخ</button></div>';
+          var chg = '';
+          if (window.SYNC.recreated && window.SYNC.recreated() && window.SYNC.prevCode && window.SYNC.prevCode()) {
+            chg = '<div class="row" style="flex:1;border:1px solid #E2A03F;border-radius:12px;padding:10px;background:rgba(226,160,63,.08)"><div><div class="r-l">الكود اتغيّر</div>' +
+              '<div class="r-s">الكود القديم <b style="direction:ltr;display:inline-block">' + esc(window.SYNC.prevCode()) + '</b> خلص على السيرفر، والجديد هو اللي فوق. ' +
+              'لو عندك جهاز تانى مربوط، ادخل عليه الكود الجديد.</div></div></div>';
+          }
+          return '<div class="row" style="flex:1"><div><div class="r-l">كود المزامنة (حسابك)</div><div class="r-s" id="syncCodeBox" style="direction:ltr;text-align:right;font-size:14px;letter-spacing:.5px;user-select:text">' + esc(window.SYNC.code()) + '</div>' +
+            '<div class="r-s" style="color:#B4544B">ده سرّك: أى حد يعرفه يقدر يقرا بياناتك — متبعتهوش لحد.</div></div><button class="btn ghost" data-copy-synccode="1">نسخ</button></div>' + chg;
         })() +
         '<div class="row"><input id="syncCodeIn" class="set-in" placeholder="الصق كود الجهاز التانى هنا"><button class="btn ghost" data-sync-link="1">اربط</button></div>' +
-        '<p class="note">الكود هو حسابك: ادخله على أى جهاز تانى، والجهازين بيبقوا بيقروا ويكتبوا نفس التقدم والاسم والشهادات. البيانات اللى على الجهازين بتتدمج مش بتتلغى، وكل حاجة بتظهر على التانى خلال ثوانى. لو الكود اتغيّر على الجهاز التانى، اربط بالكود الجديد وهو هيمسك مكان القديم.</p>'
+        '<p class="note">الكود هو حسابك: ادخله على أى جهاز تانى، والجهازين بيبقوا بيقروا ويكتبوا نفس التقدم والاسم والشهادات. البيانات اللى على الجهازين بتتدمج مش بتتلغى، وكل حاجة بتظهر على التانى خلال ثوانى. لو الكود اتغيّر على الجهاز التانى، اربط بالكود الجديد وهو هيمسك مكان القديم. خلى التطبيق يفتح مرة كل شهر على الأقل: المخزن المجانى بيتمسح لو عدّ ٣٠ يوم من غير كتابة.</p>'
       ) : '') +
       '<button class="btn ghost" data-backup-out="1">اطلع كود نسخة احتياطية</button>' +
       '<div id="bkOut"></div>' +
