@@ -1,14 +1,14 @@
 {
- "version": "5.29.8",
- "code": 97,
+ "version": "5.29.9",
+ "code": 98,
  "apk": "https://mahmoudnagy486.github.io/makhazen/makhazen.apk",
  "size": 8153408,
- "sha256": "ccc5d2652f62c897f43d3f4318a571210a8f6788051384d3ea65bb8ac9b9d7c6",
+ "sha256": "837bafed85f871a760536353ef5b46617cc0ad37e2cf34270bb7fbf69fe97dc5",
  "icon": "https://mahmoudnagy486.github.io/makhazen/icon-512.png",
  "content": "2026122405",
  "bundle": "bundle.js",
  "bundleSize": 640184,
  "imgs": "imgs.json",
- "notes": "5.29.8 (كود ٩٧): كود المزامنة بيتحفظ فى ملف على الموبايل (Download) وبيرجع بعد إعادة التثبيت، تنبيه لو الكود اتغيّر، وتجديد المخزن عند كل فتح بدل كل يوم.",
+ "notes": "5.29.9 (كود ٩٨): كود المزامنة ظاهر فى الرئيسية بزرار نسخ، بيتحدّث لوحده لما يبقى جاهز، ومحفوظ فى ملف على الموبايل فبيرجع بعد إعادة التثبيت.",
  "updated": "2026-12-24"
 }

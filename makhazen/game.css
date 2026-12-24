@@ -177,3 +177,13 @@
 .mkt.in{opacity:1;transform:none}
 .resume-btn{width:100%;margin:10px 0 2px;justify-content:center}
 .lnav-save{width:100%;margin:8px 0 2px;justify-content:center;font-size:.95rem}
+
+/* كارت كود المزامنة فى الرئيسية */
+.synccard{margin:10px 0 6px;padding:10px 12px;border:1px solid #E3E7E4;border-radius:14px;background:#fff}
+.synccard .sc-l{font-size:12px;color:#5B6B63;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.synccard .sc-w{font-size:11px;color:#B4544B}
+.synccard .sc-row{display:flex;align-items:center;gap:8px;margin-top:6px}
+.synccard .sc-c{font-size:15px;font-weight:700;letter-spacing:.6px;flex:1;word-break:break-all}
+.synccard .sc-b{padding:6px 12px;font-size:12px}
+.synccard .sc-wait{opacity:.65;font-weight:400;letter-spacing:0;font-size:13px}
+body.night .synccard{background:#22302B;border-color:#2E4B41;color:#EAF0ED}

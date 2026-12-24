@@ -708,7 +708,7 @@
   }, { passive: true });
   /* مزامنة فى الخلفية عند فتح التطبيق (لو فيه كود) */
   try {
-    if (window.SYNC) window.SYNC.onchange = function () { try { if (current() === 'settings') render(); } catch (e) { } };
+    if (window.SYNC) window.SYNC.onchange = function () { try { var v = current(); if (v === 'settings' || v === 'home') render(); } catch (e) { } };
   } catch (e) { }
   setTimeout(function () {
     try {
@@ -1647,6 +1647,12 @@
     if ((el = t.closest('[data-sync-reveal]'))) {
       syncReveal = 1;
       render();
+      return;
+    }
+    if ((el = t.closest('[data-copy-homecode]'))) {
+      if (!window.SYNC) return;
+      try { if (navigator.clipboard) navigator.clipboard.writeText(window.SYNC.code()); } catch (e) { }
+      try { if (window.GAME && window.GAME.toast) window.GAME.toast('الكود اتنسخ.'); } catch (e) { }
       return;
     }
     if ((el = t.closest('[data-copy-synccode]'))) {
