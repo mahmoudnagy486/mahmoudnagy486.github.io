@@ -3044,6 +3044,23 @@ function whoIdentify(file){
   if (cached && cached.r){
     whoBox(whoResultHtml(cached.r, 10, Math.round(performance.now() - T0), true));
     wireWho();
+    /* الكاش بيحفظ اسم القارئ بس — مطابقة «موجود على جهازك» بتتحسب كل مرة */
+    if (Object.keys(DL || {}).length && !cached.r.local){
+      whoBusy('بندوّر على المقطع في اللي محمّل على جهازك…');
+      file.arrayBuffer().then(function(buf){ return SPK.decodeToMono16k(buf); })
+        .then(function(pcm){ return whoMatchLocal(pcm); })
+        .then(function(m){
+          cached.r.local = m || [];
+          whoBox(whoResultHtml(cached.r, 10, Math.round(performance.now() - T0), true));
+          wireWho();
+          SPK_ST.busy = false;
+        }, function(){
+          whoBox(whoResultHtml(cached.r, 10, Math.round(performance.now() - T0), true));
+          wireWho();
+          SPK_ST.busy = false;
+        });
+      return;
+    }
     SPK_ST.busy = false;
     return;
   }
