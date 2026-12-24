@@ -4,8 +4,6 @@ var IDX = window.IDX;
 var APP_VERSION = (typeof window !== 'undefined' && window.APP_VERSION) || '1.1.0';
 var $ = function(s){ return document.querySelector(s); };
 var IS_APP = !!(window.App && window.App.platform && window.App.platform() === 'android');
-/* إشعار التشغيل مطلوب يتشال — بطلب منه صريح */
-var NOTIF = false;   /* 1.1.104: الإشعار الأصلى مقفول — الصوت بيتشغّل فى عنصر <audio> زى المتصفح */
 /* إصدار البيانات: بيتزود كل مرة الداتا تتغير، وكل كاش الفهرس مربوط بيه */
 var DATA_V = '2026-12-23-14';
 function dataKey(base){ return base + '_v' + DATA_V; }
@@ -74,16 +72,6 @@ function secIndex(sid){ return (sid && sid !== 'events') ? secState(sid).index :
 
 /* بيطلّع الرابط بره التطبيق: intent مباشر لـ1DM لو موجود، وإلا external view
    intent (openUrl) اللى 1DM بيلقطه، وإلا نافذة المتصفح فى نسخة الويب. */
-/* برنامج التحميل بتاعنا (DM) */
-var DM_PKG = 'app.nazzel.browser';
-function dmBridge(){
-  try { return !!(IS_APP && window.App && typeof window.App.openWith === 'function'); } catch(e){ return false; }
-}
-function sendToDM(url){
-  if (!url) return false;
-  try { if (dmBridge()) return !!window.App.openWith(url, DM_PKG); } catch(e){}
-  return false;
-}
 function sendTo1DM(url){
   if (!url) return false;
   if (IS_APP && window.App){
@@ -164,49 +152,6 @@ function normEvent(x, fallbackId){
     added_at: x.added_at || x.addedAt || ''
   };
 }
-/* نفس القارئ ممكن يبقى له أكتر من سجل فى فهرس الحفلات (nainea/naeenaa…):
-   صف واحد، والعدد بيتجمع، والتانى بيبقى ورا زرار صغير. */
-function foldEventReciters(list){
-  var out = [], by = {};
-  (list || []).forEach(function(x){
-    if (x && x._fold){ out.push(x); if (x.name) by[pnorm(x.name)] = x; return; }
-    var k = pnorm(x.name || '');
-    var e = by[k];
-    if (!k || !e){ if (k) by[k] = x; out.push(x); return; }
-    var keep = ((x.count || 0) > (e.count || 0)) ? x : e;
-    var other = (keep === x) ? e : x;
-    keep.extra = (keep.extra || []).concat([{ slug: other.slug, count: other.count || 0, sid: other.sid || 'events' }]);
-    keep.count = (keep.count || 0) + (other.count || 0);
-    if (keep !== e){
-      var i = out.indexOf(e);
-      if (i > -1) out[i] = keep;
-      by[k] = keep;
-    }
-  });
-  out.forEach(function(x){ if (x) x._fold = 1; });
-  return out;
-}
-/* هل القارئ ده له حفلات/نوادر؟ الاسم بعد التنضيف، وبعد كده نفس اسم العيلة
-   وكل كلمات الاسم الأقصر موجودة فى الأطول (محمد الطبلاوي = محمد محمود الطبلاوي). */
-function evMatchFor(name){
-  var list = (EV && EV.index) || [];
-  var k = pnorm(name || '');
-  if (!k) return null;
-  var i;
-  for (i = 0; i < list.length; i++){ if (pnorm(list[i].name || '') === k) return list[i]; }
-  var W = k.split(' ');
-  if (W.length < 2) return null;
-  for (i = 0; i < list.length; i++){
-    var L = pnorm(list[i].name || '').split(' ');
-    if (L.length < 2) continue;
-    var sh = W.length <= L.length ? W : L, lg = W.length <= L.length ? L : W;
-    if (sh[sh.length - 1] !== lg[lg.length - 1]) continue;
-    var okAll = true;
-    for (var j = 0; j < sh.length; j++){ if (lg.indexOf(sh[j]) < 0){ okAll = false; break; } }
-    if (okAll) return list[i];
-  }
-  return null;
-}
 function loadEventsIndex(sid){
   sid = sid || 'events';
   var st = secState(sid);
@@ -217,18 +162,14 @@ function loadEventsIndex(sid){
       if (n.slug && n.name && !local.some(function(y){ return y.slug === n.slug; })) local.push(n);
     });
   }
-  if (sid === 'events') local = foldEventReciters(local);
   var ck = dataKey('qm_' + sid + '_index');
   var cached = null;
   try { cached = JSON.parse(localStorage.getItem(ck) || 'null'); } catch(e){}
   st.index = (cached && cached.length > local.length) ? cached : local;
-  /* الكاش القديم ممكن يكون فيه نفس القارئ مرتين — الطىّ بيتعمل كل مرة وبأمان */
-  if (sid === 'events') st.index = foldEventReciters(st.index);
   if (!isOnline()) return Promise.resolve(st.index);
   return fetchJson(st.base + '/index.json').then(function(remote){
     var list = (remote && remote.reciters) || (Array.isArray(remote) ? remote : []);
     list = list.map(normReciter).filter(function(x){ return x.slug && x.name && !x.alias_of; });
-    if (sid === 'events') list = foldEventReciters(list);
     if (remote && remote.version){
       QVER[sid] = String(remote.version);
       var vk = 'qm_ver_' + sid;
@@ -363,7 +304,7 @@ window.addEventListener('online', function(){ offlineBanner(); toast('رجعت �
 window.addEventListener('offline', function(){ offlineBanner(); });
 
 /* ---------------- settings ---------------- */
-var S = { dark:false, mode:'night', theme:'t-zumurrud', fs:17, pv:30, follow:{}, lastOpen:'', prevOpen:'', plMini:false };
+var S = { dark:false, theme:'t-zumurrud', fs:17, pv:30, follow:{}, lastOpen:'', prevOpen:'', plMini:false };
 try { var raw = localStorage.getItem('qm_settings'); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e){}
 if (!S.follow || typeof S.follow !== 'object') S.follow = {};
 /* آخر مرة فتح البرنامج: بنحفظ اللى قبلها عشان نعرف إيه اللى نزل بعدها */
@@ -371,10 +312,8 @@ if (!S.follow || typeof S.follow !== 'object') S.follow = {};
 function saveS(){ try{ localStorage.setItem('qm_settings', JSON.stringify(S)); }catch(e){} }
 function applyLook(){
   document.body.className = S.theme + (S.dark ? ' dark' : '');
-  /* ليلي = الشكل الحالى زى ما هو، نهاري = نفس الشكل بأسطح فاتحة (theme/flat/day.css) */
-  if (document.documentElement) document.documentElement.classList.toggle('day', S.mode === 'day');
   document.body.style.setProperty('--fs', S.fs + 'px');
-  $('#nightBtn').innerHTML = S.mode === 'day' ? '&#9790;' : '&#9728;';
+  $('#nightBtn').innerHTML = S.dark ? '&#9728;' : '&#9790;';
 }
 
 /* ---------------- helpers ---------------- */
@@ -868,10 +807,6 @@ function deleteKey(key){
 
 /* ---------------- audio player ---------------- */
 var AU = new Audio();
-/* أول ما الصوت يشتغل بجد: نفتح الإشعار/السيرفس وقتها، مش قبلها */
-AU.addEventListener('playing', function(){
-  try { if (!NAT.on) mediaSync(true, LAST_META.t, LAST_META.s); } catch(e){}
-});
 window.__au = AU;
 AU.preload = 'metadata';
 var PLAY = { key:null, mode:null, cap:0, label:'' };
@@ -992,7 +927,6 @@ function rangeProbe(u){
 var NATIVE_LAST = 0;
 function nativeProgress(){
   try {
-    if (!NOTIF) return;                      /* مفيش إشعار = مفيش تحديث موضع */
     if (!window.App || !window.App.mediaProgress) return;
     var now = Date.now();
     if (now - NATIVE_LAST < 900) return;   /* حوالى مرة كل ثانية */
@@ -1263,8 +1197,7 @@ function closePlayback(skipNative){
   var cu = $('#plCur'); if (cu) cu.textContent = fmtDur(0);
   var pl = $('#player'); if (pl) pl.hidden = true;
   try { if (navigator.mediaSession) navigator.mediaSession.playbackState = 'none'; } catch(e){}
-  natWatchStop();
-  if (NOTIF && MEDIA_UP && !skipNative && !MEDIA_ECHO && IS_APP && window.App && window.App.mediaStop){ MEDIA_UP = false; try { window.App.mediaStop(); } catch(e){} }
+  if (!skipNative && !MEDIA_ECHO && IS_APP && window.App && window.App.mediaStop){ try { window.App.mediaStop(); } catch(e){} }
   NAT.on = false; NAT.want = false; NAT.playing = false;
   if (NAT.timer){ clearTimeout(NAT.timer); NAT.timer = null; }
 }
@@ -1281,26 +1214,9 @@ function paintPlayBtn(){
 /* ===== محرك التشغيل: باك-إند أصلي جوه التطبيق، وAU للويب =====
    الأصلي بيشغّل من السيرفس (فالشاشة المقفولة تشتغل). لو السيرفس ما ردّتش
    على أمر التشغيل فى 1200 مللى، بنرجع لـAU على طول — أسوأ حالة هى سلوك 1.1.66. */
-var NAT = { on:false, want:false, playing:false, pos:0, dur:0, key:'', title:'', sub:'', err:'', timer:null, dead:true };  /* 1.1.104: مسار التشغيل الأصلى مقفول */
-/* حارس المحرك الأصلى: لو قال «بشغّل» والموضع مش بيتقدّم، بنرجع للـWebView
-   بدل ما يفضل ساكت. فحص كل ١.٥ ثانية، والقرار بعد فحصين (≈٣ ثوانى). */
-var NATW = { last: -1, stuck: 0, t: null };
-function natWatchStop(){ if (NATW.t){ clearInterval(NATW.t); NATW.t = null; } NATW.last = -1; NATW.stuck = 0; }
-function natWatchStart(){
-  natWatchStop();
-  NATW.t = setInterval(function(){
-    try {
-      if (!NAT.on || !NAT.playing){ NATW.last = -1; NATW.stuck = 0; return; }
-      var p = NAT.pos || 0;
-      if (NATW.last >= 0 && p <= NATW.last + 200) NATW.stuck++; else NATW.stuck = 0;
-      NATW.last = p;
-      if (NATW.stuck >= 2){ natWatchStop(); natFallback('stuck'); }
-    } catch(e){}
-  }, 1500);
-}
+var NAT = { on:false, want:false, playing:false, pos:0, dur:0, key:'', title:'', sub:'', err:'', timer:null };
 function nativeReady(){
-  /* المحرك الأصلى رجع. لو ما ردّش أو وقف عن التقدّم، بنرجع للـWebView لوحدنا */
-  try { return !!(!NAT.dead && IS_APP && window.App && typeof window.App.nativePlay === 'function'); } catch(e){ return false; }
+  try { return !!(IS_APP && window.App && window.App.nativePlay); } catch(e){ return false; }
 }
 function natSend(obj){
   if (!nativeReady()) return false;
@@ -1321,13 +1237,10 @@ function enginePause(){
 }
 /* رجوع كامل لسلوك النسخة الحالية */
 function natFallback(why){
-  natWatchStop();
-  /* المحرك فشل: منرجعش نجرّبه تانى فى الجلسة دى */
-  NAT.dead = true;
   if (NAT.timer){ clearTimeout(NAT.timer); NAT.timer = null; }
   var wasOn = NAT.on;
   NAT.on = false; NAT.want = false; NAT.playing = false; NAT.err = why || '';
-  try { if (NOTIF && window.App && window.App.mediaStop) window.App.mediaStop(); } catch(e){}
+  try { if (window.App && window.App.mediaStop) window.App.mediaStop(); } catch(e){}
   if (wasOn){ toast('رجعت للتشغيل العادى'); }
   try {
     if (PLAY && PLAY.key && AU.src && AU.paused) playGuarded();
@@ -1343,7 +1256,6 @@ function natApplyState(json){
   NAT.pos = +o.pos || 0;
   NAT.dur = +o.dur || 0;
   NAT.err = o.err || '';
-  if (NAT.playing && !MEDIA_ON){ try { mediaSync(true, o.title || LAST_META.t, o.sub || LAST_META.s); } catch(e){} }
   if (o.title) NAT.title = o.title;
   if (o.sub) NAT.sub = o.sub;
   if (NAT.timer){ clearTimeout(NAT.timer); NAT.timer = null; }
@@ -1367,9 +1279,8 @@ function playGuarded(){
       if (NAT.timer) clearTimeout(NAT.timer);
       NAT.timer = setTimeout(function(){
         NAT.timer = null;
-        if (!NAT.on && NAT.want) natFallback('no-response');   /* ١.٢ ثانية من غير رد */
+        if (!NAT.on && NAT.want) natFallback('no-response');
       }, 1200);
-      natWatchStart();
       paintPlayBtn();
       return null;
     }
@@ -1514,7 +1425,7 @@ function routeHash(){
   else if (s.v === 'reciter') h = '#/reciter/' + encodeURIComponent(s.rid || '');
   else if (s.v === 'evreciter') h = '#/ev/' + encodeURIComponent(s.sid || 'events') + '/' + encodeURIComponent(s.slug || '');
   else if (s.v === 'surah') h = '#/surah/' + encodeURIComponent(s.rid || '') + '/' + encodeURIComponent(s.n || '');
-  else if (s.v === 'new' || s.v === 'follow' || s.v === 'fav' || s.v === 'downloads' || s.v === 'settings' ) h = '#/' + s.v;
+  else if (s.v === 'new' || s.v === 'follow' || s.v === 'fav' || s.v === 'downloads' || s.v === 'settings' || s.v === 'fp' || s.v === 'who') h = '#/' + s.v;
   else if (s.v === 'archour') h = '#/hour/' + encodeURIComponent(s.date || '') + '/' + encodeURIComponent(s.hour || '');
   try { if (location.hash !== h) history.replaceState(null, '', h); } catch(e){}
 }
@@ -1558,7 +1469,7 @@ function openFromHash(){
     return true;
   }
   if (p[0] === 'hour' && p[1]){ stack = [root, { v: 'archour', date: p[1], hour: p[2] || '', url: '', name: '' }]; render(); scrollTopReset(); return true; }
-  if (['new','follow','fav','downloads','settings'].indexOf(p[0]) > -1){ stack = [root, { v: p[0] }]; render(); scrollTopReset(); return true; }
+  if (['new','follow','fav','downloads','settings','fp','who'].indexOf(p[0]) > -1){ stack = [root, { v: p[0] }]; render(); scrollTopReset(); return true; }
   return false;
 }
 function scrollTopReset(){
@@ -1609,6 +1520,17 @@ function setTop(title, sub, showBack){
 /* ---------------- views ---------------- */
 var view = $('#view');
 
+function updateFpBar(){
+  var bar = document.getElementById('fpBar');
+  if (!bar) return;
+  var s = cur();
+  var show = (s.v === 'home');   /* الزرار فى الرئيسية بس — مش جوه أى قسم */
+  bar.hidden = !show;
+  if (show){
+    var tb = document.getElementById('topbar');
+    if (tb) bar.style.top = tb.offsetHeight + 'px';
+  }
+}
 function safeView(msg, backTo){
   try {
     view.innerHTML = '<div class="empty" style="padding:26px 16px"><span class="big">&#9888;</span>' +
@@ -1625,15 +1547,18 @@ function render(){
     else if (s.v === 'surah') renderSurah(s.rid, s.n);
     else if (s.v === 'evreciter') renderEventsReciter(s.slug, s.sid || 'events');
     else if (s.v === 'section') renderSection(s.sid);
+    else if (s.v === 'fp') renderFp();
     else if (s.v === 'downloads') renderDownloads();
     else if (s.v === 'settings') renderSettings();
     else if (s.v === 'fav') renderFav();
     else if (s.v === 'new') renderNew();
     else if (s.v === 'archour') renderArchour(s);
     else if (s.v === 'follow') renderFollow();
+    else if (s.v === 'who') renderWho();
     /* الهيرو الكبير للرئيسية بس — أى شاشة داخلية تاخد هيدر صغير */
     var _tb = document.getElementById('topbar');
     if (_tb) _tb.classList.toggle('compact', s.v !== 'home');
+    updateFpBar();
   } catch(err){
     try { console.log('render error: ' + (err && err.message)); } catch(e){}
     safeView('تعذّر فتح الشاشة دى — جرّب تانى', 'home');
@@ -1863,31 +1788,12 @@ window.__apk = function(pct, done, err){
 
 /* ---------------- تشغيل فى الخلفية (إشعار + MediaSession) ---------------- */
 var MEDIA_ECHO = false;   /* بننفّذ أمر جاي من الإشعار: مش هنبعته تانى لنفس المكان */
-/* الصوت شغال فعلاً؟ (مش نيّة تشغيل) — ده اللى بيفرق بين إشعار بيتفتح
-   وسيرفس بتتفتح قبل ما يبقى فيها حاجة. */
-function engineReallyPlaying(){
-  try {
-    if (NAT.on) return !!NAT.playing;
-    return !AU.paused && AU.currentTime > 0 && AU.readyState >= 2;
-  } catch(e){ return false; }
-}
-var MEDIA_ON = false, MEDIA_UP = false;
 function mediaSync(playing, title, sub){
-  if (!NOTIF) return;
-  if (NAT.dead) return;   /* المحرك فشل: مفيش إشعار — الصوت على الـWebView */
   if (MEDIA_ECHO) return;
   if (!IS_APP || !window.App) return;
   try {
-    /* mediaStart بيعمل startForegroundService، وأندرويد بيقتل التطبيق لو
-       startForeground مااتناداش فى ٥ ثوانى. فبنناديها بس لما الصوت يبقى شغال
-       بجد؛ وقبل كده mediaUpdate (startService عادى) ومفيش مهلة. */
-    if (playing && engineReallyPlaying()){
-      if (window.App.mediaStart && !MEDIA_ON){ MEDIA_ON = true; MEDIA_UP = true; window.App.mediaStart(title || 'قراء مصر', sub || ''); }
-      else if (window.App.mediaUpdate) window.App.mediaUpdate(title || 'قراء مصر', sub || '', true);
-    } else {
-      if (!playing) MEDIA_ON = false;
-      if (window.App.mediaUpdate) window.App.mediaUpdate(title || 'قراء مصر', sub || '', !!playing);
-    }
+    if (playing && window.App.mediaStart) window.App.mediaStart(title || 'قراء مصر', sub || '');
+    else if (window.App.mediaUpdate) window.App.mediaUpdate(title || 'قراء مصر', sub || '', !!playing);
   } catch(e){}
 }
 window.__media = function(cmd){
@@ -1902,13 +1808,11 @@ window.__media = function(cmd){
       if (!AU.src && PLAY && PLAY.direct){ try { armSrc(PLAY.direct, true); } catch(e){} }
       if (!AU.src) return;                       /* مفيش حاجة نكمّلها */
       if ($('#player').hidden && LAST_META.t) showPlayer(LAST_META.t, LAST_META.s, PLAY.label || 'تشغيل');
-      if (NAT.on){ NAT.playing = true; NAT.want = true; natCmd('play'); natWatchStart(); paintPlayBtn(); }
-      else playGuarded();
+      playGuarded();
       paintPlayBtn();
       mediaSync(true, LAST_META.t, LAST_META.s);
     }
     else if (cmd === 'pause'){                    /* إيقاف مؤقت: الصوت بس، والمشغل يفضل مفتوح */
-      if (NAT.on){ NAT.playing = false; natCmd('pause'); }
       try { AU.pause(); } catch(e){}
       paintPlayBtn();
       mediaSync(false, LAST_META.t, LAST_META.s);
@@ -1946,8 +1850,10 @@ function renderHome(){
     { id:'short', t:'مقاطع قصيرة', d:'آيات فردية ومقاطع قصيرة من الحفلات والإذاعة', ic:'&#9834;' },
     { id:'ruqyah', t:'الرقية الشرعية', d:'رقية بالقرآن والأدعية النبوية', ic:'&#65018;' },
     { id:'ibtihalat', t:'الابتهالات', d:'ابتهالات المنشدين والمبتهلين', ic:'&#9834;' },
+    { id:'who', t:'الباحث بالبصمة', d:'ارفع مقطع ونقولك مين القارئ', ic:'', fp:true }
   ];
   var q = (renderHome.q || '').trim();
+  /* مفيش أي اختصار بصمة فى الرئيسية — البصمة كلها جوه أيقونة «الباحث بالبصمة» فى قسم الإذاعة */
   var html = '<div class="searchwrap"><div class="search homeq"><input id="gq" placeholder="دوّر على قارئ بالاسم فى كل الأقسام…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>' +
     '<div id="gsug" class="sug" hidden></div></div>';
   /* البث المباشر و«شغال دلوقتي» بقوا فى الرئيسية تحت البحث على طول */
@@ -2121,6 +2027,10 @@ function eventCard(e){
 }
 function eventsHomeBlock(){
   var html = '<div class="sec-title" style="margin-top:2px">الحفلات والنوادر</div>';
+  html += '<div class="card fpcall" data-go="fp" style="padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer">' +
+    '<div style="flex:1"><div class="lbl" style="font-weight:700">بصمة صوت</div>' +
+    '<div class="hint">سجّل ٢٠ ثانية من أى تلاوة والتطبيق يقولك التسجيل الأصلى</div></div>' +
+    '<div class="mono" style="background:var(--accent-soft);color:var(--accent)">&#9835;</div></div>';
   var idx = EV.index || [];
   if (idx.length){
     var total = 0;
@@ -2645,10 +2555,6 @@ function paintExtra(sid, title){
         '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
         '<div class="meta">' + (isMos ? ar(x.surahs || x.count || 0) + ' سورة' + ((x.surahs || 0) >= 114 ? ' · مصحف كامل' : '')
                                   : ar(x.count || 0) + ' مقطع') + '</div></div>' +
-        (x.extra && x.extra.length
-          ? '<button class="icobtn" data-go="evreciter" data-slug="' + esc(x.extra[0].slug) + '" data-sid="' + esc(x.extra[0].sid || sid) +
-            '" aria-label="تسجيل تانى" title="تسجيل تانى">&#9834;</button>'
-          : '') +
         favBtn('rec:' + sid + ':' + x.slug, {kind:'rec', name:x.name, slug:x.slug, sid:sid, secName:secMeta(sid).t}) +
         '<div class="chev">&#8249;</div></div>';
     });
@@ -2817,6 +2723,440 @@ var ICO = {
   again: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.4h-4.4"/></svg>',
   link: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10.5 13.5a3.5 3.5 0 0 0 5 0l2.6-2.6a3.5 3.5 0 0 0-5-5l-1.2 1.2"/><path d="M13.5 10.5a3.5 3.5 0 0 0-5 0l-2.6 2.6a3.5 3.5 0 0 0 5 5l1.2-1.2"/></svg>'
 };
+/* ---------------- مين القارئ؟ (بصمة صوت) ---------------- */
+/* الموديل ٢٧.٦ ميجا مبيتحمّلش غير لما المستخدم يضغط ويختار مقطع — أول مرة بس،
+   والمتصفح بيكاشّه بعد كده. بنحمّله بنفسنا عشان نعرض نسبة تحميل حقيقية
+   بدل شاشة واقفة على نت بطيء. */
+var SPK_ST = { promise:null, ready:false, busy:false, pct:0, got:0, total:0, err:'' };
+function spkInit(onProgress){
+  if (window.SPK && SPK.ready){ SPK_ST.ready = true; return Promise.resolve(true); }
+  if (!window.SPK) return Promise.reject(new Error('no-spk'));
+  if (SPK_ST.promise) return SPK_ST.promise;
+  SPK_ST.err = '';
+  var modelUrl = 'campplus.onnx';
+  var getModel = function(){
+    if (!window.fetch || !window.ReadableStream) return Promise.resolve(null);
+    return fetch(modelUrl).then(function(r){
+      if (!r.ok || !r.body || !r.body.getReader) return null;
+      var total = parseInt(r.headers.get('content-length') || '0', 10) || 0;
+      SPK_ST.total = total;
+      var chunks = [], got = 0, reader = r.body.getReader();
+      return (function pump(){
+        return reader.read().then(function(x){
+          if (x.done){
+            var blob = new Blob(chunks, { type: 'application/octet-stream' });
+            return URL.createObjectURL(blob);
+          }
+          chunks.push(x.value); got += x.value.length;
+          SPK_ST.got = got;
+          SPK_ST.pct = total ? Math.min(99, Math.round(got * 100 / total)) : 0;
+          if (onProgress) onProgress(SPK_ST);
+          return pump();
+        });
+      })();
+    }).catch(function(){ return null; });
+  };
+  SPK_ST.promise = getModel().then(function(url){
+    var opts = url ? { modelUrl: url } : null;
+    return SPK.init(opts);
+  }).then(function(){
+    SPK_ST.ready = true; SPK_ST.pct = 100;
+    return true;
+  }).catch(function(e){
+    SPK_ST.promise = null;
+    SPK_ST.err = (e && e.message) || 'fail';
+    throw e;
+  });
+  return SPK_ST.promise;
+}
+function spkProgressText(st){
+  if (!st.total) return 'بنجهّز الموديل… (٢٧٫٦ ميجا، مرة واحدة بس)';
+  var mb = ar((st.got / 1048576).toFixed(1)).replace('.', '٫');
+  return 'بنحمّل الموديل… ' + ar(st.pct) + '٪ · ' + mb + ' من ٢٧٫٦ ميجا';
+}
+/* لينك النسخة الكاملة: نسبى على نفس الدومين اللى التطبيق شغال عليه (مش دومين ثابت) */
+function whoLink(hash){
+  try {
+    var base = location.pathname.replace(/[^\/]*$/, '');   /* مجلد التطبيق */
+    return location.host + base + hash;
+  } catch(e){ return hash; }
+}
+/* اسم القارئ من نتيجة البصمة → مدخل مكتبة (صفحة قارئ أو صفحة مقاطع) */
+/* كام مقطع متحمّل فعلاً على الجهاز للقارئ ده */
+function downloadedClipsOf(hit){
+  var n = 0;
+  try {
+    Object.keys(DL || {}).forEach(function(k){
+      if (hit && hit.rid && String(k).indexOf(hit.rid + '_') === 0) n++;
+      else if (hit && hit.slug && String(k).indexOf('rec:' + (hit.sid || 'radio') + ':' + hit.slug) === 0) n++;
+    });
+  } catch(e){}
+  return n;
+}
+function findReciterByName(name){
+  var key = pnorm(name);
+  if (!key) return null;
+  var i, r;
+  for (i = 0; i < (IDX.reciters || []).length; i++){
+    r = IDX.reciters[i];
+    if (pnorm(r.name) === key && r.moshafs && r.moshafs.some(function(m){ return m.count >= 114; })){
+      return { rid:r.id, url: whoLink('#/reciter/' + r.id) };
+    }
+  }
+  var secs = ['radio', 'events', 'short', 'ibtihalat', 'ruqyah'];
+  for (var k = 0; k < secs.length; k++){
+    var idx = secIndex(secs[k]) || [];
+    for (i = 0; i < idx.length; i++){
+      if (pnorm(idx[i].name) === key){
+        return { sid: secs[k], slug: idx[i].slug, url: whoLink('#/ev/' + secs[k] + '/' + encodeURIComponent(idx[i].slug)) };
+      }
+    }
+  }
+  return null;
+}
+function whoPaintStatus(){
+  var el = document.querySelector('.whostat');
+  if (!el) return;
+  var on = isOnline();
+  el.className = 'whostat' + (on ? ' on' : ' off');
+  el.innerHTML = on
+    ? '&#9679; متصل — التعرّف على جهازك، وبعدها هنجيبلك المقطع الأصلي'
+    : '&#9679; مش متصل — التعرّف هيشتغل على جهازك من الموديل المتكاش، واللينك هيفتح لما النت يرجع';
+}
+try {
+  window.addEventListener('online', function(){ whoPaintStatus(); });
+  window.addEventListener('offline', function(){ whoPaintStatus(); });
+} catch(e){}
+function whoBox(html){ var b = document.getElementById('whoBox'); if (b) b.innerHTML = html; whoPaintStatus(); }
+function whoIdle(){
+  whoBox('<div class="whocard">' +
+    '<div class="whodrop"><div class="whomic">&#9834;</div>' +
+    '<b>ارفع مقطع صوتي أو سجّل من الموبايل</b>' +
+    '<span>MP3 / M4A / WAV — ١٠ ثواني كفاية، ومش لازم المقطع يكون موجود في المكتبة</span></div>' +
+    '<div class="icorow whoricorow">' +
+      '<button class="icobtn wide" data-who="pick" aria-label="اختار ملف" title="اختار ملف">' + ICO.upload + '<span>اختار ملف</span></button>' +
+      '<button class="icobtn wide" data-who="rec" aria-label="سجّل من الموبايل" title="سجّل من الموبايل">' + ICO.rec + '<span>سجّل</span></button>' +
+    '</div>' +
+    '<div class="hint">التعرّف بيحصل على جهازك — المقطع مش بيتبعت لأي سيرفر</div>' +
+    '</div>');
+  wireWho();
+}
+function whoBusy(msg){
+  whoBox('<div class="whocard"><div class="whoload"><span class="spin"></span><div id="whoMsg">' + esc(msg) + '</div>' +
+    '<div class="whobar"><i id="whoBar" style="width:0%"></i></div>' +
+    '<div class="hint" style="font-size:11.5px">أول مرة بس — بعد كده الموديل متخزّن على جهازك. على نت بطيء ممكن ياخد دقيقة.</div></div></div>');
+}
+function whoResultHtml(r, secs, ms, fromCache){
+  var h = '<div class="whocard whores">';
+  if (r && r.known){
+    h += '<div class="whobadge">نتيجة التعرّف</div>' +
+      '<div class="wholabel">القارئ الأقرب للمقطع</div>' +
+      '<div class="whoname">' + esc(r.name) + '</div>' +
+      '<div class="whobar"><i style="width:' + Math.max(4, Math.min(100, r.confidence || 0)) + '%"></i></div>' +
+      '<div class="whopct"><span>نسبة الثقة ' + ar(r.confidence || 0) + '٪</span><span>' + ar(secs || 10) + ' ثواني</span></div>' +
+      (ms != null ? '<div class="whotime">' + (fromCache ? 'من الكاش فورًا' : 'النتيجة في ' + ar((ms / 1000).toFixed(1)).replace('.', '٫') + ' ثانية') + '</div>' : '');
+    if (r.close) h += '<div class="whoclose">قريب منه: ' + esc(r.close) + '</div>';
+  } else {
+    h += '<div class="whobadge">نتيجة التعرّف</div>' +
+      '<div class="whoname" style="font-size:20px">مش متأكد من القارئ</div>' +
+      '<div class="wholabel">المقطع مش واضح كفاية، أو القارئ مش من الـ' + ar(97) + ' اللي في المكتبة. دي أقرب الاحتمالات:</div>';
+  }
+  /* المقطع الأصلي: أونلاين = المكتبة كلها · أوفلاين = اللي متحمّل على الجهاز بس */
+  if (r && r.known){
+    var hit = findReciterByName(r.name);
+    var online = isOnline();
+    var dcount = hit ? downloadedClipsOf(hit) : 0;
+    h += '<div class="wholink">';
+    h += '<div class="whomode">' + (online
+      ? '&#9679; البحث ده في المكتبة كلها (أونلاين)'
+      : '&#9679; البحث ده في اللي متحمّل على جهازك بس (أوفلاين)') + '</div>';
+    if (!online && !dcount){
+      h += '<div class="wholink-t">مفيش نتائج في المحمّل</div>' +
+        '<div class="wholink-off">التعرّف اشتغل على جهازك، بس مفيش تسجيلات محمّلة للقارئ ده. البحث في المكتبة كلها محتاج نت — أول ما النت يرجع هتلاقي المقطع واللينك.</div>';
+    } else if (hit && hit.url){
+      h += '<div class="wholink-t">المقطع الأصلي الكامل' + (!online ? ' · ' + ar(dcount) + ' محمّل على جهازك' : '') + '</div>' +
+        '<div class="wholink-u">' + esc(hit.url) + '</div>';
+      if (online){
+        h += '<button class="icobtn wide wholink-b" data-who="open" data-rid="' + esc(hit.rid || '') + '" data-slug="' + esc(hit.slug || '') + '" data-sid="' + esc(hit.sid || '') + '" aria-label="افتح المقطع" title="افتح المقطع">' + ICO.link + '<span>افتح المقطع</span></button>';
+      } else {
+        h += '<div class="wholink-off">اللينك محفوظ — بيفتح لما النت يرجع</div>';
+      }
+    } else {
+      h += '<div class="wholink-t">' + (online ? 'مش لاقي القارئ في مكتبة التطبيق' : 'مفيش نتائج في المحمّل') + '</div>';
+    }
+    if (online){
+      var qn = encodeURIComponent(r.name + ' تلاوة قرآن');
+      h += '<div class="whoout"><div class="whoout-t">بحث بره التطبيق — نتايج من مواقع تانية، مش من مكتبتنا</div>' +
+        '<div class="whoout-b">' +
+        '<button class="icobtn wide" data-who="out" data-out="https://archive.org/search?query=' + encodeURIComponent(r.name) + '" aria-label="بحث في أرشيف.org" title="بحث في أرشيف.org">&#8599;<span>أرشيف.org</span></button>' +
+        '<button class="icobtn wide" data-who="out" data-out="https://www.youtube.com/results?search_query=' + qn + '" aria-label="بحث في يوتيوب" title="بحث في يوتيوب">&#8599;<span>يوتيوب</span></button>' +
+        '</div></div>';
+    }
+    h += '</div>';
+  }
+  var t3 = (r && r.top3) || [];
+  if (t3.length){
+    h += '<div class="whoalt">';
+    var lbl = ['الأقرب', 'اقتراح تاني', 'اقتراح تالت'];
+    t3.forEach(function(x, i){
+      h += '<div class="whoaltrow"><span>' + lbl[i] + '</span><b>' + esc(x.name) + '</b></div>';
+    });
+    h += '</div>';
+  }
+  h += '<button class="icobtn wide whoagain" data-who="again" aria-label="جرّب مقطع تاني" title="جرّب مقطع تاني">' + ICO.again + '<span>جرّب مقطع تاني</span></button></div>';
+  return h;
+}
+function whoErr(msg){
+  whoBox('<div class="whocard"><div class="whoerr">' + esc(msg) + '</div>' +
+    '<button class="icobtn wide whoagain" data-who="again" aria-label="جرّب تاني" title="جرّب تاني">' + ICO.again + '<span>جرّب تاني</span></button></div>');
+  wireWho();
+}
+/* كاش النتايج: نفس الملف لو اتحلّل تانى بيرجع فورًا من غير حساب */
+function whoCacheGet(key){
+  try { var raw = localStorage.getItem('who:' + key); return raw ? JSON.parse(raw) : null; } catch(e){ return null; }
+}
+function whoCacheSet(key, r){
+  try { localStorage.setItem('who:' + key, JSON.stringify({ r: r, ts: Date.now() })); } catch(e){}
+}
+function whoFileKey(file){
+  return [file.name || '', file.size || 0, file.lastModified || 0].join('|');
+}
+function whoIdentify(file){
+  var T0 = performance.now();
+  SPK_ST.busy = true;
+  var ck = whoFileKey(file);
+  var cached = whoCacheGet(ck);
+  if (cached && cached.r){
+    whoBox(whoResultHtml(cached.r, 10, Math.round(performance.now() - T0), true));
+    wireWho();
+    SPK_ST.busy = false;
+    return;
+  }
+  whoBusy('بنجهّز الموديل… (٢٧.٦ ميجا، مرة واحدة بس)');
+  spkInit(function(st){
+    var m = document.getElementById('whoMsg'), b = document.getElementById('whoBar');
+    if (m) m.textContent = spkProgressText(st);
+    if (b && st.pct) b.style.width = st.pct + '%';
+  }).then(function(){
+    whoBusy('بنحلّل المقطع…');
+    return SPK.identifyFile(file);
+  }).then(function(r){
+    SPK_ST.busy = false;
+    whoCacheSet(ck, r);
+    whoBox(whoResultHtml(r, 10, Math.round(performance.now() - T0), false));
+    wireWho();
+  }).catch(function(e){
+    SPK_ST.busy = false;
+    var msg = (e && e.message) || '';
+    if (msg === 'too-short') whoErr('المقطع قصير جدًا — محتاج ثانيتين على الأقل.');
+    else if (msg === 'no-spk') whoErr('وحدة التعرّف مش محمّلة. جرّب تحدّث الصفحة.');
+    else whoErr('حصلت مشكلة في تحليل المقطع. جرّب مقطع تاني.');
+  });
+}
+/* جوه التطبيق مستكشف الملفات مش موجود (الـWebView مش بيفتحه)، والمايك بيقف
+   على طبقة الويب. بدل زرار مبيعملش حاجة، بنقول الحقيقة ونعرض الصفحة فى المتصفح. */
+function inAppBlocked(){
+  try {
+    if (window.App && window.App.platform && window.App.platform() === 'android') return true;
+  } catch(e){}
+  return IS_APP || location.protocol === 'file:';
+}
+function micAvailable(){
+  return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+}
+/* سبب فشل المايك بالنص الحقيقى بدل «هيتظبط فى التحديث الجاى» */
+function micFailReason(err){
+  var n = (err && err.name) || '';
+  if (n === 'NotAllowedError' || n === 'SecurityError' || n === 'PermissionDeniedError')
+    return 'المايك مرفوض — اسمح للتطبيق بالمايك من إعدادات الموبايل وجرّب تانى.';
+  if (n === 'NotFoundError' || n === 'DevicesNotFoundError')
+    return 'مفيش مايك متاح على الجهاز ده.';
+  if (n === 'NotReadableError' || n === 'TrackStartError')
+    return 'مش قادر أفتح المايك — يا إما تطبيق تاني شغال عليه، يا إما الجهاز مانع التسجيل للتطبيق من إعدادات الخصوصية. اقفل أى تطبيق بيستخدم المايك وجرّب تاني، ولو فضل كده بص على صلاحية المايك للتطبيق.';
+  if (n === 'OverconstrainedError')
+    return 'المايك مش بيدعم التسجيل بالشكل المطلوب.';
+  if (location.protocol === 'file:')
+    return 'الصفحة شغالة من ملف محلى والمايك مش مسموح هنا — افتحها من المتصفح.';
+  return 'مش قادر أفتح المايك' + (n ? ' (' + n + ')' : '') + ' — اختار ملف صوت بدل التسجيل.';
+}
+function browserAltUrl(hash){
+  if (location.protocol === 'file:') return 'https://mahmoudnagy486.github.io/quraa/' + (hash || '');
+  return location.href;
+}
+function helpCardHtml(hash, kind, reason, code){
+  var url = browserAltUrl(hash);
+  var line = reason || (kind === 'mic'
+    ? 'التسجيل من جوه التطبيق مش شغال فى النسخة دى — هيتظبط فى التحديث الجاى.'
+    : 'رفع ملف من جوه التطبيق مش شغال فى النسخة دى — هيتظبط فى التحديث الجاى.');
+  return '<div class="whocard"><div class="whoerr">' + line + '</div>' +
+    '<div class="hint" style="line-height:1.8;text-align:center">افتح نفس الصفحة من المتصفح واعملها من هناك</div>' +
+    '<div class="hint" style="direction:ltr;word-break:break-all;text-align:center;font-size:11.5px">' + esc(url) + '</div>' +
+    (code ? '<div class="hint" style="text-align:center;font-size:11px;opacity:.7;direction:ltr">' + esc(code) + '</div>' : '') +
+    '<div class="icorow whoricorow">' +
+      (kind === 'mic' ? '<button class="icobtn wide" data-micretry="1">جرّب تاني</button>' : '') +
+      '<button class="icobtn wide" data-openurl="' + esc(url) + '">افتح فى المتصفح</button>' +
+      '<button class="icobtn wide" data-helpclose="1">تمام</button>' +
+    '</div></div>';
+}
+function showHelpCard(hash, kind, reason, code){
+  var old = document.getElementById('helpCard');
+  if (old && old.parentNode) old.parentNode.removeChild(old);
+  var wrap = document.createElement('div');
+  wrap.id = 'helpCard';
+  wrap.innerHTML = helpCardHtml(hash, kind, reason, code);
+  var host = document.querySelector('.whowrap') || document.getElementById('view');
+  if (!host) return;
+  host.insertBefore(wrap, host.firstChild);
+  try { window.scrollTo(0, 0); } catch(e){}
+}
+document.addEventListener('click', function(e){
+  var t = e.target;
+  if (!t || !t.closest) return;
+  var o = t.closest('[data-openurl]');
+  if (o){ try { window.open(o.getAttribute('data-openurl'), '_blank'); } catch(err){} return; }
+  var c = t.closest('[data-helpclose]');
+  if (c){ var card = document.getElementById('helpCard'); if (card && card.parentNode) card.parentNode.removeChild(card); return; }
+  var mr2 = t.closest('[data-micretry]');
+  if (mr2){
+    var card2 = document.getElementById('helpCard'); if (card2 && card2.parentNode) card2.parentNode.removeChild(card2);
+    /* المسار كامل من أوله: getUserMedia جديد، مش إعادة رسم الكارت */
+    try { fpStartRecord(); } catch(e){}
+  }
+});
+
+var WHO_PICKED = false;
+function whoPick(){
+  /* بنحاول الأول. الكارت بيظهر بس لو المستكشف ما فتحش فعلًا (الصفحة رجعت
+     للتركيز من غير ما ملف يتختار) — زى زرار «اختار ملف» فى بصمة الصوت. */
+  var inp = document.getElementById('whoFile');
+  if (!inp){ showHelpCard('#/who', 'pick'); return; }
+  WHO_PICKED = false;
+  var onBack = function(){
+    window.removeEventListener('focus', onBack);
+    setTimeout(function(){
+      var el = document.getElementById('whoFile');
+      if (!WHO_PICKED && !(el && el.files && el.files.length)) showHelpCard('#/who', 'pick');
+    }, 1200);
+  };
+  window.addEventListener('focus', onBack);
+  try { inp.click(); }
+  catch(e){ window.removeEventListener('focus', onBack); showHelpCard('#/who', 'pick'); }
+}
+var WHOREC = null, WHOSTREAM = null;
+function whoStopStream(){
+  try { if (WHOSTREAM && WHOSTREAM.getTracks) WHOSTREAM.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); } catch(e){}
+  WHOSTREAM = null;
+}
+function natWhoRec(){
+  natRecStart(function(ok, why){
+    if (!ok){ whoErr(why); return; }
+    NREC.flow = 'who';
+    whoBox('<div class="whocard"><div class="whoload"><div class="whorecdot"></div>' +
+      '<div>بنسجّل… دوس «وقف» لما تخلص (٢٠ ثانية بالكتير)</div>' +
+      '<button class="icobtn wide whoagain" data-who="recstop" aria-label="وقف" title="وقف">&#9632;<span>وقف</span></button></div></div>');
+    wireWho();
+    NREC.timer = setTimeout(function(){ try { natWhoStop(); } catch(e){} }, 20000);
+  });
+}
+function natWhoStop(){
+  if (NREC.timer){ clearTimeout(NREC.timer); NREC.timer = null; }
+  if (!NREC.on) return;
+  whoBusy('بنجهّز التسجيل…');
+  natRecStop(function(blob, why){
+    if (!blob){ whoErr(why); return; }
+    whoIdentify(new File([blob], 'rec.m4a', { type: 'audio/mp4' }));
+  });
+}
+function whoRec(){
+  if (NREC.on){ natWhoStop(); return; }
+  if (WHOREC && WHOREC.state === 'recording'){ WHOREC.stop(); return; }
+  if (natRecOk()){ natWhoRec(); return; }
+  var md = (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? navigator.mediaDevices : null;
+  if (!md || !window.MediaRecorder){ whoErr(micFailReason(null)); return; }
+  whoStopStream();
+  md.getUserMedia({ audio: true }).catch(function(err){
+    var n = (err && err.name) || '';
+    if (n === 'NotReadableError' || n === 'TrackStartError'){
+      whoStopStream();
+      return new Promise(function(res){ setTimeout(res, 350); }).then(function(){
+        return navigator.mediaDevices.getUserMedia({ audio: true });
+      });
+    }
+    throw err;
+  }).then(function(stream){
+    WHOSTREAM = stream;
+    var chunks = [], mr;
+    try { mr = new MediaRecorder(stream); }
+    catch(e){ whoStopStream(); whoErr(micFailReason(e)); return; }
+    WHOREC = mr;
+    mr.ondataavailable = function(e){ if (e.data && e.data.size) chunks.push(e.data); };
+    mr.onstop = function(){
+      try { stream.getTracks().forEach(function(t){ t.stop(); }); } catch(e){}
+      WHOSTREAM = null;
+      var blob = new Blob(chunks, { type: (chunks[0] && chunks[0].type) || 'audio/webm' });
+      if (blob.size < 2000){ whoErr('التسجيل قصير جدًا.'); return; }
+      whoIdentify(new File([blob], 'rec.webm', { type: blob.type }));
+    };
+    mr.start();
+    whoBox('<div class="whocard"><div class="whoload"><div class="whorecdot"></div>' +
+      '<div>بنسجّل… دوس «وقف» لما تخلص (٢٠ ثانية بالكتير)</div>' +
+      '<button class="icobtn wide whoagain" data-who="recstop" aria-label="وقف" title="وقف">&#9632;<span>وقف</span></button></div></div>');
+    wireWho();
+    setTimeout(function(){ try { if (mr.state === 'recording') mr.stop(); } catch(e){} }, 20000);
+  }).catch(function(err){ whoErr(micFailReason(err)); });
+}
+function wireWho(){
+  var inp = document.getElementById('whoFile');
+  if (inp && !inp.__wired){
+    inp.__wired = 1;
+    inp.addEventListener('change', function(){
+      WHO_PICKED = true;
+      var f = inp.files && inp.files[0];
+      inp.value = '';
+      if (f) whoIdentify(f);
+    });
+  }
+  var host = document.getElementById('whoBox');
+  if (!host) return;
+  Array.prototype.forEach.call(host.querySelectorAll('[data-who]'), function(b){
+    b.addEventListener('click', function(){
+      var k = b.getAttribute('data-who');
+      if (k === 'pick') whoPick();
+      else if (k === 'rec') whoRec();
+      else if (k === 'recstop'){ if (NREC.on) natWhoStop(); else if (WHOREC && WHOREC.state === 'recording') WHOREC.stop(); }
+      else if (k === 'again') whoIdle();
+      else if (k === 'out'){ var u = b.getAttribute('data-out'); if (u){ try { window.open(u, '_blank'); } catch(e){} } }
+      else if (k === 'open'){
+        var rid = b.getAttribute('data-rid'), slug = b.getAttribute('data-slug'), sid = b.getAttribute('data-sid');
+        if (rid) go('reciter', { rid: parseInt(rid, 10) });
+        else if (slug) go('evreciter', { slug: slug, sid: sid || 'radio' });
+      }
+    });
+  });
+}
+function renderWho(){
+  setTop('مين القارئ؟', 'ارفع مقطع ونقولك اسم القارئ', true);
+  var online = isOnline();
+  view.innerHTML = '<div class="whowrap"><input type="file" id="whoFile" accept="audio/*" hidden>' +
+    '<div class="whostat' + (online ? ' on' : ' off') + '">' + (online
+      ? '&#9679; متصل — التعرّف على جهازك، وبعدها هنجيبلك المقطع الأصلي'
+      : '&#9679; مش متصل — التعرّف هيشتغل على جهازك من الموديل المتكاش، واللينك هيفتح لما النت يرجع') + '</div>' +
+    '<div id="whoBox"></div>' +
+    '<div class="hint whonote">التعرّف بيشتغل على ٩٧ قارئ من مكتبة التطبيق. النتيجة دايمًا بتعرض أقرب ٣ احتمالات — لو القارئ مش واضح بنقول «مش متأكد» بدل ما نخمّن.</div>' +
+    /* الباكات: نفس صفحة «بصمة صوت» فيها قايمة باكات القراء وبحث بالاسم —
+       بنوصّلها من هنا عشان تبقى فى وش المستخدم بدل ما يدوّر عليها. */
+    '<div class="card" data-go="fp" style="padding:14px;margin-top:12px;display:flex;align-items:center;gap:12px;cursor:pointer">' +
+      '<div style="flex:1"><div class="lbl" style="font-weight:700">باكات القراء — للبحث أوف لاين</div>' +
+      '<div class="hint">نزّل باك أى قارئ مرة واحدة، وبعدها التعرّف والبحث بيشتغلوا من غير نت. وفيه بحث باسم القارئ<span id="whoPacksN"></span></div></div>' +
+      '<div class="mono" style="background:var(--accent-soft);color:var(--accent)">&#8681;</div></div>' +
+    '</div>';
+  whoIdle();
+  fpIndex().then(function(list){
+    var el = document.getElementById('whoPacksN');
+    if (el && list && list.length) el.textContent = ' · ' + ar(list.length) + ' باك';
+  }).catch(function(){});
+}
+
 /* ---------------- اتضاف النهاردة (الإذاعة) ---------------- */
 /* الملف بيتحمّل بس لما الزرار يتضغط — ومفيش أى طلب وقت فتح القسم. */
 var TODAY_DATA = null, TODAY_TRIED = false, TODAY_BY_ID = {};
@@ -3626,10 +3966,6 @@ function renderEventsSection(sid){
       pavHtml(x.name, 'pav-row') +
       '<div class="body"><div class="nm">' + esc(cleanName(x.name)) + '</div>' +
       '<div class="meta">' + ar(x.count || 0) + ' مقطع</div>' + bioLine(x.slug, x.name) + '</div>' +
-      (x.extra && x.extra.length
-        ? '<button class="icobtn" data-evrec="' + esc(x.extra[0].slug) + '" data-sid="' + esc(x.extra[0].sid || sid) +
-          '" aria-label="تسجيل تانى" title="تسجيل تانى">&#9834;</button>'
-        : '') +
       favBtn('rec:' + sid + ':' + x.slug, {kind:'rec', name:x.name, slug:x.slug, sid:sid, secName:secMeta(sid).t}) +
       '<div class="chev">&#8249;</div></div>';
   }, 24);
@@ -3682,15 +4018,6 @@ function renderReciter(rid){
     if (oldHead){ oldHead.outerHTML = headHtml; }
     else { view.insertAdjacentHTML('afterbegin', headHtml); }
     var html = '<div class="search"><input id="q2" placeholder="دوّر على سورة…" value="' + esc(q) + '"><span class="mag">&#9906;</span></div>';
-    /* لو للقارئ حفلات ونوادر، لازم تبان من صفحته — مش مدفونة فى قسم تانى */
-    var evm = evMatchFor(rec.name);
-    if (evm){
-      html += '<div class="row evcard" data-go="evreciter" data-slug="' + esc(evm.slug) + '" data-sid="events">' +
-        pavHtml(evm.name || rec.name, 'pav-row') +
-        '<div class="body"><div class="nm">حفلات ونوادر<span class="badge">' + ar(evm.count || 0) + ' مقطع</span></div>' +
-        '<div class="meta">تسجيلات نادرة وحفلات للقارئ ده</div></div>' +
-        '<div class="chev">&#8249;</div></div>';
-    }
     var shown = full.filter(function(m){ return !filt || moshafStyle(m.label, m.form) === filt; });
     shown.forEach(function(m){
       html += '<div class="sec-title" style="margin-top:14px">' + esc(m.label) +
@@ -4146,6 +4473,397 @@ function renderDownloadsInner(){
 }
 
 
+/* ---------------- بصمة صوت ---------------- */
+var FPBASE = window.FP_BASE || 'https://mahmoudnagy486.github.io/quraa/data/fp';
+var FPS = { idx: null, packs: {}, busy: '', msg: '', res: null };
+var FP_RULE = { votes: 3, frames: 2, ratio: 1.5 };
+
+function fpIndex(){
+  if (FPS.idx) return Promise.resolve(FPS.idx);
+  return fetchJson(FPBASE + '/index.json').then(function(d){
+    FPS.idx = (d && d.packs) || [];
+    return FPS.idx;
+  }).catch(function(){ FPS.idx = []; return FPS.idx; });
+}
+function fpPackKey(f){ return 'fp:' + f; }
+function fpPackReady(f){
+  return DB.get(fpPackKey(f)).then(function(hit){ FPS.packs[f] = hit ? 1 : 0; return !!hit; }).catch(function(){ return false; });
+}
+function fpDownloadPack(entry){
+  FPS.busy = 'dl:' + entry.file; FPS.msg = 'بينزّل باك ' + entry.reciter + '…'; render();
+  return fetch(FPBASE + '/' + entry.file).then(function(r){
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.arrayBuffer();
+  }).then(function(buf){
+    return DB.put(fpPackKey(entry.file), buf).then(function(){
+      FPS.packs[entry.file] = 1; FPS.busy = ''; FPS.msg = ''; toast('الباك اتنزّل'); render();
+    });
+  }).catch(function(){
+    FPS.busy = ''; FPS.msg = ''; toast('مش قادر أنزّل الباك — اتأكد من النت'); render();
+  });
+}
+function fpDeletePack(entry){ DB.del(fpPackKey(entry.file)); FPS.packs[entry.file] = 0; render(); }
+
+function fpSearch(pcm){
+  var q = FP.fingerprint(pcm).hashes;
+  var votes = {}, frames = {};
+  var names = Object.keys(FPS.packs).filter(function(f){ return FPS.packs[f]; });
+  return Promise.all(names.map(function(f){
+    return DB.get(fpPackKey(f)).then(function(buf){
+      if (!buf) return null;
+      var dv = new DataView(buf), n = dv.getUint32(4, true);
+      var keys = new Uint32Array(n), vals = new Uint32Array(n);
+      for (var i = 0; i < n; i++){ keys[i] = dv.getUint32(16 + i*8, true); vals[i] = dv.getUint32(20 + i*8, true); }
+      for (var k = 0; k < q.length; k += 2){
+        var h = q[k], t = q[k+1];
+        var lo = 0, hi = n - 1, pos = -1;
+        while (lo <= hi){ var mid = (lo + hi) >> 1; var v = keys[mid];
+          if (v === h){ pos = mid; break; } else if (v < h) lo = mid + 1; else hi = mid - 1; }
+        if (pos < 0) continue;
+        var a = pos; while (a > 0 && keys[a-1] === h) a--;
+        for (var i2 = a; i2 < n && keys[i2] === h; i2++){
+          var pay = vals[i2], song = pay >>> 18, ts = pay & 0x3ffff;
+          var key = f + '#' + song + '#' + (ts - t);
+          votes[key] = (votes[key] || 0) + 1;
+          if (!frames[key]) frames[key] = {};
+          frames[key][t] = 1;
+        }
+      }
+    });
+  })).then(function(){
+    var ranked = Object.keys(votes).map(function(k){ return [k, votes[k], Object.keys(frames[k]).length]; })
+      .sort(function(a,b){ return b[1]-a[1]; });
+    if (!ranked.length) return { ok:false, votes:0, frames:0, second:0, hashes: q.length/2 };
+    var top = ranked[0];
+    var topSong = top[0].split('#').slice(0,2).join('#');
+    var other = 0;
+    ranked.forEach(function(r){ var s2 = r[0].split('#').slice(0,2).join('#'); if (s2 !== topSong && r[1] > other) other = r[1]; });
+    var ok = top[1] >= FP_RULE.votes && top[2] >= FP_RULE.frames && top[1] >= FP_RULE.ratio * Math.max(1, other);
+    return { ok: ok, votes: top[1], frames: top[2], second: other, hashes: q.length/2, key: top[0] };
+  });
+}
+function fpDecode(ab){
+  var AC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  var ctx = new AC(1, 8000, 8000);
+  return new Promise(function(res, rej){
+    ctx.decodeAudioData(ab, function(buf){ res(buf.getChannelData(0)); }, function(e){ rej(e); });
+  });
+}
+function fpSongInfo(key){
+  var parts = key.split('#'), file = parts[0], song = parseInt(parts[1], 10);
+  var e = (FPS.idx || []).filter(function(x){ return x.file === file; })[0];
+  return { file: file, song: song, reciter: e ? e.reciter : '', from: e ? (e.from || 1) : 1,
+           section: (e && e.section) || 'events' };
+}
+function fpSongMeta(file, song){
+  var key = 'fpmeta:' + file;
+  var load = function(){
+    if (FPS.meta && FPS.meta[file]) return Promise.resolve(FPS.meta[file]);
+    return fetchJson(FPBASE + '/' + file.replace(/\.bin$/, '.json')).then(function(d){
+      FPS.meta = FPS.meta || {}; FPS.meta[file] = (d && d.songs) || [];
+      return FPS.meta[file];
+    }).catch(function(){ return []; });
+  };
+  return load().then(function(list){
+    var hit = list.filter(function(x){ return x.i === song; })[0];
+    return hit || null;
+  });
+}
+function fpRun(ab, label){
+  FPS.busy = 'search'; FPS.msg = 'بيسمع ويقارن…'; FPS.res = null;
+  FPS.q = { name: label || '', dur: 0 };
+  render();
+  fpDecode(ab).then(function(pcm){
+    if (FPS.q) FPS.q.dur = Math.round(pcm.length / FP.SR);
+    return fpSearch(pcm).then(function(r){
+      FPS.busy = ''; FPS.msg = '';
+      if (r.ok){
+        var info = fpSongInfo(r.key);
+        FPS.res = { ok:true, votes:r.votes, frames:r.frames, reciter: info.reciter, songNo: info.from + info.song,
+                    file: info.file, song: info.song, section: info.section };
+        fpSongMeta(info.file, info.song).then(function(m){
+          if (m){ FPS.res.title = m.title; FPS.res.dur = m.dur; FPS.res.url = m.url; FPS.res.id = m.id;
+            if (m.section) FPS.res.section = m.section; }
+          var c = cur(); if (c.v === 'fp') render();
+        });
+      } else {
+        FPS.res = { ok:false, votes:r.votes||0, frames:r.frames||0 };
+      }
+      render();
+    });
+  }).catch(function(){ FPS.busy = ''; FPS.msg = ''; toast('مش قادر أقرا الملف الصوتى'); render(); });
+}
+var FPREC = { mr: null, chunks: [], timer: null, left: 0, stream: null, cancel: false };
+var fpPicked = false;
+/* قفل أى ستريم مفتوح: مسار التسجيل كان بيسيب التراك مفتوح لو المحاولة فشلت
+   فى النص أو المستخدم مشى من الصفحة، والتراك المعلّق هو أشهر سبب لـNotReadableError
+   فى المحاولة اللى بعدها. cancel = وقفة مقصودة، مش تسجيل خلص. */
+function fpStopStream(cancel){
+  try { if (FPREC.mr && FPREC.mr.state !== 'inactive'){ if (cancel) FPREC.cancel = true; FPREC.mr.stop(); } } catch(e){}
+  try { if (FPREC.stream && FPREC.stream.getTracks) FPREC.stream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); } catch(e){}
+  FPREC.stream = null;
+  if (FPREC.timer){ clearInterval(FPREC.timer); FPREC.timer = null; }
+}
+/* المايك مشغول (NotReadableError) بيرجع كتير لما يكون فيه ستريم قديم معلّق من
+   محاولة سابقة فى نفس الصفحة. بنقفل أى حاجة مفتوحة، نستنى لحظة، ونجرب مرة
+   واحدة كمان قبل ما نطلع الكارت. */
+/* قبل التسجيل: لو فيه صوت شغال نقفله. المايك بيترفض على أجهزة كتير والتطبيق
+   بيشغّل صوت، والصوت الشغال بيخلّى الـWebView ماسك تركيز الصوت. بنوقف ونستنى
+   لحظة قبل ما نطلب المايك. */
+function fpQuietAudio(){
+  try { if (AU && !AU.paused) AU.pause(); } catch(e){}
+  try { if (WARMAU && !WARMAU.paused) WARMAU.pause(); } catch(e){}
+  try { if (IS_APP && window.App && window.App.mediaStop) window.App.mediaStop(); } catch(e){}
+  try { paintPlayBtn(); } catch(e){}
+}
+function fpMicGet(attempt){
+  return navigator.mediaDevices.getUserMedia({ audio: true }).catch(function(err){
+    var n = (err && err.name) || '';
+    if ((n === 'NotReadableError' || n === 'TrackStartError') && attempt === 0){
+      fpStopStream();
+      return new Promise(function(res){ setTimeout(res, 350); }).then(function(){
+        return navigator.mediaDevices.getUserMedia({ audio: true });
+      });
+    }
+    throw err;
+  });
+}
+function natFpRecord(){
+  fpStopStream(); fpQuietAudio();
+  natRecStart(function(ok, why){
+    if (!ok){ showHelpCard('#/fp', 'mic', why); return; }
+    NREC.flow = 'fp';
+    FPREC.cancel = false;
+    FPREC.left = 20; FPS.busy = 'rec'; FPS.msg = 'بيسمع… ' + ar(20) + ' ثانية'; render();
+    if (NREC.timer){ clearInterval(NREC.timer); NREC.timer = null; }
+    NREC.timer = setInterval(function(){
+      FPREC.left--;
+      if (FPREC.left <= 0){ clearInterval(NREC.timer); NREC.timer = null; natFpStop(); return; }
+      FPS.msg = 'بيسمع… ' + ar(FPREC.left) + ' ثانية';
+      var el = document.getElementById('fpMsg'); if (el) el.textContent = FPS.msg;
+    }, 1000);
+  });
+}
+function natFpStop(){
+  if (NREC.timer){ clearInterval(NREC.timer); NREC.timer = null; }
+  if (!NREC.on) return;
+  natRecStop(function(blob, why){
+    FPS.busy = ''; FPS.msg = '';
+    if (!blob){ render(); showHelpCard('#/fp', 'mic', why); return; }
+    render();
+    blob.arrayBuffer().then(function(ab){ fpRun(ab, 'تسجيل من المايك'); });
+  });
+}
+function fpStartRecord(){
+  if (natRecOk()){ natFpRecord(); return; }
+  var md = (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? navigator.mediaDevices : null;
+  if (!md || !window.MediaRecorder){ showHelpCard('#/fp', 'mic', micFailReason(null), (!md ? 'no-getUserMedia' : 'no-MediaRecorder') + ' / ' + (location.protocol || '?')); return; }
+  fpStopStream();                       /* مفيش محاولتين شغالين فى نفس الوقت */
+  fpQuietAudio();                       /* مفيش صوت شغال وقت ما بنطلب المايك */
+  new Promise(function(res){ setTimeout(res, 250); }).then(function(){ return fpMicGet(0); }).then(function(stream){
+    FPREC.stream = stream;
+    var mr;
+    try { mr = new MediaRecorder(stream); }
+    catch(e){ fpStopStream(); showHelpCard('#/fp', 'mic', micFailReason(e)); return; }
+    FPREC.mr = mr; FPREC.chunks = []; FPREC.cancel = false;
+    mr.ondataavailable = function(e){ if (e.data && e.data.size) FPREC.chunks.push(e.data); };
+    mr.onerror = function(){
+      FPS.busy = ''; FPS.msg = ''; fpStopStream(); render();
+      showHelpCard('#/fp', 'mic', 'التسجيل وقف فى النص — جرّب تاني.');
+    };
+    mr.onstop = function(){
+      var parts = FPREC.chunks, cancelled = FPREC.cancel;
+      FPREC.cancel = false;
+      fpStopStream();
+      if (cancelled){ FPS.busy = ''; FPS.msg = ''; render(); return; }
+      var blob = new Blob(parts, { type: mr.mimeType || 'audio/webm' });
+      /* تسجيل فاضى = المايك اتفتح وماوصلش صوت. منبعتش بلوب صفر للتحليل ونسكت. */
+      if (!blob.size || blob.size < 1000){
+        FPS.busy = ''; FPS.msg = ''; render();
+        showHelpCard('#/fp', 'mic', 'التسجيل طلع فاضى — المايك اتفتح بس مفيش صوت وصلك. جرّب تاني.',
+                     'empty-recording / ' + (mr.mimeType || 'audio/webm'));
+        return;
+      }
+      blob.arrayBuffer().then(function(ab){ fpRun(ab, "تسجيل من المايك"); });
+    };
+    try { mr.start(); }
+    catch(e){ fpStopStream(); showHelpCard('#/fp', 'mic', micFailReason(e)); return; }
+    FPREC.left = 20; FPS.busy = 'rec'; FPS.msg = 'بيسمع… ' + ar(FPREC.left) + ' ثانية'; render();
+    FPREC.timer = setInterval(function(){
+      FPREC.left--;
+      if (FPREC.left <= 0){ if (FPREC.timer){ clearInterval(FPREC.timer); FPREC.timer = null; } try{ mr.stop(); }catch(e){} return; }
+      FPS.msg = 'بيسمع… ' + ar(FPREC.left) + ' ثانية';
+      var el = document.getElementById('fpMsg'); if (el) el.textContent = FPS.msg;
+    }, 1000);
+  }).catch(function(err){ fpStopStream(); showHelpCard('#/fp', 'mic', micFailReason(err), (err && err.name) || 'Error'); });
+}
+/* لو المستخدم مشى من صفحة بصمة الصوت والتسجيل شغال، التراك يتقفل */
+window.addEventListener('hashchange', function(){
+  if ((location.hash || '') !== '#/fp' && (FPREC.mr || FPREC.stream)) fpStopStream(true);
+});
+/* صف باك واحد. compact = جوّه قارئ عنده أكتر من باك، فالصف بيبقى سطر القسم
+   وعدده من غير صورة — عشان القايمة تفضل مقروءة على الموبايل بإيد واحدة. */
+var FP_SEC_SHORT = { radio: 'الإذاعة', moshaf: 'المصحف', events: 'الحفلات',
+                     short: 'مقاطع قصيرة', ibtihalat: 'الابتهالات', ruqyah: 'الرقية' };
+function fpSecName(sid){
+  var k = sid || 'events';
+  return FP_SEC_SHORT[k] || secMeta(k).t;
+}
+/* مدة الباك بالنص: الساعات لو ساعة أو أكتر، ودقايق لو أقل، ومفيش حاجة خالص
+   لو صفر — «٠.٠ ساعة» كانت بتتقري كأنها عطل. */
+function fpDurText(hours){
+  var h = hours || 0;
+  if (h >= 1) return ar(Math.round(h)) + ' ساعة';
+  var m = Math.round(h * 60);
+  if (m < 1) return '';
+  return ar(m) + ((m >= 3 && m <= 10) ? ' دقائق' : ' دقيقة');
+}
+function fpPackRow(e, compact){
+  var isReady = FPS.packs[e.file];
+  var dur = fpDurText(e.hours);
+  var meta = ar(e.count || 0) + ' تسجيل' + (dur ? ' · ' + dur : '') + ' · ' + fmtSize(e.bytes || 0) +
+    (isReady ? ' · محمّل' : '');
+  if (compact){
+    return '<div class="row" style="margin:0 0 6px;padding:8px 10px;gap:9px">' +
+      '<div class="body"><div class="nm" style="font-size:.92em">' + esc(fpSecName(e.section)) + '</div>' +
+      '<div class="meta" style="white-space:normal;line-height:1.55">' + meta + '</div></div>' +
+      '<button class="btn slim ' + (isReady ? 'ghost' : 'primary') + '" style="flex:0 0 auto;padding:8px 14px" data-fpdl="' + esc(e.file) + '">' +
+      (FPS.busy === 'dl:' + e.file ? 'بينزّل…' : (isReady ? 'منزّل ✓' : 'نزّل')) + '</button>' +
+      (isReady ? '<button class="icobtn" data-fpdel="' + esc(e.file) + '" aria-label="مسح الملف" title="مسح الملف">&#128465;</button>' : '') +
+      '</div>';
+  }
+  return '<div class="row" style="margin-bottom:8px">' +
+    pavHtml(e.reciter, 'pav-row') +
+    '<div class="body"><div class="nm">' + esc(cleanName(e.reciter)) + '</div>' +
+    '<div class="meta" style="white-space:normal;line-height:1.65">' + meta + '</div></div>' +
+    '<button class="btn ' + (isReady ? 'ghost' : 'primary') + '" data-fpdl="' + esc(e.file) + '">' +
+    (FPS.busy === 'dl:' + e.file ? 'بينزّل…' : (isReady ? 'منزّل ✓' : 'نزّل')) + '</button>' +
+    (isReady ? '<button class="icobtn" data-fpdel="' + esc(e.file) + '" aria-label="مسح الملف" title="مسح الملف">&#128465;</button>' : '') +
+    '</div>';
+}
+function renderFp(){
+  setTop('بصمة صوت', 'سجّل أو اختار مقطع ونقولك التسجيل الأصلى', true);
+  if (!FPS.idx) fpIndex().then(function(){ render(); });
+  var html = '';
+  html += '<div class="card" style="padding:14px;margin-bottom:10px">' +
+    '<div class="hint" style="line-height:1.9">سجّل ٢٠ ثانية من أى تلاوة (أو اختار ملف صوت) والتطبيق يدوّر فى كل مكتبات التطبيق — المصحف الكامل والإذاعة والحفلات والرقية — ويقولك التسجيل الأصلى والقسم اللى هو منه. لو مش واثق هيقول «مش لاقى» بدل ما يغلط.</div>' +
+    '<div style="display:flex;gap:8px;margin-top:12px">' +
+    '<button class="btn primary" id="fpRec" style="flex:1">' + (FPS.busy === 'rec' ? 'بيسجّل…' : 'سجّل ٢٠ ثانية') + '</button>' +
+    '<button class="btn ghost" id="fpPick" style="flex:1">اختار ملف صوت</button>' +
+    '<input type="file" id="fpFile" accept="audio/*" hidden></div>' +
+    (FPS.msg ? '<div class="hint" id="fpMsg" style="margin-top:10px;text-align:center">' + esc(FPS.msg) + '</div>' : '') +
+    '</div>';
+  if (FPS.res){
+    if (FPS.res.ok){
+      html += '<div class="card" style="padding:14px;margin-bottom:10px">' +
+        '<div style="color:var(--accent);font-weight:700;margin-bottom:6px">لقيت التسجيل &#10003;</div>' +
+        '<div class="ev-desc">' +
+          (FPS.q && FPS.q.name ? evDescLine('الصوت اللى رفعته:', arD(FPS.q.name) + (FPS.q.dur ? ' · ' + fmtDur(FPS.q.dur) : '')) : '') +
+          evDescLine('القارئ:', arD(cleanName(FPS.res.reciter))) +
+          evDescLine('القسم:', arD(secMeta(FPS.res.section || 'events').t)) +
+          evDescLine('التسجيل:', arD(evTitle({ title: FPS.res.title || '', reciter: FPS.res.reciter || '' }))) +
+          evDescLine('المدة:', FPS.res.dur ? fmtDur(FPS.res.dur) : '') +
+          evDescLine('تأكيد المطابقة:', ar(FPS.res.votes) + ' بصمة') +
+        '</div>' +
+        (FPS.res.url ? '<div class="ev-actions"><button class="btn ghost" data-fpprev="1"><span class="ic">&#9654;</span>معاينة</button>' +
+          '<button class="btn ghost" data-fpplay="1"><span class="ic">&#9654;</span>تشغيل أونلاين</button>' +
+          '<button class="btn" data-fpdl2="1"><span class="ic">&#8681;</span>تحميل</button></div>' : '') +
+        '</div>';
+    } else {
+      html += '<div class="card" style="padding:16px;text-align:center;margin-bottom:10px">' +
+        '<div style="font-weight:700;margin-bottom:4px">مفيش مطابقة</div>' +
+        '<div class="hint">مفيش مطابقة واثقة للصوت ده' +
+          (FPS.q && FPS.q.name ? ' (' + esc(arD(FPS.q.name)) + (FPS.q.dur ? ' · ' + fmtDur(FPS.q.dur) : '') + ')' : '') +
+          '. جرّب تسجيل أوضح أو أطول، أو نزّل باك بصمات أكتر.</div></div>';
+    }
+  }
+  var allIdx = FPS.idx || [];
+  var qraw = (FPS.packQ || '').trim();
+  var pq = pnorm(qraw);
+  var SEC_ORDER = ['radio', 'moshaf', 'events', 'ibtihalat', 'ruqyah'];
+  /* قارئ واحد = صف واحد: باكات القارئ من كل الأقسام بتتجمع تحت اسمه، والصف
+     بيتفتح ويتقفل. القارئ اللي عنده باك واحد صفه زى ما هو بالحرف. */
+  var gmap = {}, glist = [];
+  allIdx.forEach(function(e){
+    var gk = pnorm(e.reciter || '');
+    var g = gmap[gk];
+    if (!g){ g = gmap[gk] = { key: gk, name: cleanName(e.reciter || ''), packs: [] }; glist.push(g); }
+    g.packs.push(e);
+  });
+  glist.forEach(function(g){
+    g.packs.sort(function(a, b){
+      var ia = SEC_ORDER.indexOf(a.section || 'events'), ib = SEC_ORDER.indexOf(b.section || 'events');
+      if (ia < 0) ia = 9;
+      if (ib < 0) ib = 9;
+      return (ia - ib) || String(a.file).localeCompare(String(b.file));
+    });
+    g.count = 0; g.hours = 0; g.bytes = 0; g.ready = 0;
+    g.packs.forEach(function(e){
+      g.count += (e.count || 0); g.hours += (e.hours || 0); g.bytes += (e.bytes || 0);
+      if (FPS.packs[e.file]) g.ready++;
+    });
+  });
+  glist.sort(function(a, b){ return arCmp(a.name, b.name); });
+  var shown = pq ? glist.filter(function(g){ return nameMatch(g.name, qraw); }) : glist;
+  html += '<div class="search"><input id="qfp" placeholder="دوّر على قارئ…" value="' + esc(FPS.packQ || '') + '"><span class="mag">&#9906;</span></div>';
+  html += '<div class="sec-title" id="fpCount">باكات البصمات' +
+    (pq ? ' — ' + ar(shown.length) + ' من ' + ar(glist.length) + ' قارئ'
+        : ' — ' + ar(glist.length) + ' قارئ · ' + ar(allIdx.length) + ' باك') + '</div>';
+  if (!allIdx.length) html += '<div class="hint" style="padding:8px 4px">مفيش باكات متاحة دلوقتى.</div>';
+  else if (pq && !shown.length) html += '<div class="empty" style="padding:18px 12px">مفيش نتايج</div>';
+  shown.forEach(function(g){
+    if (g.packs.length === 1){ html += fpPackRow(g.packs[0], false); return; }
+    var open = !!(FPS.open && FPS.open[g.key]);
+    html += '<div class="row" data-fpg="' + esc(g.key) + '" style="margin-bottom:8px">' +
+      pavHtml(g.name, 'pav-row') +
+      '<div class="body"><div class="nm">' + esc(g.name) + '</div>' +
+      '<div class="meta" style="white-space:normal;line-height:1.65">' + ar(g.packs.length) + ' باكات · ' +
+      ar(g.count) + ' تسجيل · ' + fmtSize(g.bytes) + (g.ready ? ' · محمّل ' + ar(g.ready) : '') + '</div></div>' +
+      '<span class="chev" style="display:inline-block;transition:transform .15s;transform:rotate(' + (open ? '90' : '0') + 'deg)">&#8250;</span>' +
+      '</div>';
+    if (open){
+      html += '<div style="margin:0 10px 10px 0;padding-right:9px;border-right:2px solid var(--line)">';
+      g.packs.forEach(function(e){ html += fpPackRow(e, true); });
+      html += '</div>';
+    }
+  });
+  view.innerHTML = html;
+  var qf = document.getElementById('qfp');
+  if (qf) qf.addEventListener('input', function(){
+    FPS.packQ = qf.value;
+    var pos = qf.selectionStart;
+    renderFp.q = pos;
+    renderFp.value = qf.value;
+    render();
+    var n2 = document.getElementById('qfp');
+    if (n2){ n2.focus(); try { n2.setSelectionRange(pos, pos); } catch(e){} }
+  });
+  var rb = document.getElementById('fpRec'); if (rb) rb.addEventListener('click', fpStartRecord);
+  var pb = document.getElementById('fpPick'); if (pb) pb.addEventListener('click', function(){
+    var fi = document.getElementById('fpFile');
+    if (!fi){ showHelpCard('#/fp', 'pick'); return; }
+    fpPicked = false;
+    var onBack = function(){
+      window.removeEventListener('focus', onBack);
+      setTimeout(function(){
+        var el = document.getElementById('fpFile');
+        if (!fpPicked && !(el && el.files && el.files.length)) showHelpCard('#/fp', 'pick');
+      }, 1200);
+    };
+    window.addEventListener('focus', onBack);
+    try { fi.click(); }
+    catch(e){ window.removeEventListener('focus', onBack); showHelpCard('#/fp', 'pick'); }
+  });
+  var fi = document.getElementById('fpFile'); if (fi) fi.addEventListener('change', function(){
+    fpPicked = true;
+    var f = fi.files && fi.files[0];
+    if (!f){ showHelpCard('#/fp', 'pick'); return; }
+    f.arrayBuffer().then(function(ab){ fpRun(ab, f.name); })
+      .catch(function(){ showHelpCard('#/fp', 'pick'); });
+  });
+  allIdx.forEach(function(e){ fpPackReady(e.file); });
+}
+
 function renderSettings(){
   setTop('الإعدادات', '', false);
   var keys = Object.keys(DL), total = 0;
@@ -4158,9 +4876,6 @@ function renderSettings(){
   ];
   var html = '';
   html += '<div class="card"><h3>الشكل</h3>' +
-    '<div class="line" style="display:block"><div class="lbl" style="margin-bottom:9px">الوضع</div><div class="sizes">' +
-    [{ id:'night', name:'ليلي' },{ id:'day', name:'نهاري' }].map(function(x){ return '<button class="' + (S.mode === x.id ? 'on' : '') + '" data-mode="' + x.id + '">' + x.name + '</button>'; }).join('') +
-    '</div></div>' +
     '<div class="line" style="display:block"><div class="lbl" style="margin-bottom:9px">مدة المعاينة</div><div class="sizes">' +
     [[30,'٣٠ ثانية'],[45,'٤٥ ثانية'],[60,'دقيقة']].map(function(x){ return '<button class="' + (S.pv === x[0] ? 'on' : '') + '" data-pv="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
     '</div></div>' +
@@ -4526,45 +5241,31 @@ function dlChoice(title, inApp, urls, opt){
       if (el && el.textContent === head) el.textContent = title + dlSizeNote(n, parts);
     });
   }
-  var rows = [];
-  /* برنامج التحميل بتاعنا أول اختيار — ولو مش متثبت بنكمّل تحميل جوه البرنامج */
-  /* صف DM بيظهر بس لما البريدج يكون فيه openWith — من غيرها الشيت زى ما هو ٣ اختيارات */
-  if (dmBridge()) rows.push({ label:'تحميل بواسطة DM', fn: function(){
-    var sent = 0;
-    list.forEach(function(u){ if (sendToDM(u)) sent++; });
-    if (sent){ toast('اتحوّل ' + ar(sent) + ' على DM', 3000); return; }
-    inApp();
-    toast('برنامج DM مش متثبت — بنحمّل جوه البرنامج', 3500);
-  } });
-  rows.push({ label:'تحميل بواسطة 1DM', fn: function(){ handOut(list, 'dm'); } });
-  rows.push({ label:'تحميل من المتصفح', fn: function(){ handOut(list, 'browser'); } });
-  rows.push({ label:'تحميل في البرنامج', fn: function(){ inApp(); } });
-  openSheet(head, rows);
+  openSheet(head, [
+    { label:'تحميل بواسطة 1DM', fn: function(){ handOut(list, 'dm'); } },
+    { label:'تحميل من المتصفح', fn: function(){ handOut(list, 'browser'); } },
+    { label:'تحميل في البرنامج', fn: function(){ inApp(); } }
+  ]);
 }
 function openInBrowser(url){
   if (IS_APP && window.App && window.App.openUrl){ try { window.App.openUrl(url); return true; } catch(e){} }
   try { window.open(url, '_blank'); return true; } catch(e){ return false; }
 }
 function handOut(list, mode){
-  if (!list.length){ toast('مفيش رابط للتحميل'); return false; }
+  if (!list.length){ toast('مفيش رابط للتحميل'); return; }
   var ok = 0, n = list.length;
   /* أول رابط بيتسلّم فوراً جوه نفس اللمسة: كده المتصفح بيعتبره download
      مش popup، فبينزل على طول من غير تاب فاضى. الأجزاء اللى بعده بفاصل. */
   var fire = function(u, i){
-    var done = (mode === 'dmapp') ? sendToDM(u) : (mode === 'dm' ? sendTo1DM(u) : openInBrowser(u));
+    var done = (mode === 'dm') ? sendTo1DM(u) : openInBrowser(u);
     if (done) ok++;
     if (i === n - 1){
-      if (mode === 'dmapp'){
-        if (ok) toast('اتحوّل ' + ar(ok) + ' على DM', 3000);
-      } else {
-        toast(ok ? (mode === 'dm' ? ('اتحوّل ' + ar(ok) + ' على 1DM') : ('اتفتح ' + ar(ok) + ' فى المتصفح'))
-                 : 'مش قادر أفتح الرابط', 3000);
-      }
+      toast(ok ? (mode === 'dm' ? ('اتحوّل ' + ar(ok) + ' على 1DM') : ('اتفتح ' + ar(ok) + ' فى المتصفح'))
+               : 'مش قادر أفتح الرابط', 3000);
     }
   };
   fire(list[0], 0);
   for (var i = 1; i < n; i++) (function(u, k){ setTimeout(function(){ fire(u, k); }, 900 * k); })(list[i], i);
-  return ok > 0;
 }
 
 /* ---------------- events ---------------- */
@@ -4600,6 +5301,48 @@ view.addEventListener('click', function(e){
     return;
   }
 
+  var fppl = e.target.closest('[data-fpplay]');
+  if (fppl && FPS.res && FPS.res.url){
+    playFull('fp_' + FPS.res.id, FPS.res.url, arD(FPS.res.reciter + ' — ' + evTitle({title:FPS.res.title||'',reciter:FPS.res.reciter||''})), '');
+    return;
+  }
+  var fpp = e.target.closest('[data-fpprev]');
+  if (fpp && FPS.res && FPS.res.url){
+    prevGeneric('fp_' + FPS.res.id, FPS.res.url, arD(FPS.res.reciter + ' — ' + (FPS.res.title || '')), '', 0);
+    return;
+  }
+  var fpd2 = e.target.closest('[data-fpdl2]');
+  if (fpd2 && FPS.res && FPS.res.url){
+    dlChoice('تحميل المقطع', function(){
+      dlGeneric('fp_' + FPS.res.id, FPS.res.url, 'quraa-' + FPS.res.id + '.mp3');
+    }, FPS.res.url, { bytes: FPS.res.size_bytes || FPS.res.size || 0 });
+    return;
+  }
+  var fpg = e.target.closest('[data-fpg]');
+  if (fpg && !e.target.closest('button')){
+    var gk = fpg.getAttribute('data-fpg');
+    FPS.open = FPS.open || {};
+    FPS.open[gk] = FPS.open[gk] ? 0 : 1;
+    var gsc = 0;
+    try { var gmain = document.querySelector('main'); gsc = gmain ? gmain.scrollTop : 0; } catch(e){}
+    render();
+    try { var gmain2 = document.querySelector('main'); if (gmain2) gmain2.scrollTop = gsc; } catch(e){}
+    return;
+  }
+  var fdel = e.target.closest('[data-fpdel]');
+  if (fdel){
+    var ff = fdel.getAttribute('data-fpdel');
+    var ent = (FPS.idx || []).filter(function(x){ return x.file === ff; })[0];
+    if (ent) fpDeletePack(ent);
+    return;
+  }
+  var fpb = e.target.closest('[data-fpdl]');
+  if (fpb){
+    var f = fpb.getAttribute('data-fpdl');
+    var entry = (FPS.idx || []).filter(function(x){ return x.file === f; })[0];
+    if (entry){ if (FPS.packs[f]) fpDeletePack(entry); else fpDownloadPack(entry); }
+    return;
+  }
   var rowHit = e.target.closest('.evrow-main');
   if (rowHit && !e.target.closest('button')){ toggleEvRow(rowHit.closest('.evrow')); return; }
   var t = e.target.closest('[data-act]');
@@ -4733,6 +5476,7 @@ view.addEventListener('click', function(e){
     paintGlobal(val);
     return;
   }
+  if (e.target.closest('[data-fpopen]')){ go('fp'); return; }
   var fg = e.target.closest('[data-fpgo]');
   if (fg){
     var what = fg.getAttribute('data-fpgo');
@@ -4753,13 +5497,13 @@ view.addEventListener('click', function(e){
   }
   var pvb = e.target.closest('[data-pv]');
   if (pvb){ S.pv = parseInt(pvb.getAttribute('data-pv'), 10); saveS(); render(); return; }
-  var md = e.target.closest('[data-mode]');
-  if (md){ S.mode = md.getAttribute('data-mode') === 'day' ? 'day' : 'night'; saveS(); applyLook(); render(); return; }
   var st = e.target.closest('[data-set]');
   if (st && st.getAttribute('data-set') === 'dark'){ S.dark = !S.dark; saveS(); applyLook(); render(); return; }
   var g = e.target.closest('[data-go]');
   if (g){
     var kind = g.getAttribute('data-go');
+    if (kind === 'fp'){ go('fp'); return; }
+    if (kind === 'who'){ go('who'); return; }
     if (kind === 'section'){ renderSection.q = ''; go('section', { sid: g.getAttribute('data-sid') }); return; }
     if (kind === 'reciter'){ renderReciter.f = 0; renderReciter.q = '';
       go('reciter', { rid: parseInt(g.getAttribute('data-rid'),10), short: g.getAttribute('data-short') ? 1 : 0 }); }
@@ -4770,7 +5514,9 @@ view.addEventListener('click', function(e){
 });
 
 $('#backBtn').addEventListener('click', function(){ back(); });
-$('#nightBtn').addEventListener('click', function(){ S.mode = (S.mode === 'day' ? 'night' : 'day'); saveS(); applyLook(); if (cur().v === 'settings') render(); });
+var _fpBar = document.getElementById('fpBar');
+if (_fpBar) _fpBar.addEventListener('click', function(){ go('fp'); });
+$('#nightBtn').addEventListener('click', function(){ S.dark = !S.dark; saveS(); applyLook(); if (cur().v === 'settings') render(); });
 $('#sheetClose').addEventListener('click', closeSheet);
 $('.sheet-bg').addEventListener('click', closeSheet);
 $('#plClose').addEventListener('click', function(){ closePlayback(); });

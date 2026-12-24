@@ -23,11 +23,8 @@
   var CFG = {
     modelUrl: 'campplus.onnx',
     embUrl: 'spk-embeddings.json',
-    /* onnxruntime جوه التطبيق؛ ولو مش موجود (النسخة الويب) بنرجع للـCDN */
-    ortUrl: 'ort.min.js',
-    ortAltUrl: 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/ort.min.js',
-    ortWasmPath: '',
-    ortAltWasmPath: 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/'
+    ortUrl: 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/ort.min.js',
+    ortWasmPath: 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/'
   };
 
   // ---------- FFT ----------
@@ -165,55 +162,14 @@
     return new Float32Array(u8.buffer);
   }
 
-  /* على الموقع fetch عادى؛ وجوه التطبيق (file://) الـfetch ممنوع على ملفات
-     الـassets، فبنرجع لـXHR — WebView مسموح له يقرا ملفات الـasset. */
-  function fetchBuf(url) {
-    return fetch(url).then(function (r) { return r.arrayBuffer(); }).catch(function () {
-      return new Promise(function (res, rej) {
-        try {
-          var x = new XMLHttpRequest();
-          x.open('GET', url, true);
-          x.responseType = 'arraybuffer';
-          x.onload = function () {
-            if (x.status === 200 || x.status === 0) res(x.response); else rej(new Error('xhr ' + x.status));
-          };
-          x.onerror = function () { rej(new Error('xhr fail')); };
-          x.send();
-        } catch (e) { rej(e); }
-      });
-    });
-  }
-  function fetchJson(url) {
-    return fetch(url).then(function (r) { return r.json(); }).catch(function () {
-      return new Promise(function (res, rej) {
-        try {
-          var x = new XMLHttpRequest();
-          x.open('GET', url, true);
-          x.onload = function () {
-            try {
-              if (x.status === 200 || x.status === 0) res(JSON.parse(x.responseText));
-              else rej(new Error('xhr ' + x.status));
-            } catch (e) { rej(e); }
-          };
-          x.onerror = function () { rej(new Error('xhr fail')); };
-          x.send();
-        } catch (e) { rej(e); }
-      });
-    });
-  }
-
   function init(opts) {
     if (opts) for (var k in opts) CFG[k] = opts[k];
-    return loadScript(CFG.ortUrl).catch(function () {
-      /* النسخة الويب: الملف المحلى مش موجود، نجرّب الـCDN */
-      CFG.ortWasmPath = CFG.ortAltWasmPath;
-      return loadScript(CFG.ortAltUrl);
-    }).then(function () {
+    return loadScript(CFG.ortUrl).then(function () {
       root.ort.env.wasm.wasmPaths = CFG.ortWasmPath;
       root.ort.env.wasm.numThreads = 1;   // أضمن على موبايلات قديمة بدون cross-origin isolation
       return Promise.all([
-        fetchBuf(CFG.modelUrl),
-        fetchJson(CFG.embUrl)
+        fetch(CFG.modelUrl).then(function (r) { return r.arrayBuffer(); }),
+        fetch(CFG.embUrl).then(function (r) { return r.json(); })
       ]);
     }).then(function (res) {
       var emb = res[1];
@@ -294,7 +250,7 @@
     return file.arrayBuffer().then(decodeToMono16k).then(identifyFromPcm);
   }
 
-  root.SPK = { init: init, identifyFile: identifyFile, identifyFromPcm: identifyFromPcm, embed: embed,
+  root.SPK = { init: init, identifyFile: identifyFile, identifyFromPcm: identifyFromPcm,
                decodeToMono16k: decodeToMono16k, fbank: fbank, toMono16k: toMono16k,
                get ready() { return state.ready; }, Z_ACCEPT: Z_ACCEPT };
 })(typeof module !== 'undefined' && module.exports ? module.exports : window);
