@@ -2873,6 +2873,7 @@ function helpCardHtml(hash, kind, reason){
     '<div class="hint" style="line-height:1.8;text-align:center">افتح نفس الصفحة من المتصفح واعملها من هناك</div>' +
     '<div class="hint" style="direction:ltr;word-break:break-all;text-align:center;font-size:11.5px">' + esc(url) + '</div>' +
     '<div class="icorow whoricorow">' +
+      (kind === 'mic' ? '<button class="icobtn wide" data-micretry="1">جرّب تاني</button>' : '') +
       '<button class="icobtn wide" data-openurl="' + esc(url) + '">افتح فى المتصفح</button>' +
       '<button class="icobtn wide" data-helpclose="1">تمام</button>' +
     '</div></div>';
@@ -2894,7 +2895,13 @@ document.addEventListener('click', function(e){
   var o = t.closest('[data-openurl]');
   if (o){ try { window.open(o.getAttribute('data-openurl'), '_blank'); } catch(err){} return; }
   var c = t.closest('[data-helpclose]');
-  if (c){ var card = document.getElementById('helpCard'); if (card && card.parentNode) card.parentNode.removeChild(card); }
+  if (c){ var card = document.getElementById('helpCard'); if (card && card.parentNode) card.parentNode.removeChild(card); return; }
+  var mr2 = t.closest('[data-micretry]');
+  if (mr2){
+    var card2 = document.getElementById('helpCard'); if (card2 && card2.parentNode) card2.parentNode.removeChild(card2);
+    /* المسار كامل من أوله: getUserMedia جديد، مش إعادة رسم الكارت */
+    try { fpStartRecord(); } catch(e){}
+  }
 });
 
 var WHO_PICKED = false;
@@ -2916,17 +2923,34 @@ function whoPick(){
   catch(e){ window.removeEventListener('focus', onBack); showHelpCard('#/who', 'pick'); }
 }
 var WHOREC = null, WHOSTREAM = null;
+function whoStopStream(){
+  try { if (WHOSTREAM && WHOSTREAM.getTracks) WHOSTREAM.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); } catch(e){}
+  WHOSTREAM = null;
+}
 function whoRec(){
   if (WHOREC && WHOREC.state === 'recording'){ WHOREC.stop(); return; }
   var md = (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? navigator.mediaDevices : null;
   if (!md || !window.MediaRecorder){ whoErr(micFailReason(null)); return; }
-  md.getUserMedia({ audio: true }).then(function(stream){
+  whoStopStream();
+  md.getUserMedia({ audio: true }).catch(function(err){
+    var n = (err && err.name) || '';
+    if (n === 'NotReadableError' || n === 'TrackStartError'){
+      whoStopStream();
+      return new Promise(function(res){ setTimeout(res, 350); }).then(function(){
+        return navigator.mediaDevices.getUserMedia({ audio: true });
+      });
+    }
+    throw err;
+  }).then(function(stream){
     WHOSTREAM = stream;
-    var chunks = [], mr = new MediaRecorder(stream);
+    var chunks = [], mr;
+    try { mr = new MediaRecorder(stream); }
+    catch(e){ whoStopStream(); whoErr(micFailReason(e)); return; }
     WHOREC = mr;
     mr.ondataavailable = function(e){ if (e.data && e.data.size) chunks.push(e.data); };
     mr.onstop = function(){
       try { stream.getTracks().forEach(function(t){ t.stop(); }); } catch(e){}
+      WHOSTREAM = null;
       var blob = new Blob(chunks, { type: (chunks[0] && chunks[0].type) || 'audio/webm' });
       if (blob.size < 2000){ whoErr('التسجيل قصير جدًا.'); return; }
       whoIdentify(new File([blob], 'rec.webm', { type: blob.type }));
@@ -4427,30 +4451,70 @@ function fpRun(ab, label){
     });
   }).catch(function(){ FPS.busy = ''; FPS.msg = ''; toast('مش قادر أقرا الملف الصوتى'); render(); });
 }
-var FPREC = { mr: null, chunks: [], timer: null, left: 0 };
+var FPREC = { mr: null, chunks: [], timer: null, left: 0, stream: null, cancel: false };
 var fpPicked = false;
+/* قفل أى ستريم مفتوح: مسار التسجيل كان بيسيب التراك مفتوح لو المحاولة فشلت
+   فى النص أو المستخدم مشى من الصفحة، والتراك المعلّق هو أشهر سبب لـNotReadableError
+   فى المحاولة اللى بعدها. cancel = وقفة مقصودة، مش تسجيل خلص. */
+function fpStopStream(cancel){
+  try { if (FPREC.mr && FPREC.mr.state !== 'inactive'){ if (cancel) FPREC.cancel = true; FPREC.mr.stop(); } } catch(e){}
+  try { if (FPREC.stream && FPREC.stream.getTracks) FPREC.stream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); } catch(e){}
+  FPREC.stream = null;
+  if (FPREC.timer){ clearInterval(FPREC.timer); FPREC.timer = null; }
+}
+/* المايك مشغول (NotReadableError) بيرجع كتير لما يكون فيه ستريم قديم معلّق من
+   محاولة سابقة فى نفس الصفحة. بنقفل أى حاجة مفتوحة، نستنى لحظة، ونجرب مرة
+   واحدة كمان قبل ما نطلع الكارت. */
+function fpMicGet(attempt){
+  return navigator.mediaDevices.getUserMedia({ audio: true }).catch(function(err){
+    var n = (err && err.name) || '';
+    if ((n === 'NotReadableError' || n === 'TrackStartError') && attempt === 0){
+      fpStopStream();
+      return new Promise(function(res){ setTimeout(res, 350); }).then(function(){
+        return navigator.mediaDevices.getUserMedia({ audio: true });
+      });
+    }
+    throw err;
+  });
+}
 function fpStartRecord(){
   var md = (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? navigator.mediaDevices : null;
   if (!md || !window.MediaRecorder){ showHelpCard('#/fp', 'mic', micFailReason(null)); return; }
-  md.getUserMedia({ audio: true }).then(function(stream){
-    var mr = new MediaRecorder(stream); FPREC.mr = mr; FPREC.chunks = [];
+  fpStopStream();                       /* مفيش محاولتين شغالين فى نفس الوقت */
+  fpMicGet(0).then(function(stream){
+    FPREC.stream = stream;
+    var mr;
+    try { mr = new MediaRecorder(stream); }
+    catch(e){ fpStopStream(); showHelpCard('#/fp', 'mic', micFailReason(e)); return; }
+    FPREC.mr = mr; FPREC.chunks = []; FPREC.cancel = false;
     mr.ondataavailable = function(e){ if (e.data && e.data.size) FPREC.chunks.push(e.data); };
+    mr.onerror = function(){
+      FPS.busy = ''; FPS.msg = ''; fpStopStream(); render();
+      showHelpCard('#/fp', 'mic', 'التسجيل وقف فى النص — جرّب تاني.');
+    };
     mr.onstop = function(){
-      stream.getTracks().forEach(function(t){ t.stop(); });
-      clearInterval(FPREC.timer);
-      var blob = new Blob(FPREC.chunks, { type: mr.mimeType || 'audio/webm' });
+      var parts = FPREC.chunks, cancelled = FPREC.cancel;
+      FPREC.cancel = false;
+      fpStopStream();
+      if (cancelled){ FPS.busy = ''; FPS.msg = ''; render(); return; }
+      var blob = new Blob(parts, { type: mr.mimeType || 'audio/webm' });
       blob.arrayBuffer().then(function(ab){ fpRun(ab, "تسجيل من المايك"); });
     };
-    mr.start();
+    try { mr.start(); }
+    catch(e){ fpStopStream(); showHelpCard('#/fp', 'mic', micFailReason(e)); return; }
     FPREC.left = 20; FPS.busy = 'rec'; FPS.msg = 'بيسمع… ' + ar(FPREC.left) + ' ثانية'; render();
     FPREC.timer = setInterval(function(){
       FPREC.left--;
-      if (FPREC.left <= 0){ clearInterval(FPREC.timer); try{ mr.stop(); }catch(e){} return; }
+      if (FPREC.left <= 0){ if (FPREC.timer){ clearInterval(FPREC.timer); FPREC.timer = null; } try{ mr.stop(); }catch(e){} return; }
       FPS.msg = 'بيسمع… ' + ar(FPREC.left) + ' ثانية';
       var el = document.getElementById('fpMsg'); if (el) el.textContent = FPS.msg;
     }, 1000);
-  }).catch(function(err){ showHelpCard('#/fp', 'mic', micFailReason(err)); });
+  }).catch(function(err){ fpStopStream(); showHelpCard('#/fp', 'mic', micFailReason(err)); });
 }
+/* لو المستخدم مشى من صفحة بصمة الصوت والتسجيل شغال، التراك يتقفل */
+window.addEventListener('hashchange', function(){
+  if ((location.hash || '') !== '#/fp' && (FPREC.mr || FPREC.stream)) fpStopStream(true);
+});
 /* صف باك واحد. compact = جوّه قارئ عنده أكتر من باك، فالصف بيبقى سطر القسم
    وعدده من غير صورة — عشان القايمة تفضل مقروءة على الموبايل بإيد واحدة. */
 var FP_SEC_SHORT = { radio: 'الإذاعة', moshaf: 'المصحف', events: 'الحفلات',
