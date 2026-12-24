@@ -1827,14 +1827,21 @@
   applyNotify();
   bindNight();
   render();
-  /* الفتح: نروح على أول درس لسه ما نجحش فيه (أو نكمل اختبار مفتوح) */
-  setTimeout(function () {
-    try {
-      var r = readJSON('makhazen.resume');
-      if (r && r.ids && r.ids.length && (r.i || 0) < r.ids.length && window.Q2 && window.Q2.resume) { if (window.Q2.resume()) return; }
-      if (window.GAME && window.GAME.openFirstUndone) window.GAME.openFirstUndone();
-    } catch (e) { }
-  }, 60);
-  /* فحص التحديث فى الخلفية — مش بيعطّل الفتح */
+  /* الفتح: نروح على أول درس لسه ما نجحش فيه — بنستنى المحتوى يجهز، وبس لو إحنا لسه على الرئيسية */
+  (function () {
+    var tries = 0;
+    function attempt() {
+      tries++;
+      try {
+        var cur = window.__MK.current && window.__MK.current();
+        if (!cur || cur.v !== 'home') return;          /* المستخدم اتحرك — مش هنخطفه */
+        var r = readJSON('makhazen.resume');
+        if (r && r.ids && r.ids.length && (r.i || 0) < r.ids.length && window.Q2 && window.Q2.resume) { if (window.Q2.resume()) return; }
+        if (window.GAME && window.GAME.openFirstUndone && window.GAME.openFirstUndone()) return;
+      } catch (e) { }
+      if (tries < 40) setTimeout(attempt, 150);
+    }
+    setTimeout(attempt, 120);
+  })();  /* فحص التحديث فى الخلفية — مش بيعطّل الفتح */
   setTimeout(function () { try { bootCheck(); } catch (e) { } }, 1800);
 })();

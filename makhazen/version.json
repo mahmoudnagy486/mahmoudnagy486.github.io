@@ -1,14 +1,14 @@
 {
- "version": "5.29.3",
- "code": 92,
+ "version": "5.29.4",
+ "code": 93,
  "apk": "https://mahmoudnagy486.github.io/makhazen/makhazen.apk",
  "size": 8090461,
  "sha256": "1cfb175a23998da8dd88c9b554f2f0bc697d473d8b0aff5de4f01469f35bca15",
  "icon": "https://mahmoudnagy486.github.io/makhazen/icon-512.png",
- "content": "2026122401",
+ "content": "2026122402",
  "bundle": "bundle.js",
  "bundleSize": 640184,
  "imgs": "imgs.json",
- "notes": "5.29.3 (كود ٩٢): التقدم بقى محفوظ ومضمون — الكتابة بتفضّي مساحة وتعيد المحاولة، وكاش الصور اتحدد بـ٤٠٠ كيلو. التطبيق بيفتح على أول درس لسه ما نجحش فيه، والدروس اللى خلّصتها تفضل مفتوحة، وبعد النجاح مفيش زر إعادة اختبار.",
+ "notes": "5.29.4 (كود ٩٣): الفتح بيستنى المحتوى يجهز ويفتح أول درس لسه ما نجحش فيه.",
  "updated": "2026-12-24"
 }
