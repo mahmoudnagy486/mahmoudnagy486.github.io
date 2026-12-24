@@ -2948,6 +2948,21 @@ function whoBusy(msg){
 }
 function whoResultHtml(r, secs, ms, fromCache){
   var h = '<div class="whocard whores">';
+  /* الأول خالص: المقطع نفسه لو موجود على جهازك، ومعاه الدقيقة بالظبط جوه المقطع الكامل */
+  var loc = r.local || [];
+  if (loc.length){
+    h += '<div class="wholocal"><div class="wholocal-t">موجود على جهازك</div>';
+    loc.slice(0, 3).forEach(function(m){
+      var lab = dlLabel(m.key) || 'مقطع محمّل';
+      h += '<button class="wholocal-i' + (m.hit ? ' hitseg' : '') + '" data-who="playseg" data-key="' + esc(m.key) + '" data-at="' + Math.round(m.at || 0) + '">' +
+        '<span class="wholocal-n">' + esc(lab) + '</span>' +
+        '<span class="wholocal-t2">الدقيقة ' + mFmt(m.at || 0) + ' من المقطع الكامل</span>' +
+        '<span class="wholocal-p">' + (m.hit ? 'افتح من هنا' : 'قريب — ' + ar(Math.round((m.score || 0) * 100)) + '٪') + '</span>' +
+        '</button>';
+    });
+    h += '</div>';
+  }
+
   if (r && r.known){
     h += '<div class="whobadge">نتيجة التعرّف</div>' +
       '<div class="wholabel">القارئ الأقرب للمقطع</div>' +
@@ -2963,20 +2978,6 @@ function whoResultHtml(r, secs, ms, fromCache){
   }
   /* المقطع الأصلي: أونلاين = المكتبة كلها · أوفلاين = اللي متحمّل على الجهاز بس */
   if (r && r.known){
-    /* الأول خالص: المقطع نفسه لو موجود على جهازك، ومعاه الدقيقة بالظبط جوه المقطع الكامل */
-    var loc = r.local || [];
-    if (loc.length){
-      h += '<div class="wholocal"><div class="wholocal-t">موجود على جهازك</div>';
-      loc.slice(0, 3).forEach(function(m){
-        var lab = dlLabel(m.key) || 'مقطع محمّل';
-        h += '<button class="wholocal-i' + (m.hit ? ' hitseg' : '') + '" data-who="playseg" data-key="' + esc(m.key) + '" data-at="' + Math.round(m.at || 0) + '">' +
-          '<span class="wholocal-n">' + esc(lab) + '</span>' +
-          '<span class="wholocal-t2">الدقيقة ' + mFmt(m.at || 0) + ' من المقطع الكامل</span>' +
-          '<span class="wholocal-p">' + (m.hit ? 'افتح من هنا' : 'قريب — ' + ar(Math.round((m.score || 0) * 100)) + '٪') + '</span>' +
-          '</button>';
-      });
-      h += '</div>';
-    }
     var hit = findReciterByName(r.name);
     var online = isOnline();
     var dcount = hit ? downloadedClipsOf(hit) : 0;
