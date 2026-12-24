@@ -3588,22 +3588,6 @@ function renderReciter(rid){
     if (q2){
       Array.prototype.forEach.call(document.querySelectorAll('.list'), function(l){ liveFilter(q2, l, '.row'); });
     }
-    /* لو جايين من نتيجة «موجود على جهازك»: السطر يتعلّم تانى بعد الرسم ويترجع له */
-    if (HIT && HIT.rid === rid){
-      var tries2 = 0;
-      (function reMark(){
-        tries2++;
-        var r2 = document.querySelector('.row[data-rid="' + rid + '"][data-n="' + HIT.n + '"]');
-        if (r2){
-          r2.classList.add('hitseg'); r2.setAttribute('data-hitseg','1');
-          var mt = r2.querySelector('.meta');
-          if (mt && mt.textContent.indexOf('الدقيقة') < 0) mt.textContent = 'الدقيقة ' + mFmt(HIT.at) + ' · ' + mt.textContent;
-          try { r2.scrollIntoView({ block: 'center' }); } catch(e){}
-          return;
-        }
-        if (tries2 < 30) setTimeout(reMark, 150);
-      })();
-    }
   }).catch(function(){ view.innerHTML = '<div class="empty">مش قادر أحمّل البيانات</div>'; });
 }
 
