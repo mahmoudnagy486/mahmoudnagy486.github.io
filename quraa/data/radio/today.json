@@ -1,14 +1,47 @@
 {
  "date": "24-12-2026",
- "generated_at": "2026-12-24T08:01:16",
+ "generated_at": "2026-12-24T09:03:51",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
-  "reciter": 6,
+  "reciter": 7,
   "mubtahil": 5,
-  "program": 19,
-  "total": 30
+  "program": 21,
+  "total": 33
  },
  "items": [
+  {
+   "id": "seg_24-12-2026_08:00:00AM_2400",
+   "type": "program",
+   "group": "programs",
+   "title": "القرآن المجود",
+   "from": "08:40 AM",
+   "to": "08:54 AM",
+   "cut_at": "2026-12-24T09:03",
+   "hour": "08:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_08:00:00AM_1800",
+   "type": "program",
+   "group": "programs",
+   "title": "منبر الفكر",
+   "from": "08:30 AM",
+   "to": "08:39 AM",
+   "cut_at": "2026-12-24T09:03",
+   "hour": "08:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_08:00:00AM_0",
+   "type": "reciter",
+   "group": "quran",
+   "title": "تسجيل إذاعة",
+   "from": "08:00 AM",
+   "to": "08:29 AM",
+   "cut_at": "2026-12-24T09:03",
+   "hour": "08:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
   {
    "id": "seg_24-12-2026_07:00:00AM_3420",
    "type": "program",
