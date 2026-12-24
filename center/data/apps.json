@@ -145,15 +145,15 @@
    "sub": "",
    "desc": "متصفح ومُنزّل: مفيش صفحة بتفتح لوحدها، ومفيش إعلان بيتبعت أصلًا، وبيكمّل التحميل بعد القطع.",
    "version": "2.0",
-   "versionCode": 21,
-   "size": 152190,
+   "versionCode": 24,
+   "size": 156286,
    "apk": "https://mahmoudnagy486.github.io/dm/dm-latest.apk",
    "web": "https://mahmoudnagy486.github.io/dm/app/",
    "icon": "center/assets/dm-icon-192.png",
    "kind": "أدوات",
    "updated": "2026-12-24",
-   "sizeBytes": 152190,
-   "sha256": "129698a823103738b41bddd32566e64c7e6c575d51fb9eb57ada9427335972c0"
+   "sizeBytes": 156286,
+   "sha256": "ee4bc55140f0eddbb4f92045f55a1e35c75b7c0771a16d7d93205bff9f012523"
   }
  ]
 }
