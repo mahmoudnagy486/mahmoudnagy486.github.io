@@ -1,14 +1,58 @@
 {
  "date": "24-12-2026",
- "generated_at": "2026-12-24T04:05:02",
+ "generated_at": "2026-12-24T05:01:07",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
-  "reciter": 5,
-  "mubtahil": 1,
-  "program": 7,
-  "total": 13
+  "reciter": 6,
+  "mubtahil": 3,
+  "program": 8,
+  "total": 17
  },
  "items": [
+  {
+   "id": "seg_24-12-2026_04:00:00AM_1980",
+   "type": "program",
+   "group": "programs",
+   "title": "صلاة الفجر",
+   "from": "04:33 AM",
+   "to": "04:59 AM",
+   "cut_at": "2026-12-24T05:01",
+   "hour": "04:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_04:00:00AM_1800",
+   "type": "mubtahil",
+   "group": "ibtihalat",
+   "title": "تواشيح دينية",
+   "from": "04:30 AM",
+   "to": "04:32 AM",
+   "cut_at": "2026-12-24T05:01",
+   "hour": "04:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_04:00:00AM_1200",
+   "type": "reciter",
+   "group": "quran",
+   "title": "تسجيل إذاعة",
+   "from": "04:20 AM",
+   "to": "04:29 AM",
+   "cut_at": "2026-12-24T05:01",
+   "hour": "04:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_04:00:00AM_960",
+   "type": "mubtahil",
+   "group": "ibtihalat",
+   "title": "ابتهال",
+   "from": "04:16 AM",
+   "to": "04:19 AM",
+   "cut_at": "2026-12-24T05:00",
+   "hour": "04:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
   {
    "id": "seg_24-12-2026_03:00:00AM_2700",
    "type": "program",
