@@ -1,9 +1,10 @@
 {
- "version": "1.4.20",
- "versionCode": 40,
+ "version": "1.4.21",
+ "versionCode": 41,
  "name": "شغلى",
- "size": 1743724,
+ "size": 1739628,
  "apk": "https://mahmoudnagy486.github.io/shaghly/app/shaghly.apk",
- "updated": "2026-12-22",
- "notes": "عناوين البيانات جوه التطبيق نفسه (DEX) اتحوّلت على GitHub Pages بدل السيرفر الخارجي."
+ "updated": "2026-12-24",
+ "notes": "عناوين البيانات جوه التطبيق نفسه (DEX) اتحوّلت على GitHub Pages بدل السيرفر الخارجي.",
+ "sha256": "6372083545949a7b1daebd8596a6cb874ad527949d12c2521786a974abe238cf"
 }
