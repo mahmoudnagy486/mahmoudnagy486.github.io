@@ -1,14 +1,69 @@
 {
  "date": "24-12-2026",
- "generated_at": "2026-12-24T15:01:40",
+ "generated_at": "2026-12-24T16:05:07",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
-  "reciter": 13,
+  "reciter": 14,
   "mubtahil": 7,
-  "program": 49,
-  "total": 69
+  "program": 53,
+  "total": 74
  },
  "items": [
+  {
+   "id": "seg_24-12-2026_03:00:00PM_3420",
+   "type": "program",
+   "group": "programs",
+   "title": "حديث الإمام الأكبر",
+   "from": "03:57 PM",
+   "to": "03:59 PM",
+   "cut_at": "2026-12-24T16:05",
+   "hour": "03:00:00 PM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_03:00:00PM_3120",
+   "type": "program",
+   "group": "programs",
+   "title": "ليعلموا",
+   "from": "03:52 PM",
+   "to": "03:56 PM",
+   "cut_at": "2026-12-24T16:05",
+   "hour": "03:00:00 PM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_03:00:00PM_2520",
+   "type": "reciter",
+   "group": "quran",
+   "title": "تسجيل إذاعة",
+   "from": "03:42 PM",
+   "to": "03:51 PM",
+   "cut_at": "2026-12-24T16:05",
+   "hour": "03:00:00 PM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_03:00:00PM_2400",
+   "type": "program",
+   "group": "programs",
+   "title": "الصلاة على النبي صلى الله عليه وسلم",
+   "from": "03:40 PM",
+   "to": "03:41 PM",
+   "cut_at": "2026-12-24T16:04",
+   "hour": "03:00:00 PM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_03:00:00PM_0",
+   "type": "program",
+   "group": "programs",
+   "title": "مع القرآن الكريم",
+   "from": "03:00 PM",
+   "to": "03:10 PM",
+   "cut_at": "2026-12-24T16:04",
+   "hour": "03:00:00 PM.mp3",
+   "date": "24-12-2026"
+  },
   {
    "id": "seg_24-12-2026_02:00:00PM_3420",
    "type": "program",
@@ -502,61 +557,6 @@
    "to": "06:57 AM",
    "cut_at": "2026-12-24T07:10",
    "hour": "06:00:00 AM.mp3",
-   "date": "24-12-2026"
-  },
-  {
-   "id": "seg_24-12-2026_06:00:00AM_3240",
-   "type": "program",
-   "group": "programs",
-   "title": "الصلاة على النبي صلى الله عليه وسلم",
-   "from": "06:54 AM",
-   "to": "06:55 AM",
-   "cut_at": "2026-12-24T07:10",
-   "hour": "06:00:00 AM.mp3",
-   "date": "24-12-2026"
-  },
-  {
-   "id": "seg_24-12-2026_06:00:00AM_3000",
-   "type": "program",
-   "group": "programs",
-   "title": "حديث الصباح",
-   "from": "06:50 AM",
-   "to": "06:53 AM",
-   "cut_at": "2026-12-24T07:10",
-   "hour": "06:00:00 AM.mp3",
-   "date": "24-12-2026"
-  },
-  {
-   "id": "seg_24-12-2026_06:00:00AM_2400",
-   "type": "program",
-   "group": "programs",
-   "title": "القرآن المجود",
-   "from": "06:40 AM",
-   "to": "06:49 AM",
-   "cut_at": "2026-12-24T07:10",
-   "hour": "06:00:00 AM.mp3",
-   "date": "24-12-2026"
-  },
-  {
-   "id": "seg_24-12-2026_06:00:00AM_1800",
-   "type": "program",
-   "group": "programs",
-   "title": "بريد الإسلام -ص",
-   "from": "06:30 AM",
-   "to": "06:39 AM",
-   "cut_at": "2026-12-24T07:09",
-   "hour": "06:00:00 AM.mp3",
-   "date": "24-12-2026"
-  },
-  {
-   "id": "seg_24-12-2026_05:00:00AM_3180",
-   "type": "mubtahil",
-   "group": "ibtihalat",
-   "title": "تسابيح",
-   "from": "05:53 AM",
-   "to": "05:57 AM",
-   "cut_at": "2026-12-24T06:02",
-   "hour": "05:00:00 AM.mp3",
    "date": "24-12-2026"
   }
  ],
