@@ -458,3 +458,5 @@ body.dark .updbar2{background:rgba(255,255,255,.14)}
 .row.hitseg .meta{color:var(--accent);font-weight:600}
 .wholocal-none{background:transparent;border-style:dashed}
 .wholocal-none .wholocal-t{opacity:.85;font-weight:600}
+.wholocal-fp{border-color:var(--accent)}
+.wholocal-fp .wholocal-t{color:var(--accent)}
