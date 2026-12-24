@@ -1,14 +1,91 @@
 {
  "date": "24-12-2026",
- "generated_at": "2026-12-24T14:00:42",
+ "generated_at": "2026-12-24T15:01:40",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
-  "reciter": 12,
-  "mubtahil": 6,
-  "program": 44,
-  "total": 62
+  "reciter": 13,
+  "mubtahil": 7,
+  "program": 49,
+  "total": 69
  },
  "items": [
+  {
+   "id": "seg_24-12-2026_02:00:00PM_3420",
+   "type": "program",
+   "group": "programs",
+   "title": "دقيقة فقهية",
+   "from": "02:57 PM",
+   "to": "02:59 PM",
+   "cut_at": "2026-12-24T15:01",
+   "hour": "02:00:00 PM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_02:00:00PM_2880",
+   "type": "reciter",
+   "group": "quran",
+   "title": "تسجيل إذاعة",
+   "from": "02:48 PM",
+   "to": "02:56 PM",
+   "cut_at": "2026-12-24T15:01",
+   "hour": "02:00:00 PM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_02:00:00PM_2760",
+   "type": "program",
+   "group": "programs",
+   "title": "دعاء ختم الأذان للشيخ محمد متولي الشعراوي",
+   "from": "02:46 PM",
+   "to": "02:47 PM",
+   "cut_at": "2026-12-24T15:01",
+   "hour": "02:00:00 PM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_02:00:00PM_2520",
+   "type": "program",
+   "group": "programs",
+   "title": "أذان العصر",
+   "from": "02:42 PM",
+   "to": "02:45 PM",
+   "cut_at": "2026-12-24T15:01",
+   "hour": "02:00:00 PM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_02:00:00PM_2280",
+   "type": "mubtahil",
+   "group": "ibtihalat",
+   "title": "ابتهال",
+   "from": "02:38 PM",
+   "to": "02:41 PM",
+   "cut_at": "2026-12-24T15:01",
+   "hour": "02:00:00 PM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_02:00:00PM_120",
+   "type": "program",
+   "group": "programs",
+   "title": "تقدمة التلاوة",
+   "from": "02:02 PM",
+   "to": "02:07 PM",
+   "cut_at": "2026-12-24T15:01",
+   "hour": "02:00:00 PM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_02:00:00PM_0",
+   "type": "program",
+   "group": "programs",
+   "title": "الصلاة على النبي صلى الله عليه وسلم",
+   "from": "02:00 PM",
+   "to": "02:01 PM",
+   "cut_at": "2026-12-24T15:01",
+   "hour": "02:00:00 PM.mp3",
+   "date": "24-12-2026"
+  },
   {
    "id": "seg_24-12-2026_01:00:00PM_3480",
    "type": "program",
@@ -480,83 +557,6 @@
    "to": "05:57 AM",
    "cut_at": "2026-12-24T06:02",
    "hour": "05:00:00 AM.mp3",
-   "date": "24-12-2026"
-  },
-  {
-   "id": "seg_24-12-2026_05:00:00AM_2760",
-   "type": "program",
-   "group": "programs",
-   "title": "أذكار الصباح",
-   "from": "05:46 AM",
-   "to": "05:47 AM",
-   "cut_at": "2026-12-24T06:02",
-   "hour": "05:00:00 AM.mp3",
-   "date": "24-12-2026"
-  },
-  {
-   "id": "seg_24-12-2026_05:00:00AM_0",
-   "type": "program",
-   "group": "programs",
-   "title": "صلاة الفجر",
-   "from": "05:00 AM",
-   "to": "05:43 AM",
-   "cut_at": "2026-12-24T06:02",
-   "hour": "05:00:00 AM.mp3",
-   "date": "24-12-2026"
-  },
-  {
-   "id": "seg_24-12-2026_04:00:00AM_1980",
-   "type": "program",
-   "group": "programs",
-   "title": "صلاة الفجر",
-   "from": "04:33 AM",
-   "to": "04:59 AM",
-   "cut_at": "2026-12-24T05:01",
-   "hour": "04:00:00 AM.mp3",
-   "date": "24-12-2026"
-  },
-  {
-   "id": "seg_24-12-2026_04:00:00AM_1800",
-   "type": "mubtahil",
-   "group": "ibtihalat",
-   "title": "تواشيح دينية",
-   "from": "04:30 AM",
-   "to": "04:32 AM",
-   "cut_at": "2026-12-24T05:01",
-   "hour": "04:00:00 AM.mp3",
-   "date": "24-12-2026"
-  },
-  {
-   "id": "seg_24-12-2026_04:00:00AM_1200",
-   "type": "reciter",
-   "group": "quran",
-   "title": "تسجيل إذاعة",
-   "from": "04:20 AM",
-   "to": "04:29 AM",
-   "cut_at": "2026-12-24T05:01",
-   "hour": "04:00:00 AM.mp3",
-   "date": "24-12-2026"
-  },
-  {
-   "id": "seg_24-12-2026_04:00:00AM_960",
-   "type": "mubtahil",
-   "group": "ibtihalat",
-   "title": "ابتهال",
-   "from": "04:16 AM",
-   "to": "04:19 AM",
-   "cut_at": "2026-12-24T05:00",
-   "hour": "04:00:00 AM.mp3",
-   "date": "24-12-2026"
-  },
-  {
-   "id": "seg_24-12-2026_03:00:00AM_2700",
-   "type": "program",
-   "group": "programs",
-   "title": "الصلاة على النبي صلى الله عليه وسلم",
-   "from": "03:45 AM",
-   "to": "03:47 AM",
-   "cut_at": "2026-12-24T04:05",
-   "hour": "03:00:00 AM.mp3",
    "date": "24-12-2026"
   }
  ],
