@@ -22,9 +22,10 @@
       finish(false);
     }
     var wrote = false;
+    var guard = setTimeout(function () { finish(false); }, 3500);
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(verify, function () { try { document.execCommand('copy'); } catch (e2) { } verify(); });
+        navigator.clipboard.writeText(txt).then(function () { clearTimeout(guard); verify(); }, function () { clearTimeout(guard); try { document.execCommand('copy'); } catch (e2) { } verify(); });
         wrote = true;
       }
     } catch (e) { }

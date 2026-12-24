@@ -1,14 +1,14 @@
 {
- "version": "5.31.5",
- "code": 114,
+ "version": "5.31.6",
+ "code": 115,
  "apk": "https://mahmoudnagy486.github.io/makhazen/makhazen.apk",
  "size": 8090461,
  "sha256": "eb34736cba8541a5609659487227101bf97a5c712d8b287e5e0da5bfe3d6449a",
  "icon": "https://mahmoudnagy486.github.io/makhazen/icon-512.png",
- "content": "2026122411",
+ "content": "2026122412",
  "bundle": "bundle.js",
  "bundleSize": 640184,
  "imgs": "imgs.json",
- "notes": "5.31.5 (كود ١١٤): صفحة الإعدادات مابتعيدش الرسم وقت المزامنة فرسالة «الكود اتنسخ ✓» بتفضل ظاهرة، والرسالة بتتكتب فى العنصر الحالى.",
+ "notes": "5.31.6 (كود ١١٥): مفيش استنزاف بلا نهاية — قراءة التأكد بعد الرفع ليها مهلة ٤ ثوانى، ونسخ الحافظة ليه مهلة ٣٫٥ ثانية، فالرسالة بتوصل دايماً.",
  "updated": "2026-12-24"
 }

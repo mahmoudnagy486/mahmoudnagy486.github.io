@@ -545,8 +545,17 @@
       }).catch(function () { return { ok: false, reason: 'create-failed' }; });
     }
     var c = code(), me = payload();
+    function pullT() {
+      /* السيرفر ساعات بيعملّق — مفيش استنزاف بلا نهاية */
+      return new Promise(function (res) {
+        var done = false;
+        var to = setTimeout(function () { if (!done) { done = true; res(null); } }, 4000);
+        API.pull(c).then(function (j) { if (!done) { done = true; clearTimeout(to); res(j); } },
+          function () { if (!done) { done = true; clearTimeout(to); res(null); } });
+      });
+    }
     function readBack(tries) {
-      return API.pull(c).then(function (j) {
+      return pullT().then(function (j) {
         /* API.pull بيرجّع الـpayload نفسه (مش {p:…}) */
         var remote = (j && j.v === 1) ? j : null;
         var okXp = remote ? ((+remote.xp || 0) >= (+me.xp || 0)) : false;
