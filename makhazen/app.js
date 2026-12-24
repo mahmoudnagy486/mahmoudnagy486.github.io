@@ -1252,7 +1252,7 @@
         return 'متزامن ✓ · آخر تحديث ' + digits(String(hh < 10 ? '0' + hh : hh) + ':' + (mm < 10 ? '0' + mm : mm));
       } catch (e) { return ''; }
     }
-    h += '<div class="set-group"><h3>المزامنة والنسخة الاحتياطية</h3>' +
+    var syncGroup = '<div class="set-group"><h3>المزامنة والنسخة الاحتياطية</h3>' +
       (window.SYNC && window.SYNC.available() ? (
         '<div class="row"><div><div class="r-l">المزامنة التلقائية</div><div class="r-s">' + syncStatus() + '</div></div><button class="btn ghost" data-sync-now="1">زامن دلوقتى</button></div>' +
         (function () {
@@ -1285,6 +1285,7 @@
       '</div>' +
       '<div class="r-s" style="margin-top:8px">التحديث بينزّل الملفات اللى اتغيرت بس (المحتوى والصور الجديدة)، من غير تثبيت.</div></div>';
     h += '<div class="set-group"><h3>عن التطبيق</h3><div class="row"><div><div class="r-l">مرجع المخازن</div><div class="r-s">' + digits(String(LEAVES.length)) + ' موضوع · ' + digits(String(SECTIONS.length)) + ' أقسام · شغال من غير نت</div></div></div><p class="note">كل حاجة جوه التطبيق مكتوبة ببساطة وبمصطلحاتها الإنجليزية جنب العربي عشان تبقى جاهز للمقابلات والاختبارات.</p></div>';
+    h = syncGroup + h;                 /* كارت الكود فوق الإعدادات */
     return h;
   }
 

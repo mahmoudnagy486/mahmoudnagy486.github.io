@@ -179,7 +179,6 @@
     if (window.__MK && window.__MK.hasResume && window.__MK.hasResume()) {
       h += '<button class="btn resume-btn" data-resume="1">وقفت هنا — كمّل من مكانك ‹</button>';
     }
-    h += syncCardHtml();
     h += '<div class="map">';
     var nextIdx = -1;
     for (var i = 0; i < S.length; i++) { if (stageState(i) === 'open') { nextIdx = i; break; } }
@@ -197,21 +196,6 @@
     h += '</div>';
     return h;
   }
-  /* كارت كود المزامنة فى الرئيسية: ظاهر على طول، وبيتحدّث لوحده لما الكود يبقى جاهز */
-  function syncCardHtml() {
-    if (!window.SYNC || !window.SYNC.available()) return '';
-    var has = window.SYNC.hasCode && window.SYNC.hasCode();
-    var c = has ? window.SYNC.code() : '';
-    var head = '<div class="sc-l">كود المزامنة <span class="sc-w">سرّك — متبعتهوش لحد</span></div>';
-    if (!c) {
-      var t = (navigator.onLine === false) ? 'بيتجهّز أول ما النت يرجع' : 'بيتجهّز…';
-      return '<div class="synccard" id="syncCard">' + head + '<div class="sc-c sc-wait" id="syncCardCode">' + esc2(t) + '</div></div>';
-    }
-    return '<div class="synccard" id="syncCard">' + head +
-      '<div class="sc-row"><div class="sc-c" id="syncCardCode" style="direction:ltr">' + esc2(c) + '</div>' +
-      '<button class="btn ghost sc-b" data-copy-homecode="1">انسخ</button></div></div>';
-  }
-
   function lessonsDone(sec) { var n = 0; lessonList(sec).forEach(function (l) { if (lqRec(l.id).passed) n++; }); return n; }
   function starsHtml(n) { var s = ''; for (var i = 0; i < 3; i++) s += '<span class="' + (i < n ? 'on' : '') + '">★</span>'; return s; }
 
