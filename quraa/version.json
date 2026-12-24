@@ -1,11 +1,11 @@
 {
- "version": "1.1.69",
+ "version": "1.1.70",
  "versionCode": 81,
  "name": "قراء مصر",
- "size": 29033816,
- "sha256": "1b3d84461cfb1221df879686b7db1827a4feccc75e01c84fc149298ff2445af0",
+ "size": 32073270,
+ "sha256": "4f173552ef666d4ea81fe112f2748caac8b9971d09662ebcb14687aca14065bc",
  "apk": "https://mahmoudnagy486.github.io/quraa/quraa-latest.apk",
  "updated": "2026-12-24",
- "notes": "1.1.69 (كود ٨٤): البحث بالبصمة اشتغل جوه التطبيق — speaker.js وموديل الصوت campplus.onnx بقوا جوه الـAPK (مش محتاج تحميل ٢٧ ميجا)، وقراءة الملفات من الـassets بقت بترجع لـXHR لما الـfetch ممنوع.",
- "code": 84
+ "notes": "1.1.70 (كود ٨٥): كل البحث بالبصمة جوه التطبيق — speaker.js والموديل campplus.onnx وملف البصمات وonnxruntime (ort.min.js + wasm) كلهم جوه الـAPK، فمفيش أى تحميل أول استخدام ويشتغل من غير نت.",
+ "code": 85
 }

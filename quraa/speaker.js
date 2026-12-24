@@ -23,8 +23,9 @@
   var CFG = {
     modelUrl: 'campplus.onnx',
     embUrl: 'spk-embeddings.json',
-    ortUrl: 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/ort.min.js',
-    ortWasmPath: 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/'
+    /* onnxruntime بقى جوه التطبيق: مفيش تحميل أول استخدام */
+    ortUrl: 'ort.min.js',
+    ortWasmPath: ''
   };
 
   // ---------- FFT ----------
