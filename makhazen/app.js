@@ -1296,12 +1296,15 @@
               '<div class="r-s">الكود القديم <b style="direction:ltr;display:inline-block">' + esc(window.SYNC.prevCode()) + '</b> خلص على السيرفر، والجديد هو اللي فوق. ' +
               'لو عندك جهاز تانى مربوط، ادخل عليه الكود الجديد.</div></div></div>';
           }
-          return '<div class="row" style="flex:1"><div><div class="r-l">كود المزامنة (حسابك)</div><div class="r-s" id="syncCodeBox" style="direction:ltr;text-align:right;font-size:14px;letter-spacing:.5px;user-select:text">' + esc(window.SYNC.code()) + '</div>' +
-            '<div class="r-s" style="color:#B4544B">ده سرّك: أى حد يعرفه يقدر يقرا بياناتك — متبعتهوش لحد.</div></div><button class="btn ghost" data-copy-synccode="1">نسخ</button></div>' + chg;
+          return '<div class="row" style="flex:1;flex-wrap:wrap;align-items:flex-start;gap:8px"><div style="flex:1 1 190px;min-width:0">' +
+            '<div class="r-l">كود المزامنة (حسابك)</div>' +
+            '<div class="r-s" id="syncCodeBox" style="direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;letter-spacing:0;line-height:1.5;word-break:break-all;overflow-wrap:anywhere;white-space:normal;min-width:0">' + esc(window.SYNC.code()) + '</div>' +
+            '<div class="r-s" style="color:#B4544B">ده سرّك: أى حد يعرفه يقدر يقرا بياناتك — متبعتهوش لحد.</div></div>' +
+            '<button class="btn ghost" data-copy-synccode="1" style="flex:0 0 auto;white-space:nowrap;align-self:flex-start">نسخ</button></div>' + chg;
         })() +
-        '<div class="row"><input id="syncCodeIn" class="set-in" placeholder="الصق كود الجهاز التانى هنا"><button class="btn ghost" data-sync-link="1">اربط</button></div>' +
-        '<div class="row"><div><div class="r-l">استرجع من ملف</div><div class="r-s">لو الكود ضاع بعد إعادة التثبيت: اختار ملف النسخة الاحتياطية وهو بيرجع لك الكود.</div></div><button class="btn ghost" data-sync-fromfile="1">اختار ملف</button></div>' +
-        '<div class="row"><div><div class="r-l">احفظ ملف النسخة</div><div class="r-s">بيحفظ ملف النسخة (مشفّر) في المكان اللي تختاره — درايف أو التنزيلات — عشان ترجّعه في أى وقت أو تبعته لنفسك.</div></div><button class="btn ghost" data-sync-savefile="1">احفظ ملف</button></div>' +
+        '<div class="row" style="flex:1;flex-wrap:wrap;align-items:center;gap:8px"><input id="syncCodeIn" class="set-in" placeholder="الصق كود الجهاز التانى هنا" style="flex:1 1 190px;min-width:0"><button class="btn ghost" data-sync-link="1" style="flex:0 0 auto;white-space:nowrap">اربط</button></div>' +
+        '<div class="row" style="flex:1;flex-wrap:wrap;align-items:flex-start;gap:8px"><div style="flex:1 1 190px;min-width:0"><div class="r-l">استرجع من ملف</div><div class="r-s">لو الكود ضاع بعد إعادة التثبيت: اختار ملف النسخة الاحتياطية وهو بيرجع لك الكود.</div></div><button class="btn ghost" data-sync-fromfile="1" style="flex:0 0 auto;white-space:nowrap;align-self:flex-start">اختار ملف</button></div>' +
+        '<div class="row" style="flex:1;flex-wrap:wrap;align-items:flex-start;gap:8px"><div style="flex:1 1 190px;min-width:0"><div class="r-l">احفظ ملف النسخة</div><div class="r-s">بيحفظ ملف النسخة (مشفّر) في المكان اللي تختاره — درايف أو التنزيلات — عشان ترجّعه في أى وقت أو تبعته لنفسك.</div></div><button class="btn ghost" data-sync-savefile="1" style="flex:0 0 auto;white-space:nowrap;align-self:flex-start">احفظ</button></div>' +
         '<div class="r-s" id="syncSaveMsg"></div>' +
         '<div class="r-s" id="syncFileMsg"></div>' +
         '<p class="note">الكود هو حسابك: ادخله على أى جهاز تانى، والجهازين بيبقوا بيقروا ويكتبوا نفس التقدم والاسم والشهادات. البيانات اللى على الجهازين بتتدمج مش بتتلغى، وكل حاجة بتظهر على التانى خلال ثوانى. لو الكود اتغيّر على الجهاز التانى، اربط بالكود الجديد وهو هيمسك مكان القديم. خلى التطبيق يفتح مرة كل شهر على الأقل: المخزن المجانى بيتمسح لو عدّ ٣٠ يوم من غير كتابة.</p>'
@@ -1759,6 +1762,17 @@
       if (!sc || !window.SYNC) return;
       var c = String(sc.value || '').trim();
       if (!c) return;
+      /* لو اللي اتلصق كود نسخة احتياطية (MK1-…) يبقى المطلوب استرجاع، مش ربط حساب */
+      if (/^MK1-/i.test(c.replace(/\s+/g, ''))) {
+        try { if (window.GAME && window.GAME.toast) window.GAME.toast('بيرجّع نسختك…'); } catch (e0) { }
+        window.SYNC.importCode(c).then(function () {
+          try { if (window.GAME && window.GAME.toast) window.GAME.toast('اترجعت كل حاجة ✓'); } catch (e1) { }
+          render();
+        }).catch(function () {
+          try { if (window.GAME && window.GAME.toast) window.GAME.toast('الكود مش سليم — راجع إنك نسخته كامل.'); } catch (e2) { }
+        });
+        return;
+      }
       try { if (window.GAME && window.GAME.toast) window.GAME.toast('بيتم الربط…'); } catch (e0) { }
       window.SYNC.link(c).then(function (r) {
         var msg = 'الكود اتحفظ — المزامنة هتشتغل أول ما النت يرجع';
