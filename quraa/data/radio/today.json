@@ -1,14 +1,58 @@
 {
  "date": "24-12-2026",
- "generated_at": "2026-12-24T17:01:52",
+ "generated_at": "2026-12-24T18:01:11",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
-  "reciter": 14,
+  "reciter": 15,
   "mubtahil": 7,
-  "program": 59,
-  "total": 80
+  "program": 62,
+  "total": 84
  },
  "items": [
+  {
+   "id": "seg_24-12-2026_05:00:00PM_1560",
+   "type": "program",
+   "group": "programs",
+   "title": "اقرؤا القرآن",
+   "from": "05:26 PM",
+   "to": "05:40 PM",
+   "cut_at": "2026-12-24T18:01",
+   "hour": "05:00:00 PM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_05:00:00PM_420",
+   "type": "reciter",
+   "group": "quran",
+   "title": "تسجيل إذاعة",
+   "from": "05:07 PM",
+   "to": "05:25 PM",
+   "cut_at": "2026-12-24T18:01",
+   "hour": "05:00:00 PM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_05:00:00PM_300",
+   "type": "program",
+   "group": "programs",
+   "title": "دعاء ختم الأذان للشيخ محمد متولي الشعراوي",
+   "from": "05:05 PM",
+   "to": "05:06 PM",
+   "cut_at": "2026-12-24T18:00",
+   "hour": "05:00:00 PM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_05:00:00PM_60",
+   "type": "program",
+   "group": "programs",
+   "title": "أذان المغرب",
+   "from": "05:01 PM",
+   "to": "05:04 PM",
+   "cut_at": "2026-12-24T18:00",
+   "hour": "05:00:00 PM.mp3",
+   "date": "24-12-2026"
+  },
   {
    "id": "seg_24-12-2026_04:00:00PM_1200",
    "type": "program",
@@ -513,50 +557,6 @@
    "to": "09:39 AM",
    "cut_at": "2026-12-24T10:04",
    "hour": "09:00:00 AM.mp3",
-   "date": "24-12-2026"
-  },
-  {
-   "id": "seg_24-12-2026_09:00:00AM_1920",
-   "type": "program",
-   "group": "programs",
-   "title": "سئل فأجاب",
-   "from": "09:32 AM",
-   "to": "09:34 AM",
-   "cut_at": "2026-12-24T10:03",
-   "hour": "09:00:00 AM.mp3",
-   "date": "24-12-2026"
-  },
-  {
-   "id": "seg_24-12-2026_08:00:00AM_2400",
-   "type": "program",
-   "group": "programs",
-   "title": "القرآن المجود",
-   "from": "08:40 AM",
-   "to": "08:54 AM",
-   "cut_at": "2026-12-24T09:03",
-   "hour": "08:00:00 AM.mp3",
-   "date": "24-12-2026"
-  },
-  {
-   "id": "seg_24-12-2026_08:00:00AM_1800",
-   "type": "program",
-   "group": "programs",
-   "title": "منبر الفكر",
-   "from": "08:30 AM",
-   "to": "08:39 AM",
-   "cut_at": "2026-12-24T09:03",
-   "hour": "08:00:00 AM.mp3",
-   "date": "24-12-2026"
-  },
-  {
-   "id": "seg_24-12-2026_08:00:00AM_0",
-   "type": "reciter",
-   "group": "quran",
-   "title": "تسجيل إذاعة",
-   "from": "08:00 AM",
-   "to": "08:29 AM",
-   "cut_at": "2026-12-24T09:03",
-   "hour": "08:00:00 AM.mp3",
    "date": "24-12-2026"
   }
  ],
