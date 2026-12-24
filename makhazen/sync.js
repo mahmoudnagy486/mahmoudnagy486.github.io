@@ -18,6 +18,7 @@
     var st = readSettings();
     return {
       v: 1,
+      sid: code(),                 /* حساب المزامنة جوه الكود: كود واحد يربط ويسترجع */
       t: Date.now(),
       lq: g.lq || {},
       lv: g.lv || {},
@@ -208,7 +209,22 @@
     var p = kind === 'z' ? gunzip(bytes).then(function (t) { return JSON.parse(t); })
       : Promise.resolve(JSON.parse(new TextDecoder().decode(bytes)));
     return p.then(function (obj2) {
+      if (!obj2) throw new Error('البيانات مش سليمة');
+      /* الكود بيشيل حساب المزامنة بتاعه: نربط الجهاز بيه على طول */
+      var sid = cleanCode(String(obj2.sid || ''));
+      if (sid) {
+        var c0 = readCfg();
+        c0.code = sid; c0.made = 1; c0.seen = 1; c0.joined = 1; c0.locked = 0;
+        c0.err = ''; c0.fails = 0; c0.recreated = 0;
+        writeCfg(c0);
+        try { nativeSave(sid); } catch (e) { }
+      }
       if (!apply(obj2)) throw new Error('البيانات مش سليمة');
+      /* ممنوع أى pull يمسح اللى لسه اترجع: ١٠ دقايق push بس */
+      var c1 = readCfg();
+      c1.dirty = 1;
+      c1.noPullUntil = Date.now() + 600000;
+      writeCfg(c1);
       return true;
     });
   }
@@ -368,6 +384,24 @@
       }
       if (!code()) return createIdentity();
       var c = code();
+      var cf = readCfg();
+      if (cf.noPullUntil && Date.now() < cf.noPullUntil) {
+        /* بعد استرجاع كود: الحالة المحلية هى الصحيحة — بنرفعها ومش بنسحب */
+        return API.push(c, payload()).then(function () {
+          var c9 = readCfg();
+          c9.last = Date.now(); c9.lastWrite = Date.now();
+          c9.dirty = 0; c9.fails = 0; c9.err = ''; c9.noPullUntil = 0;
+          writeCfg(c9);
+          notify(true);
+          return { ok: true, pushed: true, merged: false };
+        }).catch(function (e) {
+          var c8 = readCfg();
+          c8.err = 'retry';
+          writeCfg(c8);
+          notify(false);
+          return { ok: false, reason: 'offline' };
+        });
+      }
       return API.pull(c).then(function (remote) {
         var cfg = readCfg();
         cfg.lastPull = Date.now(); cfg.err = ''; writeCfg(cfg);
@@ -478,6 +512,7 @@
     setBackend: setBackend, newCode: newCode,
     code: code, setCode: setCode, hasCode: hasCode, available: available,
     syncNow: syncNow, link: link,
+    pausePull: function (ms) { var c = readCfg(); c.noPullUntil = Date.now() + (ms || 600000); writeCfg(c); },
     last: function () { return readCfg().last || 0; },
     fresh: function () { var c = readCfg(); return !!c.made && !c.seen; },
     locked: locked,

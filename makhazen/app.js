@@ -1287,32 +1287,20 @@
     var syncGroup = '<div class="set-group"><h3>المزامنة والنسخة الاحتياطية</h3>' +
       (window.SYNC && window.SYNC.available() ? (
         '<div class="row"><div><div class="r-l">المزامنة التلقائية</div><div class="r-s">' + syncStatus() + '</div></div><button class="btn ghost" data-sync-now="1">زامن دلوقتى</button></div>' +
-        (function () {
-          if (!window.SYNC.hasCode()) return '<div class="row"><div><div class="r-l">كود المزامنة</div><div class="r-s">بيتجهّز لوحده أول ما النت يبقى متاح — مش محتاج تعمل حاجة.</div></div></div>';
-          if (window.SYNC.fresh()) window.SYNC.markSeen();
-          var chg = '';
-          if (window.SYNC.recreated && window.SYNC.recreated() && window.SYNC.prevCode && window.SYNC.prevCode()) {
-            chg = '<div class="row" style="flex:1;border:1px solid #E2A03F;border-radius:12px;padding:10px;background:rgba(226,160,63,.08)"><div><div class="r-l">الكود اتغيّر</div>' +
-              '<div class="r-s">الكود القديم <b style="direction:ltr;display:inline-block">' + esc(window.SYNC.prevCode()) + '</b> خلص على السيرفر، والجديد هو اللي فوق. ' +
-              'لو عندك جهاز تانى مربوط، ادخل عليه الكود الجديد.</div></div></div>';
-          }
-          return '<div class="row" style="flex:1;flex-wrap:wrap;align-items:flex-start;gap:8px"><div style="flex:1 1 190px;min-width:0">' +
-            '<div class="r-l">كود المزامنة (للربط بين جهازين)</div>' +
-            '<div class="r-s" id="syncCodeBox" style="direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;letter-spacing:0;line-height:1.5;word-break:break-all;overflow-wrap:anywhere;white-space:normal;min-width:0">' + esc(window.SYNC.code()) + '</div>' +
-            '<div class="r-s" style="color:#B4544B">ده سرّك: أى حد يعرفه يقدر يقرا بياناتك — متبعتهوش لحد.</div></div>' +
-            '<button class="btn ghost" data-copy-synccode="1" style="flex:0 0 auto;white-space:nowrap;align-self:flex-start">نسخ</button></div>' + chg;
-        })() +
-        '<div class="row" style="flex:1;flex-wrap:wrap;align-items:center;gap:8px"><input id="syncCodeIn" class="set-in" placeholder="الصق كود الجهاز التانى هنا" style="flex:1 1 190px;min-width:0"><button class="btn ghost" data-sync-link="1" style="flex:0 0 auto;white-space:nowrap">اربط</button></div>' +
+        '<div class="row" style="flex:1;flex-wrap:wrap;align-items:flex-start;gap:8px"><div style="flex:1 1 100%;min-width:0">' +
+          '<div class="r-l">كود النسخة</div>' +
+          '<div class="r-s">حطه في الجهاز التاني، يرجّع تقدمك ويربط الجهازين.</div>' +
+          '<textarea id="mkCode" class="set-in" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="الصق الكود هنا (MK1-…)" style="width:100%;direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.5;word-break:break-all;resize:vertical;margin-top:6px"></textarea>' +
+          '<div class="r-s" id="mkCodeLen" style="opacity:.7">0 حرف</div>' +
+        '</div></div>' +
+        '<div class="row" style="flex:1;align-items:center"><button class="btn" data-mk-link="1" style="flex:1 1 100%;white-space:nowrap">اربط</button></div>' +
+        '<div class="r-s" id="syncLinkMsg" style="min-height:18px"></div>' +
         '<div class="row" style="flex:1;flex-wrap:wrap;align-items:flex-start;gap:8px"><div style="flex:1 1 190px;min-width:0"><div class="r-l">استرجع من ملف</div><div class="r-s">لو الكود ضاع بعد إعادة التثبيت: اختار ملف النسخة الاحتياطية وهو بيرجع لك الكود.</div></div><button class="btn ghost" data-sync-fromfile="1" style="flex:0 0 auto;white-space:nowrap;align-self:flex-start">اختار ملف</button></div>' +
         '<div class="row" style="flex:1;flex-wrap:wrap;align-items:flex-start;gap:8px"><div style="flex:1 1 190px;min-width:0"><div class="r-l">احفظ ملف النسخة</div><div class="r-s">بيحفظ ملف النسخة (مشفّر) في المكان اللي تختاره — درايف أو التنزيلات — عشان ترجّعه في أى وقت أو تبعته لنفسك.</div></div><button class="btn ghost" data-sync-savefile="1" style="flex:0 0 auto;white-space:nowrap;align-self:flex-start">احفظ</button></div>' +
         '<div class="r-s" id="syncSaveMsg"></div>' +
         '<div class="r-s" id="syncFileMsg"></div>' +
-        '<p class="note">الكود هو حسابك: ادخله على أى جهاز تانى، والجهازين بيبقوا بيقروا ويكتبوا نفس التقدم والاسم والشهادات. البيانات اللى على الجهازين بتتدمج مش بتتلغى، وكل حاجة بتظهر على التانى خلال ثوانى. لو الكود اتغيّر على الجهاز التانى، اربط بالكود الجديد وهو هيمسك مكان القديم. خلى التطبيق يفتح مرة كل شهر على الأقل: المخزن المجانى بيتمسح لو عدّ ٣٠ يوم من غير كتابة.</p>'
-      ) : '') +
-      '<button class="btn ghost" data-backup-out="1">اطلع كود نسخة احتياطية</button>' +
-      '<div id="bkOut"></div>' +
-      '<div class="row" style="flex:1;flex-wrap:wrap;align-items:center;gap:8px"><input id="bkIn" class="set-in" placeholder="الصق كود النسخة الاحتياطية (MK1-…)" style="flex:1 1 190px;min-width:0"><button class="btn ghost" data-backup-in="1">استرجع</button></div>' +
-      '<p class="note">كود النسخة بيشيل كل تقدمك وشهاداتك. احفظه فى مكان آمن، وبيه ترجّع كل حاجة لو غيّرت الموبايل.</p></div>';
+        '<p class="note">الكود ده هو نسختك وحسابك في نفس الوقت: انسخه أو احفظ ملفه، وعلى أى جهاز تانى الصقه واضغط «اربط» — يرجّع تقدمك وشهاداتك ويربط الجهازين، وبعد كده الاتنين بيتزامنوا لوحدهم. الكود سرّك: أى حد يعرفه يقدر يقرا بياناتك. خلى التطبيق يفتح مرة كل شهر على الأقل: المخزن المجانى بيتمسح لو عدّ ٣٠ يوم من غير كتابة.</p>'
+      ) : '') + '</div>';
     h += '<div class="set-group"><h3>تحديث المحتوى</h3>' +
       '<div class="note" id="upset">' + (UPD.msg || ('انت على أحدث نسخة (' + verTxt() + ')' + (bundleVer() ? ' · محتوى ' + verTxt(bundleVer()) : ''))) + '</div>' +
       '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">' +
@@ -1687,6 +1675,34 @@
       try { if (window.GAME && window.GAME.toast) window.GAME.toast('الكود اتنسخ.'); } catch (e) { }
       return;
     }
+    if ((el = t.closest('[data-mk-link]'))) {
+      var ta = document.getElementById('mkCode');
+      var lmsg = document.getElementById('syncLinkMsg');
+      function sayLink(x, bad) { if (lmsg) { lmsg.textContent = x; lmsg.style.color = bad ? '#B4544B' : ''; } }
+      if (!ta || !window.SYNC) return;
+      var lc = String(ta.value || '').trim();
+      if (!lc) { sayLink('الصق الكود الأول.', 1); return; }
+      function restored() {
+        var stt = (window.GAME && window.GAME.state) ? window.GAME.state() : {};
+        var xpN = stt.xp || 0, crN = (stt.certs || []).length;
+        sayLink('اترجعت ✓ · XP ' + digits(String(xpN)) + ' · شهادات ' + digits(String(crN)));
+        if (navigator.onLine !== false && window.SYNC.syncNow) { try { window.SYNC.syncNow({ full: true }); } catch (eS) { } }
+        render();
+      }
+      if (/^MK1-/i.test(lc.replace(/\s+/g, ''))) {
+        sayLink('بيرجّع نسختك…');
+        window.SYNC.importCode(lc).then(restored).catch(function () {
+          sayLink('الكود مش سليم — راجع إنك نسخته كامل (لازم يبدأ بـMK1-).', 1);
+        });
+        return;
+      }
+      sayLink('بيربط الجهاز…');
+      window.SYNC.link(lc).then(function (r) {
+        if (r && r.ok) { sayLink('اتربط ✓ — البيانات اتزامنت'); render(); }
+        else sayLink('الكود ده مش موجود على السيرفر — راجع الكود من الجهاز التانى.', 1);
+      }).catch(function () { sayLink('مش قادر أربط دلوقتى — جرّب تانى.', 1); });
+      return;
+    }
     if ((el = t.closest('[data-backup-in]'))) {
       var inp = document.getElementById('bkIn');
       if (!inp || !window.SYNC) return;
@@ -1905,6 +1921,11 @@
       saveSettings(); pushProfile(); return;
     }
     if (el.id === 'nm-in') { S.name = el.value; S.nameAt = Date.now(); saveSettings(); pushProfile(); }
+    if (el.id === 'mkCode') {
+      var lcEl = document.getElementById('mkCodeLen');
+      if (lcEl) lcEl.textContent = digits(String(String(el.value || '').replace(/\s+/g, '').length)) + ' حرف';
+      return;
+    }
   });
 
   document.addEventListener('change', function (ev) {
