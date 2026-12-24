@@ -1,0 +1,26 @@
+{
+ "total": 1,
+ "page": 1,
+ "items": [
+  {
+   "id": "b2f59d39cca2",
+   "title": "سورة الفاتحة",
+   "reciter": "ماهر المعيقلى - ١٤٢٢-١٤٢٣",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الفاتحة",
+   "duration_sec": 0,
+   "size_bytes": 606336,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://download.quranicaudio.com/quran/maher_almu3aiqly/year1422-1423/001.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

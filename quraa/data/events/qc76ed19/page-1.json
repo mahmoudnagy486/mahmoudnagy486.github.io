@@ -1,0 +1,26 @@
+{
+ "total": 1,
+ "page": 1,
+ "items": [
+  {
+   "id": "9e20dc3423a5",
+   "title": "سورة الفاتحة",
+   "reciter": "حاتم فريد",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الفاتحة",
+   "duration_sec": 0,
+   "size_bytes": 642263,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://download.quranicaudio.com/quran/hatem_farid/taraweeh1434/001.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}
