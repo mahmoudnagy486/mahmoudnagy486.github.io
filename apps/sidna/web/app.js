@@ -8251,7 +8251,7 @@ function hadithView(d) {
   }
   var bk = BOOKS[bookIndex(d)];
   setTitle(bk.title); setBack(true);
-  loadBookFor(d).then(function () {
+  loadBookFor(d).then(function () { return isnLoad(); }).then(function () {
     var g = gradeOf(d), full = textOf(d) || '', narr = narratorOf(d);
     recPush({ k: 'h', sec: 'sunna', d: d, t: bk.title + ' · حديث ' + ar(NUMS[d] || HNO[d] || d) });
     /* السند كامل دائمًا: لا قص ولا صندوق سند منفصل ولا زرار */
@@ -8260,13 +8260,9 @@ function hadithView(d) {
     var hDocKey = bk.id + ':' + String(NUMS[d] || HNO[d] || d);
     var sp0 = (bk.title || '').indexOf('بلوغ') >= 0 ? splitTakhrij(txt) : null;
     /* شاشة الحديث: نصّه وكلماته الغريبة فقط — لا مرجع ولا رقم ولا تعليق */
+    var body = sp0 ? sp0.matn : txt, isn = isnParts(bk, d, body);
     var html = '<div class="hadith">' +
-
-      (function () {
-        var sp = sp0;
-        if (!sp) return '<div class="txt t-quote" id="htxt">' + linkWords(txt, hDocKey) + '</div>';
-        return '<div class="txt t-quote" id="htxt">' + linkWords(sp.matn, hDocKey) + '</div>';
-      })();
+      '<div class="txt t-quote" id="htxt">' + (isn ? isnHTML(isn, d, hDocKey) : linkWords(body, hDocKey)) + '</div>';
 
     html += gradeLineHTML(d);
     var acts = [];
@@ -8277,6 +8273,7 @@ function hadithView(d) {
     var cols = acts.length === 4 ? 2 : acts.length;
     html += '<div class="t-actions" style="grid-template-columns:repeat(' + cols + ',1fr)">' + acts.join('') + '</div></div>';
     view.innerHTML = html;
+    isnBind(d);
     topicBar(null, "#htxt");
     /* الأحاديث المتشابهة: الملف ٥ ميجا، فبيتحضّر في الخلفية بعد ما الشاشة ترسم،
        بدل ما يتلمس أول ما يضغط الزر */
@@ -8372,7 +8369,7 @@ function hadithView(d) {
     if (shb) shb.onclick = function () { shareImageBtn(shb); };
     var svb = document.getElementById('saveBtn');
     if (svb) svb.onclick = function () {
-      var on = toggleSave(d, { t: bk.title, n: NUMS[d] || HNO[d] || d, o: openingOf(full, 110).t, g: g ? g[0] : '' });
+      var on = toggleSave(d, { t: bk.title, n: NUMS[d] || HNO[d] || d, o: openingOf(isn ? isn.rest : full, 110).t, g: g ? g[0] : '' });
       this.textContent = on ? 'محفوظ ★' : 'حفظ ★';
       this.className = on ? 'onsave' : '';
     };

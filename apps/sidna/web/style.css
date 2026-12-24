@@ -16,3 +16,8 @@
   font-size:15px;line-height:1.75}
 [data-mode="night"] .meantxt{background:rgba(255,255,255,.06)}
 [data-mode="night"] .meanbtn{border-color:rgba(255,255,255,.25)}
+
+/* ===== السند والمتن =====
+   السند مخفي افتراضيًا جوه الحديث، وبيبان في مكانه بالضغط على نص الحديث وبيختفي بالضغط تاني. */
+.isn{color:var(--muted);font-size:.93em}
+.hxtap{cursor:pointer}
