@@ -2793,6 +2793,106 @@ function downloadedClipsOf(hit){
   } catch(e){}
   return n;
 }
+/* ===== مطابقة المقطع مع اللي محمّل على الجهاز: فهرس بصمات لكل مقطع =====
+   الفكرة: بنقسّم كل مقطع محمّل لمدّات ١٠ ثوانى كل ثانيتين، وبنحسب بصمة صوت لكل نافذة،
+   فبنعرف المقطع الرفيع ده جوه أنهى دقيقة بالظبط في المقطع الكامل. */
+var M_WIN = 10, M_HOP = 2, M_MIN = 0.60, M_NEAR = 0.45;
+var MIDX = {};                       /* كاش في الذاكرة للفهارس */
+function mIdxKey(key){ return 'spkidx:' + key; }
+function mClipBuf(key){
+  return new Promise(function(res){
+    function done(v){ res(v || null); }
+    try {
+      if (IS_APP && window.App && window.App.localUrl){
+        var u = window.App.localUrl(key);
+        if (u){ fetch(u).then(function(r){ return r.arrayBuffer(); }).then(done, function(){ done(null); }); return; }
+      }
+    } catch(e){}
+    if (WEBURL[key]){ fetch(WEBURL[key]).then(function(r){ return r.arrayBuffer(); }).then(done, function(){ done(null); }); return; }
+    DB.get(key).then(function(b){ if (!b){ done(null); return; } b.arrayBuffer().then(done, function(){ done(null); }); }, function(){ done(null); });
+  });
+}
+function mCos(a, b){ var s = 0, i, n = Math.min(a.length, b.length); for (i = 0; i < n; i++) s += a[i] * b[i]; return s; }
+function mQ8(v){ var o = new Int8Array(v.length), i, x; for (i = 0; i < v.length; i++){ x = Math.round(v[i] * 127); o[i] = x > 127 ? 127 : (x < -127 ? -127 : x); } return o; }
+function mDq8(q){ var o = new Float32Array(q.length), i; for (i = 0; i < q.length; i++) o[i] = q[i] / 127; return o; }
+function mFmt(sec){ sec = Math.max(0, Math.round(+sec || 0)); var m = Math.floor(sec / 60), s = sec % 60; return ar(m) + ':' + (s < 10 ? '٠' + ar(s) : ar(s)); }
+function clipIndex(key, onProg){
+  if (MIDX[key]) return Promise.resolve(MIDX[key]);
+  return DB.get(mIdxKey(key)).then(function(hit){
+    if (hit && hit.v === 1 && hit.win === M_WIN && hit.hop === M_HOP && hit.q && hit.q.length){ MIDX[key] = hit; return hit; }
+    return mClipBuf(key).then(function(buf){
+      if (!buf) return null;
+      return SPK.decodeToMono16k(buf).then(function(pcm){
+        var win = M_WIN * 16000, hop = M_HOP * 16000;
+        var n = Math.max(0, Math.floor((pcm.length - win) / hop) + 1);
+        var ts = [], vecs = [], i = 0, dim = 0;
+        function step(){
+          if (i >= n){
+            var flat = new Int8Array(vecs.length * dim), k = 0, j, q;
+            for (j = 0; j < vecs.length; j++){ q = vecs[j]; for (k = 0; k < dim; k++) flat[j * dim + k] = q[k]; }
+            var idx = { v: 1, win: M_WIN, hop: M_HOP, t: ts, q: flat, dim: dim, n: vecs.length, at: Date.now() };
+            MIDX[key] = idx;
+            try { DB.put(mIdxKey(key), idx); } catch(e){}
+            return idx;
+          }
+          var seg = pcm.subarray(i * hop, i * hop + win);
+          return SPK.embed(seg).then(function(v){
+            if (!dim) dim = v.length;
+            ts.push(i * M_HOP); vecs.push(mQ8(v)); i++;
+            if (onProg && (i % 8 === 0)) { try { onProg(i, n); } catch(e){} }
+            return step();
+          }, function(){ i++; return step(); });
+        }
+        return step();
+      });
+    });
+  }).catch(function(){ return null; });
+}
+function clipWindows(idx, i){
+  var d = idx.dim, q = idx.q, o = new Float32Array(d), k;
+  for (k = 0; k < d; k++) o[k] = q[i * d + k] / 127;
+  return o;
+}
+/* بيدوّر بصمة المقطع المرفوع جوه كل مقطع محمّل، ويرجّع أفضل مكان لكل واحد */
+function whoMatchLocal(pcm, onProg){
+  var keys = Object.keys(DL || {}).filter(function(k){ return DL[k]; });
+  if (!keys.length) return Promise.resolve([]);
+  return SPK.embed(pcm).then(function(v){
+    var out = [];
+    return keys.reduce(function(chain, k){
+      return chain.then(function(){
+        return clipIndex(k, function(i, n){ if (onProg) onProg(k, i, n); }).then(function(idx){
+          if (!idx || !idx.n) return;
+          var best = -2, bi = -1, i, s;
+          for (i = 0; i < idx.n; i++){ s = mCos(clipWindows(idx, i), v); if (s > best){ best = s; bi = i; } }
+          if (bi >= 0 && best >= M_NEAR) out.push({ key: k, at: idx.t[bi] || 0, score: +best.toFixed(3), hit: best >= M_MIN });
+        }).catch(function(){});
+      });
+    }, Promise.resolve()).then(function(){
+      out.sort(function(a, b){ return b.score - a.score; });
+      return out;
+    });
+  }).catch(function(){ return []; });
+}
+/* فتح المشغّل على الثانية المطلوبة وواقف مكانه */
+function playLocalAt(key, at){
+  var p = String(key).split('_');
+  var rid = parseInt(p[0], 10), mid = parseInt(p[1], 10), n = parseInt(p[2], 10);
+  if (!rid || !mid || !n) return;
+  var t = Math.max(0, +at || 0);
+  playLocal(rid, mid, n);
+  function seek(){
+    try { AU.currentTime = t; } catch(e){}
+    try { AU.pause(); } catch(e){}
+    try { $('#plPlay').innerHTML = '&#9654;'; } catch(e){}
+    try { $('#plBadge').textContent = 'واقف عند ' + mFmt(t); } catch(e){}
+  }
+  if (AU.readyState >= 1) setTimeout(seek, 150);
+  else {
+    var once = function(){ AU.removeEventListener('loadedmetadata', once); setTimeout(seek, 200); };
+    AU.addEventListener('loadedmetadata', once);
+  }
+}
 function findReciterByName(name){
   var key = pnorm(name);
   if (!key) return null;
@@ -2863,6 +2963,20 @@ function whoResultHtml(r, secs, ms, fromCache){
   }
   /* المقطع الأصلي: أونلاين = المكتبة كلها · أوفلاين = اللي متحمّل على الجهاز بس */
   if (r && r.known){
+    /* الأول خالص: المقطع نفسه لو موجود على جهازك، ومعاه الدقيقة بالظبط جوه المقطع الكامل */
+    var loc = r.local || [];
+    if (loc.length){
+      h += '<div class="wholocal"><div class="wholocal-t">موجود على جهازك</div>';
+      loc.slice(0, 3).forEach(function(m){
+        var lab = dlLabel(m.key) || 'مقطع محمّل';
+        h += '<button class="wholocal-i' + (m.hit ? ' hitseg' : '') + '" data-who="playseg" data-key="' + esc(m.key) + '" data-at="' + Math.round(m.at || 0) + '">' +
+          '<span class="wholocal-n">' + esc(lab) + '</span>' +
+          '<span class="wholocal-t2">الدقيقة ' + mFmt(m.at || 0) + ' من المقطع الكامل</span>' +
+          '<span class="wholocal-p">' + (m.hit ? 'افتح من هنا' : 'قريب — ' + ar(Math.round((m.score || 0) * 100)) + '٪') + '</span>' +
+          '</button>';
+      });
+      h += '</div>';
+    }
     var hit = findReciterByName(r.name);
     var online = isOnline();
     var dcount = hit ? downloadedClipsOf(hit) : 0;
@@ -2940,6 +3054,13 @@ function whoIdentify(file){
   }).then(function(){
     whoBusy('بنحلّل المقطع…');
     return SPK.identifyFile(file);
+  }).then(function(r){
+    /* بعد معرفة القارئ: بندوّر المقطع نفسه جوه اللي محمّل على الجهاز */
+    if (!Object.keys(DL || {}).length) return r;
+    whoBusy('بندوّر على المقطع في اللي محمّل على جهازك…');
+    return file.arrayBuffer().then(function(buf){ return SPK.decodeToMono16k(buf); })
+      .then(function(pcm){ return whoMatchLocal(pcm); })
+      .then(function(m){ r.local = m || []; return r; }, function(){ return r; });
   }).then(function(r){
     SPK_ST.busy = false;
     whoCacheSet(ck, r);
@@ -3124,6 +3245,7 @@ function wireWho(){
       if (k === 'pick') whoPick();
       else if (k === 'rec') whoRec();
       else if (k === 'recstop'){ if (NREC.on) natWhoStop(); else if (WHOREC && WHOREC.state === 'recording') WHOREC.stop(); }
+      else if (k === 'playseg'){ playLocalAt(b.getAttribute('data-key'), +b.getAttribute('data-at')); }
       else if (k === 'again') whoIdle();
       else if (k === 'out'){ var u = b.getAttribute('data-out'); if (u){ try { window.open(u, '_blank'); } catch(e){} } }
       else if (k === 'open'){
