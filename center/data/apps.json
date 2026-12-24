@@ -6,8 +6,8 @@
    "name": "قراء مصر",
    "sub": "",
    "desc": "٤٤١ قارئًا · استماع وتحميل لكل سورة، بالوضع الليلي.",
-   "version": "1.1.73",
-   "versionCode": 88,
+   "version": "1.1.76",
+   "versionCode": 91,
    "size": 32073270,
    "apk": "https://mahmoudnagy486.github.io/quraa/quraa-latest.apk",
    "web": "quraa/",
@@ -15,7 +15,7 @@
    "kind": "دين",
    "updated": "2026-12-24",
    "sizeBytes": 32073270,
-   "sha256": "97643a7fb1a17408c85a53629d5210d1588b136e16639e84d0d7086e74c124a0"
+   "sha256": "7e5f8347d48df6bd88d4b826a792d3b5d0f44f7bdde9cf6cda08c7a3365eae7a"
   },
   {
    "id": "hadith",
