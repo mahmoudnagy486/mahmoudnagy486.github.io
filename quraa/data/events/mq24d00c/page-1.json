@@ -1,0 +1,46 @@
+{
+ "total": 2,
+ "page": 1,
+ "items": [
+  {
+   "id": "74231adf9281",
+   "title": "سورة الفاتحة",
+   "reciter": "سامي الحسن",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الفاتحة",
+   "duration_sec": 0,
+   "size_bytes": 868338,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://cdn.mp3quran.net/audio/sami-hassan/r1/001.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  },
+  {
+   "id": "130f1034bd25",
+   "title": "سورة الرحمن",
+   "reciter": "سامي الحسن",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الرحمن",
+   "duration_sec": 0,
+   "size_bytes": 34107123,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://cdn.mp3quran.net/audio/sami-hassan/r1/055.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

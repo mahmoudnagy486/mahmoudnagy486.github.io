@@ -1,0 +1,46 @@
+{
+ "total": 2,
+ "page": 1,
+ "items": [
+  {
+   "id": "2a67cb4a4307",
+   "title": "سورة الفاتحة",
+   "reciter": "رمضان شكور",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الفاتحة",
+   "duration_sec": 0,
+   "size_bytes": 688511,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://cdn.mp3quran.net/audio/ramadan-shakoor/r1/001.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  },
+  {
+   "id": "ec32e8323a65",
+   "title": "سورة يس",
+   "reciter": "رمضان شكور",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "يس",
+   "duration_sec": 0,
+   "size_bytes": 12687998,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://cdn.mp3quran.net/audio/ramadan-shakoor/r1/036.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "total": 2,
+ "page": 1,
+ "items": [
+  {
+   "id": "a1cdee4f71da",
+   "title": "سورة يس",
+   "reciter": "ناصر العبيد",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "يس",
+   "duration_sec": 0,
+   "size_bytes": 11039889,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://cdn.mp3quran.net/audio/nasser-obaid/r1/036.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  },
+  {
+   "id": "aa4830c2819d",
+   "title": "سورة الملك",
+   "reciter": "ناصر العبيد",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الملك",
+   "duration_sec": 0,
+   "size_bytes": 5511551,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://cdn.mp3quran.net/audio/nasser-obaid/r1/067.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

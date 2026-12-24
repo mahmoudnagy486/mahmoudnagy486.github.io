@@ -1,0 +1,26 @@
+{
+ "total": 1,
+ "page": 1,
+ "items": [
+  {
+   "id": "f31a01ac08b5",
+   "title": "سورة الرحمن",
+   "reciter": "عبدالله المشعل",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الرحمن",
+   "duration_sec": 0,
+   "size_bytes": 9293169,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-mishal/r1/055.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

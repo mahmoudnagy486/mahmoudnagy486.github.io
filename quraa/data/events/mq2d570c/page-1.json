@@ -1,0 +1,26 @@
+{
+ "total": 1,
+ "page": 1,
+ "items": [
+  {
+   "id": "124b173e088a",
+   "title": "سورة الفاتحة",
+   "reciter": "محمد خير النور",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الفاتحة",
+   "duration_sec": 0,
+   "size_bytes": 872112,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-anuar/r1/001.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "total": 2,
+ "page": 1,
+ "items": [
+  {
+   "id": "d4211688663e",
+   "title": "سورة الفاتحة",
+   "reciter": "عبدالغني عبدالله",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الفاتحة",
+   "duration_sec": 0,
+   "size_bytes": 1500948,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://cdn.mp3quran.net/audio/abdulghani-abdullah/r1/001.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  },
+  {
+   "id": "1f05705abc5c",
+   "title": "سورة الملك",
+   "reciter": "عبدالغني عبدالله",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الملك",
+   "duration_sec": 0,
+   "size_bytes": 19198839,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://cdn.mp3quran.net/audio/abdulghani-abdullah/r1/067.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "total": 1,
+ "page": 1,
+ "items": [
+  {
+   "id": "7b9c4f63bc67",
+   "title": "سورة الملك",
+   "reciter": "الحسيني العزازي",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الملك",
+   "duration_sec": 0,
+   "size_bytes": 17361700,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://cdn.mp3quran.net/audio/husayni-azazi/r1/067.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

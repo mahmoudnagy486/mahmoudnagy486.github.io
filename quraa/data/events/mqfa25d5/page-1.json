@@ -1,0 +1,46 @@
+{
+ "total": 2,
+ "page": 1,
+ "items": [
+  {
+   "id": "5e78c4e4702c",
+   "title": "سورة الرحمن",
+   "reciter": "أستاذ زامري",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الرحمن",
+   "duration_sec": 0,
+   "size_bytes": 10392637,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://cdn.mp3quran.net/audio/zamri-abdullah/r1/055.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  },
+  {
+   "id": "84dbc0f3001c",
+   "title": "سورة الملك",
+   "reciter": "أستاذ زامري",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الملك",
+   "duration_sec": 0,
+   "size_bytes": 6459906,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://cdn.mp3quran.net/audio/zamri-abdullah/r1/067.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

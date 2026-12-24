@@ -1,0 +1,26 @@
+{
+ "total": 1,
+ "page": 1,
+ "items": [
+  {
+   "id": "9e53b883c2ac",
+   "title": "سورة الفاتحة",
+   "reciter": "وليد الدليمي",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الفاتحة",
+   "duration_sec": 0,
+   "size_bytes": 707581,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://cdn.mp3quran.net/audio/waleed-dulaimi/r1/001.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "total": 1,
+ "page": 1,
+ "items": [
+  {
+   "id": "cfb27621dd4f",
+   "title": "سورة يس",
+   "reciter": "عبدالملك العسكر",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "يس",
+   "duration_sec": 0,
+   "size_bytes": 12456362,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://cdn.mp3quran.net/audio/abdulmalik-askar/r1/036.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

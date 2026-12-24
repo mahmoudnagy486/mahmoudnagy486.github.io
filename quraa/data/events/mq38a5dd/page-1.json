@@ -1,0 +1,26 @@
+{
+ "total": 1,
+ "page": 1,
+ "items": [
+  {
+   "id": "23a2798f59af",
+   "title": "سورة الرحمن",
+   "reciter": "علي أبو هاشم",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الرحمن",
+   "duration_sec": 0,
+   "size_bytes": 7956724,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://cdn.mp3quran.net/audio/ali-abuhashim/r1/055.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

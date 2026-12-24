@@ -1,0 +1,26 @@
+{
+ "total": 1,
+ "page": 1,
+ "items": [
+  {
+   "id": "1797a161c26b",
+   "title": "سورة الفاتحة",
+   "reciter": "عبدالله الموسى",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الفاتحة",
+   "duration_sec": 0,
+   "size_bytes": 2022995,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-mousa/r2/001.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

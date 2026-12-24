@@ -1,0 +1,46 @@
+{
+ "total": 2,
+ "page": 1,
+ "items": [
+  {
+   "id": "07849565a3cf",
+   "title": "سورة الفاتحة",
+   "reciter": "هارون بقائي",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الفاتحة",
+   "duration_sec": 0,
+   "size_bytes": 758261,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://cdn.mp3quran.net/audio/haroon-baqai/r1/001.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  },
+  {
+   "id": "6559553fc4ae",
+   "title": "سورة الملك",
+   "reciter": "هارون بقائي",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الملك",
+   "duration_sec": 0,
+   "size_bytes": 5823111,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://cdn.mp3quran.net/audio/haroon-baqai/r1/067.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

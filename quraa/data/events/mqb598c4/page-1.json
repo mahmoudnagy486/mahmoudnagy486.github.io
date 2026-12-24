@@ -1,0 +1,46 @@
+{
+ "total": 2,
+ "page": 1,
+ "items": [
+  {
+   "id": "7a8ecc5d7c16",
+   "title": "سورة الفاتحة",
+   "reciter": "صالح آل طالب",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الفاتحة",
+   "duration_sec": 0,
+   "size_bytes": 1263113,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://cdn.mp3quran.net/audio/saleh-talib/r1/001.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  },
+  {
+   "id": "875e4df0a084",
+   "title": "سورة الرحمن",
+   "reciter": "صالح آل طالب",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الرحمن",
+   "duration_sec": 0,
+   "size_bytes": 7139906,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://cdn.mp3quran.net/audio/saleh-talib/r1/055.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

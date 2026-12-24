@@ -1,0 +1,46 @@
+{
+ "total": 2,
+ "page": 1,
+ "items": [
+  {
+   "id": "139998d57bc7",
+   "title": "سورة الفاتحة",
+   "reciter": "عبدالله فهمي",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "الفاتحة",
+   "duration_sec": 0,
+   "size_bytes": 1160259,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-fahmi/r1/001.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  },
+  {
+   "id": "64f570fb1f6a",
+   "title": "سورة يس",
+   "reciter": "عبدالله فهمي",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "يس",
+   "duration_sec": 0,
+   "size_bytes": 8406043,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-fahmi/r1/036.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}
