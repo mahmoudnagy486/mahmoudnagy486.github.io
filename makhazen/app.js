@@ -1275,6 +1275,8 @@
         })() +
         '<div class="row"><input id="syncCodeIn" class="set-in" placeholder="الصق كود الجهاز التانى هنا"><button class="btn ghost" data-sync-link="1">اربط</button></div>' +
         '<div class="row"><div><div class="r-l">استرجع من ملف</div><div class="r-s">لو الكود ضاع بعد إعادة التثبيت: اختار ملف النسخة الاحتياطية وهو بيرجع لك الكود.</div></div><button class="btn ghost" data-sync-fromfile="1">اختار ملف</button></div>' +
+        '<div class="row"><div><div class="r-l">احفظ ملف النسخة</div><div class="r-s">بيحفظ ملف النسخة (مشفّر) في المكان اللي تختاره — درايف أو التنزيلات — عشان ترجّعه في أى وقت أو تبعته لنفسك.</div></div><button class="btn ghost" data-sync-savefile="1">احفظ ملف</button></div>' +
+        '<div class="r-s" id="syncSaveMsg"></div>' +
         '<div class="r-s" id="syncFileMsg"></div>' +
         '<p class="note">الكود هو حسابك: ادخله على أى جهاز تانى، والجهازين بيبقوا بيقروا ويكتبوا نفس التقدم والاسم والشهادات. البيانات اللى على الجهازين بتتدمج مش بتتلغى، وكل حاجة بتظهر على التانى خلال ثوانى. لو الكود اتغيّر على الجهاز التانى، اربط بالكود الجديد وهو هيمسك مكان القديم. خلى التطبيق يفتح مرة كل شهر على الأقل: المخزن المجانى بيتمسح لو عدّ ٣٠ يوم من غير كتابة.</p>'
       ) : '') +
@@ -1670,6 +1672,25 @@
     if ((el = t.closest('[data-sync-reveal]'))) {
       syncReveal = 1;
       render();
+      return;
+    }
+    if ((el = t.closest('[data-sync-savefile]'))) {
+      var smsg = document.getElementById('syncSaveMsg');
+      function saySave(x) { if (smsg) smsg.textContent = x; }
+      if (!(window.Native && window.Native.exportSyncFile)) { saySave('حفظ الملف بيشتغل جوه التطبيق بس — انسخ الكود من فوق.'); return; }
+      if (!window.SYNC || !window.SYNC.hasCode || !window.SYNC.hasCode()) { saySave('لسه مفيش كود — استنى ثانية وجرب تانى.'); return; }
+      try { window.Native.exportSyncFile(String(window.SYNC.code())); } catch (e) { saySave('مش قادر يفتح مكان الحفظ.'); return; }
+      saySave('اختار مكان الحفظ…');
+      var stries = 0;
+      var siv = setInterval(function () {
+        stries++;
+        var st = '';
+        try { st = String(window.Native.exportState() || ''); } catch (e2) { }
+        if (st === 'ok') { clearInterval(siv); saySave('الملف اتحفظ ✓ — خليه في درايف أو ابعته لنفسك.'); return; }
+        if (st === 'cancel') { clearInterval(siv); saySave('اتلغى الحفظ.'); return; }
+        if (st === 'fail') { clearInterval(siv); saySave('مقدرتش أكتب الملف في المكان ده — جرب مكان تانى.'); return; }
+        if (stries > 240) { clearInterval(siv); saySave(''); }
+      }, 500);
       return;
     }
     if ((el = t.closest('[data-sync-fromfile]'))) {
