@@ -143,16 +143,17 @@
    "id": "dm",
    "name": "DM",
    "sub": "",
-   "desc": "متصفح ومُنزّل: يكمّل التحميل بعد القطع، ويجدّد الرابط المنتهي، وصيغ فيديو بأعلى جودة تشتغل على جهازك.",
-   "version": "1.12",
-   "versionCode": 14,
-   "size": 152611,
+   "desc": "متصفح ومُنزّل: مفيش صفحة بتفتح لوحدها، ومفيش إعلان بيتبعت أصلًا، وبيكمّل التحميل بعد القطع.",
+   "version": "2.0",
+   "versionCode": 21,
+   "size": 152190,
    "apk": "https://mahmoudnagy486.github.io/dm/dm-latest.apk",
    "web": "https://mahmoudnagy486.github.io/dm/app/",
    "icon": "center/assets/dm-icon-192.png",
    "kind": "أدوات",
-   "updated": "2026-12-23",
-   "sizeBytes": 152611
+   "updated": "2026-12-24",
+   "sizeBytes": 152190,
+   "sha256": "129698a823103738b41bddd32566e64c7e6c575d51fb9eb57ada9427335972c0"
   }
  ]
 }
