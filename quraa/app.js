@@ -2972,8 +2972,42 @@ function playUrlPaused(url, title, sub, t){
     setTimeout(seek, 2000);
   }
 }
+function fpPickPack(name){
+  var packs = (FPS.idx || []).filter(function(x){ return x.reciter === name; });
+  if (!packs.length) return null;
+  packs.sort(function(a, b){
+    var sa = a.section === 'moshaf' ? 0 : 1, sb = b.section === 'moshaf' ? 0 : 1;
+    if (sa !== sb) return sa - sb;
+    return (b.count || 0) - (a.count || 0);
+  });
+  return packs[0];
+}
+/* تنزيل باك البصمة بهدوء (من غير ما نعيد رسم الشاشة اللى واقف عليها المستخدم) */
+function fpFetchPackQuiet(entry){
+  return fetch(FPBASE + '/' + entry.file).then(function(r){
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.arrayBuffer();
+  }).then(function(buf){
+    return DB.put(fpPackKey(entry.file), buf).then(function(){ FPS.packs[entry.file] = 1; return buf.byteLength; });
+  });
+}
 function fpWhoMatch(r, file){
   if (!r || !r.known) return Promise.resolve(r);
+  function afterSearch(res){
+    if (!res || !res.ok){ r.fpState = 'no-match'; r.fpVotes = (res && res.votes) || 0; return r; }
+    var info = fpSongInfo(res.key);
+    return fpSongMeta(info.file, info.song).then(function(m){
+      var at = parseInt(String(res.key).split('#')[2], 10);
+      r.fpState = 'hit';
+      r.fp = { reciter: info.reciter || r.name, songNo: info.from + info.song,
+               at: isFinite(at) && at > 0 ? at : 0,
+               title: (m && m.title) || ('مقطع ' + ar(info.from + info.song)),
+               url: (m && m.url) || '', id: (m && m.id) || null,
+               dur: (m && m.dur) || 0, votes: res.votes };
+      return r;
+    });
+  }
+  function search(){ return file.arrayBuffer().then(fpDecode).then(fpSearch).then(afterSearch); }
   return fpIndex().then(function(){
     var packs = (FPS.idx || []).filter(function(x){ return x.reciter === r.name; });
     r.fpPacks = packs.length;
@@ -2981,22 +3015,17 @@ function fpWhoMatch(r, file){
     return Promise.all(packs.map(function(p){ return fpPackReady(p.file); })).then(function(flags){
       var ready = packs.filter(function(p, i){ return flags[i]; });
       r.fpReady = ready.length;
-      if (!ready.length){ r.fpState = 'not-downloaded'; r.fpEntry = packs[0]; return r; }
-      r.fpState = 'searching';
-      return file.arrayBuffer().then(fpDecode).then(fpSearch).then(function(res){
-        if (!res || !res.ok){ r.fpState = 'no-match'; r.fpVotes = (res && res.votes) || 0; return r; }
-        var info = fpSongInfo(res.key);
-        return fpSongMeta(info.file, info.song).then(function(m){
-          var at = parseInt(String(res.key).split('#')[2], 10);
-          r.fpState = 'hit';
-          r.fp = { reciter: info.reciter || r.name, songNo: info.from + info.song,
-                   at: isFinite(at) && at > 0 ? at : 0,
-                   title: (m && m.title) || ('مقطع ' + ar(info.from + info.song)),
-                   url: (m && m.url) || '', id: (m && m.id) || null,
-                   dur: (m && m.dur) || 0, votes: res.votes };
-          return r;
-        });
-      }).catch(function(){ r.fpState = 'error'; return r; });
+      if (ready.length) return search().catch(function(){ r.fpState = 'error'; return r; });
+      /* مفيش باك على الجهاز: أونلاين بنجيب باك القارئ لوحدنا ونكمل، أوفلاين بنقول نزّله */
+      var pick = fpPickPack(r.name);
+      r.fpEntry = pick;
+      if (!pick) { r.fpState = 'no-pack'; return r; }
+      if (navigator.onLine === false){ r.fpState = 'not-downloaded'; return r; }
+      r.fpState = 'fetching';
+      return fpFetchPackQuiet(pick).then(function(bytes){
+        r.fpPackBytes = bytes; r.fpPackFile = pick.file;
+        return search();
+      }).catch(function(){ r.fpState = 'not-downloaded'; return r; });
     });
   }).catch(function(){ return r; });
 }
@@ -3061,11 +3090,14 @@ function whoResultHtml(r, secs, ms, fromCache){
       '<button class="wholocal-i hitseg" data-who="fpopen" data-url="' + esc(r.fp.url || '') + '" data-at="' + Math.round(r.fp.at || 0) + '" data-title="' + esc((r.fp.reciter || '') + ' — ' + (r.fp.title || '')) + '">' +
       '<span class="wholocal-n">' + esc(r.fp.reciter || '') + ' — ' + esc(r.fp.title || '') + '</span>' +
       '<span class="wholocal-t2">الدقيقة ' + mFmt(r.fp.at || 0) + ' من المقطع الكامل</span>' +
-      '<span class="wholocal-p">افتح المقطع من هنا</span></button></div>';
+      '<span class="wholocal-p">افتح المقطع من هنا</span></button>' +
+      (r.fpPackFile ? '<div class="wholocal-n" style="font-size:.75em;opacity:.7">فهرس البصمة اتجاب تلقائى (' + esc(r.fpPackFile) + ' · ' + ar(Math.round((r.fpPackBytes || 0) / 1024)) + ' ك.ب)</div>' : '') +
+      '</div>';
   } else if (r && r.known && r.fpState){
     var fpm = '';
     if (r.fpState === 'no-pack') fpm = 'مفيش فهرس بصمة للقارئ ده على السيرفر لسه';
     else if (r.fpState === 'not-downloaded') fpm = 'فهرس بصمة ' + esc(r.name || '') + ' مش متحمّل على جهازك — نزّله عشان أعرفك المقطع والدقيقة';
+    else if (r.fpState === 'fetching') fpm = 'بنجيب فهرس بصمة ' + esc(r.name || '') + ' ونطابق المقطع…';
     else if (r.fpState === 'no-match') fpm = 'المقطع مش مطابق لأى حاجة فى فهرس ' + esc(r.name || '') + ' (أصوات متطابقة: ' + ar(r.fpVotes || 0) + ')';
     else if (r.fpState === 'error') fpm = 'حصلت مشكلة فى قراءة الملف للبصمة';
     if (fpm){
