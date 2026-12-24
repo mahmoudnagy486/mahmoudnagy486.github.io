@@ -162,14 +162,51 @@
     return new Float32Array(u8.buffer);
   }
 
+  /* على الموقع fetch عادى؛ وجوه التطبيق (file://) الـfetch ممنوع على ملفات
+     الـassets، فبنرجع لـXHR — WebView مسموح له يقرا ملفات الـasset. */
+  function fetchBuf(url) {
+    return fetch(url).then(function (r) { return r.arrayBuffer(); }).catch(function () {
+      return new Promise(function (res, rej) {
+        try {
+          var x = new XMLHttpRequest();
+          x.open('GET', url, true);
+          x.responseType = 'arraybuffer';
+          x.onload = function () {
+            if (x.status === 200 || x.status === 0) res(x.response); else rej(new Error('xhr ' + x.status));
+          };
+          x.onerror = function () { rej(new Error('xhr fail')); };
+          x.send();
+        } catch (e) { rej(e); }
+      });
+    });
+  }
+  function fetchJson(url) {
+    return fetch(url).then(function (r) { return r.json(); }).catch(function () {
+      return new Promise(function (res, rej) {
+        try {
+          var x = new XMLHttpRequest();
+          x.open('GET', url, true);
+          x.onload = function () {
+            try {
+              if (x.status === 200 || x.status === 0) res(JSON.parse(x.responseText));
+              else rej(new Error('xhr ' + x.status));
+            } catch (e) { rej(e); }
+          };
+          x.onerror = function () { rej(new Error('xhr fail')); };
+          x.send();
+        } catch (e) { rej(e); }
+      });
+    });
+  }
+
   function init(opts) {
     if (opts) for (var k in opts) CFG[k] = opts[k];
     return loadScript(CFG.ortUrl).then(function () {
       root.ort.env.wasm.wasmPaths = CFG.ortWasmPath;
       root.ort.env.wasm.numThreads = 1;   // أضمن على موبايلات قديمة بدون cross-origin isolation
       return Promise.all([
-        fetch(CFG.modelUrl).then(function (r) { return r.arrayBuffer(); }),
-        fetch(CFG.embUrl).then(function (r) { return r.json(); })
+        fetchBuf(CFG.modelUrl),
+        fetchJson(CFG.embUrl)
       ]);
     }).then(function (res) {
       var emb = res[1];
