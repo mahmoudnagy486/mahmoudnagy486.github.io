@@ -3,6 +3,35 @@
 
   /* شبكة أمان: أى خطأ غير متوقع يظهر فى شريط أحمر بدل ما الشاشة تبيض.
      من غير كده الخطأ بيقتل الرسم كله والمستخدم بيشوف صفحة فاضية. */
+  /* نسخ بيتأكد إن اللى فى الحافظة هو النص كله */
+  function copyVerify(txt, done) {
+    function verify() {
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          navigator.clipboard.readText().then(function (t2) {
+            done(String(t2 || '').replace(/\s+/g, '') === String(txt).replace(/\s+/g, ''));
+          }, function () { done(false); });
+          return;
+        }
+      } catch (e) { }
+      done(false);
+    }
+    var wrote = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(verify, function () { try { document.execCommand('copy'); } catch (e2) { } verify(); });
+        wrote = true;
+      }
+    } catch (e) { }
+    if (!wrote) { try { document.execCommand('copy'); } catch (e3) { } verify(); }
+  }
+  /* أول ما تفتح الإعدادات: رفع هادى عشان السيرفر يبقى حامل آخر نسخة قبل ما الكود يظهر */
+  var mkPushAt = 0;
+  function mkPushSoon() {
+    if (Date.now() - mkPushAt < 60000) return;
+    mkPushAt = Date.now();
+    try { if (window.SYNC && window.SYNC.hasCode && window.SYNC.hasCode() && window.SYNC.pushNow) window.SYNC.pushNow(); } catch (e) { }
+  }
   function mkFatal(msg) {
     try {
       var d = document.getElementById('mkFatal');
@@ -1296,21 +1325,32 @@
         if (window.SYNC.dirty()) return 'فيه تغييرات لسه بترفع…';
         var t = window.SYNC.last();
         if (!t) return 'الكود اتحفظ — المزامنة بتبدأ لوحدها.';
-        var d = new Date(t), hh = d.getHours(), mm = d.getMinutes();
-        return 'متزامن ✓ · آخر تحديث ' + digits(String(hh < 10 ? '0' + hh : hh) + ':' + (mm < 10 ? '0' + mm : mm));
+        var el2 = Math.max(0, Math.round((Date.now() - t) / 1000));
+        var when = el2 < 8 ? 'دلوقتى'
+          : (el2 < 60 ? 'قبل ' + digits(String(el2)) + ' ثانية'
+            : (el2 < 3600 ? 'قبل ' + digits(String(Math.round(el2 / 60))) + ' دقيقة'
+              : 'قبل ' + digits(String(Math.round(el2 / 3600))) + ' ساعة'));
+        return 'متزامن ✓ · آخر تحديث ' + when;
       } catch (e) { return ''; }
     }
+    var myCode = '';
+    try { myCode = (window.SYNC && window.SYNC.newCode) ? String(window.SYNC.newCode() || '') : ''; } catch (eMC) { }
     var syncGroup = '<div class="set-group"><h3>المزامنة والنسخة الاحتياطية</h3>' +
       (window.SYNC && window.SYNC.available() ? (
         '<div class="row"><div><div class="r-l">المزامنة التلقائية</div><div class="r-s">' + syncStatus() + '</div></div><button class="btn ghost" data-sync-now="1">زامن دلوقتى</button></div>' +
-        '<div class="row" style="flex:1;flex-wrap:wrap;align-items:flex-start;gap:8px"><div style="flex:1 1 100%;min-width:0">' +
-          '<div class="r-l">كود النسخة</div>' +
-          '<div class="r-s">حطه في الجهاز التاني، يرجّع تقدمك ويربط الجهازين.</div>' +
-          '<textarea id="mkCode" class="set-in" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="الصق الكود هنا (MK1-…)" style="width:100%;direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.5;word-break:break-all;resize:vertical;margin-top:6px"></textarea>' +
-          '<div class="r-s" id="mkCodeLen" style="opacity:.7">0 حرف</div>' +
+        '<div class="row" style="flex-wrap:wrap;align-items:flex-start;gap:8px"><div style="flex:1 1 100%;min-width:0">' +
+          '<div class="r-l">كودك</div>' +
+          '<div class="r-s">كود قصير بيرجّع تقدمك على أى جهاز تانى. «انسخ الكود» بيرفع آخر نسخة للسيرفر الأول، وبعد كده بينسخ الكود.</div>' +
+          '<div id="mkShort" dir="ltr" style="margin-top:6px;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.06);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:17px;letter-spacing:.5px;text-align:center;user-select:all">' + (myCode ? esc(myCode) : '—') + '</div>' +
         '</div></div>' +
-        '<div class="row" style="flex:1;align-items:center"><button class="btn" data-mk-link="1" style="flex:1 1 100%;white-space:nowrap">اربط</button></div>' +
-        '<div class="row" style="flex:1;align-items:center"><button class="btn ghost" data-mk-copy="1" style="flex:1 1 100%;white-space:nowrap">انسخ كود النسخة</button></div>' +
+        '<div class="row"><button class="btn" data-mk-copy="1" style="flex:1 1 100%">انسخ الكود</button></div>' +
+        '<div class="row" style="flex-wrap:wrap;align-items:flex-start;gap:8px"><div style="flex:1 1 100%;min-width:0">' +
+          '<div class="r-l">ترجيع بكود</div>' +
+          '<div class="r-s">حط الكود القصير من الجهاز التانى. كود النسخة القديم (MK1-…) بيشتغل هنا كمان.</div>' +
+          '<input id="mkCode" class="set-in" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="مثال: ge2209OnKHDv" style="width:100%;direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;margin-top:6px">' +
+          '<div class="r-s" id="mkCodeLen" style="opacity:.7"></div>' +
+        '</div></div>' +
+        '<div class="row"><button class="btn" data-mk-link="1" style="flex:1 1 100%">اربط</button></div>' +
         '<div class="r-s" id="syncLinkMsg" style="min-height:18px">' + esc(mkLastMsg()) + '</div>' +
         '<div class="row" style="flex:1;flex-wrap:wrap;align-items:flex-start;gap:8px"><div style="flex:1 1 190px;min-width:0"><div class="r-l">استرجع من ملف</div><div class="r-s">لو الكود ضاع بعد إعادة التثبيت: اختار ملف النسخة الاحتياطية وهو بيرجع لك الكود.</div></div><button class="btn ghost" data-sync-fromfile="1" style="flex:0 0 auto;white-space:nowrap;align-self:flex-start">اختار ملف</button></div>' +
         '<div class="row" style="flex:1;flex-wrap:wrap;align-items:flex-start;gap:8px"><div style="flex:1 1 190px;min-width:0"><div class="r-l">احفظ ملف النسخة</div><div class="r-s">بيحفظ ملف النسخة (مشفّر) في المكان اللي تختاره — درايف أو التنزيلات — عشان ترجّعه في أى وقت أو تبعته لنفسك.</div></div><button class="btn ghost" data-sync-savefile="1" style="flex:0 0 auto;white-space:nowrap;align-self:flex-start">احفظ</button></div>' +
@@ -1693,45 +1733,29 @@
       return;
     }
     if ((el = t.closest('[data-mk-copy]'))) {
-      var ta2 = document.getElementById('mkCode');
       var m2 = document.getElementById('syncLinkMsg');
       if (!window.SYNC) return;
-      if (m2) { m2.style.color = ''; m2.textContent = 'بيطلع الكود…'; }
-      window.SYNC.exportCode().then(function (cc) {
-        if (ta2) { ta2.value = cc; try { ta2.focus(); ta2.select(); } catch (e0) { } }
-        var ln2 = document.getElementById('mkCodeLen');
-        if (ln2) ln2.textContent = digits(String(cc.length)) + ' حرف';
-        /* بنتأكد إن اللى اتنسخ فعلا هو الكود كله — لو النتيجة مش مطابقة بنسيب الكود محدد ونقول دوس Ctrl+C */
-        function done(okCopy) {
-          if (m2) m2.textContent = okCopy
-            ? ('الكود اتنسخ ✓ (' + digits(String(cc.length)) + ' حرف) — حطه في مكان آمن')
-            : ('الكود جاهز ومحدد بالكامل (' + digits(String(cc.length)) + ' حرف) — اضغط Ctrl+C أو ضغطة طويلة ← نسخ');
-        }
-        function verify() {
-          try {
-            if (navigator.clipboard && navigator.clipboard.readText) {
-              navigator.clipboard.readText().then(function (t2) {
-                var got2 = String(t2 || '').replace(/\s+/g, '').length;
-                if (got2 === cc.length) { done(true); return; }
-                if (ta2) { try { ta2.focus(); ta2.select(); } catch (e5) { } }
-                done(false);
-              }, function () { if (ta2) { try { ta2.focus(); ta2.select(); } catch (e6) { } } done(false); });
-              return;
-            }
-          } catch (e4) { }
-          done(false);
-        }
-        var wrote = false;
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(cc).then(verify, function () {
-              try { ta2.focus(); ta2.select(); document.execCommand('copy'); } catch (e3) { }
-              verify();
-            });
-            wrote = true;
+      if (m2) { m2.style.color = ''; m2.textContent = 'بيرفع آخر نسخة للسيرفر…'; }
+      window.SYNC.pushNow().then(function (r) {
+        if (!r || !r.ok) {
+          if (m2) {
+            m2.style.color = '#B4544B';
+            m2.textContent = (r && r.reason === 'verify-failed')
+              ? 'الرفع مش متأكد إنه وصل — جرّب «زامن دلوقتى» تانى، أو استخدم «احفظ ملف».'
+              : 'مش قادر أرفع النسخة دلوقتى — جرّب تانى، أو استخدم «احفظ ملف».';
           }
-        } catch (e1) { }
-        if (!wrote) { try { ta2.focus(); ta2.select(); document.execCommand('copy'); } catch (e2) { } verify(); }
+          return;
+        }
+        var sc = String(r.code || (window.SYNC.newCode ? window.SYNC.newCode() : ''));
+        var box = document.getElementById('mkShort'); if (box) box.textContent = sc;
+        var inp = document.getElementById('mkCode'); if (inp) { inp.value = sc; try { inp.focus(); inp.select(); } catch (e0) { } }
+        var ln2 = document.getElementById('mkCodeLen'); if (ln2) { ln2.textContent = digits(String(sc.length)) + ' حرف'; ln2.style.color = ''; }
+        copyVerify(sc, function (okCopy) {
+          if (!m2) return;
+          m2.textContent = okCopy
+            ? ('الكود اتنسخ ✓ · ' + sc + ' · XP ' + digits(String(r.xp || 0)) + ' · شهادات ' + digits(String(r.certs || 0)))
+            : ('الكود جاهز ومحدد (' + sc + ') — اضغط Ctrl+C أو ضغطة طويلة ← نسخ');
+        });
       }).catch(function () {
         if (m2) { m2.style.color = '#B4544B'; m2.textContent = 'مش قادر أطلع الكود دلوقتى — جرّب تانى.'; }
       });
@@ -1763,8 +1787,18 @@
       }
       sayLink('بيربط الجهاز…');
       window.SYNC.link(lc).then(function (r) {
-        if (r && r.ok) { sayLink('اتربط ✓ — البيانات اتزامنت'); render(); }
-        else sayLink('الكود ده مش موجود على السيرفر — راجع الكود من الجهاز التانى.', 1);
+        if (r && r.ok) {
+          var pl2 = {};
+          try { pl2 = window.SYNC.payload() || {}; } catch (eP2) { pl2 = {}; }
+          var msgL = 'اتربط ✓ · XP ' + digits(String(pl2.xp || 0)) + ' · شهادات ' + digits(String((pl2.certs || []).length));
+          try { localStorage.setItem('mk_last_restore', msgL); } catch (eL2) { }
+          sayLink(msgL);
+          try { setTimeout(function () { location.reload(); }, 900); } catch (eR2) { }
+        } else if (r && r.reason === 'missing') {
+          sayLink('الكود ده مش موجود على السيرفر — راجع الكود من الجهاز التانى.', 1);
+        } else {
+          sayLink('مش قادر أربط دلوقتى — جرّب تانى.', 1);
+        }
       }).catch(function () { sayLink('مش قادر أربط دلوقتى — جرّب تانى.', 1); });
       return;
     }
@@ -2019,7 +2053,7 @@
 
   $('#back').addEventListener('click', function () { window.__back(); });
   $('#searchbtn').addEventListener('click', function () { go({ v: 'search' }); setTimeout(function () { var q = $('#q'); if (q) q.focus(); }, 50); });
-  $('#setbtn').addEventListener('click', function () { go({ v: 'settings' }); });
+  $('#setbtn').addEventListener('click', function () { go({ v: 'settings' }); mkPushSoon(); });
 
   /* ---------- boot ---------- */
   loadSettings();

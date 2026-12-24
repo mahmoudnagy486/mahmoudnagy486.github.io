@@ -131,17 +131,26 @@
     if (!out.name && out.full) { out.name = String(out.full).trim().split(/\s+/)[0]; out.nameAt = out.fullAt; }
 
     out.t = Math.max(+a.t || 0, +b.t || 0);
+    /* ترتيب ثابت للمفاتيح: نفس النتيجة على الجهازين بالحرف */
+    function sortedObj(o) { var r = {}, ks = Object.keys(o || {}).sort(), i; for (i = 0; i < ks.length; i++) r[ks[i]] = o[ks[i]]; return r; }
+    out.lq = sortedObj(out.lq); out.lv = sortedObj(out.lv); out.fin = sortedObj(out.fin); out.lessons = sortedObj(out.lessons);
     return out;
   }
 
   function reloadApp() {
     try { if (window.GAME && window.GAME.reload) window.GAME.reload(); } catch (e) { }
-    try { if (window.__MK && window.__MK.render) window.__MK.render(); } catch (e) { }
+    try {
+      var cur = window.__MK && window.__MK.current && window.__MK.current();
+      if (cur && cur.v === 'q2') return;      /* مش بنقاطع اختبار شغال */
+      if (window.__MK && window.__MK.render) window.__MK.render();
+    } catch (e2) { }
   }
 
   function apply(p) {
     if (!p || p.v !== 1) return false;
     var m = merge(payload(), p);
+    /* مفيش جديد؟ مانلمسش الصفحة ولا نعيد الرسم (السحب بقى كل ثوانى) */
+    try { if (samePayload(m, payload())) return false; } catch (eS) { }
     var g = readGame();
     g.lq = m.lq; g.lv = m.lv; g.fin = m.fin; g.lessons = m.lessons; g.certs = m.certs;
     g.xp = m.xp; g.coins = m.coins; g.streak = m.streak; g.best = m.best;
@@ -286,7 +295,7 @@
   /* ---------- المزامنة (تلقائية بالكامل طول ما فيه نت) ---------- */
   var API = null;
   var GAP = 1200;              /* مسافة بسيطة بين الطلبات */
-  var PULL_EVERY = 60000;      /* سحب تلقائى كل دقيقة */
+  var PULL_EVERY = 6000;       /* سحب تلقائى كل ٦ ثوانى طول ما التطبيق مفتوح — الجهازين يبقوا إيد واحدة */
   var STORE = 'https://jsonstorage.com/';
   var DAY = 86400000;
 
@@ -525,13 +534,41 @@
     });
   }
 
+  /* رفع فورى مضمون: بنرفع، وبعدين بنقرا من السيرفر ونتأكد إن النسخة وصلت فعلًا قبل ما نعرض الكود */
+  function pushNow() {
+    if (!API) return Promise.resolve({ ok: false, reason: 'no-backend' });
+    if (!code()) {
+      return createIdentity().then(function (r) {
+        if (!r || !r.ok) return { ok: false, reason: 'create-failed' };
+        var p0 = payload();
+        return { ok: true, created: true, code: code(), xp: +p0.xp || 0, certs: (p0.certs || []).length };
+      }).catch(function () { return { ok: false, reason: 'create-failed' }; });
+    }
+    var c = code(), me = payload();
+    return spaced(function () { return API.push(c, me); }).then(function () {
+      var cf = readCfg(); cf.last = Date.now(); cf.lastWrite = Date.now(); cf.dirty = 0; cf.fails = 0; cf.err = ''; writeCfg(cf);
+      return API.pull(c);
+    }).then(function (j) {
+      var remote = (j && j.p) ? j.p : null;
+      if (!remote) return { ok: false, reason: 'verify-failed' };
+      var okXp = (+remote.xp || 0) >= (+me.xp || 0);
+      var okCerts = (remote.certs || []).length >= (me.certs || []).length;
+      if (!okXp || !okCerts) return { ok: false, reason: 'verify-failed' };
+      notify(true);
+      return { ok: true, code: c, xp: +me.xp || 0, certs: (me.certs || []).length };
+    }).catch(function () {
+      var c2 = readCfg(); c2.err = 'retry'; writeCfg(c2);
+      return { ok: false, reason: 'push-failed' };
+    });
+  }
+
   /* مزامنة تلقائية هادية بعد أى تقدم جديد */
   var tmr = 0;
   function soon(ms) {
     if (!API) return;
     var cfg = readCfg(); cfg.dirty = 1; writeCfg(cfg);
     clearTimeout(tmr);
-    tmr = setTimeout(function () { syncNow({ full: false }); }, ms || 5000);
+    tmr = setTimeout(function () { syncNow({ full: false }); }, ms || 800);
   }
   setInterval(function () {
     var cfg = readCfg();
@@ -562,7 +599,7 @@
     prevCode: function () { return readCfg().prevCode || ''; },
     changedAt: function () { return readCfg().changedAt || 0; },
     payload: payload, merge: merge, apply: apply,
-    exportCode: exportCode, importCode: importCode, codeMsg: codeMsg, parseCode: parseCode,
+    exportCode: exportCode, importCode: importCode, codeMsg: codeMsg, parseCode: parseCode, pushNow: pushNow,
     setBackend: setBackend, newCode: newCode,
     code: code, setCode: setCode, hasCode: hasCode, available: available,
     syncNow: syncNow, link: link,
