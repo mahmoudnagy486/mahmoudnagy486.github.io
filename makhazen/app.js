@@ -1835,7 +1835,9 @@
       try {
         var cur = window.__MK.current && window.__MK.current();
         if (!cur || cur.v !== 'home') return;          /* المستخدم اتحرك — مش هنخطفه */
-        if (!window.SECTIONS || window.SECTIONS.length < 11) { if (tries < 40) setTimeout(attempt, 150); return; }
+        var ready = false;
+        try { ready = !!(window.SECTIONS && window.SECTIONS.length >= 11 && window.GAME && window.GAME.firstUndoneId && window.GAME.lessonCount && window.GAME.lessonCount() >= 200); } catch (e) { ready = false; }
+        if (!ready) { if (tries < 60) setTimeout(attempt, 150); return; }
         var r = readJSON('makhazen.resume');
         if (r && r.ids && r.ids.length && (r.i || 0) < r.ids.length && window.Q2 && window.Q2.resume) { if (window.Q2.resume()) return; }
         if (window.GAME && window.GAME.openFirstUndone && window.GAME.openFirstUndone()) return;

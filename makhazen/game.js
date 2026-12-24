@@ -667,6 +667,7 @@
   window.GAME = {
     reload: reload,
     openFirstUndone: openFirstUndone,
+    lessonCount: function () { return flatLessons().length; },
     firstUndoneId: firstUndoneId,
     isUnlocked: function (id) { return lessonUnlockedById(id); },
     toast: function (t) { toastMsg(t); },
