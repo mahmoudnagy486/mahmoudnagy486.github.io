@@ -797,7 +797,7 @@ var CVP=null;
 function cvReady(){
   if(CVP) return CVP;
   var stored=null; try{stored=localStorage.getItem("content_ver")}catch(e){}
-  var p=fetch("version.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
+  var p=fetch("version.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(function(j){
     var cv=j&&j.content&&j.content.version;
     if(cv){ try{localStorage.setItem("content_ver",String(cv))}catch(e){} return String(cv); }
     return stored;
