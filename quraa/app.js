@@ -2997,7 +2997,9 @@ function fpWhoMatch(r, file){
     if (!res || !res.ok){ r.fpState = 'no-match'; r.fpVotes = (res && res.votes) || 0; return r; }
     var info = fpSongInfo(res.key);
     return fpSongMeta(info.file, info.song).then(function(m){
-      var at = parseInt(String(res.key).split('#')[2], 10);
+      var fr = parseInt(String(res.key).split('#')[2], 10);
+      /* الإزاحة في الباك بعدد فريمات (هوب 256 على ٨ كيلو = ٣٢ مللى ثانية للفريم) */
+      var at = (isFinite(fr) && fr > 0) ? Math.round(fr * 32 / 1000) : 0;
       r.fpState = 'hit';
       r.fp = { reciter: info.reciter || r.name, songNo: info.from + info.song,
                at: isFinite(at) && at > 0 ? at : 0,
@@ -4877,7 +4879,9 @@ function fpSearch(pcm){
     var other = 0;
     ranked.forEach(function(r){ var s2 = r[0].split('#').slice(0,2).join('#'); if (s2 !== topSong && r[1] > other) other = r[1]; });
     var ok = top[1] >= FP_RULE.votes && top[2] >= FP_RULE.frames && top[1] >= FP_RULE.ratio * Math.max(1, other);
-    return { ok: ok, votes: top[1], frames: top[2], second: other, hashes: q.length/2, key: top[0] };
+    var offFrames = parseInt(String(top[0]).split('#')[2], 10) || 0;
+    return { ok: ok, votes: top[1], frames: top[2], second: Math.round(offFrames * 32 / 1000),
+             other: other, hashes: q.length/2, key: top[0] };
   });
 }
 function fpDecode(ab){
