@@ -799,13 +799,14 @@ function cvReady(){
   var stored=null; try{stored=localStorage.getItem("content_ver")}catch(e){}
   var p=fetch("version.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(function(j){
     var cv=j&&j.content&&j.content.version;
-    if(cv){ try{localStorage.setItem("content_ver",String(cv))}catch(e){} return String(cv); }
+    if(cv){ var cvn=String(cv); try{ var oldv=localStorage.getItem("content_ver"); if(oldv&&oldv!==cvn){ for(var i=localStorage.length-1;i>=0;i--){ var kk=localStorage.key(i); if(kk&&kk.indexOf("mean:")===0)localStorage.removeItem(kk); } } localStorage.setItem("content_ver",cvn); }catch(e){} return cvn; }
     return stored;
   }).catch(function(){return stored});
   if(stored){ CVP=Promise.resolve(stored); p.then(function(){},function(){}); return CVP; }
   CVP=Promise.race([p,new Promise(function(res){setTimeout(function(){res(null)},6000)})]);
   return CVP;
 }
+try{ cvReady(); }catch(e){}
 function meaningLoad(book){
   return cvReady().then(function(){
   var c=meaningCached(book); if(c) return c;
