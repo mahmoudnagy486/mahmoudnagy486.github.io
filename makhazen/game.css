@@ -187,3 +187,18 @@
 .synccard .sc-b{padding:6px 12px;font-size:12px}
 .synccard .sc-wait{opacity:.65;font-weight:400;letter-spacing:0;font-size:13px}
 body.night .synccard{background:#22302B;border-color:#2E4B41;color:#EAF0ED}
+
+/* قايمة دروس المرحلة جوه الدرس */
+.lnav-list{margin-top:6px}
+.slist{margin:8px 0 4px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.slist-i{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;background:transparent;border:0;
+  border-top:1px solid var(--line);color:var(--ink);font:inherit;text-align:right;cursor:pointer}
+.slist-i:first-child{border-top:0}
+.slist-i .slist-n{flex:0 0 22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent);
+  font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.slist-i .slist-t{flex:1 1 auto;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slist-i .slist-s{flex:0 0 auto;font-size:12px;opacity:.85}
+.slist-i.done .slist-s{color:var(--accent)}
+.slist-i.cur{background:var(--accent-soft)}
+.slist-i.cur .slist-t{font-weight:700}
+.slist-i.locked{opacity:.5;cursor:not-allowed}

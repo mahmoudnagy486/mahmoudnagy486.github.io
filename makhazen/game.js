@@ -55,10 +55,19 @@
   }
   function flatIdx(id) { var f = flatLessons(); for (var i = 0; i < f.length; i++) if (f[i].id === id) return i; return -1; }
   function lessonUnlockedById(id) {
-    var i = flatIdx(id);
+    var f = flatLessons(), i = flatIdx(id);
     if (i < 0) return true;
-    if (i === 0) return true;
-    return !!lqRec(flatLessons()[i - 1].id).passed;
+    /* الدرس اللى انت فاتحه دلوقتى ما يتقفلش عليك أبدًا */
+    try {
+      var cur = window.__MK && window.__MK.current && window.__MK.current();
+      if (cur && cur.leaf && cur.leaf.id === id) return true;
+    } catch (e) { }
+    var e0 = f[i];
+    if (e0.i === 0) return true;                       /* أول درس فى المرحلة مفتوح */
+    var ls = lessonList(e0.sec);
+    var prev = ls[e0.i - 1];
+    if (!prev) return true;
+    return !!lqRec(prev.id).passed;                    /* القفل جوه المرحلة بس */
   }
   function lessonUnlocked(sec, i, ls) { return lessonUnlockedById(ls[i].id); }
   function firstUndoneId() {
@@ -279,6 +288,22 @@
   function secReadAll(sec) { return allLessonsPassed(sec); }
   function firstUnread(sec) { return firstOpenLesson(sec); }
   /* شريط وملاحة جوه الدرس */
+  /* قايمة دروس المرحلة نفسها: المكتمل عادى، واللى لسه ما اتعداش عليه علامة قفل ومش بيفتح */
+  function stageListHtml(m, ls) {
+    var h = '<div class="slist" hidden>';
+    for (var i = 0; i < ls.length; i++) {
+      var l = ls[i], passed = !!lqRec(l.id).passed, unlocked = lessonUnlockedById(l.id);
+      var cur = (i === m.i);
+      var cls = 'slist-i' + (passed ? ' done' : '') + (unlocked ? '' : ' locked') + (cur ? ' cur' : '');
+      h += '<button class="' + cls + '" data-open="' + l.id + '"' + (unlocked ? '' : ' disabled') + '>' +
+        '<span class="slist-n">' + digits(i + 1) + '</span>' +
+        '<span class="slist-t">' + window.__MK.rich(l.t) + '</span>' +
+        '<span class="slist-s">' + (passed ? (I.check + ' خلص') : (unlocked ? 'افتح' : I.lock)) + '</span>' +
+        '</button>';
+    }
+    return h + '</div>';
+  }
+
   function lessonNav(leaf) {
     var map = buildIdx(), m = map[leaf.id];
     var view = document.getElementById('view');
@@ -288,8 +313,15 @@
     hdr.className = 'lnav-top';
     hdr.innerHTML = '<div class="lnav-t">الدرس <span class="num">' + digits(m.i + 1) + '</span> من <span class="num">' + digits(ls.length) + '</span> · ' + window.__MK.rich(m.sec.t) + '</div>' +
       '<div class="lnav-bar"><i style="width:' + Math.round((m.i + 1) / ls.length * 100) + '%"></i></div>' +
-      '<button class="btn ghost lnav-save" data-savepos="1">وقفت هنا — احفظ مكانى</button>';
+      '<button class="btn ghost lnav-save" data-savepos="1">وقفت هنا — احفظ مكانى</button>' +
+      '<button class="btn ghost lnav-list" data-slist="1">دروس المرحلة (' + digits(ls.length) + ')</button>' +
+      stageListHtml(m, ls);
     view.insertBefore(hdr, view.firstChild);
+    (function () {
+      var b = hdr.querySelector('[data-slist]');
+      var p = hdr.querySelector('.slist');
+      if (b && p) b.addEventListener('click', function () { p.hidden = !p.hidden; });
+    })();
     var prev = m.i > 0 ? ls[m.i - 1] : null;
     var next = m.i + 1 < ls.length ? ls[m.i + 1] : null;
     /* نخفى ملاحة الصفحة القديمة (السابق/التالي + اختبر نفسك) عشان المسار يبقى خط واحد */
