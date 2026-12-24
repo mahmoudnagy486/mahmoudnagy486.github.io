@@ -1,0 +1,46 @@
+{
+ "total": 2,
+ "page": 1,
+ "items": [
+  {
+   "id": "422fc1ebd929",
+   "title": "سورة مريم",
+   "reciter": "محمود غالب",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "مريم",
+   "duration_sec": 330,
+   "size_bytes": 4644162,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/mahmoudghalebm3raj/1--%D9%85%D8%B1%D9%8A%D9%85.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  },
+  {
+   "id": "4d18147b14f0",
+   "title": "مجود مصحف محمود غالب 1 تلاوات خاشعة حفلات مجودة mp3",
+   "reciter": "محمود غالب",
+   "type": "حفلة",
+   "place": "",
+   "year": "",
+   "surah": "",
+   "duration_sec": 330,
+   "size_bytes": 4644162,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/q60103_18qqqqqqq/%D9%85%D8%AD%D9%85%D9%88%D8%AF%20%D8%BA%D8%A7%D9%84%D8%A8.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}
