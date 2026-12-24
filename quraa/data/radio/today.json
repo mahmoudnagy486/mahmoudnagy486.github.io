@@ -1,14 +1,69 @@
 {
  "date": "24-12-2026",
- "generated_at": "2026-12-24T07:10:52",
+ "generated_at": "2026-12-24T08:01:16",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
   "reciter": 6,
-  "mubtahil": 4,
-  "program": 15,
-  "total": 25
+  "mubtahil": 5,
+  "program": 19,
+  "total": 30
  },
  "items": [
+  {
+   "id": "seg_24-12-2026_07:00:00AM_3420",
+   "type": "program",
+   "group": "programs",
+   "title": "دقيقة فقهية",
+   "from": "07:57 AM",
+   "to": "07:59 AM",
+   "cut_at": "2026-12-24T08:01",
+   "hour": "07:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_07:00:00AM_2700",
+   "type": "program",
+   "group": "programs",
+   "title": "خواطر الشيخ محمد متولي الشعراوي",
+   "from": "07:45 AM",
+   "to": "07:56 AM",
+   "cut_at": "2026-12-24T08:01",
+   "hour": "07:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_07:00:00AM_2400",
+   "type": "mubtahil",
+   "group": "ibtihalat",
+   "title": "ابتهال",
+   "from": "07:40 AM",
+   "to": "07:44 AM",
+   "cut_at": "2026-12-24T08:01",
+   "hour": "07:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_07:00:00AM_1800",
+   "type": "program",
+   "group": "programs",
+   "title": "فى ظلال الهدي النبوي",
+   "from": "07:30 AM",
+   "to": "07:39 AM",
+   "cut_at": "2026-12-24T08:01",
+   "hour": "07:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
+  {
+   "id": "seg_24-12-2026_07:00:00AM_0",
+   "type": "program",
+   "group": "programs",
+   "title": "القرآن المجود",
+   "from": "07:00 AM",
+   "to": "07:29 AM",
+   "cut_at": "2026-12-24T08:01",
+   "hour": "07:00:00 AM.mp3",
+   "date": "24-12-2026"
+  },
   {
    "id": "seg_24-12-2026_06:00:00AM_3360",
    "type": "program",
