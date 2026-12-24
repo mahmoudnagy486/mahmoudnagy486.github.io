@@ -4509,6 +4509,13 @@ function fpStartRecord(){
       fpStopStream();
       if (cancelled){ FPS.busy = ''; FPS.msg = ''; render(); return; }
       var blob = new Blob(parts, { type: mr.mimeType || 'audio/webm' });
+      /* تسجيل فاضى = المايك اتفتح وماوصلش صوت. منبعتش بلوب صفر للتحليل ونسكت. */
+      if (!blob.size || blob.size < 1000){
+        FPS.busy = ''; FPS.msg = ''; render();
+        showHelpCard('#/fp', 'mic', 'التسجيل طلع فاضى — المايك اتفتح بس مفيش صوت وصلك. جرّب تاني.',
+                     'empty-recording / ' + (mr.mimeType || 'audio/webm'));
+        return;
+      }
       blob.arrayBuffer().then(function(ab){ fpRun(ab, "تسجيل من المايك"); });
     };
     try { mr.start(); }
