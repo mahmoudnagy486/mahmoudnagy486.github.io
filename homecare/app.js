@@ -1314,8 +1314,9 @@ function vSearch(q){
  var h=pageTop("بحث","اكتب اسم أكلة أو عطل","#/home");
  h+='<div class="sec"><div class="search" style="margin:0"><span style="color:var(--muted)">'+IC.search+'</span><input id="q2" value="'+esc(q)+'" placeholder="كشري، الحوض بيرشح، غسالة…" onkeydown="if(event.key===\'Enter\'){location.hash=\'#/s/\'+encodeURIComponent(this.value)}"></div></div>';
  if(q){
- var dres=idx().dishes.filter(function(d){ return d.n.indexOf(q)>=0 || (d.kw||"").indexOf(q)>=0; });
- var fres=idx().faults.filter(function(f){ return f.n.indexOf(q)>=0 || (f.kw||"").indexOf(q)>=0; });
+ var nq=nm(q);
+ var dres=idx().dishes.filter(function(d){ return nm(d.n).indexOf(nq)>=0 || nm(d.kw||"").indexOf(nq)>=0; });
+ var fres=idx().faults.filter(function(f){ return nm(f.n).indexOf(nq)>=0 || nm(f.kw||"").indexOf(nq)>=0; });
  h+='<div class="sec"><div class="sech"><h2>في المطبخ</h2><em>'+num(dres.length)+'</em></div>';
  if(!dres.length) h+='<div class="warn">مفيش أكلة بالاسم ده — بس جرب: '+esc(nearest(idx().dishes,q).n)+'</div>';
  for(var i=0;i<dres.length && i<12;i++){ var d=dres[i];
@@ -1341,7 +1342,8 @@ function nearest(list,q){
  return best;
 }
 
-function vSet(){
+function vSet(){ needIndex(vSetBody); }
+function vSetBody(){
  var night = ls("night")?1:0, th=ls("th")||1, fs=ls("fs")||2;
  var h=pageTop("الإعدادات","الوضع والخطوط والتحديث","#/home");
  h+='<div class="sec">';
@@ -1372,7 +1374,8 @@ function vUpdBody(){
  try{ if(window.UPD){ UPD.paint(); UPD.fetchMan(function(){ UPD.paint(); }); } }catch(e){}
 }
 
-function vSrc(){
+function vSrc(){ needIndex(vSrcBody); }
+function vSrcBody(){
  var S=window.SOURCES||[];
  var h=pageTop("المصادر","من فين المعلومات اللي في التطبيق","#/set");
  h+='<div class="sec">';
