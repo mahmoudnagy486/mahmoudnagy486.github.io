@@ -1,10 +1,10 @@
 {
- "version": "1.1.97",
- "versionCode": 112,
+ "version": "1.1.99",
+ "versionCode": 114,
  "name": "قراء مصر",
  "size": 2292123,
- "sha256": "30b5c6b003a41adc67b307d57b2fe45ce7ef826abed6e6172e19cec0ce814baf",
+ "sha256": "400abfec729404941cfa157fea7bd7b5aa24de8c3ecb4f9fd88930cf471c52db",
  "apk": "https://mahmoudnagy486.github.io/quraa/quraa-latest.apk",
  "updated": "2026-12-24",
- "notes": "1.1.97 (كود ١١٢): هيكل أصلي جديد مبني من الأول — مش repackage. نفس الويب (app.js ٢٥٤٫٢٨٣) والحجم نزل لنحو ٢٫٣ ميجا."
+ "notes": "1.1.99 (كود ١١٤): هيكل جديد مبني من الأول مع إصلاح الثيم."
 }
