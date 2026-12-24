@@ -5,16 +5,21 @@
      من غير كده الخطأ بيقتل الرسم كله والمستخدم بيشوف صفحة فاضية. */
   /* نسخ بيتأكد إن اللى فى الحافظة هو النص كله */
   function copyVerify(txt, done) {
+    var settled = false;
+    function finish(ok) { if (settled) return; settled = true; try { done(!!ok); } catch (eF) { } }
     function verify() {
       try {
         if (navigator.clipboard && navigator.clipboard.readText) {
+          /* قراءة الحافظة ساعات بتعلّق (محتاجة صلاحية) — بنستنى ٢ ثانية وبعدها بنقول دوس Ctrl+C */
+          var to = setTimeout(function () { finish(false); }, 2000);
           navigator.clipboard.readText().then(function (t2) {
-            done(String(t2 || '').replace(/\s+/g, '') === String(txt).replace(/\s+/g, ''));
-          }, function () { done(false); });
+            clearTimeout(to);
+            finish(String(t2 || '').replace(/\s+/g, '') === String(txt).replace(/\s+/g, ''));
+          }, function () { clearTimeout(to); finish(false); });
           return;
         }
       } catch (e) { }
-      done(false);
+      finish(false);
     }
     var wrote = false;
     try {
@@ -784,7 +789,7 @@
   }, { passive: true });
   /* مزامنة فى الخلفية عند فتح التطبيق (لو فيه كود) */
   try {
-    if (window.SYNC) window.SYNC.onchange = function () { try { var v = current(); if (v === 'settings' || v === 'home') render(); } catch (e) { } };
+    if (window.SYNC) window.SYNC.onchange = function () { try { var v = current(); if (v === 'home') render(); } catch (e) { } };
   } catch (e) { }
   setTimeout(function () {
     try {
@@ -1751,10 +1756,11 @@
         var inp = document.getElementById('mkCode'); if (inp) { inp.value = sc; try { inp.focus(); inp.select(); } catch (e0) { } }
         var ln2 = document.getElementById('mkCodeLen'); if (ln2) { ln2.textContent = digits(String(sc.length)) + ' حرف'; ln2.style.color = ''; }
         copyVerify(sc, function (okCopy) {
-          if (!m2) return;
-          m2.textContent = okCopy
+          var msgC = okCopy
             ? ('الكود اتنسخ ✓ · ' + sc + ' · XP ' + digits(String(r.xp || 0)) + ' · شهادات ' + digits(String(r.certs || 0)))
             : ('الكود جاهز ومحدد (' + sc + ') — اضغط Ctrl+C أو ضغطة طويلة ← نسخ');
+          try { localStorage.setItem('mk_last_restore', msgC); } catch (eL3) { }
+          if (m2) m2.textContent = msgC;
         });
       }).catch(function () {
         if (m2) { m2.style.color = '#B4544B'; m2.textContent = 'مش قادر أطلع الكود دلوقتى — جرّب تانى.'; }
