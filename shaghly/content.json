@@ -5,10 +5,10 @@
   "٣٩٦ إعلان وظيفة محدّث من المصادر (وظِّف، فرصنا، دوبيزل، تنقيب، بيت.كوم، لينكدإن، ريموتيف وغيرها).",
   "الأوصاف الكاملة للتقديم بالإيميل، وسجل الوظايف اللي اتقدّم عليها."
  ],
- "appVersion": "1.4.20",
+ "appVersion": "1.4.21",
  "appUrl": "app/shaghly.apk",
- "appBytes": 1743724,
- "appSha256": "59bec9ac3cfdf0be0fa59450333006030715381e4e70749ea502334dfcffc0ec",
+ "appBytes": 1739628,
+ "appSha256": "6372083545949a7b1daebd8596a6cb874ad527949d12c2521786a974abe238cf",
  "appNotes": [
   "عناوين البيانات جوه التطبيق نفسه (DEX) اتحوّلت على GitHub Pages بدل السيرفر الخارجي."
  ],
@@ -51,7 +51,7 @@
  },
  "builtin": {
   "contentVersion": "1.4.20.1",
-  "appVersion": "1.4.20",
+  "appVersion": "1.4.21",
   "files": {
    "jobs.json": "559702673d012bfbd9498eada0c16bfcae1582cf96301b4796da382534b1c6ef",
    "desc.json": "23e590452c2ed00650e5220964a78dd5025be192d8ec09a0ff58c9ee2e6a525e",
