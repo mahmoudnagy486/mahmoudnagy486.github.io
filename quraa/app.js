@@ -2959,18 +2959,20 @@ function playUrlPaused(url, title, sub, t){
   try { $('#plSeek').classList.remove('noseek'); } catch(e){}
   armSrc(url);
   showPlayer(title || '', sub || '', 'واقف عند ' + mFmt(t));
+  /* الإزاحة بتتحط لما الملف يبقى جاهز فعلاً — قبل كده المتصفح بيرميها */
+  var tries = 0;
   function seek(){
-    try { AU.currentTime = t; } catch(e){}
+    tries++;
+    var landed = false;
+    try {
+      if (AU.readyState >= 1){ AU.currentTime = t; landed = Math.abs(AU.currentTime - t) < 2; }
+    } catch(e){}
     try { AU.pause(); } catch(e){}
     try { $('#plPlay').innerHTML = '&#9654;'; } catch(e){}
-    try { $('#plBadge').textContent = 'واقف عند ' + mFmt(t); } catch(e){}
+    try { $('#plBadge').textContent = (landed ? 'واقف عند ' : 'بنوصّل لـ ') + mFmt(t); } catch(e){}
+    if (!landed && tries < 30) setTimeout(seek, 300);
   }
-  if (AU.readyState >= 1) setTimeout(seek, 200);
-  else {
-    var once = function(){ AU.removeEventListener('loadedmetadata', once); setTimeout(seek, 250); };
-    AU.addEventListener('loadedmetadata', once);
-    setTimeout(seek, 2000);
-  }
+  setTimeout(seek, 150);
 }
 function fpPickPack(name){
   var packs = (FPS.idx || []).filter(function(x){ return x.reciter === name; });
