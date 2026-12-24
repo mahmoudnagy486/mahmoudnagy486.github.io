@@ -5,7 +5,7 @@ var APP_VERSION = (typeof window !== 'undefined' && window.APP_VERSION) || '1.1.
 var $ = function(s){ return document.querySelector(s); };
 var IS_APP = !!(window.App && window.App.platform && window.App.platform() === 'android');
 /* إشعار التشغيل مطلوب يتشال — بطلب منه صريح */
-var NOTIF = true;    /* إشعار ميديا حقيقى (زرار إيقاف/إغلاق) — بطلب منه */
+var NOTIF = false;   /* 1.1.104: الإشعار الأصلى مقفول — الصوت بيتشغّل فى عنصر <audio> زى المتصفح */
 /* إصدار البيانات: بيتزود كل مرة الداتا تتغير، وكل كاش الفهرس مربوط بيه */
 var DATA_V = '2026-12-23-14';
 function dataKey(base){ return base + '_v' + DATA_V; }
@@ -363,7 +363,7 @@ window.addEventListener('online', function(){ offlineBanner(); toast('رجعت �
 window.addEventListener('offline', function(){ offlineBanner(); });
 
 /* ---------------- settings ---------------- */
-var S = { dark:false, theme:'t-zumurrud', fs:17, pv:30, follow:{}, lastOpen:'', prevOpen:'', plMini:false };
+var S = { dark:false, mode:'night', theme:'t-zumurrud', fs:17, pv:30, follow:{}, lastOpen:'', prevOpen:'', plMini:false };
 try { var raw = localStorage.getItem('qm_settings'); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e){}
 if (!S.follow || typeof S.follow !== 'object') S.follow = {};
 /* آخر مرة فتح البرنامج: بنحفظ اللى قبلها عشان نعرف إيه اللى نزل بعدها */
@@ -371,8 +371,10 @@ if (!S.follow || typeof S.follow !== 'object') S.follow = {};
 function saveS(){ try{ localStorage.setItem('qm_settings', JSON.stringify(S)); }catch(e){} }
 function applyLook(){
   document.body.className = S.theme + (S.dark ? ' dark' : '');
+  /* ليلي = الشكل الحالى زى ما هو، نهاري = نفس الشكل بأسطح فاتحة (theme/flat/day.css) */
+  if (document.documentElement) document.documentElement.classList.toggle('day', S.mode === 'day');
   document.body.style.setProperty('--fs', S.fs + 'px');
-  $('#nightBtn').innerHTML = S.dark ? '&#9728;' : '&#9790;';
+  $('#nightBtn').innerHTML = S.mode === 'day' ? '&#9790;' : '&#9728;';
 }
 
 /* ---------------- helpers ---------------- */
@@ -1279,7 +1281,7 @@ function paintPlayBtn(){
 /* ===== محرك التشغيل: باك-إند أصلي جوه التطبيق، وAU للويب =====
    الأصلي بيشغّل من السيرفس (فالشاشة المقفولة تشتغل). لو السيرفس ما ردّتش
    على أمر التشغيل فى 1200 مللى، بنرجع لـAU على طول — أسوأ حالة هى سلوك 1.1.66. */
-var NAT = { on:false, want:false, playing:false, pos:0, dur:0, key:'', title:'', sub:'', err:'', timer:null, dead:false };
+var NAT = { on:false, want:false, playing:false, pos:0, dur:0, key:'', title:'', sub:'', err:'', timer:null, dead:true };  /* 1.1.104: مسار التشغيل الأصلى مقفول */
 /* حارس المحرك الأصلى: لو قال «بشغّل» والموضع مش بيتقدّم، بنرجع للـWebView
    بدل ما يفضل ساكت. فحص كل ١.٥ ثانية، والقرار بعد فحصين (≈٣ ثوانى). */
 var NATW = { last: -1, stuck: 0, t: null };
@@ -4156,6 +4158,9 @@ function renderSettings(){
   ];
   var html = '';
   html += '<div class="card"><h3>الشكل</h3>' +
+    '<div class="line" style="display:block"><div class="lbl" style="margin-bottom:9px">الوضع</div><div class="sizes">' +
+    [{ id:'night', name:'ليلي' },{ id:'day', name:'نهاري' }].map(function(x){ return '<button class="' + (S.mode === x.id ? 'on' : '') + '" data-mode="' + x.id + '">' + x.name + '</button>'; }).join('') +
+    '</div></div>' +
     '<div class="line" style="display:block"><div class="lbl" style="margin-bottom:9px">مدة المعاينة</div><div class="sizes">' +
     [[30,'٣٠ ثانية'],[45,'٤٥ ثانية'],[60,'دقيقة']].map(function(x){ return '<button class="' + (S.pv === x[0] ? 'on' : '') + '" data-pv="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
     '</div></div>' +
@@ -4748,6 +4753,8 @@ view.addEventListener('click', function(e){
   }
   var pvb = e.target.closest('[data-pv]');
   if (pvb){ S.pv = parseInt(pvb.getAttribute('data-pv'), 10); saveS(); render(); return; }
+  var md = e.target.closest('[data-mode]');
+  if (md){ S.mode = md.getAttribute('data-mode') === 'day' ? 'day' : 'night'; saveS(); applyLook(); render(); return; }
   var st = e.target.closest('[data-set]');
   if (st && st.getAttribute('data-set') === 'dark'){ S.dark = !S.dark; saveS(); applyLook(); render(); return; }
   var g = e.target.closest('[data-go]');
@@ -4763,7 +4770,7 @@ view.addEventListener('click', function(e){
 });
 
 $('#backBtn').addEventListener('click', function(){ back(); });
-$('#nightBtn').addEventListener('click', function(){ S.dark = !S.dark; saveS(); applyLook(); if (cur().v === 'settings') render(); });
+$('#nightBtn').addEventListener('click', function(){ S.mode = (S.mode === 'day' ? 'night' : 'day'); saveS(); applyLook(); if (cur().v === 'settings') render(); });
 $('#sheetClose').addEventListener('click', closeSheet);
 $('.sheet-bg').addEventListener('click', closeSheet);
 $('#plClose').addEventListener('click', function(){ closePlayback(); });
