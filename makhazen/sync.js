@@ -545,17 +545,26 @@
       }).catch(function () { return { ok: false, reason: 'create-failed' }; });
     }
     var c = code(), me = payload();
+    function readBack(tries) {
+      return API.pull(c).then(function (j) {
+        /* API.pull بيرجّع الـpayload نفسه (مش {p:…}) */
+        var remote = (j && j.v === 1) ? j : null;
+        var okXp = remote ? ((+remote.xp || 0) >= (+me.xp || 0)) : false;
+        var okCerts = remote ? ((remote.certs || []).length >= (me.certs || []).length) : false;
+        if (okXp && okCerts) return { ok: true, code: c, xp: +me.xp || 0, certs: (me.certs || []).length };
+        if (tries > 0) return new Promise(function (res) { setTimeout(res, 1500); }).then(function () { return readBack(tries - 1); });
+        return { ok: false, reason: 'verify-failed' };
+      }, function () {
+        if (tries > 0) return new Promise(function (res) { setTimeout(res, 1500); }).then(function () { return readBack(tries - 1); });
+        return { ok: false, reason: 'verify-failed' };
+      });
+    }
     return spaced(function () { return API.push(c, me); }).then(function () {
       var cf = readCfg(); cf.last = Date.now(); cf.lastWrite = Date.now(); cf.dirty = 0; cf.fails = 0; cf.err = ''; writeCfg(cf);
-      return API.pull(c);
-    }).then(function (j) {
-      var remote = (j && j.p) ? j.p : null;
-      if (!remote) return { ok: false, reason: 'verify-failed' };
-      var okXp = (+remote.xp || 0) >= (+me.xp || 0);
-      var okCerts = (remote.certs || []).length >= (me.certs || []).length;
-      if (!okXp || !okCerts) return { ok: false, reason: 'verify-failed' };
-      notify(true);
-      return { ok: true, code: c, xp: +me.xp || 0, certs: (me.certs || []).length };
+      return readBack(2);
+    }).then(function (r) {
+      if (r && r.ok) { notify(true); return r; }
+      return r;
     }).catch(function () {
       var c2 = readCfg(); c2.err = 'retry'; writeCfg(c2);
       return { ok: false, reason: 'push-failed' };
