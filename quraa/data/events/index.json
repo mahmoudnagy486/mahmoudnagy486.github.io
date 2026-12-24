@@ -1,1 +1,448 @@
-{"version":"2026-12-22-14-dedupe","note":"","reciters":[{"slug":"minshawi","name":"محمد صديق المنشاوي","count":6890,"gen":"الجيل الذهبي","added_at":"2026-12-21"},{"slug":"tablawi","name":"محمد محمود الطبلاوي","count":4468,"gen":"المعاصرين","added_at":"2026-12-21"},{"slug":"mustafa_ismail","name":"مصطفى إسماعيل","count":5483,"gen":"الرواد","added_at":"2026-12-21"},{"slug":"leithy","name":"محمد الليثي","count":5380,"gen":"جيل السبعينات والثمانينات","added_at":"2026-12-21"},{"slug":"abdulbasit","name":"عبد الباسط عبد الصمد","count":5333,"gen":"الجيل الذهبي","added_at":"2026-12-21"},{"slug":"tantawi","name":"محمد عبد الوهاب الطنطاوي","count":4936,"gen":"جيل السبعينات والثمانينات","added_at":"2026-12-21"},{"slug":"husary","name":"محمود خليل الحصري","count":4804,"gen":"الجيل الذهبي","added_at":"2026-12-21"},{"slug":"nainea","name":"أحمد نعينع","count":3978,"gen":"المعاصرين","added_at":"2026-12-21"},{"slug":"bahteemi","name":"كامل يوسف البهتيمي","count":1834,"gen":"الرواد","added_at":"2026-12-21"},{"slug":"shashaai","name":"أبو العينين شعيشع","count":1859,"gen":"الجيل الذهبي","added_at":"2026-12-21"},{"slug":"maasrawi","name":"أحمد المعصراوي","count":904,"gen":"المعاصرين","added_at":"2026-12-21"},{"slug":"rifaat","name":"محمد رفعت","count":1692,"gen":"الرواد","added_at":"2026-12-21"},{"slug":"banna","name":"محمود علي البنا","count":1683,"gen":"الجيل الذهبي","added_at":"2026-12-21"},{"slug":"haggag","name":"علي حجاج السويسي","count":734,"gen":"المعاصرين","added_at":"2026-12-21"},{"slug":"ra35f8b","name":"الشيخ محمود محمد رمضان","count":756,"gen":"المعاصرين","added_at":"2026-12-21"},{"slug":"abdelfattah_shashaai","name":"عبد الفتاح الشعشاعي","count":553,"gen":"الرواد","added_at":"2026-12-21"},{"slug":"fashni","name":"طه الفشني","count":435,"gen":"الرواد","added_at":"2026-12-21"},{"slug":"ibrahim_shashaai","name":"إبراهيم الشعشاعي","count":423,"gen":"الجيل الذهبي","added_at":"2026-12-21"},{"slug":"metwally","name":"محمد متولي","count":415,"gen":"جيل السبعينات والثمانينات","added_at":"2026-12-21"},{"slug":"shehata_anwar","name":"محمود الشحات أنور","count":298,"gen":"المعاصرين","added_at":"2026-12-21"},{"slug":"seifi","name":"محمد الصيفي","count":195,"gen":"الرواد","added_at":"2026-12-21"},{"slug":"ali_mahmoud","name":"علي محمود","count":141,"gen":"المعاصرين","added_at":"2026-12-21"},{"slug":"dashnawi","name":"الشيخ الدشناوي","count":61,"gen":"المعاصرين","added_at":"2026-12-21"},{"slug":"ahmed_fathy","name":"أحمد فتحي","count":17,"gen":"المعاصرين","added_at":"2026-12-21"},{"slug":"mohamed_ahmed_hassan","name":"محمد أحمد حسن","count":15,"gen":"المعاصرين","added_at":"2026-12-21"}],"count":53287}
+{
+ "version": "2026-12-24-cov-53456",
+ "note": "",
+ "reciters": [
+  {
+   "slug": "minshawi",
+   "name": "محمد صديق المنشاوي",
+   "count": 6890,
+   "gen": "الجيل الذهبي",
+   "added_at": "2026-12-21"
+  },
+  {
+   "slug": "mustafa_ismail",
+   "name": "مصطفى إسماعيل",
+   "count": 5483,
+   "gen": "الرواد",
+   "added_at": "2026-12-21"
+  },
+  {
+   "slug": "leithy",
+   "name": "محمد الليثي",
+   "count": 5380,
+   "gen": "جيل السبعينات والثمانينات",
+   "added_at": "2026-12-21"
+  },
+  {
+   "slug": "abdulbasit",
+   "name": "عبد الباسط عبد الصمد",
+   "count": 5333,
+   "gen": "الجيل الذهبي",
+   "added_at": "2026-12-21"
+  },
+  {
+   "slug": "tantawi",
+   "name": "محمد عبد الوهاب الطنطاوي",
+   "count": 4936,
+   "gen": "جيل السبعينات والثمانينات",
+   "added_at": "2026-12-21"
+  },
+  {
+   "slug": "husary",
+   "name": "محمود خليل الحصري",
+   "count": 4804,
+   "gen": "الجيل الذهبي",
+   "added_at": "2026-12-21"
+  },
+  {
+   "slug": "tablawi",
+   "name": "محمد محمود الطبلاوي",
+   "count": 4468,
+   "gen": "المعاصرين",
+   "added_at": "2026-12-21"
+  },
+  {
+   "slug": "nainea",
+   "name": "أحمد نعينع",
+   "count": 3978,
+   "gen": "المعاصرين",
+   "added_at": "2026-12-21"
+  },
+  {
+   "slug": "shashaai",
+   "name": "أبو العينين شعيشع",
+   "count": 1859,
+   "gen": "الجيل الذهبي",
+   "added_at": "2026-12-21"
+  },
+  {
+   "slug": "bahteemi",
+   "name": "كامل يوسف البهتيمي",
+   "count": 1834,
+   "gen": "الرواد",
+   "added_at": "2026-12-21"
+  },
+  {
+   "slug": "rifaat",
+   "name": "محمد رفعت",
+   "count": 1692,
+   "gen": "الرواد",
+   "added_at": "2026-12-21"
+  },
+  {
+   "slug": "banna",
+   "name": "محمود علي البنا",
+   "count": 1683,
+   "gen": "الجيل الذهبي",
+   "added_at": "2026-12-21"
+  },
+  {
+   "slug": "maasrawi",
+   "name": "أحمد المعصراوي",
+   "count": 904,
+   "gen": "المعاصرين",
+   "added_at": "2026-12-21"
+  },
+  {
+   "slug": "ra35f8b",
+   "name": "الشيخ محمود محمد رمضان",
+   "count": 756,
+   "gen": "المعاصرين",
+   "added_at": "2026-12-21"
+  },
+  {
+   "slug": "haggag",
+   "name": "علي حجاج السويسي",
+   "count": 734,
+   "gen": "المعاصرين",
+   "added_at": "2026-12-21"
+  },
+  {
+   "slug": "abdelfattah_shashaai",
+   "name": "عبد الفتاح الشعشاعي",
+   "count": 553,
+   "gen": "الرواد",
+   "added_at": "2026-12-21"
+  },
+  {
+   "slug": "fashni",
+   "name": "طه الفشني",
+   "count": 435,
+   "gen": "الرواد",
+   "added_at": "2026-12-21"
+  },
+  {
+   "slug": "ibrahim_shashaai",
+   "name": "إبراهيم الشعشاعي",
+   "count": 423,
+   "gen": "الجيل الذهبي",
+   "added_at": "2026-12-21"
+  },
+  {
+   "slug": "metwally",
+   "name": "محمد متولي",
+   "count": 415,
+   "gen": "جيل السبعينات والثمانينات",
+   "added_at": "2026-12-21"
+  },
+  {
+   "slug": "shehata_anwar",
+   "name": "محمود الشحات أنور",
+   "count": 298,
+   "gen": "المعاصرين",
+   "added_at": "2026-12-21"
+  },
+  {
+   "slug": "seifi",
+   "name": "محمد الصيفي",
+   "count": 195,
+   "gen": "الرواد",
+   "added_at": "2026-12-21"
+  },
+  {
+   "slug": "ali_mahmoud",
+   "name": "علي محمود",
+   "count": 141,
+   "gen": "المعاصرين",
+   "added_at": "2026-12-21"
+  },
+  {
+   "slug": "dashnawi",
+   "name": "الشيخ الدشناوي",
+   "count": 61,
+   "gen": "المعاصرين",
+   "added_at": "2026-12-21"
+  },
+  {
+   "slug": "ahmed_fathy",
+   "name": "أحمد فتحي",
+   "count": 17,
+   "gen": "المعاصرين",
+   "added_at": "2026-12-21"
+  },
+  {
+   "slug": "mohamed_ahmed_hassan",
+   "name": "محمد أحمد حسن",
+   "count": 15,
+   "gen": "المعاصرين",
+   "added_at": "2026-12-21"
+  },
+  {
+   "slug": "reccb5881",
+   "name": "محمد مدين",
+   "count": 11,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "recdc7e1d",
+   "name": "علي بن عبدالخالق القرني",
+   "count": 10,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "rec2cc955",
+   "name": "إسماعيل السيد الطنطاوي",
+   "count": 9,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "rec492916",
+   "name": "حمدي الزامل",
+   "count": 8,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "offمحمدعبدالعزيزحصان",
+   "name": "محمد عبدالعزيز حصان",
+   "count": 8,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "rec83ec33",
+   "name": "ياسين حسين ندا",
+   "count": 7,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "r062057",
+   "name": "سعود الشريم",
+   "count": 6,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "rec98b9d8",
+   "name": "علي نجم عساكر",
+   "count": 6,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "recd3a664",
+   "name": "فتحي قنديل",
+   "count": 6,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "recd890e6",
+   "name": "محمد أحمد بسيوني",
+   "count": 6,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "rec72d947",
+   "name": "محمد العرايشي",
+   "count": 6,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "recb5e437",
+   "name": "محمد مصطفى الجمل",
+   "count": 6,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "rece86c94",
+   "name": "ناصر القطامي",
+   "count": 6,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "ref3ed8",
+   "name": "خالد الجليل",
+   "count": 5,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "rec60a6d2",
+   "name": "محمد حربي",
+   "count": 5,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "rd7f178",
+   "name": "أحمد بن علي العجمي",
+   "count": 4,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "offمحمودحسينمنصور",
+   "name": "القارئ محمود حسين منصور",
+   "count": 4,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "reca79de8",
+   "name": "عبدالسميع عيسى",
+   "count": 4,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "r733964",
+   "name": "أبو بكر الشاطري",
+   "count": 3,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "rec0ea2f9",
+   "name": "إدريس أبكر",
+   "count": 3,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "rc2344b",
+   "name": "العيون الكوشي",
+   "count": 3,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "offحلميالجمل",
+   "name": "القارئ حلمي الجمل",
+   "count": 3,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "offشعبانعبدالعزيزالصياد",
+   "name": "القارئ شعبان عبد العزيز الصياد",
+   "count": 3,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "recd51804",
+   "name": "طه الصفطي",
+   "count": 3,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "rec88530f",
+   "name": "عبدالرؤوف شلبي",
+   "count": 3,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "rec97b083",
+   "name": "عبدالله طبل",
+   "count": 3,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "hudhaify",
+   "name": "علي بن عبد الرحمن الحذيفي",
+   "count": 3,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "rec5fe68a",
+   "name": "قمر حربي البنداري",
+   "count": 3,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "recbf1f42",
+   "name": "مبارك يونس",
+   "count": 3,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "rec90928a",
+   "name": "محمد توفيق الحضري",
+   "count": 3,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "rec1082a3",
+   "name": "محمد عبدالبصير",
+   "count": 3,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "ra5234c",
+   "name": "خالد القحطاني",
+   "count": 2,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "re950f4",
+   "name": "محمد صالح نافع",
+   "count": 2,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "rb123e8",
+   "name": "محمد عارف العسيلي",
+   "count": 2,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "rec30a4ad",
+   "name": "محمد عبدالشافي النادي 1",
+   "count": 2,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "recbd29f1",
+   "name": "هاني الرفاعي",
+   "count": 2,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "rec01ce57",
+   "name": "ياسر الدوسري",
+   "count": 2,
+   "gen": "",
+   "added_at": "2026-12-24"
+  },
+  {
+   "slug": "recfbd8f1",
+   "name": "ماهر بن حمد المعيقلي",
+   "count": 1,
+   "gen": "",
+   "added_at": "2026-12-24"
+  }
+ ],
+ "count": 53456
+}
