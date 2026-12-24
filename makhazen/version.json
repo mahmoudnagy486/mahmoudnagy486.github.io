@@ -1,14 +1,14 @@
 {
- "version": "5.29.9",
- "code": 98,
+ "version": "5.30.0",
+ "code": 99,
  "apk": "https://mahmoudnagy486.github.io/makhazen/makhazen.apk",
  "size": 8153408,
- "sha256": "269933382396798d142009a1c4bcc12723dc18403f6e479a6d08aaaea9e60ca7",
+ "sha256": "35c87cc039de4d6d67b24ef8fa240f6b375ea62f4a4633cadc76673c975a80fe",
  "icon": "https://mahmoudnagy486.github.io/makhazen/icon-512.png",
  "content": "2026122405",
  "bundle": "bundle.js",
  "bundleSize": 640184,
  "imgs": "imgs.json",
- "notes": "5.29.9 (كود ٩٨): كود المزامنة ظاهر فى الرئيسية بزرار نسخ، بيتحدّث لوحده لما يبقى جاهز، ومحفوظ فى ملف على الموبايل فبيرجع بعد إعادة التثبيت.",
+ "notes": "5.30.0 (كود ٩٩): شريط تقدم التحميل بيظهر فورًا عند الضغط على «تنزيل التحديث» ويكمل لـ١٠٠٪ ويفضل ظاهر. وكارت كود المزامنة فى أول الإعدادات.",
  "updated": "2026-12-24"
 }

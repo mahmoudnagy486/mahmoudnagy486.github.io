@@ -94,11 +94,12 @@
     var sz = info.bundleSize ? fmtSize(info.bundleSize) : '';
     d.innerHTML = '<div class="uc-h"><span class="uc-i">\u2b06</span><div class="uc-t">فيه تحديث محتوى جديد</div></div>' +
       '<div class="uc-s">' + (sz ? 'حجمه ' + sz + ' — ' : '') + 'مش محتاج تثبيت، بيتنزّل جوه التطبيق</div>' +
+      '<div class="upbar" data-upbar hidden><i style="width:0%"></i></div>' +
       '<div class="uc-a"><button class="btn sm" id="upc-go">تنزيل التحديث</button><button class="btn ghost sm" id="upc-later">بعدين</button></div>';
     document.body.appendChild(d);
     setTimeout(function () { d.classList.add('in'); }, 30);
     var g = document.getElementById('upc-go'), l = document.getElementById('upc-later');
-    if (g) g.addEventListener('click', function () { UPD.info = info; contentUpdate(); });
+    if (g) g.addEventListener('click', function () { UPD.info = info; upBarShow(0); contentUpdate(); });
     if (l) l.addEventListener('click', function () { d.classList.remove('in'); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 300); });
     // حجم الصور الجديدة (لو فيه مانيفست) — بيحدّث السطر بعد ما يجيب الفرق
     upFetch('imgs.json', function (raw) {
@@ -128,7 +129,7 @@
   }
 
 
-  function upFetch(path, cb, onErr) {
+  function upFetch(path, cb, onErr, onProgress) {
     var i = 0;
     function next() {
       if (i >= UPDATE_HOSTS.length) { if (onErr) onErr(); return; }
@@ -137,6 +138,11 @@
       UPD.xhr = xhr;
       xhr.open('GET', url, true);
       xhr.timeout = 20000;
+      if (onProgress) {
+        xhr.onprogress = function (e) {
+          try { if (e && e.lengthComputable && e.total) onProgress(e.loaded / e.total); } catch (e2) { }
+        };
+      }
       xhr.onload = function () {
         UPD.xhr = null;
         if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText) { UPD.host = url.split('/makhazen/')[0] + '/makhazen/'; cb(xhr.responseText); }
@@ -1417,6 +1423,15 @@
     return 0;
   }
   function bundleVer() { try { return localStorage.getItem('mk_bundle_ver') || ''; } catch (e) { return ''; } }
+  /* شريط التحميل: بيظهر فورًا عند الضغط، بيبدأ من صفر، وبيفضل ظاهر لحد ١٠٠٪ */
+  function upBarShow(pct) {
+    var els = document.querySelectorAll('[data-upbar]');
+    for (var i = 0; i < els.length; i++) {
+      els[i].hidden = false;
+      var b = els[i].querySelector('i');
+      if (b) b.style.width = Math.max(0, Math.min(100, pct || 0)) + '%';
+    }
+  }
   function setStatus(t) { UPD.msg = t; var el = $('#upres2'); if (el) el.innerHTML = t; var e2 = document.getElementById('upset'); if (e2) e2.innerHTML = t; }
   function updRefresh() { var el = $('#upstate'); if (el) el.innerHTML = UPD.msg || ('انت على النسخة ' + verTxt() + (bundleVer() ? ' · محتوى ' + verTxt(bundleVer()) : '')); }
 
@@ -1507,6 +1522,7 @@
     if (!info) { setStatus('اعمل فحص الأول.'); return; }
     if (!info.bundle) { setStatus('مفيش حزمة محتوى على السيرفر.'); return; }
     UPD.busy = true;
+    upBarShow(0);                       /* الشريط بيظهر قبل أى طلب شبكة */
     setStatus('بينزّل تحديث المحتوى…');
     upFetch(String(info.bundle), function (txt) {
       UPD.busy = false;
@@ -1517,12 +1533,15 @@
         localStorage.setItem('mk_bundle', txt);
         localStorage.setItem('mk_bundle_ver', String(info.content || info.version || ''));
       } catch (e) { setStatus('مساحة التخزين مش كافية.'); return; }
+      upBarShow(90);
       setStatus('اتحدّث المحتوى. بيجيب الصور الجديدة…');
       fetchNewImgs(info, function (n) {
+        upBarShow(100);
         setStatus('اتحدّث المحتوى' + (n ? ' و' + digits(String(n)) + ' صورة جديدة' : '') + '. بيعيد التحميل…');
         setTimeout(function () { try { location.reload(); } catch (e) { } }, 800);
       });
-    }, function () { UPD.busy = false; setStatus('فشل تنزيل المحتوى. جرب تاني.'); });
+    }, function () { UPD.busy = false; setStatus('فشل تنزيل المحتوى. جرب تاني.'); },
+       function (r) { upBarShow(Math.round(Math.min(1, r) * 90)); });
   }
 
   function fullUpdate() {
@@ -1558,6 +1577,7 @@
     h += '<div class="hero" style="padding:4px 2px 10px"><h1 style="font-size:1.2rem">التحديث</h1>' +
       '<p>نسخة التطبيق ' + verTxt() + (bundleVer() ? ' · محتوى ' + verTxt(bundleVer()) : '') + '</p></div>';
     h += '<div class="card"><div id="upstate" style="line-height:1.9">' + (UPD.msg || 'اعمل فحص عشان تعرف فيه تحديث ولا لأ.') + '</div>' +
+      '<div class="upbar" data-upbar hidden><i style="width:0%"></i></div>' +
       '<div id="upres2" style="margin-top:10px;line-height:1.9"></div></div>';
     h += '<div class="set-group"><h3>إيه اللي عايز تعمله</h3>' +
       '<div style="display:flex;flex-direction:column;gap:10px">' +
