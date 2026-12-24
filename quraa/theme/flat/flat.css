@@ -1,0 +1,46 @@
+/* قراء مصر — الشكل الأزرق العادى، مقصود مش حادثة.
+   بيتحمّل بعد theme.css فبيكسب: أسطح كحلى، من غير الزخرفة (الهيدر المرسوم وإطارات الكروت)،
+   والذهب والأحمر بقوا أزرق. التخطيط والأيقونات والمسافات زى ما هى. */
+
+:root, [data-theme="navy-gold"], body {
+  --q-gold:        #2E6FD0;
+  --q-gold-light:  #5C93E0;
+  --q-gold-dark:   #1E4E9C;
+  --q-on-gold:     #FFFFFF;
+  --q-glow:        #2E6FD0;
+}
+
+/* الهيدر: كان صورة زخرفية ٣٨٦ بكسل، بقى سطح كحلى بسيط */
+#topbar, #topbar.compact {
+  background: var(--q-bg-2, #0E1E3C) !important;
+  background-image: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 12px 14px !important;
+}
+#topbar #titleWrap, #topbar.compact #titleWrap {
+  position: static !important;
+  top: auto !important;
+  bottom: auto !important;
+  padding: 0 !important;
+}
+
+/* الكروت: كان ليها إطار مرسوم، بقى سطح بسيط */
+.mitem, .card, .tile, .plaque {
+  background-image: none !important;
+}
+
+/* الشريط السفلى: كان أحمر #8E1720، بقى كحلى */
+#tabs {
+  background: #0B1730 !important;
+  border-top: 1px solid #1E3054 !important;
+}
+#tabs .tab { color: #A9B6CE !important; }
+#tabs .tab.active { color: #FFFFFF !important; background: rgba(46, 111, 208, .28) !important; }
+
+/* المشغل: زرار التشغيل أزرق بدل الذهبى */
+#player .pl-play {
+  background: #2E6FD0 !important;
+  border-color: #2E6FD0 !important;
+  color: #FFFFFF !important;
+}
