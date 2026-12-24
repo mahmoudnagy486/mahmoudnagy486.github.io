@@ -1,0 +1,46 @@
+{
+ "total": 2,
+ "page": 1,
+ "items": [
+  {
+   "id": "f74022444fa6",
+   "title": "سورة البقرة.ورش عن نافع من طريق الأصبهاني_القارئ:-عبد العزيز القوري",
+   "reciter": "عبد العزيز القوري",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "البقرة",
+   "duration_sec": 0,
+   "size_bytes": 60201136,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/rabieaaa2017_yahoo_002_20150417/002.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  },
+  {
+   "id": "4509bc2c92a1",
+   "title": "سورة النسائ.ورش عن نافع من طريق الأصبهاني _القارئ:-عبد العزيز القوري",
+   "reciter": "عبد العزيز القوري",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "",
+   "duration_sec": 0,
+   "size_bytes": 35908906,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/rabieaaa2018_yahoo_0023264236/004.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}

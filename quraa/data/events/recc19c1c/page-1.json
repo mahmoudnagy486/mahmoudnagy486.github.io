@@ -1,0 +1,26 @@
+{
+ "total": 1,
+ "page": 1,
+ "items": [
+  {
+   "id": "573d7177a225",
+   "title": "محاور القرآن الرئيسية 06/05/2005",
+   "reciter": "عمر عبد الكافي",
+   "type": "تلاوة",
+   "place": "",
+   "year": "",
+   "surah": "يس",
+   "duration_sec": 0,
+   "size_bytes": 24089715,
+   "section": "hafla_nawader",
+   "form": "",
+   "is_full_quran": false,
+   "reciter_type": "قارئ",
+   "quality": "",
+   "quality_measured": false,
+   "url": "https://archive.org/download/Dr_Omar-Abdulkafy_Khotab_2005_uP_bY_mUSLEm/017.mp3",
+   "start": null,
+   "added_at": "2026-12-24"
+  }
+ ]
+}
