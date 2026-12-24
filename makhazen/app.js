@@ -16,14 +16,23 @@
       d.textContent = 'حصل خطأ: ' + msg;
     } catch (e) { }
   }
+  /* أى خطأ إنجليزى من فك ضغط الكود ما يوصلش للشريط الأحمر — بنحوّله لرسالة عربية مفهومة */
+  function arErr(m) {
+    var s = String(m || '');
+    if (/compressed data|DecompressionStream|CompressionStream|gunzip|invalid distance|unexpected end|incorrect header|not valid|invalid character/i.test(s)) {
+      return 'الكود ناقص أو مش سليم — انسخه كامل من «انسخ كود النسخة» على الجهاز التاني.';
+    }
+    return s;
+  }
   window.addEventListener('error', function (e) {
     var m = (e && e.message) ? e.message : 'خطأ غير معروف';
     if (e && e.lineno) m += ' (سطر ' + e.lineno + ')';
-    mkFatal(m);
+    mkFatal(arErr(m));
   });
   window.addEventListener('unhandledrejection', function (e) {
     var r = e && e.reason;
-    mkFatal(r && r.message ? r.message : String(r || 'وعد فشل'));
+    if (r && r.mk && window.SYNC && window.SYNC.codeMsg) { mkFatal(window.SYNC.codeMsg(r)); return; }
+    mkFatal(arErr(r && r.message ? r.message : String(r || 'وعد فشل')));
   });
 
   var syncReveal = 0;
@@ -1690,11 +1699,39 @@
       if (m2) { m2.style.color = ''; m2.textContent = 'بيطلع الكود…'; }
       window.SYNC.exportCode().then(function (cc) {
         if (ta2) { ta2.value = cc; try { ta2.focus(); ta2.select(); } catch (e0) { } }
-        try { if (navigator.clipboard) navigator.clipboard.writeText(cc); } catch (e1) { }
-        try { document.execCommand('copy'); } catch (e2) { }
-        if (m2) m2.textContent = 'الكود اتنسخ ✓ (' + digits(String(cc.length)) + ' حرف) — حطه في مكان آمن';
         var ln2 = document.getElementById('mkCodeLen');
         if (ln2) ln2.textContent = digits(String(cc.length)) + ' حرف';
+        /* بنتأكد إن اللى اتنسخ فعلا هو الكود كله — لو النتيجة مش مطابقة بنسيب الكود محدد ونقول دوس Ctrl+C */
+        function done(okCopy) {
+          if (m2) m2.textContent = okCopy
+            ? ('الكود اتنسخ ✓ (' + digits(String(cc.length)) + ' حرف) — حطه في مكان آمن')
+            : ('الكود جاهز ومحدد بالكامل (' + digits(String(cc.length)) + ' حرف) — اضغط Ctrl+C أو ضغطة طويلة ← نسخ');
+        }
+        function verify() {
+          try {
+            if (navigator.clipboard && navigator.clipboard.readText) {
+              navigator.clipboard.readText().then(function (t2) {
+                var got2 = String(t2 || '').replace(/\s+/g, '').length;
+                if (got2 === cc.length) { done(true); return; }
+                if (ta2) { try { ta2.focus(); ta2.select(); } catch (e5) { } }
+                done(false);
+              }, function () { if (ta2) { try { ta2.focus(); ta2.select(); } catch (e6) { } } done(false); });
+              return;
+            }
+          } catch (e4) { }
+          done(false);
+        }
+        var wrote = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(cc).then(verify, function () {
+              try { ta2.focus(); ta2.select(); document.execCommand('copy'); } catch (e3) { }
+              verify();
+            });
+            wrote = true;
+          }
+        } catch (e1) { }
+        if (!wrote) { try { ta2.focus(); ta2.select(); document.execCommand('copy'); } catch (e2) { } verify(); }
       }).catch(function () {
         if (m2) { m2.style.color = '#B4544B'; m2.textContent = 'مش قادر أطلع الكود دلوقتى — جرّب تانى.'; }
       });
@@ -1719,8 +1756,8 @@
       }
       if (/^MK1-/i.test(lc.replace(/\s+/g, ''))) {
         sayLink('بيرجّع نسختك…');
-        window.SYNC.importCode(lc).then(restored).catch(function () {
-          sayLink('الكود مش سليم — راجع إنك نسخته كامل (لازم يبدأ بـMK1-).', 1);
+        window.SYNC.importCode(lc).then(restored).catch(function (eI) {
+          sayLink((window.SYNC && window.SYNC.codeMsg) ? window.SYNC.codeMsg(eI) : 'الكود مش سليم — راجع إنك نسخته كامل (لازم يبدأ بـMK1-).', 1);
         });
         return;
       }
@@ -1951,7 +1988,17 @@
     if (el.id === 'nm-in') { S.name = el.value; S.nameAt = Date.now(); saveSettings(); pushProfile(); }
     if (el.id === 'mkCode') {
       var lcEl = document.getElementById('mkCodeLen');
-      if (lcEl) lcEl.textContent = digits(String(String(el.value || '').replace(/\s+/g, '').length)) + ' حرف';
+      if (lcEl) {
+        var raw = String(el.value || '').replace(/\s+/g, '');
+        var wm = /~(\d{4})$/.exec(raw);
+        if (wm && +wm[1] > raw.length) {
+          lcEl.textContent = digits(String(raw.length)) + ' من ' + digits(String(+wm[1])) + ' — الكود ناقص';
+          lcEl.style.color = '#B4544B';
+        } else {
+          lcEl.textContent = digits(String(raw.length)) + ' حرف';
+          lcEl.style.color = '';
+        }
+      }
       return;
     }
   });

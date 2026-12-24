@@ -174,41 +174,95 @@
     for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
     return out;
   }
+  var ARD = '٠١٢٣٤٥٦٧٨٩';
+  function arNum(x) { return String(x).replace(/[0-9]/g, function (d) { return ARD[+d]; }); }
+  /* أخطاء الكود: نوع واضح + الأرقام، عشان الرسالة تبقى عربية ومحددة */
+  function codeErr(kind, got, want) { var e = new Error(kind === 'short' ? 'الكود ناقص' : 'الكود مش سليم'); e.mk = kind; e.got = +got || 0; e.want = +want || 0; return e; }
+  function codeMsg(e) {
+    var k = (e && e.mk) || '';
+    if (k === 'short') return 'الكود ناقص — ' + arNum(e.got) + ' حرف بدل ' + arNum(e.want) + '. اضغط «انسخ كود النسخة» على الجهاز التاني وانسخه كامل.';
+    if (k === 'bad' || k === 'noprefix') return 'الكود مش سليم — راجع إنك نسخته كامل (لازم يبدأ بـMK1-).';
+    return (e && e.message) ? String(e.message) : 'الكود مش سليم — راجع إنك نسخته كامل.';
+  }
   function gzip(str) {
     if (!window.CompressionStream) return Promise.resolve(null);
     try {
       var cs = new CompressionStream('gzip');
       var w = cs.writable.getWriter();
-      w.write(new TextEncoder().encode(str));
-      w.close();
-      return new Response(cs.readable).arrayBuffer().then(function (buf) { return new Uint8Array(buf); });
+      var p1 = w.write(new TextEncoder().encode(str)); if (p1 && p1.catch) p1.catch(function () { });
+      var p2 = w.close(); if (p2 && p2.catch) p2.catch(function () { });
+      return new Response(cs.readable).arrayBuffer().then(function (buf) { return new Uint8Array(buf); }).catch(function () { return null; });
     } catch (e) { return Promise.resolve(null); }
   }
   function gunzip(bytes) {
-    if (!window.DecompressionStream) return Promise.reject(new Error('no gunzip'));
-    var ds = new DecompressionStream('gzip');
-    var w = ds.writable.getWriter();
-    w.write(bytes);
-    w.close();
-    return new Response(ds.readable).text();
+    if (!window.DecompressionStream) return Promise.reject(codeErr('bad'));
+    try {
+      var ds = new DecompressionStream('gzip');
+      var w = ds.writable.getWriter();
+      var p1 = w.write(bytes); if (p1 && p1.catch) p1.catch(function () { });
+      var p2 = w.close(); if (p2 && p2.catch) p2.catch(function () { });
+      return new Response(ds.readable).text().catch(function () { throw codeErr('bad'); });
+    } catch (e) { return Promise.reject(codeErr('bad')); }
   }
 
+  /* نسخة الكود: نشيل أى حاجة بتتكوّل تانى (سجلات فاضية، تواريخ، خانات null) قبل الضغط */
+  function compactPayload() {
+    var p = payload(), k, r, lq = {}, lv = {}, fin = {}, les = {};
+    for (k in p.lq) { r = p.lq[k] || {}; if ((+r.passed) || (+r.pct) || (+r.stars)) lq[k] = { pct: +r.pct || 0, stars: +r.stars || 0, passed: +r.passed ? 1 : 0 }; }
+    p.lq = lq;
+    for (k in p.lv) { r = p.lv[k] || {}; if (r && typeof r === 'object' && Object.keys(r).length) lv[k] = r; }
+    p.lv = lv;
+    for (k in p.fin) { r = p.fin[k] || {}; if ((+r.pct) || (+r.stars)) fin[k] = { pct: +r.pct || 0, stars: +r.stars || 0 }; }
+    p.fin = fin;
+    for (k in p.lessons) { if (p.lessons[k]) les[k] = p.lessons[k]; }
+    p.lessons = les;
+    if (!p.name) delete p.name;
+    if (!p.full) delete p.full;
+    if (!p.nameAt) delete p.nameAt;
+    if (!p.fullAt) delete p.fullAt;
+    delete p.t;
+    return p;
+  }
+  /* آخر الكود طوله الكامل (٥ خانات: ~NNNN) — لو النسخ اتقطع بنقول للمستخدم ناقص كام حرف بالظبط */
+  function withLen(base) {
+    var total = base.length + 5;
+    return base + '~' + ('0000' + total).slice(-4);
+  }
   function exportCode() {
-    var json = JSON.stringify(payload());
+    var json = JSON.stringify(compactPayload());
     return gzip(json).then(function (gz) {
-      if (gz) return PREFIX + 'z' + b64encode(gz);
-      return PREFIX + 'j' + b64encode(new TextEncoder().encode(json));
+      if (gz) return withLen(PREFIX + 'z' + b64encode(gz));
+      return withLen(PREFIX + 'j' + b64encode(new TextEncoder().encode(json)));
     });
   }
+  /* فحص الكود قبل فك الضغط: بيبدأ بـMK1-، الطول مطابق للطول المكتوب فى آخر الكود، والحروف سليمة */
+  function parseCode(code) {
+    var s = String(code || '').replace(/\s+/g, '');
+    if (s.indexOf(PREFIX) !== 0) return { err: codeErr('noprefix', s.length, 0) };
+    var want = 0, m = /~(\d{4})$/.exec(s);
+    if (m) { want = +m[1]; s = s.slice(0, s.length - 5); }
+    var got = s.length + (want ? 5 : 0);
+    if (want && got < want) return { err: codeErr('short', got, want) };
+    if (want && got > want) return { err: codeErr('bad', got, want) };
+    var kind = s.charAt(PREFIX.length);
+    if (kind !== 'z' && kind !== 'j') return { err: codeErr('bad', got, want) };
+    var body = s.slice(PREFIX.length + 1);
+    if (!body) return { err: codeErr('short', got, want || got + 1) };
+    if (!/^[A-Za-z0-9\-_]+$/.test(body)) return { err: codeErr('bad', got, want) };
+    var bytes;
+    try { bytes = b64decode(body); } catch (e) { return { err: codeErr('bad', got, want) }; }
+    if (kind === 'z' && !(bytes.length > 2 && bytes[0] === 0x1f && bytes[1] === 0x8b)) return { err: codeErr(want ? 'short' : 'bad', got, want) };
+    return { kind: kind, bytes: bytes, want: want, got: got };
+  }
   function importCode(code) {
-    code = String(code || '').trim().replace(/\s+/g, '');
-    if (code.indexOf(PREFIX) !== 0) return Promise.reject(new Error('كود مش مفهوم'));
-    var kind = code.charAt(PREFIX.length);
-    var body = code.slice(PREFIX.length + 1);
-    var bytes = b64decode(body);
-    var p = kind === 'z' ? gunzip(bytes).then(function (t) { return JSON.parse(t); })
-      : Promise.resolve(JSON.parse(new TextDecoder().decode(bytes)));
-    return p.then(function (obj2) {
+    var p0 = parseCode(code);
+    if (p0.err) return Promise.reject(p0.err);
+    var kind = p0.kind, bytes = p0.bytes, want = p0.want, got = p0.got;
+    var p = kind === 'z' ? gunzip(bytes).catch(function () { throw codeErr('bad', got, want); })
+      : Promise.resolve().then(function () { return new TextDecoder().decode(bytes); });
+    return p.then(function (txt) {
+      var obj2 = null;
+      try { obj2 = JSON.parse(txt); } catch (e) { throw codeErr('bad', got, want); }
       if (!obj2) throw new Error('البيانات مش سليمة');
       /* الكود بيشيل حساب المزامنة بتاعه: نربط الجهاز بيه على طول */
       var sid = cleanCode(String(obj2.sid || ''));
@@ -508,7 +562,7 @@
     prevCode: function () { return readCfg().prevCode || ''; },
     changedAt: function () { return readCfg().changedAt || 0; },
     payload: payload, merge: merge, apply: apply,
-    exportCode: exportCode, importCode: importCode,
+    exportCode: exportCode, importCode: importCode, codeMsg: codeMsg, parseCode: parseCode,
     setBackend: setBackend, newCode: newCode,
     code: code, setCode: setCode, hasCode: hasCode, available: available,
     syncNow: syncNow, link: link,
