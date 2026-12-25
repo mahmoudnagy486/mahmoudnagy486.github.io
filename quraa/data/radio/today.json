@@ -1,14 +1,25 @@
 {
  "date": "25-12-2026",
- "generated_at": "2026-12-25T01:01:29",
+ "generated_at": "2026-12-25T02:00:30",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
   "reciter": 2,
-  "mubtahil": 0,
+  "mubtahil": 1,
   "program": 2,
-  "total": 4
+  "total": 5
  },
  "items": [
+  {
+   "id": "seg_25-12-2026_01:00:00AM_1740",
+   "type": "mubtahil",
+   "group": "ibtihalat",
+   "title": "ابتهال",
+   "from": "01:29 AM",
+   "to": "01:34 AM",
+   "cut_at": "2026-12-25T02:00",
+   "hour": "01:00:00 AM.mp3",
+   "date": "25-12-2026"
+  },
   {
    "id": "seg_25-12-2026_12:00:00AM_3300",
    "type": "reciter",
