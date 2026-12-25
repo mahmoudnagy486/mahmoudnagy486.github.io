@@ -1,14 +1,69 @@
 {
  "date": "25-12-2026",
- "generated_at": "2026-12-25T02:00:30",
+ "generated_at": "2026-12-25T03:14:52",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
-  "reciter": 2,
-  "mubtahil": 1,
-  "program": 2,
-  "total": 5
+  "reciter": 5,
+  "mubtahil": 2,
+  "program": 3,
+  "total": 10
  },
  "items": [
+  {
+   "id": "seg_25-12-2026_02:00:00AM_3360",
+   "type": "reciter",
+   "group": "quran",
+   "title": "تسجيل إذاعة",
+   "from": "02:56 AM",
+   "to": "02:59 AM",
+   "cut_at": "2026-12-25T03:14",
+   "hour": "02:00:00 AM.mp3",
+   "date": "25-12-2026"
+  },
+  {
+   "id": "seg_25-12-2026_02:00:00AM_3180",
+   "type": "program",
+   "group": "programs",
+   "title": "الصلاة على النبي صلى الله عليه وسلم",
+   "from": "02:53 AM",
+   "to": "02:55 AM",
+   "cut_at": "2026-12-25T03:14",
+   "hour": "02:00:00 AM.mp3",
+   "date": "25-12-2026"
+  },
+  {
+   "id": "seg_25-12-2026_02:00:00AM_2280",
+   "type": "reciter",
+   "group": "quran",
+   "title": "تسجيل إذاعة",
+   "from": "02:38 AM",
+   "to": "02:52 AM",
+   "cut_at": "2026-12-25T03:14",
+   "hour": "02:00:00 AM.mp3",
+   "date": "25-12-2026"
+  },
+  {
+   "id": "seg_25-12-2026_02:00:00AM_1980",
+   "type": "mubtahil",
+   "group": "ibtihalat",
+   "title": "ابتهال",
+   "from": "02:33 AM",
+   "to": "02:37 AM",
+   "cut_at": "2026-12-25T03:13",
+   "hour": "02:00:00 AM.mp3",
+   "date": "25-12-2026"
+  },
+  {
+   "id": "seg_25-12-2026_02:00:00AM_420",
+   "type": "reciter",
+   "group": "quran",
+   "title": "تسجيل إذاعة",
+   "from": "02:07 AM",
+   "to": "02:32 AM",
+   "cut_at": "2026-12-25T03:13",
+   "hour": "02:00:00 AM.mp3",
+   "date": "25-12-2026"
+  },
   {
    "id": "seg_25-12-2026_01:00:00AM_1740",
    "type": "mubtahil",
