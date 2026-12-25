@@ -1,0 +1,301 @@
+{
+ "version": 1,
+ "note": "Items excluded from the Quran library: their own archive.org title marks them as lectures, khutbas or da'wah clips, not Quran. Checked before any crawl admits an item.",
+ "excluded": [
+  {
+   "item": "100_Selsela_Tafsir_Dourous_Wa_Fatawa_al-Haramain_1418-H_OTHAIMIN_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "ـ 100 سلسلة للشيخ محمد بن صالح العثيمين -سلسلة دروس و فتاوى الحرمين الشريفين 1418هـ"
+  },
+  {
+   "item": "2-58_Lessons_Khaled_Rached_Up-By-MusleM",
+   "reason": "lecture_or_dawah",
+   "title": "روائع المحاضرات  الصوتية  للشيخ الأسيف خــالد الراشـــد"
+  },
+  {
+   "item": "3bd------albasit----mp3-128kb---morattal-----1411___cairosound",
+   "reason": "lecture_or_dawah",
+   "title": "عبد الباسط مرتل 290 مقطع تسجيلات الاذاعة نسخة صوت القاهرة 128 ك ب"
+  },
+  {
+   "item": "Abdalah_Hammed_Rassi_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "ـ 185 محاضرة للشيخ عبد الله حماد الرسي"
+  },
+  {
+   "item": "Abdel-Hamid_Kichk_Mawsoaa_Mp3_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "ـ 384 محاضرة صوتية للشيخ عبد الحميد كشك رحمه الله تعالى"
+  },
+  {
+   "item": "Ahmed_Al_Qattan_216_Lectures_Mp3_up-by-muslem",
+   "reason": "lecture_or_dawah",
+   "title": "ـ 216 محاضرة صوتية للشيخ أحمد القطان"
+  },
+  {
+   "item": "Al-Albani_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "ـ140 محاضرة صوتية للشيخ العلامة المحدث محمد ناصر الدين الألباني"
+  },
+  {
+   "item": "Al_Awadhi_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "ـ 270 محاضرة صوتية للشيخ نبيل العوضي"
+  },
+  {
+   "item": "Al_Houwaini_Mawsoaa_577-lectures_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "ـ 577 محاضرة صوتية للشيخ المحدث أبي اسحاق الحويني"
+  },
+  {
+   "item": "Ashrita_motanawi3a_Torath_Cheikh_Al_Albani_up-by-muslem",
+   "reason": "lecture_or_dawah",
+   "title": "محاضرات و دروس متفرقة  للشيخ  المحدث محمد ناصر الدين الألباني"
+  },
+  {
+   "item": "Assawi_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "ـ 500 محاضرة صوتية للشيخ السيد الصاوي"
+  },
+  {
+   "item": "Ayed_Al-Qarni_458_Lectures_Mp3_up-by-muslem",
+   "reason": "lecture_or_dawah",
+   "title": "ـ 458 محاضرة صوتية للشيخ عائض القرني"
+  },
+  {
+   "item": "Balli_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "ـ 232  محاضرة صوتية للشيخ وحيد عبد السلام بالي"
+  },
+  {
+   "item": "Cheikh_Kichek_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "ـ 363 محاضرة صوتية للشيخ عبد الحميد كشك رحمه الله"
+  },
+  {
+   "item": "Dourouss_Cheikh_Mohammad_Sawi_up-by-muslem",
+   "reason": "lecture_or_dawah",
+   "title": "روائع الدروس و المحاضرات للشيخ محمد الصاوي"
+  },
+  {
+   "item": "Dourouss_Cheikh_Salah_Haroun_up-by-muslem",
+   "reason": "lecture_or_dawah",
+   "title": "من دروس و محاضرات الشيخ صلاح هارون"
+  },
+  {
+   "item": "Dr-Mohammad-Arifi_Mawsoaa-rm_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "روائع الدروس و المحاضرات للشيخ محمد بن عبد الرحمن العريفي  Rm"
+  },
+  {
+   "item": "Dr-Mohammad-Arifi_Mawsoaa_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "روائع الدروس و المحاضرات للشيخ محمد بن عبد الرحمن العريفي"
+  },
+  {
+   "item": "Dr-Wajdi_Ghounaim_Mawsoaa_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "ـ 140 محاضرة من روائع الدروس  للشيخ وجدي غنيم"
+  },
+  {
+   "item": "Dr-Wajdi_Ghounaim_Rm_Mawsoaa_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "RM_ ـ 140 محاضرة للشيخ وجدي غنيم بجودة"
+  },
+  {
+   "item": "Dr_Omar-Abdulkafy_Khotab_2004_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "خطب الجمعة لعام  2004 للشيخ عمر عبد الكافي"
+  },
+  {
+   "item": "Dr_Omar-Abdulkafy_Khotab_2005_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "خطب الجمعة لعام  2005 للشيخ عمر عبد الكافي"
+  },
+  {
+   "item": "Dr_Omar-Abdulkafy_Khotab_2006_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "خطب الجمعة لعام  2006 للشيخ عمر عبد الكافي"
+  },
+  {
+   "item": "Dr_Omar-Abdulkafy_Khotab_2007_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "خطب الجمعة لعام  2007 للشيخ عمر عبد الكافي"
+  },
+  {
+   "item": "Dr_Omar-Abdulkafy_Khotab_2008_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "خطب الجمعة لعام  2008 للشيخ عمر عبد الكافي"
+  },
+  {
+   "item": "Dr_Omar-Abdulkafy_Khotab_2009_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "خطب الجمعة لعام  2009 للشيخ عمر عبد الكافي"
+  },
+  {
+   "item": "Dr_Omar-Abdulkafy_Khotab_2010_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "خطب الجمعة لعام  2010 للشيخ عمر عبد الكافي"
+  },
+  {
+   "item": "Dr_Omar-Abdulkafy_Khotab_2011_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "خطب الجمعة لعام  2011 للشيخ عمر عبد الكافي"
+  },
+  {
+   "item": "Dr_Omar-Abdulkafy_Khotab_2012_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "خطب الجمعة لعام  2012 للشيخ عمر عبد الكافي"
+  },
+  {
+   "item": "Dr_Saad_BRIC_255_Lectures_Mp3_up-by-muslem",
+   "reason": "lecture_or_dawah",
+   "title": "ـ 255 محاضرة صوتية للشيخ سعد البريك"
+  },
+  {
+   "item": "Ibn_Baz_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "ـ 188 محاضرة صوتية للشيخ العلامة عبد العزيز بن باز"
+  },
+  {
+   "item": "IbrahimBinAbdullahDaweesh.mawsoaa-up-by-muslem",
+   "reason": "lecture_or_dawah",
+   "title": "روائع الدروس و المحاضرات للشيخ ابراهيم الدويش"
+  },
+  {
+   "item": "Ibrahim_Alfares_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "محاضرات  الشيخ إبراهيم الفارس"
+  },
+  {
+   "item": "Ibrahim_Alfaress_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "دروس الشيخ إبراهيم الفارس"
+  },
+  {
+   "item": "Islamic_Tape-110_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "دروس الشيخ محمد بقنة الشهراني"
+  },
+  {
+   "item": "Islamic_Tape-257_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "محاضرات و خطب متفرقة  للشيخ محمد متولي الشعراوي"
+  },
+  {
+   "item": "Islamic_Tape-698_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "خطب الجمعة لعام 2013  للشيخ عمر عبد الكافي"
+  },
+  {
+   "item": "Islamic_Tape-730_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "مقاطع من برنامج العرجون القديم للشيخ صالح المغامسي"
+  },
+  {
+   "item": "Islamic_Tape-755_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "مقاطع صوتية ـ الشيخ صالح المغامسي"
+  },
+  {
+   "item": "Islamic_Tape-770_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "مقاطع صوتية للشيخ خالد الراشد"
+  },
+  {
+   "item": "LessonsAndOpinionsOfTheTwoHolyMosques1418H-up-by-muslem",
+   "reason": "lecture_or_dawah",
+   "title": "دروس الحرمين 1418 هــ  للشيخ محمد بن صالح العثيمين"
+  },
+  {
+   "item": "M-HaSSeN_428_Lectures_Mp3_up-by-muslem",
+   "reason": "lecture_or_dawah",
+   "title": "ـ 428 محاضرة صوتية للشيخ محمد حسان"
+  },
+  {
+   "item": "M-Hasan_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "مختارات من أجمل المحاضرات للشيخ محمد حسان"
+  },
+  {
+   "item": "M-Houssain_Ya3koub_498_Lectures_Mp3_up-by-muslem",
+   "reason": "lecture_or_dawah",
+   "title": "ـ 498 محاضرة صوتية   للشيخ محمد حسين يعقوب"
+  },
+  {
+   "item": "Mahmoud_Al-Masri_Mawsoaa-rm_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "روائع الدروس و المحاضرات للشيخ محمود المصري-rm"
+  },
+  {
+   "item": "Mahmoud_Al-Masri_Mawsoaa_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "روائع الدروس و المحاضرات للشيخ محمود المصري"
+  },
+  {
+   "item": "Mohammad_Hassen_Best_Of_up-by-muslem",
+   "reason": "lecture_or_dawah",
+   "title": "مختارات من أجمل الخطب و  الدروس  للشيخ محمد حسان"
+  },
+  {
+   "item": "Mosa3ad_Anwar_uP_bY_mUSLEm",
+   "reason": "lecture_or_dawah",
+   "title": "ـ 391 محاضرة صوتية للشيخ مُسْعدْ أنور"
+  },
+  {
+   "item": "Mp3-___-----MAWSO3AH-428-BY-MOHAMMAD-HASSAN",
+   "reason": "lecture_or_dawah",
+   "title": "الموسوعة الصوتية الضخمة ل دروس و خطب و محاضرات الشيخ محمد حسان  428 محاضرة و درس و خطبة"
+  },
+  {
+   "item": "Saleh_Al_Mghamsi_Mawsoaa_mp3_Up-By-MusleM",
+   "reason": "lecture_or_dawah",
+   "title": "سلاسل  و دروس الشيخ  صالح بن عواد المغامسي"
+  },
+  {
+   "item": "khaled-alrashed_94_Lectures_Mp3_up-by-muslem",
+   "reason": "lecture_or_dawah",
+   "title": "ـ 94 محاضرة صوتية للشيخ خالد الراشد"
+  },
+  {
+   "item": "leqaat_madinah_Torath_Cheikh_Al_Albani_up-by-muslem",
+   "reason": "lecture_or_dawah",
+   "title": "سلسلة \tلقاءات المدينة لعام 1408 هـ للشيخ  المحدث محمد ناصر الدين الألباني"
+  },
+  {
+   "item": "mp3----MAWSO3AH______497-BY-MOHAMMAD---YA3QOOB",
+   "reason": "lecture_or_dawah",
+   "title": "الموسوعة الصوتية الضخمة ل دروس و خطب و محاضرات الشيخ محمد حسين يعقوب  497 محاضرة و درس و خطبة"
+  },
+  {
+   "item": "mp3---MAWSO3AH-428-BY-MOHAMMAD-HASSAN",
+   "reason": "lecture_or_dawah",
+   "title": "الموسوعة الصوتية الضخمة ل دروس و خطب و محاضرات الشيخ محمد حسان  428 محاضرة و درس و خطبة"
+  },
+  {
+   "item": "mp3_____----MAWSO3AH______497-BY-MOHAMMAD---YA3QOOB",
+   "reason": "lecture_or_dawah",
+   "title": "الموسوعة الصوتية الضخمة ل دروس و خطب و محاضرات الشيخ محمد حسين يعقوب  497 محاضرة و درس و خطبة"
+  },
+  {
+   "item": "rabi2362365635eaaa2020_yahoo_2",
+   "reason": "lecture_or_dawah",
+   "title": "mp3 كيف تتعامل مع الله الجزء الاول و الثاني كل جزء كامل في مقطع صوتي واحد الشيخ مشاري الخراز   "
+  },
+  {
+   "item": "rabie1234561324653416aa2020_yahoo_2",
+   "reason": "lecture_or_dawah",
+   "title": "mp3 كيف تتعامل مع الله الجزء الاول و الثاني كل جزء كامل في مقطع صوتي واحد الشيخ مشاري الخراز   "
+  },
+  {
+   "item": "rawe3",
+   "reason": "lecture_or_dawah",
+   "title": "مختارات من روائــع الدروس للشيخ علي بن عبدالخالق القرني"
+  },
+  {
+   "item": "selselat______---alhoda--wa---alnoor----by----alalbany----mp3---full---694-part",
+   "reason": "lecture_or_dawah",
+   "title": "الموسوعة الصوتية سلسلة الهدى و النور ل الالباني 694 مقطع برابط واحد"
+  }
+ ]
+}
