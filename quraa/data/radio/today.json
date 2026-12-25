@@ -1,14 +1,58 @@
 {
  "date": "25-12-2026",
- "generated_at": "2026-12-25T04:10:23",
+ "generated_at": "2026-12-25T05:03:40",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
-  "reciter": 6,
-  "mubtahil": 2,
-  "program": 4,
-  "total": 12
+  "reciter": 7,
+  "mubtahil": 3,
+  "program": 6,
+  "total": 16
  },
  "items": [
+  {
+   "id": "seg_25-12-2026_04:00:00AM_2040",
+   "type": "program",
+   "group": "programs",
+   "title": "صلاة الفجر",
+   "from": "04:34 AM",
+   "to": "04:59 AM",
+   "cut_at": "2026-12-25T05:02",
+   "hour": "04:00:00 AM.mp3",
+   "date": "25-12-2026"
+  },
+  {
+   "id": "seg_25-12-2026_04:00:00AM_1680",
+   "type": "mubtahil",
+   "group": "ibtihalat",
+   "title": "تواشيح دينية",
+   "from": "04:28 AM",
+   "to": "04:33 AM",
+   "cut_at": "2026-12-25T05:02",
+   "hour": "04:00:00 AM.mp3",
+   "date": "25-12-2026"
+  },
+  {
+   "id": "seg_25-12-2026_04:00:00AM_1080",
+   "type": "reciter",
+   "group": "quran",
+   "title": "تسجيل إذاعة",
+   "from": "04:18 AM",
+   "to": "04:27 AM",
+   "cut_at": "2026-12-25T05:02",
+   "hour": "04:00:00 AM.mp3",
+   "date": "25-12-2026"
+  },
+  {
+   "id": "seg_25-12-2026_04:00:00AM_960",
+   "type": "program",
+   "group": "programs",
+   "title": "الصلاة على النبي صلى الله عليه وسلم",
+   "from": "04:16 AM",
+   "to": "04:17 AM",
+   "cut_at": "2026-12-25T05:02",
+   "hour": "04:00:00 AM.mp3",
+   "date": "25-12-2026"
+  },
   {
    "id": "seg_25-12-2026_03:00:00AM_660",
    "type": "program",
