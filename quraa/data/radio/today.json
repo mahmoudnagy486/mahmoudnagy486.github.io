@@ -1,14 +1,48 @@
 {
  "date": "26-12-2026",
- "generated_at": "2026-12-26T00:05:25",
+ "generated_at": "2026-12-26T01:01:50",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
   "reciter": 0,
   "mubtahil": 0,
-  "program": 0,
-  "total": 0
+  "program": 3,
+  "total": 3
  },
- "items": [],
+ "items": [
+  {
+   "id": "seg_26-12-2026_12:00:00AM_1140",
+   "type": "program",
+   "group": "programs",
+   "title": "القرآن المجود",
+   "from": "12:19 AM",
+   "to": "12:57 AM",
+   "cut_at": "2026-12-26T01:01",
+   "hour": "12:00:00 AM.mp3",
+   "date": "26-12-2026"
+  },
+  {
+   "id": "seg_26-12-2026_12:00:00AM_540",
+   "type": "program",
+   "group": "programs",
+   "title": "موسوعة الفقه الإسلامى",
+   "from": "12:09 AM",
+   "to": "12:18 AM",
+   "cut_at": "2026-12-26T01:01",
+   "hour": "12:00:00 AM.mp3",
+   "date": "26-12-2026"
+  },
+  {
+   "id": "seg_26-12-2026_12:00:00AM_0",
+   "type": "program",
+   "group": "programs",
+   "title": "مع الصحابة والتابعين",
+   "from": "12:00 AM",
+   "to": "12:08 AM",
+   "cut_at": "2026-12-26T01:01",
+   "hour": "12:00:00 AM.mp3",
+   "date": "26-12-2026"
+  }
+ ],
  "truncated": false,
  "note": "from/to = وقت الفقرة في جدول الإذاعة. cut_at = وقت التقصيد الفعلي."
 }
