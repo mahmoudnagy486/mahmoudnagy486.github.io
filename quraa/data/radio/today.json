@@ -1,14 +1,47 @@
 {
  "date": "25-12-2026",
- "generated_at": "2026-12-25T22:06:23",
+ "generated_at": "2026-12-25T23:29:03",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
   "reciter": 17,
-  "mubtahil": 9,
-  "program": 65,
-  "total": 91
+  "mubtahil": 10,
+  "program": 67,
+  "total": 94
  },
  "items": [
+  {
+   "id": "seg_25-12-2026_10:00:00PM_900",
+   "type": "program",
+   "group": "programs",
+   "title": "الأمسية الدينية",
+   "from": "10:15 PM",
+   "to": "10:59 PM",
+   "cut_at": "2026-12-25T23:29",
+   "hour": "10:00:00 PM.mp3",
+   "date": "25-12-2026"
+  },
+  {
+   "id": "seg_25-12-2026_10:00:00PM_720",
+   "type": "mubtahil",
+   "group": "ibtihalat",
+   "title": "ابتهال",
+   "from": "10:12 PM",
+   "to": "10:14 PM",
+   "cut_at": "2026-12-25T23:29",
+   "hour": "10:00:00 PM.mp3",
+   "date": "25-12-2026"
+  },
+  {
+   "id": "seg_25-12-2026_10:00:00PM_120",
+   "type": "program",
+   "group": "programs",
+   "title": "بريد الإسلام",
+   "from": "10:02 PM",
+   "to": "10:11 PM",
+   "cut_at": "2026-12-25T23:29",
+   "hour": "10:00:00 PM.mp3",
+   "date": "25-12-2026"
+  },
   {
    "id": "seg_25-12-2026_09:00:00PM_1680",
    "type": "program",
@@ -524,39 +557,6 @@
    "to": "06:27 PM",
    "cut_at": "2026-12-25T21:29",
    "hour": "06:00:00 PM.mp3",
-   "date": "25-12-2026"
-  },
-  {
-   "id": "seg_25-12-2026_05:00:00PM_1260",
-   "type": "program",
-   "group": "programs",
-   "title": "أسماء الله الحسنى",
-   "from": "05:21 PM",
-   "to": "05:24 PM",
-   "cut_at": "2026-12-25T21:29",
-   "hour": "05:00:00 PM.mp3",
-   "date": "25-12-2026"
-  },
-  {
-   "id": "seg_25-12-2026_06:00:00PM_1200",
-   "type": "mubtahil",
-   "group": "ibtihalat",
-   "title": "ابتهال",
-   "from": "06:20 PM",
-   "to": "06:23 PM",
-   "cut_at": "2026-12-25T21:29",
-   "hour": "06:00:00 PM.mp3",
-   "date": "25-12-2026"
-  },
-  {
-   "id": "seg_25-12-2026_03:00:00PM_900",
-   "type": "program",
-   "group": "programs",
-   "title": "فترة بين السائل والفقيه",
-   "from": "03:15 PM",
-   "to": "03:59 PM",
-   "cut_at": "2026-12-25T21:29",
-   "hour": "03:00:00 PM.mp3",
    "date": "25-12-2026"
   }
  ],
