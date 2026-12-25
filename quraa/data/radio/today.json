@@ -1,14 +1,47 @@
 {
  "date": "25-12-2026",
- "generated_at": "2026-12-25T05:03:40",
+ "generated_at": "2026-12-25T06:54:30",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
   "reciter": 7,
-  "mubtahil": 3,
-  "program": 6,
-  "total": 16
+  "mubtahil": 4,
+  "program": 8,
+  "total": 19
  },
  "items": [
+  {
+   "id": "seg_25-12-2026_05:00:00AM_3180",
+   "type": "mubtahil",
+   "group": "ibtihalat",
+   "title": "تسابيح",
+   "from": "05:53 AM",
+   "to": "05:57 AM",
+   "cut_at": "2026-12-25T06:53",
+   "hour": "05:00:00 AM.mp3",
+   "date": "25-12-2026"
+  },
+  {
+   "id": "seg_25-12-2026_05:00:00AM_2820",
+   "type": "program",
+   "group": "programs",
+   "title": "أذكار الصباح",
+   "from": "05:47 AM",
+   "to": "05:48 AM",
+   "cut_at": "2026-12-25T06:53",
+   "hour": "05:00:00 AM.mp3",
+   "date": "25-12-2026"
+  },
+  {
+   "id": "seg_25-12-2026_05:00:00AM_0",
+   "type": "program",
+   "group": "programs",
+   "title": "صلاة الفجر",
+   "from": "05:00 AM",
+   "to": "05:44 AM",
+   "cut_at": "2026-12-25T06:53",
+   "hour": "05:00:00 AM.mp3",
+   "date": "25-12-2026"
+  },
   {
    "id": "seg_25-12-2026_04:00:00AM_2040",
    "type": "program",
