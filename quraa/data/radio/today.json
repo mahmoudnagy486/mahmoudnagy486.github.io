@@ -1,14 +1,36 @@
 {
  "date": "25-12-2026",
- "generated_at": "2026-12-25T03:14:52",
+ "generated_at": "2026-12-25T04:10:23",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
-  "reciter": 5,
+  "reciter": 6,
   "mubtahil": 2,
-  "program": 3,
-  "total": 10
+  "program": 4,
+  "total": 12
  },
  "items": [
+  {
+   "id": "seg_25-12-2026_03:00:00AM_660",
+   "type": "program",
+   "group": "programs",
+   "title": "أدعية للشيخ الشعراوي",
+   "from": "03:11 AM",
+   "to": "03:13 AM",
+   "cut_at": "2026-12-25T04:09",
+   "hour": "03:00:00 AM.mp3",
+   "date": "25-12-2026"
+  },
+  {
+   "id": "seg_25-12-2026_03:00:00AM_0",
+   "type": "reciter",
+   "group": "quran",
+   "title": "تسجيل إذاعة",
+   "from": "03:00 AM",
+   "to": "03:10 AM",
+   "cut_at": "2026-12-25T04:09",
+   "hour": "03:00:00 AM.mp3",
+   "date": "25-12-2026"
+  },
   {
    "id": "seg_25-12-2026_02:00:00AM_3360",
    "type": "reciter",
