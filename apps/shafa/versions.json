@@ -10,36 +10,6 @@
    "sha256": "39380f3d5521dd9af363bb25f173a6f118a20e872fd6bc4101b2df86efae1d9e",
    "url": "https://mahmoudnagy486.github.io/apps/shafa/shafa-0.4.72.apk",
    "date": "2026-12-22"
-  },
-  {
-   "v": "0.4.71",
-   "size": 5114205,
-   "sha256": "fed844b61f4fbb82b15c1e6ef4358d5dc3618ffa6da869dec7aceb5ad2f66be2",
-   "url": "https://mahmoudnagy486.github.io/apps/shafa/shafa-0.4.71.apk",
-   "web": "https://mahmoudnagy486.github.io/apps/shafa/",
-   "date": "2026-12-17"
-  },
-  {
-   "v": "0.4.70",
-   "size": 5105870,
-   "sha256": "1f22f6f759bffc1d0329c15151abe4d3f27cc48a9dca7ca5584599ab907ef0fa",
-   "url": "https://mahmoudnagy486.github.io/apps/shafa/shafa-0.4.70.apk",
-   "web": "https://mahmoudnagy486.github.io/apps/shafa/",
-   "date": "2026-12-17"
-  },
-  {
-   "v": "0.4.69",
-   "size": 5101705,
-   "sha256": "33e20571454a67c84a257b9a09174e3bac8c660b579bc48ae6b19b427ffda320",
-   "url": "https://mahmoudnagy486.github.io/apps/shafa/shafa-0.4.69.apk",
-   "web": "https://mahmoudnagy486.github.io/apps/shafa/",
-   "date": "2026-12-17"
   }
- ],
- "prev": {
-  "version": "0.4.70",
-  "url": "https://mahmoudnagy486.github.io/apps/shafa/prev/shafa-0.4.70.apk",
-  "bytes": 5105870,
-  "sha256": "1f22f6f759bffc1d0329c15151abe4d3f27cc48a9dca7ca5584599ab907ef0fa"
- }
+ ]
 }

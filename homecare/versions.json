@@ -1,48 +1,15 @@
 {
  "app": "خدمات المنزل",
- "current": "1.9.4",
- "updated": "2026-12-22",
- "prev": {
-  "version": "1.8.0",
-  "url": "https://mahmoudnagy486.github.io/homecare/prev/homecare-1.8.0.apk",
-  "bytes": 4563020,
-  "sha256": "509b9e1c28fc4e09b589a914a2f282fb0388b807e3676beb95a3a6c839b21c83"
- },
+ "current": "1.9.5",
+ "updated": "2026-12-24",
  "versions": [
   {
-   "v": "1.9.4",
-   "code": 27,
-   "size": 5754218,
-   "sha256": "aa668c5aef727aa685f4d0880794434c8c6233ac8a4d08c95b655d2d8a68d516",
-   "url": "https://mahmoudnagy486.github.io/homecare/homecare-1.9.4.apk",
-   "date": "2026-12-22"
-  },
-  {
-   "v": "1.9.3",
-   "code": 26,
-   "size": 5737820,
-   "sha256": "f2ef812f8698855adeece97c070cace7e5f2112c508b1b87ac6a501b5dd60c99",
-   "url": "https://mahmoudnagy486.github.io/homecare/homecare-1.9.3.apk",
-   "web": "https://mahmoudnagy486.github.io/homecare/",
-   "date": "2026-12-19"
-  },
-  {
-   "v": "1.8.0",
-   "code": 22,
-   "size": 4563020,
-   "sha256": "509b9e1c28fc4e09b589a914a2f282fb0388b807e3676beb95a3a6c839b21c83",
-   "url": "https://mahmoudnagy486.github.io/homecare/homecare-1.8.0.apk",
-   "web": "https://mahmoudnagy486.github.io/homecare/",
-   "date": "2026-12-19"
-  },
-  {
-   "v": "1.7.0",
-   "code": 21,
-   "size": 4550669,
-   "sha256": "7a32a8be42085ba66eec281e689c946851460a7fd125950bcf0385b682776848",
-   "url": "https://mahmoudnagy486.github.io/homecare/prev/homecare-1.7.0.apk",
-   "web": "https://mahmoudnagy486.github.io/homecare/",
-   "date": "2026-12-19"
+   "v": "1.9.5",
+   "code": 28,
+   "size": 5725546,
+   "sha256": "729be49ded0b367bf40e3e53849dd6f74e57bd8d0690c9c21b0528b96295f4fd",
+   "url": "https://mahmoudnagy486.github.io/homecare/homecare-1.9.5.apk",
+   "date": "2026-12-24"
   }
  ]
 }
