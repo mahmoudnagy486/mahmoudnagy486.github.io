@@ -1,1 +1,1 @@
-window.APP_VERSION='1.1.83';window.APP_VCODE=98;window.APP_SIZE=2545102;window.APP_SHA='1e03f5b7d2560a552fcfd5205fd74bbc0c9c731805a8eda0ee7f238fc044462b';
+window.APP_VERSION = '1.3.0';window.APP_VCODE=15;window.APP_SIZE=0;window.APP_SHA='';
