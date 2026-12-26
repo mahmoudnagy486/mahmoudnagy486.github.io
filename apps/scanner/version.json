@@ -1,12 +1,12 @@
 {
  "name": "سكانر",
- "version": "1.2.0",
- "versionCode": 3,
+ "version": "1.2.1",
+ "versionCode": 4,
  "size": 4294808,
- "sha256": "3b15a919aa1b36be7b89775636e2dd1704e0b73114a9744debb0de4306dc75b0",
+ "sha256": "25df8daa53e9aa81cdce0d5c70435fb132f70f46b5d522850dfe32450f5113cd",
  "apk": "https://mahmoudnagy486.github.io/apps/scanner/scanner-latest.apk",
  "web": "https://mahmoudnagy486.github.io/apps/scanner/",
  "icon": "https://mahmoudnagy486.github.io/apps/scanner/icon-192.png",
  "updated": "2026-12-26",
- "notes": "قص وتنضيف أوتوماتيك: كشف الورقة بماسك ورق + Hough lines، تصحيح منظور، فلتر تلقائي، وإضافة الصفحة فورًا. بوابة ثقة: لو الكشف مش واثق الصفحة تدخل بإطار احتياطي مع رسالة بدل قص غلط."
+ "notes": "قص وتنضيف أوتوماتيك. كشف بماسك ورق + Hough lines + اتفاق الحواف على المحيط. بوابة ثقة: الكشف الضعيف بيرجع لإطار احتياطي مع رسالة بدل قص غلط."
 }
