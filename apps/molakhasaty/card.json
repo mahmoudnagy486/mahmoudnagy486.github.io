@@ -1,0 +1,16 @@
+{
+ "id": "molakhasaty",
+ "name": "ملخصاتي",
+ "sub": "تلخيص الكتب والروايات والمراجع",
+ "desc": "تلخيص كتب PDF وEPUB وTXT بالعربي بمحرك استخلاصي محلي: ملخص بثلاث مستويات، أهم الأفكار والاقتباسات والتوصيات، أسئلة عن الكتاب بإجابة من النص مع الفصل والصفحة، ملاحظات ومفضلة، مكتبة شخصية وأهداف قراءة، تصدير TXT وPDF واستماع بصوت. دليل 331 كتاب بأقسامه (منها المخزون والمخازن والتنمية البشرية) مع 5 كتب كاملة جاهزة للتجربة. كله أوفلاين ومفيش إعلانات ولا علامة مائية.",
+ "version": "1.0.0",
+ "versionCode": 1,
+ "size": 1362243,
+ "sizeBytes": 1362243,
+ "sha256": "6ab4c31dd5306d442279ea4976c282c9da59d532c6e20abba9c13670dc69d420",
+ "apk": "https://mahmoudnagy486.github.io/apps/molakhasaty/molakhasaty-latest.apk",
+ "web": "https://mahmoudnagy486.github.io/apps/molakhasaty/",
+ "icon": "center/assets/molakhasaty-icon-192.png",
+ "kind": "كتب",
+ "updated": "2026-12-26"
+}

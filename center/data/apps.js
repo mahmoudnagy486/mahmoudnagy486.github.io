@@ -15,7 +15,7 @@ window.APPS = [
   "versionCode": 1,
   "updated": "2026-12-26",
   "sizeBytes": 1362243,
-  "sha256": "b377a7c79d3db5338e7172b87532258cbd6823484c8fdd1eedc3a289cdd304aa",
+  "sha256": "6ab4c31dd5306d442279ea4976c282c9da59d532c6e20abba9c13670dc69d420",
   "downloadUrl": "https://mahmoudnagy486.github.io/apps/molakhasaty/molakhasaty-latest.apk",
   "downloadLabel": "تحميل",
   "webUrl": "https://mahmoudnagy486.github.io/apps/molakhasaty/",
