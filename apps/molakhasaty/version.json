@@ -1,8 +1,8 @@
 {
- "version": "1.0.1",
- "versionCode": 2,
- "sizeBytes": 4137807,
- "sha256": "e921fde269e1ba681e4c169fb3c4f00468a1384a7e45166746bbc2fbfb5a3016",
+ "version": "1.0.2",
+ "versionCode": 3,
+ "sizeBytes": 4711334,
+ "sha256": "0900f0ae7aed2bcdad7bb0879ff9a47f3b8322e5070b8a96c32ec07b7770038b",
  "url": "https://mahmoudnagy486.github.io/apps/molakhasaty/molakhasaty-latest.apk",
- "notes": "1.0.1: 27 كتاب كامل مدمج + زرار «قراءة» و«لخص الكتاب» جنب كل كتاب + إضافة كتاب من جوه «ملخصاتي» + أيقونة جديدة."
+ "notes": "1.0.2: 28 كتابًا كاملًا مدمجًا (منهم صحيح البخاري) + قراءة/تلخيص بضغطة + إضافة كتاب من «ملخصاتي» + الأيقونة الجديدة."
 }

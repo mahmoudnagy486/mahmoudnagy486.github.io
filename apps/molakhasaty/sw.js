@@ -1,5 +1,5 @@
 /* ملخصاتي — service worker: أوفلاين كامل بعد أول فتح. */
-var CACHE = 'molakhasaty-v4';
+var CACHE = 'molakhasaty-v5';
 var ASSETS = ['./', './index.html', './css/app.css', './js/app.js', './js/data/catalog.js',
   './js/core/arabic.js', './js/core/text.js', './js/core/summarize.js', './js/core/extract.js', './js/core/db.js', './js/core/tts.js',
   './vendor/pdf.min.js', './vendor/pdf.worker.min.js', './vendor/fflate.min.js',
@@ -14,6 +14,7 @@ var ASSETS = ['./', './index.html', './css/app.css', './js/app.js', './js/data/c
   './js/data/books/b31.txt.gz',
   './js/data/books/b33.txt.gz',
   './js/data/books/b35.txt.gz',
+  './js/data/books/bukhari-1.txt.gz',
   './js/data/books/fadail-quran.txt.gz',
   './js/data/books/fasl-maqal.txt.gz',
   './js/data/books/furqan-awliya.txt.gz',
