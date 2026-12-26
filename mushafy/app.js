@@ -48,6 +48,11 @@ async function pageLines(n){
   return out;
 }
 
+const JUZW=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر','السابع عشر','الثامن عشر','التاسع عشر','العشرون','الحادي والعشرون','الثاني والعشرون','الثالث والعشرون','الرابع والعشرون','الخامس والعشرون','السادس والعشرون','السابع والعشرون','الثامن والعشرون','التاسع والعشرون','الثلاثون'];
+const TASH=/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
+const bare=s=>String(s||'').replace(TASH,'').replace(/^سورة\s+/,'').replace(/\s+/g,' ').trim();
+const GOLD='#c8a03c', GREEN='#14532d', PAPER='#F7F3E8';
+
 function render(data, pageNo, fam){
   const pageEl=document.getElementById('page'), pg=document.getElementById('pg'), tx=document.getElementById('tx');
   const src = fam ? data.gl : data.lines;
@@ -57,14 +62,19 @@ function render(data, pageNo, fam){
   } else {
     pg.innerHTML=src.map(l=>'<div class="lnwrap"><span class="ln">'+esc(l)+'</span></div>').join('');
   }
-  pg.style.fontFamily = fam ? ("'"+fam+"',serif") : "'AmiriQuran',serif";
+  const F = fam ? ("'"+fam+"',serif") : "'AmiriQuran',serif";
+  pg.style.fontFamily=F;
   const lns=[...pg.querySelectorAll('.ln')];
   const PW=pageEl.clientWidth;
-  const RR=1.6,RW=2.2,GAP=0.8,HB=28,MX=13,PB=18;
-  const SX=RR+RW/2+GAP, outer=RR+RW/2+MX;
-  const innerL=outer, innerR=PW-outer, base=innerR-innerL;
+
+  // ---- هندسة البرواز المعتمد BF-1 ----
+  const M=6, G1=1, BW=11, TOPH=32, BOTH=24, INSET=7;
+  const FB=M+G1+BW+1+INSET;                 // 26
+  const innerL=FB, innerR=PW-FB, base=innerR-innerL;
+
+  // ---- قياس الحبر على كانفس ----
   pg.style.fontSize='100px';
-  lns.forEach(e=>{e.style.lineHeight='100px'; e.style.wordSpacing='0px'});
+  lns.forEach(e=>{e.style.lineHeight='100px'; e.style.wordSpacing='0px'; e.style.width='';});
   const CV=2000, cv=document.createElement('canvas'); cv.width=CV; cv.height=320;
   const cx=cv.getContext('2d'); cx.direction='rtl'; cx.textAlign='right'; cx.textBaseline='alphabetic';
   cx.font='100px '+(fam||'AmiriQuran'); cx.fillStyle='#000';
@@ -83,7 +93,9 @@ function render(data, pageNo, fam){
   const fs=TWp*100/widest.w;
   const Xr=innerR+minR;
   const lh=1.75*fs, textH=lh*lns.length;
-  const Mt=SX+HB+0.8+10, Mb=PB+16, H=Math.round(textH+Mt+Mb);
+
+  const Mt=FB+TOPH+1+9, Mb=FB+BOTH+1+10;
+  const H=Math.round(textH+Mt+Mb);
   pageEl.style.height=H+'px';
   tx.style.top=Mt+'px'; tx.style.right=(PW-Xr)+'px'; tx.style.width=TWp+'px'; tx.style.height=textH+'px';
   pg.style.fontSize=fs+'px';
@@ -94,21 +106,46 @@ function render(data, pageNo, fam){
     const sp=[...el.textContent].filter(c=>c===' ').length;
     if(sp>0 && w<TWp-0.5){ el.style.wordSpacing=((TWp-w)/sp).toFixed(2)+'px'; }
   });
-  // الهيدر
+
+  // ---- الهيدر: بدون تشكيل، خط أميري، الكارتوشات جوه الحد العلوي ----
+  const W=PW, topY=M+G1, cxE=W/2-22, cyE=topY+TOPH/2, rE=13;
   const cs=document.getElementById('cs'), cj=document.getElementById('cj'), pn=document.getElementById('pn');
-  cs.style.top=SX+'px'; cs.style.height=HB+'px'; cs.style.lineHeight=HB+'px';
-  cj.style.top=SX+'px'; cj.style.height=HB+'px'; cj.style.lineHeight=HB+'px';
-  cs.textContent='سُورَةُ '+(SU[data.sura]||'');
-  cj.textContent='الْجُزْءُ '+ar(data.juz);
-  pn.style.bottom='8px'; pn.style.height=PB+'px'; pn.style.lineHeight=PB+'px';
+  const HBc=22;
+  cs.style.top=(topY+(TOPH-HBc)/2)+'px'; cj.style.top=(topY+(TOPH-HBc)/2)+'px';
+  cs.style.height=HBc+'px'; cj.style.height=HBc+'px';
+  cs.style.lineHeight=HBc+'px'; cj.style.lineHeight=HBc+'px';
+  cs.style.left=cxE+'px'; cs.style.width='150px';
+  cj.style.right=(M+G1+BW+6)+'px'; cj.style.width='102px';
+  cs.textContent='سورة '+bare(SU[data.sura]);
+  cj.textContent='الجزء '+(JUZW[data.juz-1]||ar(data.juz));
+  const pcy=H-(M+G1+(BOTH-18)/2)-9;
+  pn.style.left=cxE+'px'; pn.style.bottom=(M+G1+(BOTH-18)/2)+'px';
+  pn.style.height='18px'; pn.style.lineHeight='18px'; pn.style.padding='0 2px';
   pn.textContent=ar(pageNo);
-  // الإطار: خط أحمر واحد + شريط أخضر فوق + خط ذهبي تحته
-  const W=PW, iw=W-2*SX;
-  document.getElementById('geo').innerHTML=
-    '<rect x="'+RR+'" y="'+RR+'" width="'+(W-2*RR)+'" height="'+(H-2*RR)+'" fill="none" stroke="#a8231f" stroke-width="'+RW+'"/>'+
-    '<rect x="'+SX+'" y="'+SX+'" width="'+iw+'" height="'+HB+'" fill="#14532d"/>'+
-    '<rect x="'+SX+'" y="'+(SX+HB)+'" width="'+iw+'" height="0.8" fill="#c8a03c"/>';
-  document.querySelector('svg.frame').setAttribute('viewBox','0 0 '+W+' '+H);
+
+  // ---- الإطار ----
+  const x0=M+G1, y0=M+G1, w0=W-2*(M+G1), h0=H-2*(M+G1);
+  const jw=112, jh=20, jx=W-(M+G1+BW+6)-jw, jy=cyE-jh/2;
+  const defs='<pattern id="pt" width="12" height="12" patternUnits="userSpaceOnUse">'
+    +'<rect width="12" height="12" fill="'+GREEN+'"/>'
+    +'<path d="M6 1.6 L10.4 6 L6 10.4 L1.6 6 Z" fill="none" stroke="'+GOLD+'" stroke-width=".55" opacity=".85"/>'
+    +'<circle cx="6" cy="6" r=".9" fill="'+GOLD+'" opacity=".9"/></pattern>';
+  let geo='';
+  geo+='<rect x="'+M+'" y="'+M+'" width="'+(W-2*M)+'" height="'+(H-2*M)+'" fill="none" stroke="'+GOLD+'" stroke-width="'+G1+'"/>';
+  geo+='<rect x="'+x0+'" y="'+y0+'" width="'+w0+'" height="'+TOPH+'" fill="url(#pt)"/>';
+  geo+='<rect x="'+x0+'" y="'+(y0+h0-BOTH)+'" width="'+w0+'" height="'+BOTH+'" fill="url(#pt)"/>';
+  geo+='<rect x="'+x0+'" y="'+(y0+TOPH)+'" width="'+BW+'" height="'+(h0-TOPH-BOTH)+'" fill="url(#pt)"/>';
+  geo+='<rect x="'+(x0+w0-BW)+'" y="'+(y0+TOPH)+'" width="'+BW+'" height="'+(h0-TOPH-BOTH)+'" fill="url(#pt)"/>';
+  geo+='<rect x="'+(x0+BW)+'" y="'+(y0+TOPH)+'" width="'+(w0-2*BW)+'" height="'+(h0-TOPH-BOTH)+'" fill="none" stroke="'+GOLD+'" stroke-width=".9"/>';
+  geo+='<ellipse cx="'+cxE+'" cy="'+cyE+'" rx="75" ry="'+rE+'" fill="'+GREEN+'" stroke="'+GOLD+'" stroke-width="1.3"/>';
+  geo+='<ellipse cx="'+cxE+'" cy="'+cyE+'" rx="69" ry="'+(rE-3.4)+'" fill="none" stroke="'+GOLD+'" stroke-width=".5" opacity=".75"/>';
+  geo+='<rect x="'+jx+'" y="'+jy+'" width="'+jw+'" height="'+jh+'" rx="'+(jh/2)+'" fill="'+GREEN+'" stroke="'+GOLD+'" stroke-width="1.1"/>';
+  geo+='<ellipse cx="'+cxE+'" cy="'+pcy+'" rx="24" ry="11" fill="'+GREEN+'" stroke="'+GOLD+'" stroke-width="1.1"/>';
+  const svg=document.querySelector('svg.frame');
+  let d=svg.querySelector('defs'); if(!d){ d=document.createElementNS('http://www.w3.org/2000/svg','defs'); svg.appendChild(d); }
+  d.innerHTML=defs;
+  document.getElementById('geo').innerHTML=geo;
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
   document.getElementById('lbl').textContent=ar(pageNo);
 }
 
