@@ -1,8 +1,8 @@
 /* sw.js — تشغيل الويب أوفلاين بعد أول زيارة. */
-const CACHE = 'masrofaty-v2';
+const CACHE = 'masrofaty-v3';
 const FILES = [
   './', 'index.html', 'css/app.css', 'js/db.js', 'js/model.js', 'js/charts.js',
-  'js/export.js', 'js/ui.js', 'js/app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'
+  'js/export.js', 'js/ui.js', 'js/app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.webp'
 ];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
