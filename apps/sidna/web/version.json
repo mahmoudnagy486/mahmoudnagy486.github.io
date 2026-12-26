@@ -1,14 +1,14 @@
 {
- "versionName": "14.197",
- "versionCode": 328,
+ "versionName": "14.196",
+ "versionCode": 327,
  "content": {
-  "version": "14.197-328",
-  "bytes": 100145982,
+  "version": "14.196-327",
+  "bytes": 100145690,
   "files": {
    "app-core.js": {
-    "size": 174073,
-    "sha": "a787ff32a4ad79f6",
-    "sha256": "a787ff32a4ad79f6161be85216054d5306733e89bdf177c0f17f251d3aa7a973"
+    "size": 174089,
+    "sha": "808199ccad2e53de",
+    "sha256": "808199ccad2e53de1f87e7740af9c37a54da2d843579fc5256f44088ab4c3265"
    },
    "app-rest.js": {
     "size": 214338,
@@ -16,9 +16,9 @@
     "sha256": "7dcc46d0384fbce5e56b08dc434b1f55043028ebb31c66da1a5a3b4298fd9119"
    },
    "app.js": {
-    "size": 529339,
-    "sha": "4ad5e3646943cd48",
-    "sha256": "4ad5e3646943cd487a084acaa7a91e1df66da81ba230db4315c1a079547cea01"
+    "size": 529031,
+    "sha": "818b52f3311335d3",
+    "sha256": "818b52f3311335d33b21f0ef2d705b87050487186f443c9429407235fb02692b"
    },
    "audio/voice-asr.ogg": {
     "size": 14247,

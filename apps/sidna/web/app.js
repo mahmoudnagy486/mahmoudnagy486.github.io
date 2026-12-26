@@ -5894,10 +5894,7 @@ function fiqhLoadAll() {
 var FIQHLP = null;
 function fiqhQCount(map, babId) {
   var J = map && map[babId];
-  if (J && J.questions) return J.questions.length;
-  var I = window.FIQHIDX;
-  if (I && I.babs) for (var i = 0; i < I.babs.length; i++) if (I.babs[i].id === babId) return (+I.babs[i].count || 0);
-  return 0;
+  return (J && J.questions) ? J.questions.length : 0;
 }
 function fiqhTopicCount(map, topicId) {
   var I = window.FIQHIDX || { babs: [] }, n = 0;
@@ -5937,8 +5934,9 @@ function fiqhTopic(id) {
       push(function () { fiqhBab(b.dataset.fb, b.dataset.file); }, b.querySelector('.lvt').textContent);
     };
   };
-  draw(window.FIQHQMAP || {});
-  if (!window.FIQHQMAP) fiqhLoadAll().then(function () { if (tok === NAV) draw(window.FIQHQMAP || {}); }, function () {});
+  if (window.FIQHQMAP) return draw(window.FIQHQMAP);
+  view.innerHTML = '<div class="rows"><div class="row">…</div></div>';
+  fiqhLoadAll().then(draw);
 }
 function fiqhBab(id, file) {
   setTitle(''); setBack(true);
@@ -6729,10 +6727,7 @@ function fiqhSearch(v) {
 // Every fiqh count is computed from the loaded question rows, never from a stored number.
 function fiqhQCount(map, babId) {
   var J = map && map[babId];
-  if (J && J.questions) return J.questions.length;
-  var I = window.FIQHIDX;
-  if (I && I.babs) for (var i = 0; i < I.babs.length; i++) if (I.babs[i].id === babId) return (+I.babs[i].count || 0);
-  return 0;
+  return (J && J.questions) ? J.questions.length : 0;
 }
 function fiqhTopicCount(map, topicId) {
   var I = window.FIQHIDX || { babs: [] }, n = 0;
@@ -6893,8 +6888,9 @@ function fiqhTopic(id) {
       push(function () { fiqhBab(b.dataset.fb, b.dataset.file); }, b.querySelector('.lvt').textContent);
     };
   };
-  draw(window.FIQHQMAP || {});
-  if (!window.FIQHQMAP) fiqhLoadAll().then(function () { if (tok === NAV) draw(window.FIQHQMAP || {}); }, function () {});
+  if (window.FIQHQMAP) return draw(window.FIQHQMAP);
+  view.innerHTML = '<div class="rows"><div class="row">…</div></div>';
+  fiqhLoadAll().then(draw);
 }
 function fiqhBab(id, file) {
   setTitle(''); setBack(true);
