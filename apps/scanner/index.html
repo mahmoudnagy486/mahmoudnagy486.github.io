@@ -37,6 +37,9 @@
     <button id="btnNewFolder" class="tile">＋ مجلد جديد</button>
     <button id="btnImport" class="tile">⬆ استيراد صورة</button>
   </div>
+  <div class="quick">
+    <button id="btnExcel" class="tile wide">▦ تحويل جدول لإكسيل</button>
+  </div>
   <div id="foldersWrap" class="section" hidden>
     <h2 class="sec-title">المجلدات</h2>
     <div id="folders" class="grid small"></div>
@@ -115,6 +118,22 @@
   <textarea id="ocrText" class="ocr-text" dir="auto" placeholder="لسه مفيش نص مستخرج."></textarea>
 </section>
 
+<!-- ============ EXCEL ============ -->
+<section id="view-excel" class="view">
+  <div class="excel-bar">
+    <button id="btnExcelPick" class="primary">اختار صورة جدول</button>
+    <button id="btnExcelAgain" class="tile">استخراج تاني</button>
+  </div>
+  <div id="excelPreview" class="excel-preview"><span class="muted">لسه مفيش صورة</span></div>
+  <div id="excelGrid" class="excel-grid"></div>
+  <div class="excel-actions">
+    <button id="btnExcelFlip" class="tile">اقلب الأعمدة</button>
+    <button id="btnExcelCsv" class="tile">CSV</button>
+    <button id="btnExcelXlsx" class="primary grow">تصدير Excel</button>
+  </div>
+  <input id="excelInput" type="file" accept="image/*" hidden>
+</section>
+
 <!-- ============ SEARCH ============ -->
 <section id="view-search" class="view">
   <input id="searchInput" class="search-input" type="search" placeholder="دوّر بكلمة في كل اللي اتصوّر…">
@@ -131,6 +150,8 @@
 <script src="js/store.js"></script>
 <script src="js/scan.js"></script>
 <script src="js/pdf.js"></script>
+<script src="js/xlsx.js"></script>
+<script src="js/table.js"></script>
 <script src="js/detect.js"></script>
 <script src="js/prep.js"></script>
 <script src="js/ocr.js"></script>

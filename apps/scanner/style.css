@@ -144,3 +144,15 @@ main{padding-bottom:96px;min-height:calc(100% - 60px)}
 .sign-actions{display:flex;gap:10px}
 .sign-actions .tile{flex:1;text-align:center}
 [hidden]{display:none!important}
+.quick .tile.wide{flex:1;text-align:center}
+.excel-bar{display:flex;gap:10px;margin-bottom:12px}
+.excel-bar .primary{flex:1}
+.excel-preview{margin-bottom:12px;border-radius:12px;overflow:hidden;background:#0d2033;max-height:32vh;display:flex;align-items:center;justify-content:center}
+.excel-preview canvas{max-width:100%;max-height:32vh}
+.excel-grid{overflow:auto;margin-bottom:12px;border:1px solid var(--line);border-radius:12px}
+.excel-grid table{border-collapse:collapse;width:100%}
+.excel-grid td{border:1px solid var(--line);padding:0}
+.excel-grid input{width:100%;min-width:84px;background:transparent;border:none;color:var(--ink);
+  padding:8px;font-size:14px;font-family:inherit;text-align:right}
+.excel-grid input:focus{outline:2px solid var(--gold);background:#0e2537}
+.excel-actions{display:flex;gap:10px}

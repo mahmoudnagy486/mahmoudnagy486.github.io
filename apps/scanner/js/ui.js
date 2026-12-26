@@ -44,7 +44,7 @@
   }
 
   function show(view) {
-    ['home', 'camera', 'edit', 'doc', 'text', 'search'].forEach(function (v) {
+    ['home', 'camera', 'edit', 'doc', 'text', 'search', 'excel'].forEach(function (v) {
       el('view-' + v).classList.toggle('active', v === view);
     });
     el('fab').hidden = (view !== 'home');
@@ -552,6 +552,103 @@
     });
   }
 
+
+  /* ================= تحويل جدول لإكسيل ================= */
+  function openExcel() {
+    show('excel');
+    if (!S.excel) S.excel = { rows: [], canvas: null };
+    renderExcelGrid();
+  }
+
+  async function loadExcelFile(file) {
+    if (!file) return;
+    busy(true, 'بقرا الصورة…');
+    try {
+      var c = await Scan.canvasFromBlob(file);
+      var res = Scan.autoProcess(c);
+      // لو الكشف مش واثق، نستخدم الصورة كاملة (أضمن للجداول)
+      var pageCanvas = (res.confidence >= 0.45 && !res.note) ? res.canvas : Scan.applyFilter(c, 'text');
+      S.excel = { rows: [], canvas: pageCanvas };
+      var prev = el('excelPreview');
+      prev.innerHTML = '';
+      var small = document.createElement('canvas');
+      var k = Math.min(1, 900 / Math.max(pageCanvas.width, pageCanvas.height));
+      small.width = Math.round(pageCanvas.width * k);
+      small.height = Math.round(pageCanvas.height * k);
+      small.getContext('2d').drawImage(pageCanvas, 0, 0, small.width, small.height);
+      prev.appendChild(small);
+      await extractTable();
+    } catch (e) {
+      busy(false);
+      toast('فشل: ' + e.message);
+    }
+  }
+
+  async function extractTable() {
+    if (!S.excel || !S.excel.canvas) { toast('اختار صورة الأول'); return; }
+    busy(true, 'بستخرج الجدول… (OCR)');
+    try {
+      var out = await Table.extract(S.excel.canvas, function (m) {
+        if (m && m.status) busy(true, 'استخراج الجدول… ' + Math.round((m.progress || 0) * 100) + '%');
+      });
+      busy(false);
+      if (!out.rows || !out.rows.length) {
+        toast('مش لاقي جدول واضح — جرّب صورة أوضح');
+        return;
+      }
+      S.excel.rows = out.rows;
+      renderExcelGrid();
+      toast('الجدول: ' + out.rows.length + ' صف × ' + out.cols + ' عمود');
+    } catch (e) {
+      busy(false);
+      toast('فشل: ' + e.message);
+    }
+  }
+
+  function renderExcelGrid() {
+    var wrap = el('excelGrid');
+    wrap.innerHTML = '';
+    var rows = (S.excel && S.excel.rows) || [];
+    if (!rows.length) { wrap.innerHTML = '<p class="muted" style="padding:12px">لسه مفيش جدول مستخرج.</p>'; return; }
+    var table = document.createElement('table');
+    rows.forEach(function (row, ri) {
+      var tr = document.createElement('tr');
+      row.forEach(function (cell, ci) {
+        var td = document.createElement('td');
+        var inp = document.createElement('input');
+        inp.value = cell || '';
+        inp.oninput = function () { S.excel.rows[ri][ci] = inp.value; };
+        td.appendChild(inp);
+        tr.appendChild(td);
+      });
+      table.appendChild(tr);
+    });
+    wrap.appendChild(table);
+  }
+
+  function flipExcelColumns() {
+    if (!S.excel || !S.excel.rows.length) return;
+    S.excel.rows = S.excel.rows.map(function (r) { return r.slice().reverse(); });
+    renderExcelGrid();
+    toast('الأعمدة اتقلبت');
+  }
+
+  function excelName(ext) {
+    return 'جدول-' + new Date().toISOString().slice(0, 10) + '.' + ext;
+  }
+
+  async function exportExcel(kind) {
+    if (!S.excel || !S.excel.rows.length) { toast('مفيش جدول'); return; }
+    busy(true, 'بجهّز الملف…');
+    try {
+      var blob = kind === 'csv' ? XLSX.csv(S.excel.rows) : XLSX.build(S.excel.rows, 'الجدول');
+      await deliver(blob, excelName(kind === 'csv' ? 'csv' : 'xlsx'),
+        kind === 'csv' ? 'text/csv' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        kind === 'csv' ? 'CSV جاهز' : 'ملف Excel جاهز');
+    } catch (e) { toast('فشل: ' + e.message); }
+    finally { busy(false); }
+  }
+
   /* ================= ربط الأزرار ================= */
   function bind() {
     el('fab').onclick = function () { S.doc = null; S.shots = []; el('shotStrip').innerHTML = ''; startCamera(); };
@@ -571,6 +668,8 @@
         if (confirm('تخرج من غير ما تحفظ الصفحة؟')) { S.shots = []; show('home'); renderHome(); }
       } else if (el('view-text').classList.contains('active')) {
         show('doc'); renderDoc();
+      } else if (el('view-excel').classList.contains('active')) {
+        show('home'); renderHome();
       } else if (el('view-search').classList.contains('active')) {
         show('home'); renderHome();
       } else {
@@ -636,6 +735,18 @@
     var si = el('searchInput');
     var sTimer = null;
     si.oninput = function () { clearTimeout(sTimer); sTimer = setTimeout(function () { doSearch(si.value); }, 220); };
+
+    el('btnExcel').onclick = openExcel;
+    el('btnExcelPick').onclick = function () { el('excelInput').click(); };
+    el('excelInput').onchange = function (e) {
+      var f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      loadExcelFile(f);
+    };
+    el('btnExcelAgain').onclick = extractTable;
+    el('btnExcelFlip').onclick = flipExcelColumns;
+    el('btnExcelCsv').onclick = function () { exportExcel('csv'); };
+    el('btnExcelXlsx').onclick = function () { exportExcel('xlsx'); };
 
     el('btnNewFolder').onclick = async function () {
       var name = prompt('اسم المجلد:');

@@ -556,7 +556,7 @@ const Scan = (function () {
     const best = Scan._lastBest;
     const conf = (quad && best) ? best.score : 0;
     let cropped = null, note = '';
-    if (quad && conf >= 0.45) {
+    if (quad && conf >= 0.35) {
       cropped = warp(srcCanvas, quad, opts.maxSide || 1800);
     }
     if (!cropped) {

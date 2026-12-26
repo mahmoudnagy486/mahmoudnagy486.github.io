@@ -35,9 +35,30 @@ const OCR = (function () {
     return (res.data && res.data.text) ? res.data.text : '';
   }
 
+  /* كلمات مع مواقعها — للجداول */
+  async function recognizeWords(canvas, langs, psm, onProgress) {
+    const w = await getWorker(langs || 'ara+eng', onProgress);
+    if (psm) { try { await w.setParameters({ tessedit_pageseg_mode: String(psm) }); } catch (e) {} }
+    const res = await w.recognize(canvas, {}, { text: true, blocks: true });
+    const words = [];
+    const blocks = (res.data && res.data.blocks) || [];
+    for (const b of blocks) {
+      for (const p of (b.paragraphs || [])) {
+        for (const l of (p.lines || [])) {
+          for (const wd of (l.words || [])) {
+            if (!wd.text || !wd.text.trim()) continue;
+            const bb = wd.bbox || {};
+            words.push({ text: wd.text.trim(), x0: bb.x0 || 0, y0: bb.y0 || 0, x1: bb.x1 || 0, y1: bb.y1 || 0 });
+          }
+        }
+      }
+    }
+    return words;
+  }
+
   async function terminate() {
     if (worker) { try { await worker.terminate(); } catch (e) {} worker = null; curLang = null; }
   }
 
-  return { recognize: recognize, terminate: terminate };
+  return { recognize: recognize, recognizeWords: recognizeWords, terminate: terminate };
 })();
