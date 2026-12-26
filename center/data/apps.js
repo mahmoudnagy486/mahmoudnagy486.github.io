@@ -5,7 +5,22 @@
    moreParagraphs (اختياري: فقرات زيادة تحت الوصف), notesTitle وnotes (اختياري: بلوك تنبيهات صغير جوه البطاقة),
    icon (اختياري: مسار أيقونة مربعة تتحط بدل أول حرف من الاسم) */
 
-window.APPS = [
+window.APPS = [{
+  "name": "مصحفى",
+  "kind": "دين",
+  "icon": "assets/mushafy-icon-192.png",
+  "description": "مصحف كامل ٦٠٤ صفحة ببرواز مصحف المدينة المطبوع: أرابيسك أخضر وكارتوش لاسم السورة والجزء ورقم الصفحة في مدالية. ١٥ سطر في الصفحة، النص العثماني كامل، واختيار خط أسماء السور والأجزاء من الإعدادات. وفي نسخة ويب تقراها من المتصفح.",
+  "version": "1.2.2",
+  "versionCode": 17,
+  "updated": "2026-12-26",
+  "sizeBytes": 2056057,
+  "sha256": "277b29c4b21f323d66c54c02ac4318a7b1edc8eca7cc03f3a9a03e9e7b493431",
+  "downloadUrl": "https://mahmoudnagy486.github.io/apps/hifz/hifz-latest.apk",
+  "downloadLabel": "تحميل",
+  "webUrl": "https://mahmoudnagy486.github.io/mushafy/",
+  "webLabel": "فتح التطبيق"
+},
+
 {
   "name": "ملخصاتي",
   "kind": "كتب",
@@ -218,19 +233,6 @@ window.APPS = [
   }
 
 ,
-  {
-    name: "خطط التسميع",
-    kind: "ديني",
-    icon: "assets/hifz-icon-192.png",
-    description: "حفظ ومراجعة القرآن — خطة على مستواك: ورد يومي (حفظ جديد + مراجعة قريبة + مراجعة بعيدة)، تتبع الأجزاء والصفحات، نسبة إنجاز وسلسلة أيام، اختبار تسميع، وتنبيه يومي. أوفلاين بالكامل من غير إنترنت.",
-    version: "1.0.1",
-    versionCode: 2,
-    updated: "2026-12-26",
-    sizeBytes: 320672,
-    sha256: "4d66da97e14c30626d9ab42f17ba3685cc61e77f6f26c91ea65d64ace4a2b0ac",
-    downloadUrl: "https://mahmoudnagy486.github.io/apps/hifz/hifz-latest.apk",
-    downloadLabel: "تحميل"
-  },
 ];
 
 
