@@ -1631,6 +1631,12 @@
   function fullUpdate() {
     var info = UPD.info;
     var url = (info && info.apk) || APK_URL;
+    var name = 'makhazen-' + ((info && info.version) || verTxt()) + '.apk';
+    if (window.UPDB && window.UPDB.download) {
+      setStatus('بينزّل النسخة الجديدة…');
+      window.UPDB.download(url, name, 'تحديث مخازن', (info && info.size) || 0);
+      return;
+    }
     setStatus('بيفتح رابط النسخة الجديدة (' + digits((((info && info.size) || 0) / 1048576).toFixed(1)) + ' ميجا)…');
     try { NATIVE.openUrl(url); } catch (e) { }
   }
