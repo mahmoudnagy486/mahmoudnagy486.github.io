@@ -345,7 +345,24 @@ function toast(msg, ms){
   clearTimeout(toast._t); toast._t = setTimeout(function(){ t.hidden = true; }, ms || 2600);
 }
 function surahName(n){ return IDX.surahs[n-1]; }
-function reciterById(id){ for (var i=0;i<IDX.reciters.length;i++) if (IDX.reciters[i].id === id) return IDX.reciters[i]; return null; }
+/* الأسماء المدمجة بقت alias_of: اللينك القديم يوصل لنفس الصفحة النضيفة */
+function followAlias(r){
+  var guard = 0;
+  while (r && r.alias_of && guard++ < 5){
+    var t = null;
+    for (var i = 0; i < IDX.reciters.length; i++){
+      var x = IDX.reciters[i];
+      if (!x.alias_of && (x.id === r.alias_of || String(x.id) === String(r.alias_of))){ t = x; break; }
+    }
+    if (!t) break;
+    r = t;
+  }
+  return r;
+}
+function reciterById(id){
+  for (var i = 0; i < IDX.reciters.length; i++) if (IDX.reciters[i].id === id) return followAlias(IDX.reciters[i]);
+  return null;
+}
 function moshafOf(rec, mid){ for (var i=0;i<rec.moshafs.length;i++) if (rec.moshafs[i].mid === mid) return rec.moshafs[i]; return null; }
 function keyOf(rid, mid, n){ return rid + '_' + mid + '_' + n; }
 function extOf(url, fallback){
@@ -3353,9 +3370,14 @@ function loadOnAir(){
 /* المصادر بالترتيب: radiojar (MP3 مباشر، شغال) الأول، وHLS الرسمى احتياطى —
    الرابط الرسمى بيرجّع 404 من المصدر نفسه. الاسم متعمّد إنه «بث مباشر» لحد ما نتحقق
    إن الستريم هو إذاعة القرآن الكريم من القاهرة بالفعل. */
+/* المصادر اتغيرت ٢٦ ديسمبر: القديم (webvideocore) بقى مايردّش خالص، وريل
+   radiojar بيرد 302 على http والتطبيق بيمنع http. التلاتة دول https ومتأكد
+   إن السيجمنت الأول بيرجع 200 صوت. الاسم بيقول الإذاعة بالظبط عشان محدش
+   يفتكر إنها إذاعة القاهرة. */
 var LIVE_STREAMS = [
-  { name: 'بث مباشر', sub: 'إذاعة القرآن الكريم', url: 'https://service.webvideocore.net/CL1olYogIrDWvwqiIKK7eCxOS4PStqG9DuEjAr2ZjZQtvS3d4y9r0cvRhvS17SGN/a_7a4vuubc6mo8.m3u8' },
-  { name: 'بث مباشر', sub: 'البث البديل', hidden: true, url: 'https://stream.radiojar.com/8s5u5tpdtwzuv' }
+  { name: 'بث مباشر', sub: 'إذاعة القرآن الكريم — الأردن', url: 'https://jrtv-live.ercdn.net/jrradio/quranradio.m3u8' },
+  { name: 'بث مباشر', sub: 'إذاعة القرآن الكريم — عُمان', hidden: true, url: 'https://partwota.cdn.mgmlcdn.com/quranrdoorg/quranrdo.stream_aac/chunklist.m3u8' },
+  { name: 'بث مباشر', sub: 'إذاعة القرآن الكريم — القاهرة', hidden: true, url: 'https://awwabradio.com/cairo' }
 ];
 function playLive(name, sub, url){
   if (!isOnline()){ toast('البث المباشر محتاج نت'); return; }
@@ -4017,6 +4039,11 @@ function moshafStyle(label, form){
 var STYLES = [ { k:'mur', n:'مرتل' }, { k:'moj', n:'مجود' }, { k:'qiraat', n:'قراءات' } ];
 function renderReciter(rid){
   var rec = reciterById(rid);
+  /* الاسم المدمج: نبدّل اللينك للاسم الباقى بدل ما نفضل على القديم */
+  if (rec && rec.id !== rid && cur() && cur().v === 'reciter'){
+    cur().rid = rec.id;
+    try { routeHash(); } catch(e){}
+  }
   if (!rec){
     setTop('القارئ مش موجود', '', true);
     safeView('مفيش قارئ بالرقم ده — يمكن اللينك قديم أو القارئ اتشال من القايمة.', 'home');
@@ -4366,6 +4393,10 @@ function eventsBlock(rec, q){
 
 function renderSurah(rid, n){
   var rec = reciterById(rid);
+  if (rec && rec.id !== rid && cur() && cur().v === 'surah'){
+    cur().rid = rec.id;
+    try { routeHash(); } catch(e){}
+  }
   if (!rec){
     setTop('القارئ مش موجود', '', true);
     safeView('مفيش قارئ بالرقم ده — يمكن اللينك قديم أو القارئ اتشال من القايمة.', 'home');
