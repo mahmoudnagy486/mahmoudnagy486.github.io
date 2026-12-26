@@ -279,7 +279,7 @@
       (cat.builtin || []).forEach(function (x) { builtinTitles[x.t] = 1; });
       function rankOf(b) {
         if (builtinTitles[b.t]) return 0;
-        if (S.books.some(function (x) { return x.title === b.t || (x.title && x.title.indexOf(b.t) === 0); })) return 1;
+        if (S.books.some(function (x) { return x.catalogTitle === b.t || x.title === b.t || (x.title && x.title.indexOf(b.t) === 0); })) return 1;
         if (b.w) return 2;
         return 3;
       }
@@ -337,7 +337,7 @@
   function catalogRow(b, cat) {
     var secName = '';
     (cat.sections || []).forEach(function (s) { if (s.id === b.s) secName = s.name; });
-    var ownedRec = S.books.filter(function (x) { return x.title && b.t && (x.title === b.t || x.title.indexOf(b.t) === 0); })[0];
+    var ownedRec = S.books.filter(function (x) { return (x.catalogTitle && x.catalogTitle === b.t) || (x.title && b.t && (x.title === b.t || x.title.indexOf(b.t) === 0)); })[0];
     var owned = !!ownedRec;
     var bi = (globalThis.CATALOG.builtin || []).filter(function (x) { return x.t === b.t; })[0];
     var statusBadge = bi ? '<span class="badge badge-ok">مدمج</span>'
@@ -787,7 +787,7 @@
         categoryLabel: (CATEGORIES.filter(function (c) { return c.id === (book.s || 'other'); })[0] || {}).name || '',
         kind: 'wikisource', pages: blocks.length, blocks: blocks, chaptersCount: doc.chapters.length,
         sentences: doc.sentences.length, addedAt: Date.now(), progress: 0, favorite: false,
-        source: 'download', downloaded: true, description: book.d || ''
+        source: 'download', downloaded: true, catalogTitle: book.t, description: book.d || ''
       };
       return M.db.put('books', rec).then(function () { return loadAll(); }).then(function () {
         toast(S.settings.lang === 'en' ? 'Downloaded — saved in your library' : 'اتحمّل واتحفظ في مكتبتك');
