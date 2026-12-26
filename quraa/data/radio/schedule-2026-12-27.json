@@ -1,0 +1,1032 @@
+{
+ "date": "2026-12-27",
+ "source": "misrquran.gov.eg RadioProgrammeSchedule/GetByDay",
+ "generated_at": "2026-12-26T02:27:17",
+ "count": 128,
+ "items": [
+  {
+   "title": "المصحف المرتل للقارئ الشيخ محمود خليل الحصري",
+   "fromTime": "01:00 AM",
+   "toTime": "01:29 AM",
+   "description": "{ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/157e6128-cc9f-4992-b48a-92477bd25292-%D8%A7%D9%84%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D9%85%D8%B1%D8%AA%D9%84%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%84%D8%AD%D8%B5%D8%B1%D9%8A.jpeg",
+   "radioProgrammeId": "157e6128-cc9f-4992-b48a-92477bd25292"
+  },
+  {
+   "title": "ابتهال",
+   "fromTime": "01:30 AM",
+   "toTime": "01:34 AM",
+   "description": "فاصل من الابتهالات الدينية",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/c0e28a89-45ea-4e40-9d87-46f4e4ee14de-WhatsApp%20Image%202025-04-11%20at%204.27.48%20PM.jpeg",
+   "radioProgrammeId": "c0e28a89-45ea-4e40-9d87-46f4e4ee14de"
+  },
+  {
+   "title": "الختمة المرتلة",
+   "fromTime": "01:35 AM",
+   "toTime": "02:04 AM",
+   "description": "ختمة مرتلة تذاع يوميا بأصوات كبار القراء",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/9c057d45-4a9d-4851-914d-5bec013ab1a5-radio.jpeg",
+   "radioProgrammeId": "9c057d45-4a9d-4851-914d-5bec013ab1a5"
+  },
+  {
+   "title": "الصلاة على النبي صلى الله عليه وسلم",
+   "fromTime": "02:05 AM",
+   "toTime": "02:06 AM",
+   "description": "عَن أَبِي هُرَيرَةَ رضي الله عنه أَنَّ رَسُولَ اللهِ صلى الله عليه وسلم قَالَ: ((مَنْ صَلَّى عَلَيَّ وَاحِدَةً، صَلَّى الله عَلَيْهِ عَشْرًا))؛ رواه مسلم.",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/8b5018df-cc3c-4c14-806d-10a544ac9795-%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D9%87%20%D8%B9%D9%84%D9%89%20%D8%A7%D9%84%D9%86%D8%A8%D9%89.jpg",
+   "radioProgrammeId": "8b5018df-cc3c-4c14-806d-10a544ac9795"
+  },
+  {
+   "title": "القرآن المجود",
+   "fromTime": "02:07 AM",
+   "toTime": "02:35 AM",
+   "description": "{ أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0-%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%AC%D9%88%D8%AF%20%282%29.jpg",
+   "radioProgrammeId": "ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0"
+  },
+  {
+   "title": "قيم وسلوكيات",
+   "fromTime": "02:36 AM",
+   "toTime": "02:37 AM",
+   "description": "شرح للسنن والأخلاق والأحاديث النبوية",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/f8b8f821-6f2e-42cb-93bb-3a819c94b5fc-%D9%82%D9%8A%D9%85%20%D9%88%D8%B3%D9%84%D9%88%D9%83%D9%8A%D8%A7%D8%AA.jpg",
+   "radioProgrammeId": "f8b8f821-6f2e-42cb-93bb-3a819c94b5fc"
+  },
+  {
+   "title": "القرآن المجود",
+   "fromTime": "02:38 AM",
+   "toTime": "02:52 AM",
+   "description": "{ أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0-%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%AC%D9%88%D8%AF%20%282%29.jpg",
+   "radioProgrammeId": "ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0"
+  },
+  {
+   "title": "ابتهال",
+   "fromTime": "02:53 AM",
+   "toTime": "02:55 AM",
+   "description": "فاصل من الابتهالات الدينية",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/c0e28a89-45ea-4e40-9d87-46f4e4ee14de-WhatsApp%20Image%202025-04-11%20at%204.27.48%20PM.jpeg",
+   "radioProgrammeId": "c0e28a89-45ea-4e40-9d87-46f4e4ee14de"
+  },
+  {
+   "title": "الصلاة على النبي صلى الله عليه وسلم",
+   "fromTime": "02:56 AM",
+   "toTime": "02:57 AM",
+   "description": "عَن أَبِي هُرَيرَةَ رضي الله عنه أَنَّ رَسُولَ اللهِ صلى الله عليه وسلم قَالَ: ((مَنْ صَلَّى عَلَيَّ وَاحِدَةً، صَلَّى الله عَلَيْهِ عَشْرًا))؛ رواه مسلم.",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/8b5018df-cc3c-4c14-806d-10a544ac9795-%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D9%87%20%D8%B9%D9%84%D9%89%20%D8%A7%D9%84%D9%86%D8%A8%D9%89.jpg",
+   "radioProgrammeId": "8b5018df-cc3c-4c14-806d-10a544ac9795"
+  },
+  {
+   "title": "القرآن المجود",
+   "fromTime": "02:58 AM",
+   "toTime": "03:12 AM",
+   "description": "{ أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0-%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%AC%D9%88%D8%AF%20%282%29.jpg",
+   "radioProgrammeId": "ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0"
+  },
+  {
+   "title": "ربط",
+   "fromTime": "03:13 AM",
+   "toTime": "03:14 AM",
+   "description": "إطلالة على محتوى برامج اليوم",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/c8eb29a9-59d1-4bbf-a82d-3fefbf230b17-%D9%81%D9%82%D8%B1%D8%A7%D8%AA%20%D8%B1%D8%A8%D8%B7.webp",
+   "radioProgrammeId": "c8eb29a9-59d1-4bbf-a82d-3fefbf230b17"
+  },
+  {
+   "title": "المصحف المرتل للقارئ الشيخ محمود خليل الحصري",
+   "fromTime": "03:15 AM",
+   "toTime": "03:45 AM",
+   "description": "{ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/157e6128-cc9f-4992-b48a-92477bd25292-%D8%A7%D9%84%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D9%85%D8%B1%D8%AA%D9%84%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%84%D8%AD%D8%B5%D8%B1%D9%8A.jpeg",
+   "radioProgrammeId": "157e6128-cc9f-4992-b48a-92477bd25292"
+  },
+  {
+   "title": "الصلاة على النبي صلى الله عليه وسلم",
+   "fromTime": "03:46 AM",
+   "toTime": "03:47 AM",
+   "description": "عَن أَبِي هُرَيرَةَ رضي الله عنه أَنَّ رَسُولَ اللهِ صلى الله عليه وسلم قَالَ: ((مَنْ صَلَّى عَلَيَّ وَاحِدَةً، صَلَّى الله عَلَيْهِ عَشْرًا))؛ رواه مسلم.",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/8b5018df-cc3c-4c14-806d-10a544ac9795-%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D9%87%20%D8%B9%D9%84%D9%89%20%D8%A7%D9%84%D9%86%D8%A8%D9%89.jpg",
+   "radioProgrammeId": "8b5018df-cc3c-4c14-806d-10a544ac9795"
+  },
+  {
+   "title": "المصحف المرتل للقارئ الشيخ محمود خليل الحصري",
+   "fromTime": "03:48 AM",
+   "toTime": "04:17 AM",
+   "description": "{ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/157e6128-cc9f-4992-b48a-92477bd25292-%D8%A7%D9%84%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D9%85%D8%B1%D8%AA%D9%84%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%84%D8%AD%D8%B5%D8%B1%D9%8A.jpeg",
+   "radioProgrammeId": "157e6128-cc9f-4992-b48a-92477bd25292"
+  },
+  {
+   "title": "ربط",
+   "fromTime": "04:18 AM",
+   "toTime": "04:19 AM",
+   "description": "إطلالة على محتوى برامج اليوم",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/c8eb29a9-59d1-4bbf-a82d-3fefbf230b17-%D9%81%D9%82%D8%B1%D8%A7%D8%AA%20%D8%B1%D8%A8%D8%B7.webp",
+   "radioProgrammeId": "c8eb29a9-59d1-4bbf-a82d-3fefbf230b17"
+  },
+  {
+   "title": "القرآن المجود",
+   "fromTime": "04:20 AM",
+   "toTime": "04:29 AM",
+   "description": "{ أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0-%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%AC%D9%88%D8%AF%20%282%29.jpg",
+   "radioProgrammeId": "ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0"
+  },
+  {
+   "title": "تواشيح دينية",
+   "fromTime": "04:30 AM",
+   "toTime": "04:34 AM",
+   "description": "فاصل من التواشيح الدينية لأحد كبار المبتهلين وبطانته",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/e81660d3-b21f-4aaf-8e88-d27ed2285ecf-%D8%AA%D9%88%D8%A7%D8%B4%D9%8A%D8%AD%20%D8%AF%D9%8A%D9%86%D9%8A%D8%A9.jpeg",
+   "radioProgrammeId": "e81660d3-b21f-4aaf-8e88-d27ed2285ecf"
+  },
+  {
+   "title": "صلاة الفجر",
+   "fromTime": "04:35 AM",
+   "toTime": "05:45 AM",
+   "description": "{أَقِمِ الصَّلَاةَ لِدُلُوكِ الشَّمْسِ إِلَى غَسَقِ اللَّيْلِ وَقُرْآنَ الْفَجْرِ إِنَّ قُرْآنَ الْفَجْرِ كَانَ مَشْهُودًا}.. [الإسراء: 78]\r\n  صلاة الفجر من رحاب الجامع الأزهر الشريف",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/6e404947-fcef-40f4-933f-c0e77df66fc1-%D8%B4%D8%B9%D8%A7%D8%A6%D8%B1%20%D8%B5%D9%84%D8%A7%D8%A9%20%D8%A7%D9%84%D9%81%D8%AC%D8%B1.webp",
+   "radioProgrammeId": "6e404947-fcef-40f4-933f-c0e77df66fc1"
+  },
+  {
+   "title": "انفصال الموجات",
+   "fromTime": "05:46 AM",
+   "toTime": "05:47 AM",
+   "description": "التنوية عن انفصال الموجات",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/d1ffbe04-58f7-47b4-935b-471e043d55e1-%D8%A7%D9%84%D8%AA%D9%86%D9%88%D9%8A%D9%87%20%D8%B9%D9%86%20%D8%A7%D9%86%D9%81%D8%B5%D8%A7%D9%84%20%D8%A7%D9%84%D9%85%D9%88%D8%AC%D8%A7%D8%AA.jpg",
+   "radioProgrammeId": "d1ffbe04-58f7-47b4-935b-471e043d55e1"
+  },
+  {
+   "title": "أذكار الصباح",
+   "fromTime": "05:48 AM",
+   "toTime": "05:49 AM",
+   "description": "من دعاء النبى صلى الله عليه وسلم \" أصبحنا على فطرة الإسلام وكلِمة الإخلاص، ودين نبينا محمد صلى الله عليه وسلم، ومِلَّةِ أبينا إبراهيم، حنيفاً مسلماً، وما كان من المشركين\". رواه أحمد.",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/bb2eed97-498a-49b4-b7f8-290bc9b3332d-%D8%A7%D8%B0%D9%83%D8%A7%D8%B1%20%D8%A7%D9%84%D8%B5%D8%A8%D8%A7%D8%AD%20%281%29.jpg",
+   "radioProgrammeId": "bb2eed97-498a-49b4-b7f8-290bc9b3332d"
+  },
+  {
+   "title": "الموجات والشروق",
+   "fromTime": "05:50 AM",
+   "toTime": "05:52 AM",
+   "description": "التنويه عن الموجات والشروق + ابتهال",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/470af9cc-44c8-40a3-876a-d13831b49138-radio.jpeg",
+   "radioProgrammeId": "470af9cc-44c8-40a3-876a-d13831b49138"
+  },
+  {
+   "title": "تسابيح",
+   "fromTime": "05:53 AM",
+   "toTime": "05:57 AM",
+   "description": "تقديم  شحاتة العرابي",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/7b3ef674-8f49-466c-90e0-be32b4e147b0-%D8%AA%D8%B3%D8%A7%D8%A8%D9%8A%D8%AD.jpg",
+   "radioProgrammeId": "7b3ef674-8f49-466c-90e0-be32b4e147b0"
+  },
+  {
+   "title": "التقاء الموجات",
+   "fromTime": "05:58 AM",
+   "toTime": "05:59 AM",
+   "description": "التنويه عن التقاء الموجات",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/d90e7b7e-84d3-4d14-bc5a-1a241d0f95b3-%D8%A7%D9%84%D8%AA%D9%82%D8%A7%D8%A1%2003.jpg",
+   "radioProgrammeId": "d90e7b7e-84d3-4d14-bc5a-1a241d0f95b3"
+  },
+  {
+   "title": "المصحف المرتل للقارئ الشيخ محمود خليل الحصري",
+   "fromTime": "06:00 AM",
+   "toTime": "06:29 AM",
+   "description": "{ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/157e6128-cc9f-4992-b48a-92477bd25292-%D8%A7%D9%84%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D9%85%D8%B1%D8%AA%D9%84%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%84%D8%AD%D8%B5%D8%B1%D9%8A.jpeg",
+   "radioProgrammeId": "157e6128-cc9f-4992-b48a-92477bd25292"
+  },
+  {
+   "title": "بريد الإسلام -ص",
+   "fromTime": "06:30 AM",
+   "toTime": "06:39 AM",
+   "description": "برنامج يجيب عن أسئلة واستفسارات المستمعين فى مختلف مسائل الفقه والفتوى",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/1311c82c-4959-41d4-bbed-4720a71f94d3-%D8%A8%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A5%D8%B3%D9%84%D8%A7%D9%85.jpg",
+   "radioProgrammeId": "1311c82c-4959-41d4-bbed-4720a71f94d3"
+  },
+  {
+   "title": "القرآن المجود",
+   "fromTime": "06:40 AM",
+   "toTime": "06:49 AM",
+   "description": "{ أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0-%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%AC%D9%88%D8%AF%20%282%29.jpg",
+   "radioProgrammeId": "ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0"
+  },
+  {
+   "title": "حديث الصباح",
+   "fromTime": "06:50 AM",
+   "toTime": "06:53 AM",
+   "description": "يقدم البرنامج أحاديث  متعلقة بأركان الإسلام وأخلاقيات المسلم بصوت كبار العلماء\r\nتقديم محمد عبد الحق",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/b3e4ed85-5eb2-48b3-97fd-be932384cceb-%D8%AD%D8%AF%D9%8A%D8%AB%20%D8%A7%D9%84%D8%B5%D8%A8%D8%A7%D8%AD.jpg",
+   "radioProgrammeId": "b3e4ed85-5eb2-48b3-97fd-be932384cceb"
+  },
+  {
+   "title": "الصلاة على النبي صلى الله عليه وسلم",
+   "fromTime": "06:54 AM",
+   "toTime": "06:55 AM",
+   "description": "عَن أَبِي هُرَيرَةَ رضي الله عنه أَنَّ رَسُولَ اللهِ صلى الله عليه وسلم قَالَ: ((مَنْ صَلَّى عَلَيَّ وَاحِدَةً، صَلَّى الله عَلَيْهِ عَشْرًا))؛ رواه مسلم.",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/8b5018df-cc3c-4c14-806d-10a544ac9795-%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D9%87%20%D8%B9%D9%84%D9%89%20%D8%A7%D9%84%D9%86%D8%A8%D9%89.jpg",
+   "radioProgrammeId": "8b5018df-cc3c-4c14-806d-10a544ac9795"
+  },
+  {
+   "title": "دعاء الخروج من المنزل",
+   "fromTime": "06:56 AM",
+   "toTime": "06:57 AM",
+   "description": "قال النبي صلى الله عليه وسلم : إذا خرج الرجل من بيته فقال: بسم الله توكلت على الله ولا حول ولا قوة إلا بالله قال: يقال حينئذ: هديت وكفيت ووقيت فتتنحى له الشياطين، فيقول له شيطان آخر: كيف لك برجل قد هدي وكفي ووقي.",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/e45bbb72-a281-421e-a5cc-8662d05ea83e-%D8%AF%D8%B9%D8%A7%D8%A1%20%D8%A7%D9%84%D8%AE%D8%B1%D9%88%D8%AC.jpg",
+   "radioProgrammeId": "e45bbb72-a281-421e-a5cc-8662d05ea83e"
+  },
+  {
+   "title": "الموجات",
+   "fromTime": "06:58 AM",
+   "toTime": "06:59 AM",
+   "description": "التنويه عن الموجات",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/6a03899e-721c-4fd4-96a3-cf34003594c0-%D8%A7%D9%84%D8%AA%D9%86%D9%88%D9%8A%D9%87%20%D8%B9%D9%86%20%D8%A7%D9%84%D8%A7%D8%B1%D8%B3%D8%A7%D9%84.jpg",
+   "radioProgrammeId": "6a03899e-721c-4fd4-96a3-cf34003594c0"
+  },
+  {
+   "title": "القرآن المجود",
+   "fromTime": "07:00 AM",
+   "toTime": "07:29 AM",
+   "description": "{ أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0-%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%AC%D9%88%D8%AF%20%282%29.jpg",
+   "radioProgrammeId": "ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0"
+  },
+  {
+   "title": "فى ظلال الهدي النبوي",
+   "fromTime": "07:30 AM",
+   "toTime": "07:39 AM",
+   "description": "برنامج يقدم شرحا للأحاديث النبوية الشريفة ويستضيف البرنامج فضيلة أ.د أحمد عمر هاشم",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/c70cff56-3b70-441c-972e-bc233c689653-%D9%81%D9%89%20%D8%B8%D9%84%D8%A7%D9%84%20%D8%A7%D9%84%D9%87%D8%AF%D9%89%20%D8%A7%D9%84%D9%86%D8%A8%D9%88%D9%89.jpg",
+   "radioProgrammeId": "c70cff56-3b70-441c-972e-bc233c689653"
+  },
+  {
+   "title": "ابتهال",
+   "fromTime": "07:40 AM",
+   "toTime": "07:44 AM",
+   "description": "فاصل من الابتهالات الدينية",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/c0e28a89-45ea-4e40-9d87-46f4e4ee14de-WhatsApp%20Image%202025-04-11%20at%204.27.48%20PM.jpeg",
+   "radioProgrammeId": "c0e28a89-45ea-4e40-9d87-46f4e4ee14de"
+  },
+  {
+   "title": "خواطر الشيخ محمد متولي الشعراوي",
+   "fromTime": "07:45 AM",
+   "toTime": "07:56 AM",
+   "description": "تقديم عماد الدين عبد الخالق",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/c3ddf07f-9bcc-47d6-949d-ebc4e3ddb54f-%D9%85%D9%86%20%D8%AE%D9%88%D8%A7%D8%B7%D8%B1%20%D8%A7%D9%84%D8%A7%D9%85%D8%A7%D9%85%20%D8%A7%D9%84%D8%B4%D8%B9%D8%B1%D8%A7%D9%88%D9%89.jpg",
+   "radioProgrammeId": "c3ddf07f-9bcc-47d6-949d-ebc4e3ddb54f"
+  },
+  {
+   "title": "دقيقة فقهية",
+   "fromTime": "07:57 AM",
+   "toTime": "07:59 AM",
+   "description": "تقديم :د حسن سليمان - الضيف :د مجدى عاشور",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/cdfc24ed-bf1e-404b-bef2-59cadae84b17-WhatsApp%20Image%202025-11-08%20at%208.50.24%20PM%20%281%29.jpeg",
+   "radioProgrammeId": "cdfc24ed-bf1e-404b-bef2-59cadae84b17"
+  },
+  {
+   "title": "القرآن المجود",
+   "fromTime": "08:00 AM",
+   "toTime": "08:28 AM",
+   "description": "{ أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0-%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%AC%D9%88%D8%AF%20%282%29.jpg",
+   "radioProgrammeId": "ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0"
+  },
+  {
+   "title": "منبر الفكر",
+   "fromTime": "08:29 AM",
+   "toTime": "08:40 AM",
+   "description": "يتناول أهم القضايا المجتمعية نظرة الإسلام إليها مثل قضايا التطرف وتصحيح المفاهيم المغلوطة\r\nتقديم  محمد عبد الحق",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/16e6176e-1c64-4938-b3e3-21e314b46b2b-%D9%85%D9%86%D8%A8%D8%B1%20%D8%A7%D9%84%D9%81%D9%83%D8%B1.jpg",
+   "radioProgrammeId": "16e6176e-1c64-4938-b3e3-21e314b46b2b"
+  },
+  {
+   "title": "القرآن المجود",
+   "fromTime": "08:41 AM",
+   "toTime": "08:55 AM",
+   "description": "{ أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0-%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%AC%D9%88%D8%AF%20%282%29.jpg",
+   "radioProgrammeId": "ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0"
+  },
+  {
+   "title": "المصحف المجود",
+   "fromTime": "08:56 AM",
+   "toTime": "09:33 AM",
+   "description": "{ أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/5f424620-0913-480c-9be2-6dc9dedb5bdf-%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%AC%D9%88%D8%AF%20%282%29.jpg",
+   "radioProgrammeId": "5f424620-0913-480c-9be2-6dc9dedb5bdf"
+  },
+  {
+   "title": "سئل فأجاب",
+   "fromTime": "09:34 AM",
+   "toTime": "09:35 AM",
+   "description": "يتناول سؤال وجه للنبى مع الإجابة عليه ورقائق ومواقف للصحابة والتابعين \r\nتقديم د محمد مصطفى يحيى",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/d6052058-a78b-44ce-aaf2-4d8621004a6c-%D8%B3%D8%A6%D9%84%20%D9%81%D8%A7%D8%AC%D8%A7%D8%A8.jpg",
+   "radioProgrammeId": "d6052058-a78b-44ce-aaf2-4d8621004a6c"
+  },
+  {
+   "title": "القرآن المجود",
+   "fromTime": "09:36 AM",
+   "toTime": "09:40 AM",
+   "description": "{ أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0-%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%AC%D9%88%D8%AF%20%282%29.jpg",
+   "radioProgrammeId": "ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0"
+  },
+  {
+   "title": "ومضة تفسيرية",
+   "fromTime": "09:41 AM",
+   "toTime": "09:43 AM",
+   "description": "يتضمن هذا البرنامج تفسيرا لبعض معاني آيات القرآن الكريم - تقديم د. حسن سليمان - الضيف د: عصام الروبي من علماء الأزهر الشريف",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/ae4a2f2d-2fc3-47fe-86cd-f0706c18566f-%D9%88%D9%85%D8%B6%D8%A9%20%D8%AA%D9%81%D8%B3%D9%8A%D8%B1%D9%8A%D8%A9%20Image%202025-11-12%20at%2011.21.47%20AM%20%281%29.jpeg",
+   "radioProgrammeId": "ae4a2f2d-2fc3-47fe-86cd-f0706c18566f"
+  },
+  {
+   "title": "القرآن المجود",
+   "fromTime": "09:44 AM",
+   "toTime": "09:57 AM",
+   "description": "{ أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0-%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%AC%D9%88%D8%AF%20%282%29.jpg",
+   "radioProgrammeId": "ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0"
+  },
+  {
+   "title": "الصلاة على النبي صلى الله عليه وسلم",
+   "fromTime": "09:58 AM",
+   "toTime": "09:59 AM",
+   "description": "عَن أَبِي هُرَيرَةَ رضي الله عنه أَنَّ رَسُولَ اللهِ صلى الله عليه وسلم قَالَ: ((مَنْ صَلَّى عَلَيَّ وَاحِدَةً، صَلَّى الله عَلَيْهِ عَشْرًا))؛ رواه مسلم.",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/8b5018df-cc3c-4c14-806d-10a544ac9795-%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D9%87%20%D8%B9%D9%84%D9%89%20%D8%A7%D9%84%D9%86%D8%A8%D9%89.jpg",
+   "radioProgrammeId": "8b5018df-cc3c-4c14-806d-10a544ac9795"
+  },
+  {
+   "title": "المصحف المرتل للقارئ الشيخ محمود خليل الحصري",
+   "fromTime": "10:00 AM",
+   "toTime": "10:27 AM",
+   "description": "{ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/157e6128-cc9f-4992-b48a-92477bd25292-%D8%A7%D9%84%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D9%85%D8%B1%D8%AA%D9%84%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%84%D8%AD%D8%B5%D8%B1%D9%8A.jpeg",
+   "radioProgrammeId": "157e6128-cc9f-4992-b48a-92477bd25292"
+  },
+  {
+   "title": "ربط",
+   "fromTime": "10:28 AM",
+   "toTime": "10:29 AM",
+   "description": "إطلالة على محتوى برامج اليوم",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/c8eb29a9-59d1-4bbf-a82d-3fefbf230b17-%D9%81%D9%82%D8%B1%D8%A7%D8%AA%20%D8%B1%D8%A8%D8%B7.webp",
+   "radioProgrammeId": "c8eb29a9-59d1-4bbf-a82d-3fefbf230b17"
+  },
+  {
+   "title": "من كنوز المعرفة",
+   "fromTime": "10:30 AM",
+   "toTime": "10:34 AM",
+   "description": "يتحدث البرنامج عن معلومة ثقافية - لغوية - تاريخية - سيرة - سنة - حديث - قصص قرآن\r\n إعداد أمل سعد",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/fd806478-59c3-4397-bc75-81e90b3a5c51-WhatsApp%20Image%202025-12-09%20at%208.54.41%20AM%20%286%29.jpeg",
+   "radioProgrammeId": "fd806478-59c3-4397-bc75-81e90b3a5c51"
+  },
+  {
+   "title": "قراءة في كتب التفسير",
+   "fromTime": "10:35 AM",
+   "toTime": "10:44 AM",
+   "description": "يقدم البرنامج قراءة في كتب التفسير ويعرض مختلف آراء المفسرين",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/d5f9bed3-cfc4-4f32-96e1-d2a0d440933e-WhatsApp%20Image%202025-12-15%20at%2010.23.44%20PM.jpeg",
+   "radioProgrammeId": "d5f9bed3-cfc4-4f32-96e1-d2a0d440933e"
+  },
+  {
+   "title": "المصحف المرتل للقارئ الشيخ محمود خليل الحصري",
+   "fromTime": "10:45 AM",
+   "toTime": "11:13 AM",
+   "description": "{ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/157e6128-cc9f-4992-b48a-92477bd25292-%D8%A7%D9%84%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D9%85%D8%B1%D8%AA%D9%84%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%84%D8%AD%D8%B5%D8%B1%D9%8A.jpeg",
+   "radioProgrammeId": "157e6128-cc9f-4992-b48a-92477bd25292"
+  },
+  {
+   "title": "في رحاب السيرة العطرة",
+   "fromTime": "11:14 AM",
+   "toTime": "11:23 AM",
+   "description": "يتناول السيرة العطرة باعتبارها نموذجا تطبيقيا لنصوص القرآن والسنة.  وتقديم صورة كلية لكل جوانب حياة الرسول ﷺ بطريقة علمية ومنهجية من خلال المصادر الموثوق بها، من أجل ترسيخ مفهوم النبوة الحقة لدى الأجيال الناشئة والتأكيد على أن الرسول نبي مؤيد من عند الله تعالى وكل تفاصيل حياته هي أكمل وأجل نموذج للحياة الطيبة التي يسعى إليها الجميع.\r\nإعداد وتقديم : إيمان عرفة",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/8acd41d7-8cdc-43d8-8b83-4159f73b6a17-%D9%81%D9%89%20%D8%B1%D8%AD%D8%A7%D8%A8%20%D8%A7%D9%84%D8%B3%D9%8A%D8%B1%D8%A9%20%D8%A7%D9%84%D8%B9%D8%B7%D8%B1%D8%A9.webp",
+   "radioProgrammeId": "8acd41d7-8cdc-43d8-8b83-4159f73b6a17"
+  },
+  {
+   "title": "القرآن المجود",
+   "fromTime": "11:24 AM",
+   "toTime": "11:33 AM",
+   "description": "{ أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0-%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%AC%D9%88%D8%AF%20%282%29.jpg",
+   "radioProgrammeId": "ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0"
+  },
+  {
+   "title": "من أقوال الرسول (صلى الله عليه وسلم)",
+   "fromTime": "11:34 AM",
+   "toTime": "11:35 AM",
+   "description": "قراءة يومية لعدد من أحاديث رسول الله صلى الله عليه وسلم تقديم د حسن مدني",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/8e857361-a2da-423e-9fa1-0aaf4aad2c6a-%D9%85%D9%86%20%D8%A7%D9%82%D9%88%D8%A7%D9%84%20%D8%A7%D9%84%D8%B1%D8%B3%D9%88%D9%84.jpg",
+   "radioProgrammeId": "8e857361-a2da-423e-9fa1-0aaf4aad2c6a"
+  },
+  {
+   "title": "الصلاة على النبي صلى الله عليه وسلم",
+   "fromTime": "11:36 AM",
+   "toTime": "11:37 AM",
+   "description": "عَن أَبِي هُرَيرَةَ رضي الله عنه أَنَّ رَسُولَ اللهِ صلى الله عليه وسلم قَالَ: ((مَنْ صَلَّى عَلَيَّ وَاحِدَةً، صَلَّى الله عَلَيْهِ عَشْرًا))؛ رواه مسلم.",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/8b5018df-cc3c-4c14-806d-10a544ac9795-%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D9%87%20%D8%B9%D9%84%D9%89%20%D8%A7%D9%84%D9%86%D8%A8%D9%89.jpg",
+   "radioProgrammeId": "8b5018df-cc3c-4c14-806d-10a544ac9795"
+  },
+  {
+   "title": "قرآن الظهيرة",
+   "fromTime": "11:38 AM",
+   "toTime": "11:52 AM",
+   "description": "تلاوة قرآنية مباركة بأصوات كبار القراء",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/7f298df0-b08d-45ce-80fd-785e342bba6e-%D9%82%D8%B1%D8%A7%D9%86%20%D8%A7%D9%84%D8%B8%D9%87%D8%B1.jpg",
+   "radioProgrammeId": "7f298df0-b08d-45ce-80fd-785e342bba6e"
+  },
+  {
+   "title": "ابتهال",
+   "fromTime": "11:53 AM",
+   "toTime": "11:55 AM",
+   "description": "فاصل من الابتهالات الدينية",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/c0e28a89-45ea-4e40-9d87-46f4e4ee14de-WhatsApp%20Image%202025-04-11%20at%204.27.48%20PM.jpeg",
+   "radioProgrammeId": "c0e28a89-45ea-4e40-9d87-46f4e4ee14de"
+  },
+  {
+   "title": "أذان الظهر",
+   "fromTime": "11:56 AM",
+   "toTime": "11:59 AM",
+   "description": "حسب التوقيت المحلي لمدينة القاهرة",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/942fde27-ec66-42a1-a889-93bc4b4af2b1-%D8%A7%D8%B0%D8%A7%D9%86%20%D8%A7%D9%84%D8%B8%D9%87%D8%B1%20%281%29.jpg",
+   "radioProgrammeId": "942fde27-ec66-42a1-a889-93bc4b4af2b1"
+  },
+  {
+   "title": "دعاء ختم الأذان للشيخ محمد متولي الشعراوي",
+   "fromTime": "12:00 PM",
+   "toTime": "12:01 PM",
+   "description": "\"اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ\".",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/fea41ec4-6d3e-4a5f-a63b-cd9a7f20d717-%D8%AF%D8%B9%D8%A7%D8%A1%20%D8%AE%D8%AA%D9%85%20%D8%A7%D9%84%D8%A7%D8%B0%D8%A7%D9%86%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%84%D8%B4%D8%B9%D8%B1%D8%A7%D9%88%D9%8A.jpeg",
+   "radioProgrammeId": "fea41ec4-6d3e-4a5f-a63b-cd9a7f20d717"
+  },
+  {
+   "title": "القرآن المجود",
+   "fromTime": "12:02 PM",
+   "toTime": "12:10 PM",
+   "description": "{ أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0-%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%AC%D9%88%D8%AF%20%282%29.jpg",
+   "radioProgrammeId": "ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0"
+  },
+  {
+   "title": "كتابات إسلامية",
+   "fromTime": "12:11 PM",
+   "toTime": "12:15 PM",
+   "description": "يعرض البرنامج مقالا دينيا نُشر بإحدى المجلات الدينية أو المواقع الإسلامية",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/0e27cc2b-321a-47b8-b469-4ee29ae6b1c6-%D9%83%D8%AA%D8%A7%D8%A8%D8%A7%D8%AA%20%D8%A7%D8%B3%D9%84%D8%A7%D9%85%D9%8A%D9%87%20%283%29.jpg",
+   "radioProgrammeId": "0e27cc2b-321a-47b8-b469-4ee29ae6b1c6"
+  },
+  {
+   "title": "المصحف المرتل للقارئ الشيخ محمود خليل الحصري",
+   "fromTime": "12:16 PM",
+   "toTime": "12:43 PM",
+   "description": "{ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/157e6128-cc9f-4992-b48a-92477bd25292-%D8%A7%D9%84%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D9%85%D8%B1%D8%AA%D9%84%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%84%D8%AD%D8%B5%D8%B1%D9%8A.jpeg",
+   "radioProgrammeId": "157e6128-cc9f-4992-b48a-92477bd25292"
+  },
+  {
+   "title": "براعم الإيمان",
+   "fromTime": "12:44 PM",
+   "toTime": "12:53 PM",
+   "description": "يقدم النماذج المشرفة من أبنائنا حفظة القرآن الكريم\r\nتقديم : زينب يونس",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/906e877b-84a4-4e26-927c-8f06c3bed6e5-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC%20%D8%B7%D9%84%D8%A7%D8%A6%D8%B9%20%D8%A7%D9%84%D8%A7%D9%8A%D9%85%D8%A7%D9%86%20AM.jpeg",
+   "radioProgrammeId": "906e877b-84a4-4e26-927c-8f06c3bed6e5"
+  },
+  {
+   "title": "القرآن المجود",
+   "fromTime": "12:54 PM",
+   "toTime": "12:58 PM",
+   "description": "{ أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0-%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%AC%D9%88%D8%AF%20%282%29.jpg",
+   "radioProgrammeId": "ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0"
+  },
+  {
+   "title": "الأسرة والمجتمع",
+   "fromTime": "12:59 PM",
+   "toTime": "01:08 PM",
+   "description": "برنامج يتناول كل ما يخص الأسرة المسلمة وتربية الأبناء",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/6032d0e2-c2da-47da-bcbf-d47a1c1c86f4-%D8%A7%D9%84%D8%A7%D8%B3%D8%B1%D8%A9%20%D9%88%D8%A7%D9%84%D9%85%D8%AC%D8%AA%D9%85%D8%B92.jpg",
+   "radioProgrammeId": "6032d0e2-c2da-47da-bcbf-d47a1c1c86f4"
+  },
+  {
+   "title": "القرآن المجود",
+   "fromTime": "01:09 PM",
+   "toTime": "01:38 PM",
+   "description": "{ أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0-%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%AC%D9%88%D8%AF%20%282%29.jpg",
+   "radioProgrammeId": "ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0"
+  },
+  {
+   "title": "جولة حول العالم الإسلامي",
+   "fromTime": "01:39 PM",
+   "toTime": "01:48 PM",
+   "description": "يقدم البرنامج أخبار المجتمع حول العالم الإسلامي",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/b69fe6ef-2110-4384-8eed-fc0fcce628b0-%D8%AC%D9%88%D9%84%D8%A9%20%D8%AD%D9%88%D9%84%20%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85%20%D8%A7%D9%84%D8%A7%D8%B3%D9%84%D8%A7%D9%85%D9%8A.jpeg",
+   "radioProgrammeId": "b69fe6ef-2110-4384-8eed-fc0fcce628b0"
+  },
+  {
+   "title": "رسالة إلى الشباب",
+   "fromTime": "01:49 PM",
+   "toTime": "01:53 PM",
+   "description": "تقديم د. علاء عرابي",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/807dcb67-ca04-44ed-a088-742639a8e573-%D8%B1%D8%B3%D8%A7%D9%84%D8%A9%20%D8%A5%D9%84%D9%89%20%D8%A7%D9%84%D8%B4%D8%A8%D8%A7%D8%A8.webp",
+   "radioProgrammeId": "807dcb67-ca04-44ed-a088-742639a8e573"
+  },
+  {
+   "title": "القرآن المجود",
+   "fromTime": "01:54 PM",
+   "toTime": "01:58 PM",
+   "description": "{ أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0-%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%AC%D9%88%D8%AF%20%282%29.jpg",
+   "radioProgrammeId": "ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0"
+  },
+  {
+   "title": "سئل فأجاب",
+   "fromTime": "01:59 PM",
+   "toTime": "02:00 PM",
+   "description": "يتناول سؤال وجه للنبى مع الإجابة عليه ورقائق ومواقف للصحابة والتابعين \r\nتقديم د محمد مصطفى يحيى",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/d6052058-a78b-44ce-aaf2-4d8621004a6c-%D8%B3%D8%A6%D9%84%20%D9%81%D8%A7%D8%AC%D8%A7%D8%A8.jpg",
+   "radioProgrammeId": "d6052058-a78b-44ce-aaf2-4d8621004a6c"
+  },
+  {
+   "title": "من أقوال الرسول (صلى الله عليه وسلم)",
+   "fromTime": "02:01 PM",
+   "toTime": "02:02 PM",
+   "description": "قراءة يومية لعدد من أحاديث رسول الله صلى الله عليه وسلم تقديم د حسن مدني",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/8e857361-a2da-423e-9fa1-0aaf4aad2c6a-%D9%85%D9%86%20%D8%A7%D9%82%D9%88%D8%A7%D9%84%20%D8%A7%D9%84%D8%B1%D8%B3%D9%88%D9%84.jpg",
+   "radioProgrammeId": "8e857361-a2da-423e-9fa1-0aaf4aad2c6a"
+  },
+  {
+   "title": "الصلاة على النبي صلى الله عليه وسلم",
+   "fromTime": "02:03 PM",
+   "toTime": "02:04 PM",
+   "description": "عَن أَبِي هُرَيرَةَ رضي الله عنه أَنَّ رَسُولَ اللهِ صلى الله عليه وسلم قَالَ: ((مَنْ صَلَّى عَلَيَّ وَاحِدَةً، صَلَّى الله عَلَيْهِ عَشْرًا))؛ رواه مسلم.",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/8b5018df-cc3c-4c14-806d-10a544ac9795-%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D9%87%20%D8%B9%D9%84%D9%89%20%D8%A7%D9%84%D9%86%D8%A8%D9%89.jpg",
+   "radioProgrammeId": "8b5018df-cc3c-4c14-806d-10a544ac9795"
+  },
+  {
+   "title": "تقدمة التلاوة",
+   "fromTime": "02:05 PM",
+   "toTime": "02:10 PM",
+   "description": "تفسير لآيات الذكر الحكيم يقدمها كبار العلماء والمفسرين",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/f0c64b36-5c99-4f9f-810c-73ebd982ce15-WhatsApp%20Image%202025-11-15%20at%202.39.26%20PM.jpeg",
+   "radioProgrammeId": "f0c64b36-5c99-4f9f-810c-73ebd982ce15"
+  },
+  {
+   "title": "المصحف المجود",
+   "fromTime": "02:11 PM",
+   "toTime": "02:39 PM",
+   "description": "{ أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/5f424620-0913-480c-9be2-6dc9dedb5bdf-%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%AC%D9%88%D8%AF%20%282%29.jpg",
+   "radioProgrammeId": "5f424620-0913-480c-9be2-6dc9dedb5bdf"
+  },
+  {
+   "title": "ابتهال",
+   "fromTime": "02:40 PM",
+   "toTime": "02:43 PM",
+   "description": "فاصل من الابتهالات الدينية",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/c0e28a89-45ea-4e40-9d87-46f4e4ee14de-WhatsApp%20Image%202025-04-11%20at%204.27.48%20PM.jpeg",
+   "radioProgrammeId": "c0e28a89-45ea-4e40-9d87-46f4e4ee14de"
+  },
+  {
+   "title": "أذان العصر",
+   "fromTime": "02:44 PM",
+   "toTime": "02:47 PM",
+   "description": "حسب التوقيت المحلي لمدينة القاهرة",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/f25468bf-0ec1-4fc8-aefe-6edf674f2db2-%D8%A3%D8%B0%D8%A7%D9%86%20%D8%A7%D9%84%D8%B9%D8%B5%D8%B1.jpeg",
+   "radioProgrammeId": "f25468bf-0ec1-4fc8-aefe-6edf674f2db2"
+  },
+  {
+   "title": "دعاء ختم الأذان للشيخ محمد متولي الشعراوي",
+   "fromTime": "02:48 PM",
+   "toTime": "02:49 PM",
+   "description": "\"اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ\".",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/fea41ec4-6d3e-4a5f-a63b-cd9a7f20d717-%D8%AF%D8%B9%D8%A7%D8%A1%20%D8%AE%D8%AA%D9%85%20%D8%A7%D9%84%D8%A7%D8%B0%D8%A7%D9%86%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%84%D8%B4%D8%B9%D8%B1%D8%A7%D9%88%D9%8A.jpeg",
+   "radioProgrammeId": "fea41ec4-6d3e-4a5f-a63b-cd9a7f20d717"
+  },
+  {
+   "title": "القرآن المجود",
+   "fromTime": "02:50 PM",
+   "toTime": "02:58 PM",
+   "description": "{ أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0-%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%AC%D9%88%D8%AF%20%282%29.jpg",
+   "radioProgrammeId": "ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0"
+  },
+  {
+   "title": "دقيقة فقهية",
+   "fromTime": "02:59 PM",
+   "toTime": "03:01 PM",
+   "description": "تقديم :د حسن سليمان - الضيف :د مجدى عاشور",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/cdfc24ed-bf1e-404b-bef2-59cadae84b17-WhatsApp%20Image%202025-11-08%20at%208.50.24%20PM%20%281%29.jpeg",
+   "radioProgrammeId": "cdfc24ed-bf1e-404b-bef2-59cadae84b17"
+  },
+  {
+   "title": "مع القرآن الكريم",
+   "fromTime": "03:02 PM",
+   "toTime": "03:13 PM",
+   "description": "يقدم البرنامج تفسيرا ميسرا لكتاب الله تعالى بصوت أ.د محمد سيد طنطاوى شيخ الأزهر السابق \r\nتقديم  سعد المطعني",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/bb76050d-39ff-4580-82e6-b38cbaef64cd-%D9%85%D8%B9%20%D8%A7%D9%84%D9%82%D8%B1%D8%A3%D9%86%20%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85.jpg",
+   "radioProgrammeId": "bb76050d-39ff-4580-82e6-b38cbaef64cd"
+  },
+  {
+   "title": "المصحف المرتل للقارئ الشيخ محمود خليل الحصري",
+   "fromTime": "03:14 PM",
+   "toTime": "03:42 PM",
+   "description": "{ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/157e6128-cc9f-4992-b48a-92477bd25292-%D8%A7%D9%84%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D9%85%D8%B1%D8%AA%D9%84%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%84%D8%AD%D8%B5%D8%B1%D9%8A.jpeg",
+   "radioProgrammeId": "157e6128-cc9f-4992-b48a-92477bd25292"
+  },
+  {
+   "title": "أدعية للشيخ الشعراوي",
+   "fromTime": "03:43 PM",
+   "toTime": "03:44 PM",
+   "description": "فاصل من الدعاء بصوت الشيخ محمد متولي الشعراوي",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/d1ac42d9-65e4-4144-943b-3d6cdfc89205-%D8%A7%D9%84%D8%B4%D8%B9%D8%B1%D8%A7%D9%88%D9%89.jpg",
+   "radioProgrammeId": "d1ac42d9-65e4-4144-943b-3d6cdfc89205"
+  },
+  {
+   "title": "القرآن المجود",
+   "fromTime": "03:45 PM",
+   "toTime": "03:54 PM",
+   "description": "{ أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0-%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%AC%D9%88%D8%AF%20%282%29.jpg",
+   "radioProgrammeId": "ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0"
+  },
+  {
+   "title": "ليعلموا",
+   "fromTime": "03:55 PM",
+   "toTime": "03:59 PM",
+   "description": "تقديم الدكتور محمد عبد الدايم الجندي ( أمين عام مجمع البحوث الإسلامية )",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/9ef3e105-0e4b-4430-a939-373edc97244e-%D9%84%D9%8A%D8%B9%D9%84%D9%85%D9%88%D8%A7%20Image%20%20at%20%20PM.jpeg",
+   "radioProgrammeId": "9ef3e105-0e4b-4430-a939-373edc97244e"
+  },
+  {
+   "title": "حديث الإمام الأكبر",
+   "fromTime": "04:00 PM",
+   "toTime": "04:10 PM",
+   "description": "أحاديث أئمة الأزهر منذ مايقرب من مائة عام \r\nتقديم أ: إسماعيل دويدار - إعداد مروة النجار",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/1f924681-7af8-4b26-9da6-44704fcd4398-%D8%AD%D8%AF%D9%8A%D8%AB%20%D8%A7%D9%84%D8%A7%D9%85%D8%A7%D9%85%20%D8%A7%D9%84%D8%A7%D9%83%D8%A8%D8%B1.webp",
+   "radioProgrammeId": "1f924681-7af8-4b26-9da6-44704fcd4398"
+  },
+  {
+   "title": "القرآن المجود",
+   "fromTime": "04:11 PM",
+   "toTime": "04:15 PM",
+   "description": "{ أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0-%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%AC%D9%88%D8%AF%20%282%29.jpg",
+   "radioProgrammeId": "ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0"
+  },
+  {
+   "title": "أذكار المساء",
+   "fromTime": "04:16 PM",
+   "toTime": "04:17 PM",
+   "description": "قال رسول الله صلى الله عليه وسلم  \" اللّهُـمَّ ما أَمسى بي مِـنْ نِعْـمَةٍ أَو بِأَحَـدٍ مِـنْ خَلْـقِك ، فَمِـنْكَ وَحْـدَكَ لا شريكَ لَـك ، فَلَـكَ الْحَمْـدُ وَلَـكَ الشُّكْـر.\r\nمن قالها حين يمسى أدى شكر يومه\"",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/770e6c1c-1ea9-4a4a-9cb1-39bb1e72da05-%D8%A7%D8%B0%D9%83%D8%A7%D8%B1%20%D8%A7%D9%84%D9%85%D8%B3%D8%A7%D8%A1.jpg",
+   "radioProgrammeId": "770e6c1c-1ea9-4a4a-9cb1-39bb1e72da05"
+  },
+  {
+   "title": "من أقوال الرسول (صلى الله عليه وسلم)",
+   "fromTime": "04:18 PM",
+   "toTime": "04:19 PM",
+   "description": "قراءة يومية لعدد من أحاديث رسول الله صلى الله عليه وسلم تقديم د حسن مدني",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/8e857361-a2da-423e-9fa1-0aaf4aad2c6a-%D9%85%D9%86%20%D8%A7%D9%82%D9%88%D8%A7%D9%84%20%D8%A7%D9%84%D8%B1%D8%B3%D9%88%D9%84.jpg",
+   "radioProgrammeId": "8e857361-a2da-423e-9fa1-0aaf4aad2c6a"
+  },
+  {
+   "title": "الصلاة على النبي صلى الله عليه وسلم",
+   "fromTime": "04:20 PM",
+   "toTime": "04:21 PM",
+   "description": "عَن أَبِي هُرَيرَةَ رضي الله عنه أَنَّ رَسُولَ اللهِ صلى الله عليه وسلم قَالَ: ((مَنْ صَلَّى عَلَيَّ وَاحِدَةً، صَلَّى الله عَلَيْهِ عَشْرًا))؛ رواه مسلم.",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/8b5018df-cc3c-4c14-806d-10a544ac9795-%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D9%87%20%D8%B9%D9%84%D9%89%20%D8%A7%D9%84%D9%86%D8%A8%D9%89.jpg",
+   "radioProgrammeId": "8b5018df-cc3c-4c14-806d-10a544ac9795"
+  },
+  {
+   "title": "قرآن المغرب",
+   "fromTime": "04:22 PM",
+   "toTime": "05:02 PM",
+   "description": "تلاوة قرآنية مجودة لآيات الذكر الحكيم",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/928c6e78-44a4-4db0-a2ae-f26bc10f6e16-%D9%82%D8%B1%D8%A2%D9%86%20%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8.webp",
+   "radioProgrammeId": "928c6e78-44a4-4db0-a2ae-f26bc10f6e16"
+  },
+  {
+   "title": "أذان المغرب",
+   "fromTime": "05:03 PM",
+   "toTime": "05:06 PM",
+   "description": "حسب التوقيت المحلي لمدينة القاهرة",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/5ae92fe9-8c40-4596-ad48-2fb33a8e8995-%D8%A7%D8%B0%D8%A7%D9%86%20%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8%20%281%29.jpg",
+   "radioProgrammeId": "5ae92fe9-8c40-4596-ad48-2fb33a8e8995"
+  },
+  {
+   "title": "دعاء ختم الأذان للشيخ محمد متولي الشعراوي",
+   "fromTime": "05:07 PM",
+   "toTime": "05:08 PM",
+   "description": "\"اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ\".",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/fea41ec4-6d3e-4a5f-a63b-cd9a7f20d717-%D8%AF%D8%B9%D8%A7%D8%A1%20%D8%AE%D8%AA%D9%85%20%D8%A7%D9%84%D8%A7%D8%B0%D8%A7%D9%86%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%84%D8%B4%D8%B9%D8%B1%D8%A7%D9%88%D9%8A.jpeg",
+   "radioProgrammeId": "fea41ec4-6d3e-4a5f-a63b-cd9a7f20d717"
+  },
+  {
+   "title": "القرآن المجود",
+   "fromTime": "05:09 PM",
+   "toTime": "05:27 PM",
+   "description": "{ أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0-%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%AC%D9%88%D8%AF%20%282%29.jpg",
+   "radioProgrammeId": "ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0"
+  },
+  {
+   "title": "اقرؤا القرآن",
+   "fromTime": "05:28 PM",
+   "toTime": "05:42 PM",
+   "description": "تقديم عماد الدين عبد الخالق",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/a6ac5b47-7cad-4763-b4d6-eff37003fdd5-%D8%A7%D9%82%D8%B1%D8%A3%D9%88%D8%A7%20%D8%A7%D9%84%D9%82%D8%B1%D8%A3%D9%86.jpg",
+   "radioProgrammeId": "a6ac5b47-7cad-4763-b4d6-eff37003fdd5"
+  },
+  {
+   "title": "المصحف المرتل للقارئ الشيخ محمود خليل الحصري",
+   "fromTime": "05:43 PM",
+   "toTime": "06:10 PM",
+   "description": "{ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/157e6128-cc9f-4992-b48a-92477bd25292-%D8%A7%D9%84%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D9%85%D8%B1%D8%AA%D9%84%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%84%D8%AD%D8%B5%D8%B1%D9%8A.jpeg",
+   "radioProgrammeId": "157e6128-cc9f-4992-b48a-92477bd25292"
+  },
+  {
+   "title": "الوقف والابتداء في القرآن الكريم",
+   "fromTime": "06:11 PM",
+   "toTime": "06:20 PM",
+   "description": "يتناول البرنامج أحكام الوقوف والابتداءات  فى القرآن الكريم المتفق عليها والمختلف فيها حسب المعانى والقراءات القرآنية  مع فضيلة أ.د عبدالكريم عوض صالح الأستاذ بجامعة الأزهر\r\nتقديم  فوزي عبد المقصود",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/f0207657-5a9e-4a0b-8fcf-33491b1f799f-%D8%A7%D9%84%D9%88%D9%82%D9%81%20%D9%88%D8%A7%D9%84%D8%A7%D8%A8%D8%AA%D8%AF%D8%A7%D8%A1.jpg",
+   "radioProgrammeId": "f0207657-5a9e-4a0b-8fcf-33491b1f799f"
+  },
+  {
+   "title": "ابتهال",
+   "fromTime": "06:21 PM",
+   "toTime": "06:25 PM",
+   "description": "فاصل من الابتهالات الدينية",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/c0e28a89-45ea-4e40-9d87-46f4e4ee14de-WhatsApp%20Image%202025-04-11%20at%204.27.48%20PM.jpeg",
+   "radioProgrammeId": "c0e28a89-45ea-4e40-9d87-46f4e4ee14de"
+  },
+  {
+   "title": "أذان العشاء",
+   "fromTime": "06:26 PM",
+   "toTime": "06:29 PM",
+   "description": "حسب التوقيت المحلي لمدينة القاهرة",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/4d01c010-e676-41f1-ad48-7d1c6c4d0914-%D8%A7%D8%B0%D8%A7%D9%86%20%D8%A7%D9%84%D8%B9%D8%B4%D8%A7%D8%A1%20%281%29.jpg",
+   "radioProgrammeId": "4d01c010-e676-41f1-ad48-7d1c6c4d0914"
+  },
+  {
+   "title": "دعاء ختم الأذان للشيخ محمد متولي الشعراوي",
+   "fromTime": "06:30 PM",
+   "toTime": "06:31 PM",
+   "description": "\"اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ\".",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/fea41ec4-6d3e-4a5f-a63b-cd9a7f20d717-%D8%AF%D8%B9%D8%A7%D8%A1%20%D8%AE%D8%AA%D9%85%20%D8%A7%D9%84%D8%A7%D8%B0%D8%A7%D9%86%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%84%D8%B4%D8%B9%D8%B1%D8%A7%D9%88%D9%8A.jpeg",
+   "radioProgrammeId": "fea41ec4-6d3e-4a5f-a63b-cd9a7f20d717"
+  },
+  {
+   "title": "القرآن المجود",
+   "fromTime": "06:32 PM",
+   "toTime": "07:00 PM",
+   "description": "{ أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0-%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%AC%D9%88%D8%AF%20%282%29.jpg",
+   "radioProgrammeId": "ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0"
+  },
+  {
+   "title": "كتابات إسلامية",
+   "fromTime": "07:01 PM",
+   "toTime": "07:05 PM",
+   "description": "يعرض البرنامج مقالا دينيا نُشر بإحدى المجلات الدينية أو المواقع الإسلامية",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/0e27cc2b-321a-47b8-b469-4ee29ae6b1c6-%D9%83%D8%AA%D8%A7%D8%A8%D8%A7%D8%AA%20%D8%A7%D8%B3%D9%84%D8%A7%D9%85%D9%8A%D9%87%20%283%29.jpg",
+   "radioProgrammeId": "0e27cc2b-321a-47b8-b469-4ee29ae6b1c6"
+  },
+  {
+   "title": "القرآن المجود",
+   "fromTime": "07:06 PM",
+   "toTime": "07:10 PM",
+   "description": "{ أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0-%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%AC%D9%88%D8%AF%20%282%29.jpg",
+   "radioProgrammeId": "ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0"
+  },
+  {
+   "title": "المصحف المعلم",
+   "fromTime": "07:11 PM",
+   "toTime": "07:20 PM",
+   "description": "شرح لأحكام تلاوة القرآن الكريم برواية حفص عن عاصم",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/19ecc574-b8d9-4148-9f7e-0d01d1144535-%D8%A7%D9%84%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D9%85%D8%B9%D9%84%D9%85%20%20Image%202025-11-27%20at%204.29.21%20PM.jpeg",
+   "radioProgrammeId": "19ecc574-b8d9-4148-9f7e-0d01d1144535"
+  },
+  {
+   "title": "ومضة تفسيرية",
+   "fromTime": "07:21 PM",
+   "toTime": "07:23 PM",
+   "description": "يتضمن هذا البرنامج تفسيرا لبعض معاني آيات القرآن الكريم - تقديم د. حسن سليمان - الضيف د: عصام الروبي من علماء الأزهر الشريف",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/ae4a2f2d-2fc3-47fe-86cd-f0706c18566f-%D9%88%D9%85%D8%B6%D8%A9%20%D8%AA%D9%81%D8%B3%D9%8A%D8%B1%D9%8A%D8%A9%20Image%202025-11-12%20at%2011.21.47%20AM%20%281%29.jpeg",
+   "radioProgrammeId": "ae4a2f2d-2fc3-47fe-86cd-f0706c18566f"
+  },
+  {
+   "title": "ربط",
+   "fromTime": "07:24 PM",
+   "toTime": "07:25 PM",
+   "description": "إطلالة على محتوى برامج اليوم",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/c8eb29a9-59d1-4bbf-a82d-3fefbf230b17-%D9%81%D9%82%D8%B1%D8%A7%D8%AA%20%D8%B1%D8%A8%D8%B7.webp",
+   "radioProgrammeId": "c8eb29a9-59d1-4bbf-a82d-3fefbf230b17"
+  },
+  {
+   "title": "تقدمة التلاوة",
+   "fromTime": "07:26 PM",
+   "toTime": "07:29 PM",
+   "description": "تفسير لآيات الذكر الحكيم يقدمها كبار العلماء والمفسرين",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/f0c64b36-5c99-4f9f-810c-73ebd982ce15-WhatsApp%20Image%202025-11-15%20at%202.39.26%20PM.jpeg",
+   "radioProgrammeId": "f0c64b36-5c99-4f9f-810c-73ebd982ce15"
+  },
+  {
+   "title": "المصحف المرتل للقارئ الشيخ محمود خليل الحصري",
+   "fromTime": "07:30 PM",
+   "toTime": "07:56 PM",
+   "description": "{ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/157e6128-cc9f-4992-b48a-92477bd25292-%D8%A7%D9%84%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D9%85%D8%B1%D8%AA%D9%84%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%84%D8%AD%D8%B5%D8%B1%D9%8A.jpeg",
+   "radioProgrammeId": "157e6128-cc9f-4992-b48a-92477bd25292"
+  },
+  {
+   "title": "الصلاة على النبي صلى الله عليه وسلم",
+   "fromTime": "07:57 PM",
+   "toTime": "07:59 PM",
+   "description": "عَن أَبِي هُرَيرَةَ رضي الله عنه أَنَّ رَسُولَ اللهِ صلى الله عليه وسلم قَالَ: ((مَنْ صَلَّى عَلَيَّ وَاحِدَةً، صَلَّى الله عَلَيْهِ عَشْرًا))؛ رواه مسلم.",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/8b5018df-cc3c-4c14-806d-10a544ac9795-%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D9%87%20%D8%B9%D9%84%D9%89%20%D8%A7%D9%84%D9%86%D8%A8%D9%89.jpg",
+   "radioProgrammeId": "8b5018df-cc3c-4c14-806d-10a544ac9795"
+  },
+  {
+   "title": "الدين المعاملة",
+   "fromTime": "08:00 PM",
+   "toTime": "08:09 PM",
+   "description": "يتحدث البرنامج عن الأخلاق والمعاملات الإسلامية",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/6ad5b883-2705-49ac-ad2d-35bb77326a1f-%D8%A7%D9%84%D8%AF%D9%8A%D9%86%20%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D9%85%D9%84%D9%87.jpg",
+   "radioProgrammeId": "6ad5b883-2705-49ac-ad2d-35bb77326a1f"
+  },
+  {
+   "title": "حديث ديني",
+   "fromTime": "08:10 PM",
+   "toTime": "08:14 PM",
+   "description": "\"إِنَّمَا يَخْشَى اللَّهَ مِنْ عِبَادِهِ الْعُلَمَاءُ\"",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/608304b0-f720-4d72-90c2-a29a32583edf-%D8%AD%D8%AF%D9%8A%D8%AB%20%D8%AF%D9%8A%D9%86%D9%8A.jpg",
+   "radioProgrammeId": "608304b0-f720-4d72-90c2-a29a32583edf"
+  },
+  {
+   "title": "القرآن المجود",
+   "fromTime": "08:15 PM",
+   "toTime": "08:44 PM",
+   "description": "{ أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0-%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%AC%D9%88%D8%AF%20%282%29.jpg",
+   "radioProgrammeId": "ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0"
+  },
+  {
+   "title": "الصلاة على النبي صلى الله عليه وسلم",
+   "fromTime": "08:45 PM",
+   "toTime": "08:46 PM",
+   "description": "عَن أَبِي هُرَيرَةَ رضي الله عنه أَنَّ رَسُولَ اللهِ صلى الله عليه وسلم قَالَ: ((مَنْ صَلَّى عَلَيَّ وَاحِدَةً، صَلَّى الله عَلَيْهِ عَشْرًا))؛ رواه مسلم.",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/8b5018df-cc3c-4c14-806d-10a544ac9795-%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D9%87%20%D8%B9%D9%84%D9%89%20%D8%A7%D9%84%D9%86%D8%A8%D9%89.jpg",
+   "radioProgrammeId": "8b5018df-cc3c-4c14-806d-10a544ac9795"
+  },
+  {
+   "title": "تقدمة التلاوة",
+   "fromTime": "08:47 PM",
+   "toTime": "08:50 PM",
+   "description": "تفسير لآيات الذكر الحكيم يقدمها كبار العلماء والمفسرين",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/f0c64b36-5c99-4f9f-810c-73ebd982ce15-WhatsApp%20Image%202025-11-15%20at%202.39.26%20PM.jpeg",
+   "radioProgrammeId": "f0c64b36-5c99-4f9f-810c-73ebd982ce15"
+  },
+  {
+   "title": "المصحف المرتل للقارئ الشيخ عبد الباسط عبد الصمد",
+   "fromTime": "08:51 PM",
+   "toTime": "09:09 PM",
+   "description": "{ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/dbf3c1df-bf58-4d06-83df-9b4ef85e29a3-%D8%A7%D9%84%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D9%85%D8%B1%D8%AA%D9%84%20%D9%84%D9%84%D9%82%D8%A7%D8%B1%D9%8A%D8%A1%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%20%D8%A7%D9%84%D8%A8%D8%A7%D8%B3%D8%B7%20%D8%B9%D8%A8%D8%AF%20%D8%A7%D9%84%D8%B5%D9%85%D8%AF.jpg",
+   "radioProgrammeId": "dbf3c1df-bf58-4d06-83df-9b4ef85e29a3"
+  },
+  {
+   "title": "أسماء الله الحسنى",
+   "fromTime": "09:10 PM",
+   "toTime": "09:14 PM",
+   "description": "{وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَى فَادْعُوهُ بِهَا}",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/16bcfa0e-671a-4d58-8aca-78b89ddf21f2-WhatsApp%20Image%202025-11-15%20at%2011.41.38%20AM.jpeg",
+   "radioProgrammeId": "16bcfa0e-671a-4d58-8aca-78b89ddf21f2"
+  },
+  {
+   "title": "المصحف المرتل لــطلاب الأزهر الشريف",
+   "fromTime": "09:15 PM",
+   "toTime": "09:34 PM",
+   "description": "يتناول البرنامج ترتيلا للمصحف  الشريف برواية حفص عن عاصم لطلبة الأزهر الشريف - تقديم : إسماعيل دويدار",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/38b8dc5a-cc92-4af5-aae9-3506864e86cb-%D8%A7%D9%84%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D9%85%D8%B1%D8%AA%D9%84%20%D9%84%D8%B7%D9%84%D8%A7%D8%A8%20%D8%A7%D9%84%D8%A3%D8%B2%D9%87%D8%B1%20%D8%A7%D9%84%D8%B4%D8%B1%D9%8A%D9%81%20Image%202025-11-27%20at%204.29.21%20PM%20%281%29.jpeg",
+   "radioProgrammeId": "38b8dc5a-cc92-4af5-aae9-3506864e86cb"
+  },
+  {
+   "title": "الصلاة على النبي صلى الله عليه وسلم",
+   "fromTime": "09:35 PM",
+   "toTime": "09:37 PM",
+   "description": "عَن أَبِي هُرَيرَةَ رضي الله عنه أَنَّ رَسُولَ اللهِ صلى الله عليه وسلم قَالَ: ((مَنْ صَلَّى عَلَيَّ وَاحِدَةً، صَلَّى الله عَلَيْهِ عَشْرًا))؛ رواه مسلم.",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/8b5018df-cc3c-4c14-806d-10a544ac9795-%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D9%87%20%D8%B9%D9%84%D9%89%20%D8%A7%D9%84%D9%86%D8%A8%D9%89.jpg",
+   "radioProgrammeId": "8b5018df-cc3c-4c14-806d-10a544ac9795"
+  },
+  {
+   "title": "القرآن المجود",
+   "fromTime": "09:38 PM",
+   "toTime": "09:59 PM",
+   "description": "{ أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0-%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%AC%D9%88%D8%AF%20%282%29.jpg",
+   "radioProgrammeId": "ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0"
+  },
+  {
+   "title": "الموجات",
+   "fromTime": "10:00 PM",
+   "toTime": "10:01 PM",
+   "description": "التنويه عن الموجات",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/6a03899e-721c-4fd4-96a3-cf34003594c0-%D8%A7%D9%84%D8%AA%D9%86%D9%88%D9%8A%D9%87%20%D8%B9%D9%86%20%D8%A7%D9%84%D8%A7%D8%B1%D8%B3%D8%A7%D9%84.jpg",
+   "radioProgrammeId": "6a03899e-721c-4fd4-96a3-cf34003594c0"
+  },
+  {
+   "title": "بريد الإسلام",
+   "fromTime": "10:02 PM",
+   "toTime": "10:11 PM",
+   "description": "برنامج يجيب عن أسئلة واستفسارات المستمعين فى مختلف مسائل الفقه والفتوى",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/b4010d05-c8d2-4c92-87ea-b6d708b23618-%D8%A8%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A5%D8%B3%D9%84%D8%A7%D9%85.jpg",
+   "radioProgrammeId": "b4010d05-c8d2-4c92-87ea-b6d708b23618"
+  },
+  {
+   "title": "ابتهال",
+   "fromTime": "10:12 PM",
+   "toTime": "10:14 PM",
+   "description": "فاصل من الابتهالات الدينية",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/c0e28a89-45ea-4e40-9d87-46f4e4ee14de-WhatsApp%20Image%202025-04-11%20at%204.27.48%20PM.jpeg",
+   "radioProgrammeId": "c0e28a89-45ea-4e40-9d87-46f4e4ee14de"
+  },
+  {
+   "title": "الأمسية الدينية",
+   "fromTime": "10:15 PM",
+   "toTime": "10:59 PM",
+   "description": "أمسية دينية سجلت بأحد المساجد فيها تلاوة قرآنية مباركة وفاصل من الابتهال الديني وكلمة لأحد العلماء",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/89662f30-452c-4ddc-8a59-606bf65b1d76-%D8%A3%D9%85%D8%B3%D9%8A%D8%A9%20%D8%AF%D9%8A%D9%86%D9%8A%D8%A9.jpeg",
+   "radioProgrammeId": "89662f30-452c-4ddc-8a59-606bf65b1d76"
+  },
+  {
+   "title": "قطوف من حدائق الإيمان - م",
+   "fromTime": "11:00 PM",
+   "toTime": "11:09 PM",
+   "description": "يقدم البرنامج قطوفا من الحكم والعظات والمواقف  والأدعية التى تبث فى النفس راحة وطمأنينة ورضا .",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/c7ae3451-4387-416b-bd83-826806fa0efe-%D9%82%D8%B7%D9%88%D9%81%20%D9%85%D9%86%20%D8%AD%D8%AF%D8%A7%D8%A6%D9%82%20%D8%A7%D9%84%D8%A7%D9%8A%D9%85%D8%A7%D9%86.jpeg",
+   "radioProgrammeId": "c7ae3451-4387-416b-bd83-826806fa0efe"
+  },
+  {
+   "title": "ابتهال",
+   "fromTime": "11:10 PM",
+   "toTime": "11:14 PM",
+   "description": "فاصل من الابتهالات الدينية",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/c0e28a89-45ea-4e40-9d87-46f4e4ee14de-WhatsApp%20Image%202025-04-11%20at%204.27.48%20PM.jpeg",
+   "radioProgrammeId": "c0e28a89-45ea-4e40-9d87-46f4e4ee14de"
+  },
+  {
+   "title": "قرآن السهرة",
+   "fromTime": "11:15 PM",
+   "toTime": "11:57 PM",
+   "description": "تلاوة قرآنية مباركة لأحد كبار القراء",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/fbfbbd44-718e-4515-ab2c-819f20218b55-%D9%82%D8%B1%D8%A7%D9%86%20%D8%A7%D9%84%D8%B3%D9%87%D8%B1%D9%87.jpg",
+   "radioProgrammeId": "fbfbbd44-718e-4515-ab2c-819f20218b55"
+  },
+  {
+   "title": "الموجات",
+   "fromTime": "11:58 PM",
+   "toTime": "11:59 PM",
+   "description": "التنويه عن الموجات",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/6a03899e-721c-4fd4-96a3-cf34003594c0-%D8%A7%D9%84%D8%AA%D9%86%D9%88%D9%8A%D9%87%20%D8%B9%D9%86%20%D8%A7%D9%84%D8%A7%D8%B1%D8%B3%D8%A7%D9%84.jpg",
+   "radioProgrammeId": "6a03899e-721c-4fd4-96a3-cf34003594c0"
+  },
+  {
+   "title": "مع الصحابة والتابعين",
+   "fromTime": "12:00 AM",
+   "toTime": "12:08 AM",
+   "description": "يقدم البرنامج أهم الحكم والعبارات التى قالها الصحابة والتابعين مع بيان المواقف التى قيلت فيها والمعنى العام لهذه الأقوال\r\nتقديم عمر سلامة",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/dbb8c873-768b-4cd0-97ee-10c413678d52-%D9%85%D8%B9%20%D8%A7%D9%84%D8%B5%D8%AD%D8%A7%D8%A8%D9%87%20%D9%88%D8%A7%D9%84%D8%AA%D8%A7%D8%A8%D8%B9%D9%8A%D9%86.jpg",
+   "radioProgrammeId": "dbb8c873-768b-4cd0-97ee-10c413678d52"
+  },
+  {
+   "title": "موسوعة الفقه الإسلامى",
+   "fromTime": "12:09 AM",
+   "toTime": "12:15 AM",
+   "description": "عرض للمذاهب الفقهية المختلفة للقضايا الدينية بأسلوب ميسر مبسط\r\nتقديم د. هاجر سعد الدين",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/94480499-4e91-4510-8dd5-78129ca9bf55-%D9%85%D9%88%D8%B3%D9%88%D8%B9%D8%A9%20%D8%A7%D9%84%D9%81%D9%82%D9%87.jpg",
+   "radioProgrammeId": "94480499-4e91-4510-8dd5-78129ca9bf55"
+  },
+  {
+   "title": "القرآن المجود",
+   "fromTime": "12:16 AM",
+   "toTime": "12:57 AM",
+   "description": "{ أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ }",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0-%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%AC%D9%88%D8%AF%20%282%29.jpg",
+   "radioProgrammeId": "ef7a869a-e5c6-4da0-b9cb-0fa2182b08c0"
+  },
+  {
+   "title": "ربط",
+   "fromTime": "12:58 AM",
+   "toTime": "12:59 AM",
+   "description": "إطلالة على محتوى برامج اليوم",
+   "imageURL": "https://quoranmediastg.blob.core.windows.net/quraanradio/c8eb29a9-59d1-4bbf-a82d-3fefbf230b17-%D9%81%D9%82%D8%B1%D8%A7%D8%AA%20%D8%B1%D8%A8%D8%B7.webp",
+   "radioProgrammeId": "c8eb29a9-59d1-4bbf-a82d-3fefbf230b17"
+  }
+ ]
+}
