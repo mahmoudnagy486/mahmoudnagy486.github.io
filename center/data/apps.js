@@ -60,7 +60,7 @@ window.APPS = [
     versionCode: 28,
     updated: "2026-12-24",
     sizeBytes: 5725546,
-    downloadUrl: "https://mahmoudnagy486.github.io/homecare/homecare-1.9.5.apk",
+    downloadUrl: "https://mahmoudnagy486.github.io/homecare/homecare-latest.apk",
     downloadLabel: "تحميل",
     webUrl: "https://mahmoudnagy486.github.io/homecare/",
     webLabel: "فتح التطبيق"
@@ -88,7 +88,7 @@ window.APPS = [
     versionCode: 47101,
     updated: "2026-12-22",
     sizeBytes: 5101917,
-    downloadUrl: "https://mahmoudnagy486.github.io/apps/shafa/shafa-0.4.72.apk",
+    downloadUrl: "https://mahmoudnagy486.github.io/apps/shafa/shafa-latest.apk",
     downloadLabel: "تحميل",
     webUrl: "https://mahmoudnagy486.github.io/apps/shafa/",
     webLabel: "فتح التطبيق"
@@ -102,7 +102,7 @@ window.APPS = [
     versionCode: 29,
     updated: "2026-12-22",
     sizeBytes: 949044,
-    downloadUrl: "https://mahmoudnagy486.github.io/apps/routermate/RouterMate-1.8.1.apk",
+    downloadUrl: "https://mahmoudnagy486.github.io/apps/routermate/routermate-latest.apk",
     downloadLabel: "تحميل",
     webUrl: "https://mahmoudnagy486.github.io/apps/routermate/",
     webLabel: "فتح التطبيق"
