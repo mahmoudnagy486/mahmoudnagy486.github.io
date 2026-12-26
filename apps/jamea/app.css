@@ -442,15 +442,3 @@ body.dark .updbar2{background:rgba(255,255,255,.14)}
 .updbar2 i{position:absolute;top:0;bottom:0;right:0;width:0;background:var(--accent);
   transition:width .25s ease}
 .updbar2 b{position:relative;margin:0 auto;font-size:.72em;font-weight:700;color:var(--ink)}
-
-.favbtn.warn{color:#b45309;border-color:#b45309}
-.favbtn.down{color:var(--accent);border-color:var(--accent)}
-#plFav{width:32px;height:32px;font-size:.95em;margin-inline-end:4px}
-.np-chip.on{color:var(--gold);border-color:var(--gold)}
-.np-chip.warn{color:#b45309;border-color:#b45309}
-
-/* زرار «المزيد (باقي N)» — القوايم الكبيرة بتترسم على دفعات زي المكتبة */
-.morebtn{display:block;width:calc(100% - 4px);margin:10px 2px 4px;padding:11px 12px;
-  background:none;border:1px solid var(--line);border-radius:12px;color:var(--muted);
-  font:inherit;font-size:.86em;font-weight:700;cursor:pointer}
-.morebtn:active{background:var(--accent-soft);color:var(--ink)}

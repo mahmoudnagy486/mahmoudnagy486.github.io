@@ -1,19 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" class="skin-a">
+<html lang="ar" dir="rtl">
 <head>
-<script id="data-mode-early">(function(){try{
-var s=JSON.parse(localStorage.getItem('qm_settings')||'{}')||{};
-var m=s.mode||'auto';
-if(m==='auto'){try{m=matchMedia('(prefers-color-scheme: dark)').matches?'night':'day';}catch(e){m='day';}}
-var h=document.documentElement;
-h.setAttribute('data-skin',s.skin||'shamela');
-h.setAttribute('data-mode',m);
-h.setAttribute('data-ff',s.ff||'amiri');
-if(s.fs)h.style.setProperty('--fs',s.fs+'px');
-}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>الجامع</title>
+<title>قراء مصر</title>
 <link rel="icon" href="favicon.png">
 <link rel="stylesheet" href="app.css?v=2d012ae1">
 <link rel="stylesheet" href="theme/navy-gold/tokens.css?v=1">
@@ -21,22 +11,21 @@ if(s.fs)h.style.setProperty('--fs',s.fs+'px');
 <link rel="preconnect" href="https://elamal.zahcode.online" crossorigin>
 <link rel="dns-prefetch" href="https://elamal.zahcode.online">
 <link rel="preconnect" href="https://stream.radiojar.com" crossorigin>
-<link rel="stylesheet" href="theme/moshaf/skin.css?v=1">
 </head>
 <body class="t-zumurrud">
 <div id="app">
   <header id="topbar">
-    <img id="brandLogo" src="img/logo.webp" alt="الجامع">
+    <img id="brandLogo" src="img/logo.webp" alt="قراء مصر">
     <button id="backBtn" class="icon-btn" aria-label="رجوع" hidden>&#8594;</button>
-    <div id="titleWrap"><h1 id="pageTitle">الجامع</h1><span id="pageSub"></span></div>
+    <div id="titleWrap"><h1 id="pageTitle">قراء مصر</h1><span id="pageSub"></span></div>
     <button id="nightBtn" class="icon-btn" aria-label="الوضع الليلي"></button>
   </header>
   <main id="view"></main>
   <div id="player" hidden>
     <div class="pl-top">
-      <img id="plArt" class="pl-art" alt="" hidden><button id="plPlayMini" class="pl-play miniplay" aria-label="تشغيل">&#9654;</button>
+      <button id="plPlayMini" class="pl-play miniplay" aria-label="تشغيل">&#9654;</button>
       <span id="plBadge" class="pl-badge">معاينة</span>
-      <div class="pl-meta"><b id="plTitle"></b><small id="plSub"></small></div><button id="plFav" class="favbtn" aria-label="مفضلة">☆</button>
+      <div class="pl-meta"><b id="plTitle"></b><small id="plSub"></small></div>
       <span id="plSleepL" class="plsleep-l" hidden></span><button id="plSleep" class="plsleep" aria-label="مؤقت النوم" title="مؤقت النوم">&#9201;</button><button id="plMini" class="icon-btn" aria-label="طي المشغل" title="طي المشغل">&#9662;</button><button id="plClose" class="icon-btn" aria-label="إغلاق">&#10005;</button>
     </div>
     <div class="pl-row">
@@ -45,7 +34,6 @@ if(s.fs)h.style.setProperty('--fs',s.fs+'px');
       <input id="plSeek" type="range" min="0" max="1000" value="0" aria-label="موضع التشغيل">
       <span id="plDur" class="pl-time">٠:٠٠</span>
     </div>
-    <div id="plBatt" hidden style="display:flex;align-items:center;gap:6px;padding:6px 10px 8px;font-size:11.5px;opacity:.85"><span style="flex:1">عشان الصوت يكمل والشاشة مقفولة: اسمح للتطبيق يشتغل في الخلفية</span><button id="plBattGo" style="background:none;border:1px solid currentColor;border-radius:8px;padding:3px 10px;font:inherit;color:inherit">اسمح</button><button id="plBattX" aria-label="إخفاء" style="background:none;border:0;font:inherit;color:inherit;opacity:.6;padding:2px 4px">&#10005;</button></div>
   </div>
   <nav id="tabs">
     <button data-tab="home" class="tab active"><span class="ti"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20"><path d="M4 11.2L12 4.4l8 6.8V20H4z" fill="currentColor"/><path d="M9.6 20v-5.6h4.8V20z" fill="rgba(0,0,0,.35)"/></svg></span>الرئيسية</button>
@@ -61,40 +49,15 @@ if(s.fs)h.style.setProperty('--fs',s.fs+'px');
     <button id="sheetClose" class="sheet-cancel">إلغاء</button>
   </div>
 </div>
-
-<div id="npSheet" hidden>
-  <div class="np-top"><button id="npDown" class="np-x" aria-label="إغلاق">&#9662;</button><span class="np-h">شغل دلوقتي</span><span class="np-right"><button id="npNight" class="np-x" aria-label="الوضع الليلي">&#9790;</button><button id="npClose" class="np-x" aria-label="إغلاق نهائي">&#10005;</button></span></div>
-  <div class="np-mid">
-  <img id="npArt" class="np-art" alt="">
-  <div id="npTitle" class="np-t"></div>
-  <div id="npSub" class="np-s"></div>
-  <input id="npSeek" type="range" min="0" max="1000" value="0">
-  <div class="np-times"><span id="npCur">٠:٠٠</span><span id="npRem">-٠:٠٠</span></div>
-  <div class="np-ctl">
-    <button id="npPrev" class="np-b">&#9198;</button>
-    <button id="npPlay" class="np-big">&#9654;</button>
-    <button id="npNext" class="np-b">&#9197;</button>
-  </div>
-  <div class="np-row">
-    <button id="npSpeed" class="np-chip">١×</button>
-    <button id="npSleep" class="np-chip">مؤقت النوم</button>
-    <button id="npRepeat" class="np-chip">تكرار</button>
-    <button id="npShuffle" class="np-chip">عشوائي</button>
-    <button id="npCorr" class="np-chip" aria-label="صحّح النوع">صحّح النوع</button>
-    <button id="npFav" class="np-chip" aria-label="مفضلة">☆ مفضلة</button>
-  </div>
-    </div>
-<div class="np-qh">قائمة التشغيل</div>
-  <div id="npQueue" class="np-q"></div>
-</div>
 <div id="toast" class="toast" hidden></div>
 <script src="data/index.js?v=2b84341e"></script>
 <script src="data/indexes.js?v=0190fdb3"></script>
 <script src="data/gen.js"></script>
 <script src="data/events.js?v=02c5e302"></script>
 <script src="people/people.js"></script>
-<script src="version.js?v=fa60b3f8"></script>
+<script src="fp.js"></script>
+<script src="version.js?v=12e2f559"></script>
   <script src="speaker.js"></script>
-  <script src="boot.js"></script><script src="app.js?v=32c4f6b7"></script>
+  <script src="app.js?v=32c4f6b7"></script>
 </body>
 </html>
