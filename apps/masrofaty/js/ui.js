@@ -20,7 +20,8 @@ function toast(msg) {
 
 const S = {
   screen: 'home', merchantId: null, mTab: 'purchases', month: null, kind: 'all',
-  period: 'month', from: null, to: null, sortBy: 'name', q: '', reportMonth: null, reportYear: null
+  period: 'month', from: null, to: null, sortBy: 'name', q: '', reportMonth: null, reportYear: null,
+  aMonth: null, pFrom: null, pTo: null, mFrom: null, mTo: null
 };
 S.month = Model.monthKey(Model.today());
 S.reportMonth = S.month;
@@ -131,13 +132,25 @@ function screenHome() {
       }).join(' • ') + '</span></div>' + ico('left') + '</div>';
   }
 
-  h += '<div class="grid2">' +
-    stat('المشتريات', Model.money(o.purchases), 'b-purchase', 'box', o.purchases ? 'من ' + Data.merchants.length + ' تاجر' : 'مفيش مشتريات بعد') +
-    stat('المدفوعات', Model.money(o.payments), 'b-payment', 'down', o.payments ? 'إجمالي اللي اتدفع' : 'مفيش مدفوعات بعد') +
+  const cash = Model.cashStatement(null, null);
+  const cashM = Model.cashStatement(range.from, range.to);
+  h += '<div class="card acct tap" data-act="openAccount">' +
+    '<div class="row-between"><div style="display:flex;align-items:center;gap:9px;min-width:0">' +
+    '<span class="bubble b-primary" style="width:34px;height:34px;border-radius:11px;display:grid;place-items:center">' + ico('wallet') + '</span>' +
+    '<div style="min-width:0"><b style="font-size:14px">رصيد الحساب</b>' +
+    '<div class="small muted">' + (cash.closing < -0.001 ? 'الحساب بالسالب' : 'اللي معاك دلوقتي') + '</div></div></div>' +
+    '<span class="chev">' + ico('left') + '</span></div>' +
+    '<div class="acct-val ' + (cash.closing < -0.001 ? 't-due' : 't-payment') + '">' + Model.money(cash.closing) + '</div>' +
+    '<div class="small muted">الشهر ده: داخل <b class="t-payment">+' + Model.money(cashM.in, false) + '</b> • خارج <b class="t-due">−' + Model.money(cashM.out, false) + '</b></div>' +
+    '</div>';
+
+  h += '<div class="grid2" style="margin-top:10px">' +
+    stat('المشتريات', Model.money(o.purchases), 'b-purchase', 'box', o.purchases ? 'من ' + Data.merchants.length + ' تاجر' : 'مفيش مشتريات بعد', '', 'listPurchases', 'all') +
+    stat('المدفوعات', Model.money(o.payments), 'b-payment', 'down', o.payments ? 'إجمالي اللي اتدفع' : 'مفيش مدفوعات بعد', '', 'listPayments', 'all') +
     stat('المستحق للتجار', Model.money(o.due), 'b-due', 'receipt',
       o.due < -0.001 ? 'عليك للتجار' : o.due > 0.001 ? 'ليه عند التجار' : 'مفيش مستحقات',
-      o.due < -0.001 ? 't-due' : o.due > 0.001 ? 't-payment' : '') +
-    stat('مصروفات شخصية', Model.money(o.expenses), 'b-expense', 'wallet', 'هذا الشهر: ' + Model.money(ms.expenses)) +
+      o.due < -0.001 ? 't-due' : o.due > 0.001 ? 't-payment' : '', 'listDues', 'all') +
+    stat('مصروفات شخصية', Model.money(o.expenses), 'b-expense', 'wallet', 'هذا الشهر: ' + Model.money(ms.expenses), '', 'listExpenses', 'all') +
     '</div>';
 
   h += '<div class="grid2" style="margin-top:10px">' +
@@ -155,9 +168,9 @@ function screenHome() {
     '<button class="chip" data-act="monthNext" aria-label="الشهر التالي">' + ico('left') + '</button>' +
     '</div></div>' +
     '<div class="summary">' +
-    '<div class="box"><small>مشتريات</small><b class="t-purchase">' + Model.money(ms.purchases, false) + '</b></div>' +
-    '<div class="box"><small>مدفوعات</small><b class="t-payment">' + Model.money(ms.payments, false) + '</b></div>' +
-    '<div class="box"><small>مصروفات</small><b class="t-expense">' + Model.money(ms.expenses, false) + '</b></div>' +
+    '<div class="box tap" data-act="listPurchases" data-id="' + esc(mk) + '"><small>مشتريات</small><b class="t-purchase">' + Model.money(ms.purchases, false) + '</b></div>' +
+    '<div class="box tap" data-act="listPayments" data-id="' + esc(mk) + '"><small>مدفوعات</small><b class="t-payment">' + Model.money(ms.payments, false) + '</b></div>' +
+    '<div class="box tap" data-act="listExpenses" data-id="' + esc(mk) + '"><small>مصروفات</small><b class="t-expense">' + Model.money(ms.expenses, false) + '</b></div>' +
     '</div>' +
     '<div style="margin-top:14px;color:var(--muted)">' +
     (series.some(function (x) { return x.purchases || x.payments; }) ? Charts.bars(series) : '<div class="center small muted" style="padding:18px 0">مفيش حركة في الشهور الأخيرة</div>') + '</div>' +
@@ -174,10 +187,12 @@ function screenHome() {
   return h;
 }
 
-function stat(label, value, bubbleCls, iconName, sub, valueCls) {
-  return '<div class="stat"><div class="row-between"><span class="lab">' + esc(label) + '</span>' +
+function stat(label, value, bubbleCls, iconName, sub, valueCls, act, id) {
+  return '<div class="stat' + (act ? ' tap' : '') + '"' + (act ? ' data-act="' + act + '" data-id="' + esc(id || 'all') + '"' : '') + '>' +
+    '<div class="row-between"><span class="lab">' + esc(label) + '</span>' +
     '<span class="bubble ' + bubbleCls + '">' + ico(iconName) + '</span></div>' +
-    '<span class="val ' + (valueCls || '') + '">' + esc(value) + '</span><span class="sub">' + esc(sub || '') + '</span></div>';
+    '<span class="val ' + (valueCls || '') + '">' + esc(value) + '</span><span class="sub">' + esc(sub || '') + '</span>' +
+    (act ? '<span class="stat-chev">' + ico('left') + '</span>' : '') + '</div>';
 }
 function emptyState(art, title, text, act, btnLabel) {
   return '<div class="empty">' + art + '<b>' + esc(title) + '</b><p>' + esc(text) + '</p>' +
@@ -195,6 +210,239 @@ function opRow(op) {
     '<div class="end"><span class="amt ' + cls + '">' + (isIncome ? '+' : '−') + Model.money(Math.abs(op.amount), false) + '</span>' +
     '<span class="badge ' + badgeCls + '">' + esc(op.type === 'purchase' ? 'شراء' : op.type === 'payment' ? 'دفعة' : op.type === 'return' ? 'مرتجع' : op.type === 'discount' ? 'خصم' : op.type === 'income' ? 'دخل' : 'مصروف') + '</span></div>' +
     '</div>';
+}
+
+/* ================= قوائم التفاصيل: كل رقم بيتفتح ================= */
+function parseScope(id) {
+  if (!id || id === 'all') return { from: null, to: null, merchantId: null, label: '' };
+  if (id.indexOf('m:') === 0) return { from: null, to: null, merchantId: id.slice(2), label: '' };
+  if (id.indexOf('p:') === 0) {
+    const p = id.slice(2).split('|');
+    return { from: p[0] || null, to: p[1] || null, merchantId: null,
+      label: (p[0] ? Model.fmtDateShort(p[0]) : '') + ' — ' + (p[1] ? Model.fmtDateShort(p[1]) : '') };
+  }
+  return { from: Model.monthRange(id).from, to: Model.monthRange(id).to, merchantId: null, label: Model.monthLabel(id) };
+}
+
+function listSheet(o) {
+  const rows = o.rows || [];
+  let body = '';
+  if (o.total !== null && o.total !== undefined && rows.length) {
+    body += '<div class="card tight" style="margin-bottom:10px"><div class="row-between"><span class="muted small">' + esc(o.totalLabel || 'الإجمالي') + '</span>' +
+      '<b class="' + (o.totalCls || '') + '">' + Model.money(o.total) + '</b></div>' +
+      '<div class="small muted">' + rows.length + ' ' + esc(o.countLabel || 'عملية') + '</div></div>';
+  }
+  body += rows.length
+    ? '<div class="list">' + rows.map(function (r) {
+        return '<div class="item" data-act="' + esc(r.act || 'noop') + '" data-id="' + esc(r.id || '') + '">' +
+          '<div class="av ' + (r.av || '') + '">' + ico(r.icon || 'file') + '</div>' +
+          '<div class="mid"><b>' + esc(r.title) + '</b><small>' + esc(r.sub || '') + '</small></div>' +
+          '<div class="end"><span class="amt ' + (r.cls || '') + '">' + esc((r.sign || '') + r.amount) + '</span></div></div>';
+      }).join('') + '</div>'
+    : '<div class="empty" style="padding:26px 10px"><b>' + esc(o.emptyTitle || 'مفيش حاجة هنا') + '</b><p>' + esc(o.emptyText || '') + '</p></div>';
+  openSheet({ title: o.title, body: body });
+}
+
+function sheetPurchases(scope) {
+  const sc = parseScope(scope);
+  const list = Data.tx.filter(function (t) {
+    return t.type === 'purchase' && (!sc.merchantId || t.merchantId === sc.merchantId) && Model.inRange(t.date, sc.from, sc.to);
+  }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+  let total = 0;
+  const rows = list.map(function (t) {
+    total = Model.round2(total + t.amount);
+    const m = Data.merchant(t.merchantId);
+    const items = (t.items || []).map(function (i) { return i.name; }).filter(Boolean).join('، ');
+    return {
+      title: m ? m.name : 'تاجر محذوف',
+      sub: Model.fmtDateShort(t.date) + ' • ' + (t.items || []).length + ' صنف' + (t.invoiceNo ? ' • #' + t.invoiceNo : '') + (items ? ' • ' + items : ''),
+      amount: Model.money(t.amount, false), sign: '−', cls: 't-purchase', av: 'b-purchase', icon: 'receipt',
+      act: 'openTxFromList', id: t.id
+    };
+  });
+  listSheet({ title: 'المشتريات' + (sc.label ? ' — ' + sc.label : ''), rows: rows, total: total, totalCls: 't-purchase',
+    countLabel: 'فاتورة', emptyTitle: 'مفيش مشتريات', emptyText: 'أول ما تسجّل فاتورة شراء هتظهر هنا بالتفاصيل.' });
+}
+
+function sheetPayments(scope) {
+  const sc = parseScope(scope);
+  const list = Data.tx.filter(function (t) {
+    return t.type === 'payment' && (!sc.merchantId || t.merchantId === sc.merchantId) && Model.inRange(t.date, sc.from, sc.to);
+  }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+  let total = 0;
+  const rows = list.map(function (t) {
+    total = Model.round2(total + t.amount);
+    const m = Data.merchant(t.merchantId);
+    return {
+      title: m ? m.name : 'تاجر محذوف',
+      sub: Model.fmtDateShort(t.date) + (t.method ? ' • ' + t.method : '') + (t.note ? ' • ' + t.note : ''),
+      amount: Model.money(t.amount, false), sign: '+', cls: 't-payment', av: 'b-payment', icon: 'down',
+      act: 'openTxFromList', id: t.id
+    };
+  });
+  listSheet({ title: 'المدفوعات' + (sc.label ? ' — ' + sc.label : ''), rows: rows, total: total, totalCls: 't-payment',
+    countLabel: 'دفعة', emptyTitle: 'مفيش مدفوعات', emptyText: 'كل دفعة تسجّلها للتاجر هتظهر هنا.' });
+}
+
+function sheetDues() {
+  const list = Model.merchantsSorted('due', '');
+  const rows = list.filter(function (m) { return Math.abs(m._due) > 0.001; }).map(function (m) {
+    const pos = Model.position(m._due);
+    return {
+      title: m.name, sub: (m.phone || 'بدون رقم') + ' • ' + pos.full,
+      amount: Model.money(m._due, false), sign: '', cls: pos.cls, av: 'b-due', icon: 'users',
+      act: 'openMerchantFromList', id: m.id
+    };
+  });
+  const total = Model.round2(list.reduce(function (a, m) { return a + m._due; }, 0));
+  listSheet({ title: 'المستحق للتجار', rows: rows, total: total, totalCls: total < 0 ? 't-due' : 't-payment',
+    totalLabel: 'الصافي', countLabel: 'تاجر', emptyTitle: 'مفيش مستحقات', emptyText: 'كل الحسابات مسددة.' });
+}
+
+function sheetExpenses(scope, kind) {
+  const sc = parseScope(scope);
+  const wantIncome = kind === 'income';
+  const list = Data.expenses.filter(function (e) {
+    if (Model.inRange(e.date, sc.from, sc.to) === false) return false;
+    return wantIncome ? e.kind === 'income' : e.kind !== 'income';
+  }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+  let total = 0;
+  const rows = list.map(function (e) {
+    total = Model.round2(total + e.amount);
+    const c = Data.category(e.categoryId);
+    return {
+      title: c ? c.name : 'بدون تصنيف', sub: Model.fmtDateShort(e.date) + (e.note ? ' • ' + e.note : ''),
+      amount: Model.money(e.amount, false), sign: wantIncome ? '+' : '−',
+      cls: wantIncome ? 't-income' : 't-expense', av: wantIncome ? 'b-income' : 'b-expense', icon: wantIncome ? 'up' : 'tag',
+      act: 'openExpenseFromList', id: e.id
+    };
+  });
+  listSheet({ title: (wantIncome ? 'الدخل' : 'المصروفات') + (sc.label ? ' — ' + sc.label : ''), rows: rows, total: total,
+    totalCls: wantIncome ? 't-income' : 't-expense', countLabel: 'عملية',
+    emptyTitle: wantIncome ? 'مفيش دخل مسجّل' : 'مفيش مصروفات', emptyText: 'سجّل عملياتك وهتظهر هنا.' });
+}
+
+function cashRowHtml(r) {
+  const pos = r.amount >= 0;
+  const act = r.ref === 'payment' ? 'openTxFromList' : 'openExpenseFromList';
+  return '<div class="item" data-act="' + act + '" data-id="' + esc(r.id) + '">' +
+    '<div class="av ' + (pos ? 'b-income' : 'b-expense') + '">' + ico(pos ? 'up' : 'down') + '</div>' +
+    '<div class="mid"><b>' + esc(r.label) + '</b><small>' + esc(Model.fmtDateShort(r.date) + (r.note ? ' • ' + r.note : '')) + '</small></div>' +
+    '<div class="end"><span class="amt ' + (pos ? 't-payment' : 't-due') + '">' + (pos ? '+' : '−') + Model.money(Math.abs(r.amount), false) + '</span>' +
+    '<small>الرصيد: ' + Model.money(r.balance, false) + '</small></div></div>';
+}
+
+/* ================= شاشة الحساب ================= */
+function screenAccount() {
+  const mk = S.aMonth || S.month;
+  const range = Model.monthRange(mk);
+  const all = Model.cashStatement(null, null);
+  const ms = Model.cashStatement(range.from, range.to);
+  const open = Model.cashOpening();
+  let h = '<div class="screen">';
+  h += '<div class="card acct">' +
+    '<div class="small muted">رصيد الحساب دلوقتي</div>' +
+    '<div class="acct-val ' + (all.closing < -0.001 ? 't-due' : 't-payment') + '">' + Model.money(all.closing) + '</div>' +
+    '<div class="summary" style="margin-top:10px;grid-template-columns:1fr 1fr">' +
+    '<div class="box"><small>إجمالي الداخل</small><b class="t-payment">+' + Model.money(Model.round2(all.in + open), false) + '</b></div>' +
+    '<div class="box"><small>إجمالي الخارج</small><b class="t-due">−' + Model.money(all.out, false) + '</b></div>' +
+    '</div>' +
+    '<div class="row-between" style="margin-top:10px"><span class="small muted">رصيد افتتاحي: <b>' + Model.money(open) + '</b></span>' +
+    '<button class="link" data-act="cashOpeningForm">تعديل</button></div>' +
+    '</div>';
+  h += '<div class="grid2" style="margin-top:10px">' +
+    '<button class="btn primary sm" data-act="addMoney">' + ico('up') + ' أضف فلوس</button>' +
+    '<button class="btn sm" data-act="newExpense">' + ico('wallet') + ' مصروف / سحب</button>' +
+    '</div>';
+  h += '<div class="sec-title"><h2>كشف الحساب</h2><span class="small muted">' + esc(Model.monthLabel(mk)) + '</span></div>';
+  h += '<div class="row-between" style="margin-bottom:8px">' +
+    '<button class="icon-btn" data-act="acctPrev" aria-label="الشهر السابق">' + ico('right') + '</button>' +
+    '<div class="small muted">داخل <b class="t-payment">+' + Model.money(ms.in, false) + '</b> • خارج <b class="t-due">−' + Model.money(ms.out, false) + '</b></div>' +
+    '<button class="icon-btn" data-act="acctNext" aria-label="الشهر التالي">' + ico('left') + '</button>' +
+    '</div>';
+  if (!ms.rows.length) {
+    h += emptyState(Charts.art.money, 'مفيش حركة الشهر ده', 'أضف فلوس للحساب (زي المرتب) أو سجّل مصروف، وكل حاجة بتتخصم أول بأول.', 'addMoney', 'أضف فلوس');
+  } else {
+    h += '<div class="list">' + ms.rows.slice().reverse().map(cashRowHtml).join('') + '</div>';
+  }
+  h += '<div class="card" style="margin-top:12px"><div class="row-between"><span class="muted small">رصيد آخر الشهر</span>' +
+    '<b class="' + (ms.closing < -0.001 ? 't-due' : 't-payment') + '">' + Model.money(ms.closing) + '</b></div></div>';
+  h += '<button class="btn wide sm" style="margin-top:10px" data-act="openPeriod">' + ico('calendar') + ' كشف حساب بفترة مخصصة</button>';
+  h += '<div class="small muted center" style="margin-top:10px">المدفوعات للتجار والمصروفات بتتخصم من الحساب أول بأول.</div>';
+  h += '</div>';
+  return h;
+}
+
+/* ================= كشف حساب فترة ================= */
+function screenPeriod() {
+  const from = S.pFrom || Model.monthRange(S.month).from;
+  const to = S.pTo || Model.today();
+  const s = Model.statsIn(from, to);
+  const cash = Model.cashStatement(from, to);
+  const txList = Data.tx.filter(function (t) { return Model.inRange(t.date, from, to); })
+    .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+  const expList = Data.expenses.filter(function (e) { return Model.inRange(e.date, from, to); })
+    .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+  const bad = from > to;
+  let h = '<div class="screen">';
+  h += '<div class="card"><div class="field-row">' +
+    '<div class="field"><label>من</label><input id="pFrom" type="date" value="' + esc(from) + '"></div>' +
+    '<div class="field"><label>إلى</label><input id="pTo" type="date" value="' + esc(to) + '"></div></div>' +
+    '<button class="btn wide primary sm" data-act="applyPeriod">اعرض الكشف</button>' +
+    (bad ? '<div class="small t-due" style="margin-top:8px">التاريخ «من» بعد «إلى»</div>' : '') +
+    '<div class="chips" style="margin-top:10px;padding:0">' +
+    '<button class="chip" data-act="periodQuick" data-id="month">الشهر ده</button>' +
+    '<button class="chip" data-act="periodQuick" data-id="last30">آخر ٣٠ يوم</button>' +
+    '<button class="chip" data-act="periodQuick" data-id="year">السنة دي</button>' +
+    '</div></div>';
+
+  h += '<div class="grid2" style="margin-top:10px">' +
+    stat('المشتريات', Model.money(s.purchases), 'b-purchase', 'box', '', '', 'listPurchases', 'p:' + from + '|' + to) +
+    stat('المدفوعات', Model.money(s.payments), 'b-payment', 'down', '', '', 'listPayments', 'p:' + from + '|' + to) +
+    stat('المرتجعات', Model.money(s.returns), 'b-income', 'refresh', 'خصومات: ' + Model.money(s.discounts)) +
+    stat('المصروفات', Model.money(s.expenses), 'b-expense', 'wallet', 'الدخل: ' + Model.money(s.income), '', 'listExpenses', 'p:' + from + '|' + to) +
+    '</div>';
+
+  h += '<div class="card" style="margin-top:12px">' +
+    '<div class="row-between"><span class="muted small">صافي الفترة (دخل − مصروف)</span>' +
+    '<b class="' + (s.net >= 0 ? 't-payment' : 't-due') + '">' + Model.money(s.net) + '</b></div>' +
+    '<div class="hr"></div>' +
+    '<div class="row-between"><span class="muted small">الرصيد أول الفترة</span><b>' + Model.money(cash.opening) + '</b></div>' +
+    '<div class="row-between" style="margin-top:6px"><span class="muted small">داخل الفترة</span><b class="t-payment">+' + Model.money(cash.in, false) + '</b></div>' +
+    '<div class="row-between" style="margin-top:6px"><span class="muted small">خارج الفترة</span><b class="t-due">−' + Model.money(cash.out, false) + '</b></div>' +
+    '<div class="hr"></div>' +
+    '<div class="row-between"><span class="muted small">الرصيد آخر الفترة</span><b class="' + (cash.closing < -0.001 ? 't-due' : 't-payment') + '">' + Model.money(cash.closing) + '</b></div>' +
+    '</div>';
+
+  h += '<div class="sec-title"><h2>عمليات التجار</h2><span class="small muted">' + txList.length + '</span></div>';
+  if (!txList.length) h += '<div class="card tight small muted center">مفيش عمليات في الفترة</div>';
+  else h += '<div class="card tight"><div class="stmt">' + txList.map(function (t) {
+    const m = Data.merchant(t.merchantId);
+    const d = Model.txDelta(t);
+    const color = t.type === 'purchase' ? 'var(--purchase)' : 'var(--payment)';
+    return '<div class="r" data-act="openTxFromList" data-id="' + esc(t.id) + '"><span class="d" style="background:' + color + '"></span>' +
+      '<div class="n"><b>' + esc((m ? m.name : 'تاجر محذوف') + ' — ' + d.label) + '</b><small>' + esc(Model.fmtDateShort(t.date)) + '</small></div>' +
+      '<div class="v"><span style="color:' + color + '">' + (d.delta >= 0 ? '+' : '−') + Model.money(Math.abs(d.delta), false) + '</span></div></div>';
+  }).join('') + '</div></div>';
+
+  h += '<div class="sec-title"><h2>المصروفات والدخل</h2><span class="small muted">' + expList.length + '</span></div>';
+  if (!expList.length) h += '<div class="card tight small muted center">مفيش مصروفات في الفترة</div>';
+  else h += '<div class="list">' + expList.map(function (e) {
+    const c = Data.category(e.categoryId);
+    const isInc = e.kind === 'income';
+    return '<div class="item" data-act="openExpenseFromList" data-id="' + esc(e.id) + '">' +
+      '<div class="av ' + (isInc ? 'b-income' : 'b-expense') + '">' + ico(isInc ? 'up' : 'tag') + '</div>' +
+      '<div class="mid"><b>' + esc(c ? c.name : 'بدون تصنيف') + '</b><small>' + esc(Model.fmtDateShort(e.date) + (e.note ? ' • ' + e.note : '')) + '</small></div>' +
+      '<div class="end"><span class="amt ' + (isInc ? 't-income' : 't-expense') + '">' + (isInc ? '+' : '−') + Model.money(e.amount, false) + '</span></div></div>';
+  }).join('') + '</div>';
+
+  h += '<div class="sec-title"><h2>تصدير الكشف</h2></div>';
+  h += '<div class="grid2">' +
+    '<button class="btn" data-act="exportPeriodPdf">' + ico('file') + ' PDF</button>' +
+    '<button class="btn" data-act="exportPeriodXlsx">' + ico('sheet') + ' Excel</button>' +
+    '</div>';
+  h += '</div>';
+  return h;
 }
 
 /* ================= شاشة التجار ================= */
@@ -232,7 +480,7 @@ function screenMerchant() {
   const m = Data.merchant(S.merchantId);
   if (!m) { return '<div class="screen">' + emptyState(Charts.art.merchants, 'التاجر مش موجود', 'يمكن اتحذف.', '', '') + '</div>'; }
   const t = Model.totals(m.id);
-  const st = Model.statement(m.id);
+  const st = Model.statement(m.id, S.mFrom, S.mTo);
   const pos = Model.position(t.due);
   let h = '<div class="screen">';
   h += '<div class="card">' +
@@ -249,8 +497,8 @@ function screenMerchant() {
     '</div></div>' +
     (m.notes ? '<div class="inline-note" style="margin:10px 0 0">' + esc(m.notes) + '</div>' : '') +
     '<div class="summary" style="grid-template-columns:1fr 1fr">' +
-    '<div class="box"><small>إجمالي المدفوعات</small><b class="t-payment">+' + Model.money(t.payments, false) + '</b></div>' +
-    '<div class="box"><small>إجمالي المشتريات</small><b class="t-purchase">−' + Model.money(t.purchases, false) + '</b></div>' +
+    '<div class="box tap" data-act="listPayments" data-id="m:' + esc(m.id) + '"><small>إجمالي المدفوعات</small><b class="t-payment">+' + Model.money(t.payments, false) + '</b></div>' +
+    '<div class="box tap" data-act="listPurchases" data-id="m:' + esc(m.id) + '"><small>إجمالي المشتريات</small><b class="t-purchase">−' + Model.money(t.purchases, false) + '</b></div>' +
     '</div>' +
     '<div class="small muted" style="margin-top:8px">' +
     'مرتجعات <b class="t-payment">+' + Model.money(t.returns, false) + '</b> • ' +
@@ -291,8 +539,12 @@ function screenMerchant() {
         '<div class="end"><span class="amt t-payment">+' + Model.money(x.amount, false) + '</span></div></div>';
     }).join('') + '</div>' : emptyState(Charts.art.money, 'مفيش مدفوعات', 'سجّل دفعة للتاجر ده عشان الرصيد يقل.', 'newPaymentFor', 'تسجيل دفعة');
   } else {
+    const hasRange = !!(S.mFrom || S.mTo);
+    h += '<div class="row-between" style="margin-bottom:8px"><span class="small muted">' +
+      (hasRange ? 'من ' + (S.mFrom ? Model.fmtDateShort(S.mFrom) : 'البداية') + ' إلى ' + (S.mTo ? Model.fmtDateShort(S.mTo) : 'النهاردة') : 'كل الفترة') +
+      '</span><button class="link" data-act="stmtRange" data-id="' + esc(m.id) + '">' + (hasRange ? 'تغيير الفترة' : 'تصفية بالفترة') + '</button></div>';
     h += '<div class="card tight"><div class="stmt">' + st.rows.slice().reverse().map(function (r) {
-      const isOpening = r.type === 'opening';
+      const isOpening = r.type === 'opening' || r.type === 'carry';
       const color = r.type === 'purchase' ? 'var(--purchase)' : (r.amount >= 0 ? 'var(--payment)' : 'var(--muted)');
       const items = (r.type === 'purchase' && r.items && r.items.length)
         ? '<div class="items-mini">' + r.items.map(function (it) {
@@ -301,7 +553,7 @@ function screenMerchant() {
         : '';
       return '<div class="r"><span class="d" style="background:' + color + '"></span>' +
         '<div class="n"><b>' + esc(r.label) + '</b><small>' + esc(Model.fmtDateShort(r.date)) + (r.note ? ' • ' + esc(r.note) : '') + '</small>' + items + '</div>' +
-        '<div class="v"><span style="color:' + color + '">' + (r.amount >= 0 ? '+' : '−') + Model.money(Math.abs(r.amount), false) + '</span>' +
+        '<div class="v">' + (isOpening ? '' : '<span style="color:' + color + '">' + (r.amount >= 0 ? '+' : '−') + Model.money(Math.abs(r.amount), false) + '</span>') +
         '<small>الرصيد: <span dir="ltr" style="unicode-bidi:isolate">' + Model.money(r.balance, false) + '</span></small></div></div>';
     }).join('') + '</div></div>';
     h += '<button class="btn wide sm" style="margin-top:10px" data-act="exportStatement" data-id="' + esc(m.id) + '">' + ico('download') + ' تصدير كشف الحساب PDF</button>';
@@ -348,10 +600,10 @@ function screenExpenses() {
     '<button class="' + (S.kind === 'income' ? 'on' : '') + '" data-act="expKind" data-id="income">دخل</button>' +
     '</div>';
   h += '<div class="grid2">' +
-    stat('الدخل', Model.money(inc), 'b-income', 'up', 'الشهر ده') +
-    stat('المصروف', Model.money(exp), 'b-expense', 'down', 'الشهر ده') +
+    stat('الدخل', Model.money(inc), 'b-income', 'up', 'الشهر ده', '', 'listIncome', mk) +
+    stat('المصروف', Model.money(exp), 'b-expense', 'down', 'الشهر ده', '', 'listExpenses', mk) +
     '</div>';
-  h += '<div class="card" style="margin-top:10px"><div class="row-between"><b style="font-size:14px">الرصيد</b>' +
+  h += '<div class="card tap" data-act="openAccount" style="margin-top:10px"><div class="row-between"><b style="font-size:14px">رصيد الحساب</b>' +
     '<b class="' + (inc - exp >= 0 ? 't-payment' : 't-due') + '" style="direction:ltr;unicode-bidi:isolate">' + Model.money(inc - exp) + '</b></div>' +
     (budget ? '<div class="hr"></div><div class="row-between small"><span class="muted">الميزانية الشهرية</span><b>' + Model.money(budget) + '</b></div>' + Charts.budgetBar(exp, budget) : '') +
     '</div>';
@@ -437,12 +689,14 @@ function screenReports() {
       '<button class="btn wide sm" data-act="applyRange">تطبيق الفترة</button>';
   }
 
+  const pScope = 'p:' + p.from + '|' + p.to;
   h += '<div class="grid2" style="margin-top:4px">' +
-    stat('المشتريات', Model.money(s.purchases), 'b-purchase', 'box', '') +
-    stat('المدفوعات', Model.money(s.payments), 'b-payment', 'down', '') +
+    stat('المشتريات', Model.money(s.purchases), 'b-purchase', 'box', '', '', 'listPurchases', pScope) +
+    stat('المدفوعات', Model.money(s.payments), 'b-payment', 'down', '', '', 'listPayments', pScope) +
     stat('المرتجعات', Model.money(s.returns), 'b-income', 'refresh', 'خصومات: ' + Model.money(s.discounts)) +
-    stat('المصروفات', Model.money(s.expenses), 'b-expense', 'wallet', 'الدخل: ' + Model.money(s.income)) +
+    stat('المصروفات', Model.money(s.expenses), 'b-expense', 'wallet', 'الدخل: ' + Model.money(s.income), '', 'listExpenses', pScope) +
     '</div>';
+  h += '<button class="btn wide sm" style="margin-top:10px" data-act="openPeriod">' + ico('calendar') + ' كشف حساب الفترة بالتفاصيل</button>';
 
   h += '<div class="card" style="margin-top:12px"><div class="row-between"><b style="font-size:14px">صافي الفترة</b>' +
     '<b class="' + (s.net >= 0 ? 't-payment' : 't-due') + '" style="direction:ltr;unicode-bidi:isolate">' + Model.money(s.net) + '</b></div>' +
@@ -856,10 +1110,10 @@ async function txDetail(txId) {
   });
 }
 
-function expenseForm(id) {
+function expenseForm(id, presetKind) {
   const e = id ? Data.expenses.find(function (x) { return x.id === id; }) : null;
   pendingImage = null;
-  const kind = e ? (e.kind === 'income' ? 'income' : 'expense') : 'expense';
+  const kind = e ? (e.kind === 'income' ? 'income' : 'expense') : (presetKind === 'income' ? 'income' : 'expense');
   const body =
     '<div class="seg" id="eKindSeg" style="margin-bottom:12px">' +
     '<button class="' + (kind === 'expense' ? 'on' : '') + '" data-act="eKind" data-id="expense">مصروف</button>' +
@@ -872,7 +1126,7 @@ function expenseForm(id) {
     field('ملاحظات', '<textarea id="eNote" placeholder="ملاحظات">' + esc(e ? e.note : '') + '</textarea>') +
     imageFieldHtml(e ? e.imageId : null);
   openSheet({
-    title: e ? 'تعديل العملية' : 'مصروف / دخل جديد',
+    title: e ? 'تعديل العملية' : (presetKind === 'income' ? 'أضف فلوس للحساب' : 'مصروف / دخل جديد'),
     body: body,
     foot: '<button class="btn" data-act="closeSheet">إلغاء</button><button class="btn primary" data-act="saveExpense" data-id="' + (e ? esc(e.id) : '') + '">حفظ</button>',
     after: attachImageHandlers
@@ -1107,13 +1361,23 @@ async function exportStatement(id) {
   const m = Data.merchant(id);
   if (!m) return;
   try {
-    const st = Model.statement(id);
-    const R = Export.Report({ title: 'كشف حساب', subtitle: 'مصروفاتى — إدارة الحسابات', period: m.name });
-    const pst = Model.position(st.totals.due);
+    const st = Model.statement(id, S.mFrom, S.mTo);
+    const per = (S.mFrom || S.mTo) ? ('من ' + (S.mFrom ? Model.fmtDateShort(S.mFrom) : 'البداية') + ' إلى ' + (S.mTo ? Model.fmtDateShort(S.mTo) : Model.fmtDateShort(Model.today()))) : '';
+    const R = Export.Report({ title: 'كشف حساب', subtitle: 'مصروفاتى — إدارة الحسابات', period: m.name + (per ? ' — ' + per : '') });
+    let pur = 0, pay = 0, ret = 0;
+    Data.tx.forEach(function (x) {
+      if (x.merchantId !== id || !Model.inRange(x.date, S.mFrom, S.mTo)) return;
+      if (x.type === 'purchase') pur = Model.round2(pur + x.amount);
+      else if (x.type === 'payment') pay = Model.round2(pay + x.amount);
+      else ret = Model.round2(ret + x.amount);
+    });
+    const inRangeOnly = !!(S.mFrom || S.mTo);
+    const dueNow = inRangeOnly ? st.closing : st.totals.due;
+    const pst = Model.position(dueNow);
     R.summary([
-      { label: 'إجمالي المشتريات', value: '−' + Model.money(st.totals.purchases, false) },
-      { label: 'إجمالي المدفوعات', value: '+' + Model.money(st.totals.payments, false) },
-      { label: 'الرصيد (' + pst.label + ')', value: Model.money(st.totals.due, false) }
+      { label: 'إجمالي المشتريات', value: '−' + Model.money(pur, false) },
+      { label: 'إجمالي المدفوعات', value: '+' + Model.money(pay, false) },
+      { label: 'الرصيد (' + pst.label + ')', value: Model.money(dueNow, false) }
     ]);
     R.note('التاجر: ' + m.name + (m.phone ? ' — ' + m.phone : '') + (m.address ? ' — ' + m.address : '') +
       (m.dueDate ? ' | موعد السداد: ' + Model.fmtDate(m.dueDate) : ''));
@@ -1134,7 +1398,7 @@ async function exportStatement(id) {
     R.note('مدين = اللي عليه للتاجر، دائن = اللي دفعه أو اتخصم. موجب في الرصيد = ليه عند التاجر، سالب = عليه.');
     R.note('تم إنشاء الكشف بواسطة تطبيق مصروفاتى — ' + Model.fmtDate(Model.today()));
     const bytes = Export.pagesToPdf(R.finish());
-    const how = await Export.deliver(bytes, 'masrofaty-statement-' + Model.today() + '.pdf', 'application/pdf');
+    const how = await Export.deliver(bytes, 'masrofaty-statement-' + (S.mFrom || 'all') + '_' + (S.mTo || Model.today()) + '.pdf', 'application/pdf');
     if (how !== 'abort') toast('كشف الحساب جاهز');
   } catch (e) { toast('مشكلة في التصدير'); }
 }
@@ -1197,6 +1461,73 @@ async function doRestore(file) {
 /* ================= الأوامر ================= */
 const ACTIONS = {
   closeSheet: closeSheet,
+  noop: function () { },
+  listPurchases: function (t, id) { sheetPurchases(id); },
+  listPayments: function (t, id) { sheetPayments(id); },
+  listDues: function () { sheetDues(); },
+  listExpenses: function (t, id) { sheetExpenses(id, 'expense'); },
+  listIncome: function (t, id) { sheetExpenses(id, 'income'); },
+  openTxFromList: function (t, id) { closeSheet(); setTimeout(function () { txDetail(id); }, 60); },
+  openExpenseFromList: function (t, id) { closeSheet(); setTimeout(function () { expenseForm(id); }, 60); },
+  openMerchantFromList: function (t, id) { closeSheet(); go('merchant', { merchantId: id, mTab: 'purchases' }); },
+  openAccount: function () { S.aMonth = S.aMonth || S.month; go('account'); },
+  addMoney: function () { closeSheet(); expenseForm(null, 'income'); },
+  acctPrev: function () { S.aMonth = Model.addMonths(S.aMonth || S.month, -1); render(); },
+  acctNext: function () { S.aMonth = Model.addMonths(S.aMonth || S.month, 1); render(); },
+  cashOpeningForm: function () {
+    openSheet({
+      title: 'رصيد افتتاحي للحساب',
+      body: '<div class="small muted" style="margin-bottom:10px">الفلوس اللي معاك قبل ما تبدأ تسجل على التطبيق، والدخل والمصروف بيتحسبوا عليها.</div>' +
+        field('الرصيد الافتتاحي', inputNum('cOpen', Model.cashOpening(), '0')),
+      foot: '<button class="btn" data-act="closeSheet">إلغاء</button><button class="btn primary" data-act="saveCashOpening">حفظ</button>'
+    });
+  },
+  saveCashOpening: function () {
+    Data.set('cashOpening', valNum('cOpen')).then(function () { closeSheet(); toast('اتحفظ'); render(); });
+  },
+  openPeriod: function (t, id) {
+    if (id === 'acct') {
+      const r = Model.monthRange(S.aMonth || S.month);
+      S.pFrom = r.from; S.pTo = r.to;
+    } else {
+      const p = currentPeriod();
+      S.pFrom = p.from; S.pTo = p.to;
+    }
+    go('period');
+  },
+  applyPeriod: function () {
+    const f = val('pFrom'), tt = val('pTo');
+    if (f && tt && f > tt) { toast('التاريخ «من» بعد «إلى»'); return; }
+    S.pFrom = f; S.pTo = tt;
+    render();
+  },
+  periodQuick: function (t, id) {
+    if (id === 'month') { const r = Model.monthRange(Model.monthKey(Model.today())); S.pFrom = r.from; S.pTo = r.to; }
+    else if (id === 'year') { const y = Model.today().slice(0, 4); S.pFrom = y + '-01-01'; S.pTo = y + '-12-31'; }
+    else {
+      const d = Model.parseISO(Model.today()); d.setDate(d.getDate() - 29);
+      S.pFrom = Model.localISO(d); S.pTo = Model.today();
+    }
+    render();
+  },
+  stmtRange: function (t, id) {
+    openSheet({
+      title: 'كشف الحساب بفترة',
+      body: '<div class="field-row"><div class="field"><label>من</label><input id="sFrom" type="date" value="' + esc(S.mFrom || '') + '"></div>' +
+        '<div class="field"><label>إلى</label><input id="sTo" type="date" value="' + esc(S.mTo || '') + '"></div></div>' +
+        '<div class="small muted">سيبهم فاضيين لو عايز الكشف كله.</div>',
+      foot: '<button class="btn" data-act="clearStmtRange">مسح الفترة</button><button class="btn primary" data-act="saveStmtRange">حفظ</button>'
+    });
+  },
+  saveStmtRange: function () {
+    const f = val('sFrom'), tt = val('sTo');
+    if (f && tt && f > tt) { toast('التاريخ من بعد إلى'); return; }
+    S.mFrom = f || null; S.mTo = tt || null;
+    closeSheet(); render();
+  },
+  clearStmtRange: function () { S.mFrom = null; S.mTo = null; closeSheet(); render(); },
+  exportPeriodPdf: function () { S.period = 'custom'; S.from = S.pFrom; S.to = S.pTo; exportPdf(false); },
+  exportPeriodXlsx: function () { S.period = 'custom'; S.from = S.pFrom; S.to = S.pTo; exportXlsx(); },
   newMerchant: function () { merchantForm(); },
   editMerchant: function (t, id) { closeSheet(); merchantForm(id); },
   saveMerchant: function (t, id) { saveMerchant(id || ''); },
@@ -1419,11 +1750,13 @@ function openExternal(url) {
 /* ================= الرسم والتنقل ================= */
 const SCREEN_FN = {
   home: screenHome, merchants: screenMerchants, merchant: screenMerchant,
-  expenses: screenExpenses, reports: screenReports, settings: screenSettings, search: screenSearch
+  expenses: screenExpenses, reports: screenReports, settings: screenSettings, search: screenSearch,
+  account: screenAccount, period: screenPeriod
 };
 const SCREEN_TITLE = {
   home: 'مصروفاتى', merchants: 'التجار', merchant: 'ملف التاجر', expenses: 'المصروفات',
-  reports: 'التقارير', settings: 'الإعدادات', search: 'بحث'
+  reports: 'التقارير', settings: 'الإعدادات', search: 'بحث',
+  account: 'الحساب', period: 'كشف حساب فترة'
 };
 
 function applyTheme(mode) {
@@ -1437,10 +1770,10 @@ function applyTheme(mode) {
 }
 
 function render() {
-  const navKey = S.screen === 'merchant' ? 'merchants' : (S.screen === 'search' ? 'home' : S.screen);
+  const navKey = S.screen === 'merchant' ? 'merchants' : (S.screen === 'search' || S.screen === 'account' ? 'home' : (S.screen === 'period' ? 'reports' : S.screen));
   $$('#nav .nav-btn').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-screen') === navKey); });
   $('#topTitle').textContent = SCREEN_TITLE[S.screen] || 'مصروفاتى';
-  $('#btnBack').classList.toggle('hidden', !(S.screen === 'merchant' || S.screen === 'search'));
+  $('#btnBack').classList.toggle('hidden', !(S.screen === 'merchant' || S.screen === 'search' || S.screen === 'account' || S.screen === 'period'));
   $('#btnLock').classList.toggle('hidden', !Data.settings.pinHash);
   const view = $('#view');
   view.innerHTML = (SCREEN_FN[S.screen] || screenHome)();
@@ -1496,6 +1829,8 @@ document.addEventListener('DOMContentLoaded', function () {
   if (b) b.addEventListener('click', function () {
     if (S.screen === 'merchant') go('merchants');
     else if (S.screen === 'search') go('home');
+    else if (S.screen === 'account') go('home');
+    else if (S.screen === 'period') go('reports');
   });
   const s = $('#btnSearch');
   if (s) s.addEventListener('click', function () { S.q = ''; go('search'); });

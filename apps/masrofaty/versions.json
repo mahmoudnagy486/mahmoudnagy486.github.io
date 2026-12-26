@@ -1,13 +1,12 @@
 {
  "app": "مصروفاتى",
- "current": "1.0.3",
- "updated": "2026-12-26",
+ "current": "1.0.4",
  "versions": [
   {
-   "v": "1.0.3",
-   "code": 4,
-   "size": 166034,
-   "sha256": "c75bb335e8b29cbfe52e340fe8359c16a1d14f710736536737509219b5a7c98f",
+   "v": "1.0.4",
+   "code": 5,
+   "size": 170130,
+   "sha256": "856e4afb166cb0f0a63cc47b53fa4119e7d1d9261e3bb170a162335bb3a47c81",
    "url": "https://mahmoudnagy486.github.io/apps/masrofaty/masrofaty-latest.apk",
    "date": "2026-12-26"
   }

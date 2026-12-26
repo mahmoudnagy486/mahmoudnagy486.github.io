@@ -287,3 +287,14 @@ body{
   #view{overflow:visible}
   body{background:#fff}
 }
+
+/* ===== عناصر قابلة للنقر + كارت الحساب ===== */
+.tap{cursor:pointer}
+.link{background:none;border:0;color:var(--primary);font-family:inherit;font-size:13px;cursor:pointer;padding:4px 2px}
+.stat.tap .stat-chev{position:absolute;left:10px;bottom:9px;color:var(--muted);opacity:.75}
+.stat.tap .stat-chev .ico{width:14px;height:14px}
+.stat.tap:active{transform:scale(.995)}
+.box.tap:active{background:var(--card2)}
+.acct .acct-val{font-size:27px;font-weight:800;letter-spacing:-.6px;margin-top:4px;direction:ltr;text-align:right;unicode-bidi:isolate}
+.acct .chev{color:var(--muted)}
+.acct .chev .ico{width:18px;height:18px}

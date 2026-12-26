@@ -190,12 +190,12 @@ window.APPS = [
     name: "مصروفاتى",
     kind: "حسابات",
     icon: "assets/masrofaty-icon-192.png",
-    description: "دفتر حسابات إلكتروني: مشترياتك ومدفوعاتك مع كل تاجر، أرصدة بتتحسب لوحدها، كشف حساب لكل تاجر، مرتجعات ومواعيد سداد وتنبيهات، مصروفات ودخل بتصنيفات وميزانية شهرية، تقارير وتصدير PDF وExcel، وقفل برقم سري — كله شغال بدون إنترنت والبيانات على جهازك.",
-    version: "1.0.3",
-    versionCode: 4,
+    description: "دفتر حسابات إلكتروني: مشترياتك ومدفوعاتك مع كل تاجر، كشف حساب تفصيلي ببنود كل فاتورة، أرصدة بالإشارة (سالب = عليه، موجب = ليه)، مرتجعات وخصومات ومواعيد سداد وتنبيهات، مصروفات ودخل بتصنيفات وميزانية شهرية، تقارير وتصدير PDF وExcel، وقفل برقم سري — كله شغال بدون إنترنت والبيانات على جهازك.",
+    version: "1.0.4",
+    versionCode: 5,
     updated: "2026-12-26",
-    sizeBytes: 166034,
-    sha256: "c75bb335e8b29cbfe52e340fe8359c16a1d14f710736536737509219b5a7c98f",
+    sizeBytes: 170130,
+    sha256: "856e4afb166cb0f0a63cc47b53fa4119e7d1d9261e3bb170a162335bb3a47c81",
     downloadUrl: "https://mahmoudnagy486.github.io/apps/masrofaty/masrofaty-latest.apk",
     downloadLabel: "تحميل",
     webUrl: "https://mahmoudnagy486.github.io/apps/masrofaty/",
@@ -204,10 +204,6 @@ window.APPS = [
 
 ];
 
-window.KEYS_FILE = {
-  file: "apps-keys.7z",
-  path: "../apps/keys/apps-keys.7z"
-};
 
 /* مدخل «ملفات التطبيقات» في المركز — بطاقة زي بطاقات التطبيقات بالظبط،
    وبتتنفّذ من البيانات عشان تتغير من غير ما نلمس الشكل. */

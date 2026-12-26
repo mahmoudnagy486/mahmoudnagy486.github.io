@@ -100,31 +100,87 @@ const Model = (function () {
   }
 
   /* كشف الحساب: كل العمليات بالترتيب مع الرصيد بعد كل عملية */
-  function statement(id) {
+  function txDelta(x) {
+    const a = round2(x.amount);
+    if (x.type === 'purchase') return { delta: -a, label: 'فاتورة شراء' + (x.invoiceNo ? ' #' + x.invoiceNo : '') };
+    if (x.type === 'payment') return { delta: a, label: 'دفعة' + (x.method ? ' — ' + x.method : '') };
+    if (x.type === 'return') return { delta: a, label: 'مرتجع بضاعة' };
+    return { delta: a, label: 'خصم على الحساب' };
+  }
+
+  function statement(id, from, to) {
     const m = Data.merchant(id);
     if (!m) return { rows: [], totals: totals(id) };
     const t = totals(id);
-    const rows = [{
-      date: m.createdAt ? localISO(new Date(m.createdAt)) : m.firstDate || today(),
-      type: 'opening', label: t.opening ? 'رصيد افتتاحي (اللي عليه للتاجر)' : 'بداية الحساب',
-      amount: -t.opening, balance: -t.opening, sortKey: '0'
-    }];
-    let bal = -t.opening;
-    merchantTx(id).forEach(function (x) {
-      const a = round2(x.amount);
-      let delta = 0, label = '';
-      if (x.type === 'purchase') { delta = -a; label = 'فاتورة شراء' + (x.invoiceNo ? ' #' + x.invoiceNo : ''); }
-      else if (x.type === 'payment') { delta = a; label = 'دفعة' + (x.method ? ' — ' + x.method : ''); }
-      else if (x.type === 'return') { delta = a; label = 'مرتجع بضاعة'; }
-      else if (x.type === 'discount') { delta = a; label = 'خصم على الحساب'; }
-      bal = round2(bal + delta);
+    const all = merchantTx(id);
+    let start = round2(-t.opening);
+    if (from) {
+      all.forEach(function (x) { if (x.date < from) start = round2(start + txDelta(x).delta); });
+    }
+    const rows = [from
+      ? { date: from, type: 'carry', label: 'الرصيد قبل الفترة', amount: 0, balance: start }
+      : {
+        date: m.createdAt ? localISO(new Date(m.createdAt)) : m.firstDate || today(),
+        type: 'opening', label: t.opening ? 'رصيد افتتاحي (اللي عليه للتاجر)' : 'بداية الحساب',
+        amount: -t.opening, balance: -t.opening, sortKey: '0'
+      }];
+    let bal = start;
+    all.forEach(function (x) {
+      if (!inRange(x.date, from, to)) return;
+      const d = txDelta(x);
+      bal = round2(bal + d.delta);
       rows.push({
-        id: x.id, date: x.date, type: x.type, label: label, amount: delta, balance: bal,
+        id: x.id, date: x.date, type: x.type, label: d.label, amount: d.delta, balance: bal,
         note: x.note || '', imageId: x.imageId || null, invoiceNo: x.invoiceNo || '', method: x.method || '',
         items: x.items || [], discount: round2(x.discount || 0)
       });
     });
-    return { rows: rows, totals: t };
+    return { rows: rows, totals: t, from: from || null, to: to || null, opening: start, closing: bal };
+  }
+
+  /* ================= الحساب (الكاش) ================= */
+  function cashOpening() { return round2(Number(Data.settings.cashOpening || 0)); }
+
+  function cashRows(from, to) {
+    const rows = [];
+    Data.expenses.forEach(function (e) {
+      if (!inRange(e.date, from, to)) return;
+      const c = Data.category(e.categoryId);
+      const isInc = e.kind === 'income';
+      rows.push({
+        ref: 'expense', id: e.id, date: e.date, createdAt: e.createdAt || '',
+        label: (isInc ? 'دخل — ' : '') + (c ? c.name : 'بدون تصنيف'), note: e.note || '',
+        amount: isInc ? round2(e.amount) : -round2(e.amount)
+      });
+    });
+    Data.tx.forEach(function (t) {
+      if (t.type !== 'payment' || !inRange(t.date, from, to)) return;
+      const m = Data.merchant(t.merchantId);
+      rows.push({
+        ref: 'payment', id: t.id, date: t.date, createdAt: t.createdAt || '', merchantId: t.merchantId,
+        label: 'دفعة للتاجر ' + (m ? m.name : 'محذوف'), note: t.method || '', amount: -round2(t.amount)
+      });
+    });
+    rows.sort(sortByDate);
+    return rows;
+  }
+
+  function cashBefore(dateISO) {
+    let bal = cashOpening();
+    if (dateISO) cashRows(null, null).forEach(function (r) { if (r.date < dateISO) bal = round2(bal + r.amount); });
+    return bal;
+  }
+
+  function cashStatement(from, to) {
+    let bal = cashBefore(from);
+    const opening = bal;
+    let ins = 0, outs = 0;
+    const rows = cashRows(from, to).map(function (r) {
+      bal = round2(bal + r.amount);
+      if (r.amount >= 0) ins = round2(ins + r.amount); else outs = round2(outs - r.amount);
+      return { ref: r.ref, id: r.id, date: r.date, label: r.label, note: r.note, amount: r.amount, balance: bal, merchantId: r.merchantId || null };
+    });
+    return { opening: opening, rows: rows, in: ins, out: outs, net: round2(ins - outs), closing: bal };
   }
 
   /* كل التجار مرتبين */
@@ -278,7 +334,8 @@ const Model = (function () {
     round2: round2, money: money, money0: money0, fmtDate: fmtDate, fmtDateShort: fmtDateShort,
     fmtDateTime: fmtDateTime, dayName: dayName, monthKey: monthKey, monthLabel: monthLabel,
     addMonths: addMonths, monthRange: monthRange, inRange: inRange, sortByDate: sortByDate,
-    merchantTx: merchantTx, totals: totals, statement: statement, merchantsSorted: merchantsSorted,
+    merchantTx: merchantTx, totals: totals, statement: statement, txDelta: txDelta, merchantsSorted: merchantsSorted,
+    cashOpening: cashOpening, cashRows: cashRows, cashBefore: cashBefore, cashStatement: cashStatement,
     overall: overall, statsIn: statsIn, monthsSeries: monthsSeries, latestOps: latestOps,
     reminders: reminders, search: search
   };
