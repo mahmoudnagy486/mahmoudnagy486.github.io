@@ -4,7 +4,8 @@
 المحتوى:
   index.html   الصفحة
   style.css    التنسيق + البرواز
-  app.js       منطق القارئ (يجيب نص الصفحة من API وقت التشغيل)
+  app.js       منطق القارئ (QCF4: يجيب pages/NNN.json + خط الصفحة وقت التشغيل)
+  index-data.json  فهرس ١١٤ سورة + بدايات الأجزاء
   fonts/       ٧ خطوط woff2 (كلها SIL OFL — مسموح توزيعها)
   robots.txt   يمنع فهرسة /fonts/
   manifest.webmanifest  بيانات التطبيق (اسم/أيقونات/لون)
