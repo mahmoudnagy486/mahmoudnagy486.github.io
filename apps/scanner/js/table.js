@@ -170,6 +170,7 @@ const Table = (function () {
       }
       return Math.max(1, med(c));
     }
+    // (١) الطريقة القديمة: كتلة خطوط متقاربة (≤ 6% من ارتفاع الصورة)
     const runs = [];
     let curRun = [bestGrid.h[0]];
     for (let i = 1; i < bestGrid.h.length; i++) {
@@ -179,6 +180,23 @@ const Table = (function () {
     runs.push(curRun);
     let main = runs[0];
     for (const r of runs) if (r.length > main.length) main = r;
+
+    // (٢) لو ماوصلتش ٣ خطوط: كتلة بالوسيط (لجداول متباعدة الصفوف)
+    if (main.length < 3) {
+      const hs = bestGrid.h.slice().sort(function (a, b) { return a - b; });
+      const gaps = [];
+      for (let i = 1; i < hs.length; i++) gaps.push(hs[i] - hs[i - 1]);
+      const sg = gaps.slice().sort(function (a, b) { return a - b; });
+      const medGap = sg.length ? sg[Math.floor(sg.length / 2)] : 0;
+      const limit = Math.max(8, medGap * 1.8);
+      let best = [], cur = [hs[0]];
+      for (let i = 1; i < hs.length; i++) {
+        if (hs[i] - hs[i - 1] <= limit) cur.push(hs[i]);
+        else { if (cur.length > best.length) best = cur; cur = [hs[i]]; }
+      }
+      if (cur.length > best.length) best = cur;
+      main = best;
+    }
     if (main.length < 3) return { h: [], v: [], band: null, hT: [], vT: [] };
     return {
       h: main, v: bestGrid.v, band: [main[0], main[main.length - 1]],
@@ -329,7 +347,12 @@ const Table = (function () {
         for (let r = 0; r < cells.length; r++) {
           for (let c = 0; c < cells[r].length; c++) {
             const val = cells[r][c];
-            if (!val || val.length > 5) continue;
+            if (!val) {
+              // خلية فاضية في عمود رقمي: لازم تبقى «؟» على الأقل، مش فاضية
+              if (colNumeric[c] && r > 0) { numTotal++; jobs.push({ r: r, c: c, keep: false, empty: true }); }
+              continue;
+            }
+            if (val.length > 5) continue;
             const shortAr = AR.test(val) && val.length <= 2;
             if (AR.test(val) && !shortAr) continue;
             const hasDigit = /[0-9\u0660-\u0669]/.test(val);
@@ -346,7 +369,8 @@ const Table = (function () {
           const y1 = Math.min(H, Math.round(rows[r + 1]) - Math.max(0, inset(r + 1, rowT) - delta));
           if (x1 - x0 < 10 || y1 - y0 < 10) return null;
           const cv = document.createElement('canvas');
-          const K = 3;
+          const minSide = 44;
+          const K = Math.max(3, Math.ceil(minSide / Math.max(1, Math.min(x1 - x0, y1 - y0))));
           cv.width = (x1 - x0) * K; cv.height = (y1 - y0) * K;
           const cx = cv.getContext('2d', { willReadFrequently: true });
           cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
@@ -357,6 +381,14 @@ const Table = (function () {
         for (const j of jobs) {
           let res = null, cv = cropAt(j.r, j.c, 0);
           if (cv) { try { res = Digits.read(cv); } catch (e) { res = null; } }
+          // خطة ب: psm 10 (حرف/رقم واحد) لو مطابقة القوالب فشلت
+          if ((!res || !res.ok) && cv && !window.__noPsm10 && typeof OCR !== 'undefined' && OCR.readCell) {
+            try {
+              const t10 = await OCR.readCell(cv, '0123456789٠١٢٣٤٥٦٧٨٩', '10');
+              const d10 = (t10 || '').replace(/[^0-9٠-٩]/g, '');
+              if (d10.length >= 1 && d10.length <= 2) res = { ok: true, text: d10, touched: false };
+            } catch (e) {}
+          }
           if (!res || !res.ok || res.touched) {
             const cv2 = cropAt(j.r, j.c, 2);
             if (cv2) {
@@ -366,8 +398,17 @@ const Table = (function () {
               else if (r2 && r2.ok && (!res || !res.ok)) res = r2;
             }
           }
-          if (res && res.ok && !res.touched && res.text.length >= 1 && res.text.length <= 4) { cells[j.r][j.c] = res.text; numOk++; }
-          else if (!j.keep) cells[j.r][j.c] = '؟';
+          const origDigits = String(cells[j.r][j.c] || '').replace(/[^0-9\u0660-\u0669]/g, '');
+          const readDigits = (res && res.ok) ? res.text.replace(/[^0-9\u0660-\u0669]/g, '') : '';
+          const clearlyShort = origDigits.length === 0 || (origDigits.length === 1 && readDigits.length >= 2);
+          if (res && res.ok && !res.touched && res.text.length >= 1 && res.text.length <= 5 && clearlyShort) {
+            cells[j.r][j.c] = res.text;
+            numOk++;
+          } else if (origDigits.length >= 1) {
+            numOk++;
+          } else if (!j.keep) {
+            cells[j.r][j.c] = '؟';
+          }
         }
       }
     } catch (e) {}

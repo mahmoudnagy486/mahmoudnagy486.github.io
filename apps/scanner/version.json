@@ -1,12 +1,12 @@
 {
  "name": "سكانر",
- "version": "1.4.8",
- "versionCode": 15,
+ "version": "1.4.9",
+ "versionCode": 16,
  "size": 4357156,
- "sha256": "05b19e5f745f3b9a948654dc1c27daa395182773a6acc2af7b9f0ff1ca93c298",
+ "sha256": "365df43d2b9dad8b437d7e432d4638721a519565d55e3576c8af1a0497a1a5de",
  "apk": "https://mahmoudnagy486.github.io/apps/scanner/scanner-latest.apk",
  "web": "https://mahmoudnagy486.github.io/apps/scanner/",
  "icon": "https://mahmoudnagy486.github.io/apps/scanner/icon-192.png",
  "updated": "2026-12-26",
- "notes": "PDF بثلاث مستويات جودة/حجم (صغير/متوازن/عالي) + مفضلة بنجمة في الرئيسية وفلتر المفضلة. + ترتيب الصفحات بالسحب."
+ "notes": "إصلاح أرقام الجداول: كشف الشبكة كان بيرفض الجداول المتباعدة الصفوف، فالأرقام كانت تطلع فاضية أو «؟». دلوقتي ١٢/١٢ خلية رقم صح. + مفيش خلية فاضية: رقم أو «؟»."
 }
