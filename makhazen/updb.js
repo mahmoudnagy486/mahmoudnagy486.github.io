@@ -17,7 +17,8 @@
     try { return !!(window.ANDROID && window.ANDROID.startDownload && window.ANDROID.downloadProgress); } catch (e) { return false; }
   }
   function build(title, sub) {
-    if (S.card) { if (sub) S.sub.textContent = sub; return; }
+    if (S.card && document.body && document.body.contains(S.card)) { if (sub) S.sub.textContent = sub; return; }
+    S.card = null;
     var d = el('div', {
       position: 'fixed', left: '50%', bottom: '0', transform: 'translateX(-50%)', width: 'min(560px,100%)',
       zIndex: '2147483000', direction: 'rtl', fontFamily: 'inherit', background: '#12241f', color: '#f3f6f4',
@@ -44,6 +45,12 @@
     d.appendChild(head); d.appendChild(subEl); d.appendChild(track); d.appendChild(row); d.appendChild(err);
     (document.body || document.documentElement).appendChild(d);
     S.card = d; S.fill = fill; S.pct = pct; S.btn = btn; S.sub = subEl; S.err = err;
+    if (!S.keep) S.keep = setInterval(function () {
+      try {
+        if (!S.card) return;
+        if (!document.body.contains(S.card)) document.body.appendChild(S.card);
+      } catch (e) { }
+    }, 1000);
   }
   function setPct(p) {
     p = Math.max(0, Math.min(100, Math.round(p)));
