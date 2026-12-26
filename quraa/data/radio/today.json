@@ -1,14 +1,36 @@
 {
  "date": "26-12-2026",
- "generated_at": "2026-12-26T21:03:27",
+ "generated_at": "2026-12-26T22:00:50",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
   "reciter": 12,
   "mubtahil": 10,
-  "program": 74,
-  "total": 96
+  "program": 76,
+  "total": 98
  },
  "items": [
+  {
+   "id": "seg_26-12-2026_09:00:00PM_3300",
+   "type": "program",
+   "group": "programs",
+   "title": "أسماء الله الحسنى",
+   "from": "09:55 PM",
+   "to": "09:59 PM",
+   "cut_at": "2026-12-26T22:00",
+   "hour": "09:00:00 PM.mp3",
+   "date": "26-12-2026"
+  },
+  {
+   "id": "seg_26-12-2026_09:00:00PM_600",
+   "type": "program",
+   "group": "programs",
+   "title": "من تراثنا الإذاعي",
+   "from": "09:10 PM",
+   "to": "09:54 PM",
+   "cut_at": "2026-12-26T22:00",
+   "hour": "09:00:00 PM.mp3",
+   "date": "26-12-2026"
+  },
   {
    "id": "seg_26-12-2026_08:00:00PM_2820",
    "type": "program",
@@ -533,28 +555,6 @@
    "title": "دقيقة فقهية",
    "from": "07:57 AM",
    "to": "07:59 AM",
-   "cut_at": "2026-12-26T16:49",
-   "hour": "07:00:00 AM.mp3",
-   "date": "26-12-2026"
-  },
-  {
-   "id": "seg_26-12-2026_07:00:00AM_2700",
-   "type": "program",
-   "group": "programs",
-   "title": "خواطر الشيخ محمد متولي الشعراوي",
-   "from": "07:45 AM",
-   "to": "07:56 AM",
-   "cut_at": "2026-12-26T16:49",
-   "hour": "07:00:00 AM.mp3",
-   "date": "26-12-2026"
-  },
-  {
-   "id": "seg_26-12-2026_07:00:00AM_2400",
-   "type": "mubtahil",
-   "group": "ibtihalat",
-   "title": "ابتهال",
-   "from": "07:40 AM",
-   "to": "07:44 AM",
    "cut_at": "2026-12-26T16:49",
    "hour": "07:00:00 AM.mp3",
    "date": "26-12-2026"
