@@ -1567,19 +1567,11 @@ function render(){
 
 var GSEC_ORDER = [ ['radio','تسجيلات إذاعة القرآن الكريم'], ['events','الحفلات والنوادر'],
                    ['short','مقاطع قصيرة'], ['ibtihalat','الابتهالات'], ['ruqyah','الرقية الشرعية'] ];
-/* الفهرس المنشور بيتجاب فى الخلفية مرة واحدة كل فتحة، مش بس لما القايمة تبقى
-   فاضية — عشان العدادات والقوايم تطابق الفهرس بدل ما تفضل على نسخة البرنامج. */
-function refreshIndex(sid){
-  var st = secState(sid);
-  if (!st || st.__ref || !isOnline()) return;
-  st.__ref = 1;
-  loadEventsIndex(sid).catch(function(){});
-}
 function ensureIndexes(){
   var jobs = [];
   GSEC_ORDER.forEach(function(p){
     var st = secState(p[0]);
-    if (st.index.length || isOnline()) jobs.push(loadEventsIndex(p[0]).catch(function(){}));
+    if (!st.index.length && isOnline()) jobs.push(loadEventsIndex(p[0]).catch(function(){}));
   });
   return jobs.length ? Promise.all(jobs) : Promise.resolve();
 }
@@ -2436,16 +2428,8 @@ function secMeta(sid){
 }
 function renderSection(sid){
   var meta = secMeta(sid);
-  /* بحث قسم مايتنقلش معاك لقسم تانى — كان بيدخل القسم الجديد مفلتر بكلمة قديمة */
-  if (renderSection.__sid !== sid){ renderSection.__sid = sid; renderSection.q = ''; }
-  /* «مصحف طويل» مش شاشة لوحدها — تسجيلاته بتظهر جوه المصحف الكامل.
-     أى لينك قديم عليها بيروح للمصحف بدل صفحة من غير عنوان وفاضية. */
-  if (sid === 'moshaf_long'){
-    var sc = cur();
-    if (sc && sc.v === 'section'){ sc.sid = 'moshaf'; render(); try { routeHash(); } catch(e){} return; }
-  }
   /* قسم مش معروف (اتشال أو اتغيّر اسمه) — نرجع للرئيسية بدل صفحة فاضية */
-  if (!meta.t){ back(); return; }
+  if (!meta.t && sid !== 'moshaf_long'){ back(); return; }
   setTop(meta.t, meta.d, true);
   if (sid === 'events' || sid === 'radio' || sid === 'ruqyah' || sid === 'ibtihalat' || sid === 'short') return renderEventsSection(sid);
   var q = (renderSection.q || '').trim();
@@ -2474,7 +2458,13 @@ function renderSection(sid){
   var qi = $('#q');
   if (sid === 'moshaf' && !q){
     /* تسجيلات قسم المصحف الكامل بتيجى من فهرسين — بنعيد الرسم لما يوصلوا */
-    ['moshaf','moshaf_long'].forEach(function(sd){ refreshIndex(sd); });
+    ['moshaf','moshaf_long'].forEach(function(sd){
+      var s2 = secState(sd);
+      if (!s2.index.length && !s2.tried && isOnline()){
+        s2.tried = 1;
+        loadEventsIndex(sd).then(function(){ var c = cur(); if (c.v === 'section' && c.sid === sid) render(); });
+      }
+    });
   }
   wireReciterFilter(qi, document.getElementById('secCount'), 'قارئ');
 }
@@ -3923,7 +3913,6 @@ function renderEventsSection(sid){
   sid = sid || 'events';
   if (!BIOS) loadBios().then(function(){ var c = cur(); if (c.v === 'section') render(); });
   CURSEC = sid;
-  refreshIndex(sid);
   if (sid === 'radio'){ return renderRadioGroup(); }
   /* قسم الابتهالات من الرئيسية = مكتبة المبتهلين (data/ibtihalat) وصفحاتها.
      ابتهالات الإذاعة (data/radio/ibtihal.json) مكانها جروب الابتهالات جوه الإذاعة بس. */
@@ -3996,11 +3985,6 @@ function moshafStyle(label, form){
 var STYLES = [ { k:'mur', n:'مرتل' }, { k:'moj', n:'مجود' }, { k:'qiraat', n:'قراءات' } ];
 function renderReciter(rid){
   var rec = reciterById(rid);
-  if (!rec){
-    setTop('القارئ مش موجود', '', true);
-    safeView('مفيش قارئ بالرقم ده — يمكن اللينك قديم أو القارئ اتشال من القايمة.', 'home');
-    return;
-  }
   var shortMode = !!(cur() && cur().short);
   if (shortMode) setTop('مقاطع قصيرة — ' + rec.name, 'أقل من ٥ دقايق', true);
   else setTop(rec.name, 'المصحف الكامل', true);
@@ -4345,11 +4329,6 @@ function eventsBlock(rec, q){
 
 function renderSurah(rid, n){
   var rec = reciterById(rid);
-  if (!rec){
-    setTop('القارئ مش موجود', '', true);
-    safeView('مفيش قارئ بالرقم ده — يمكن اللينك قديم أو القارئ اتشال من القايمة.', 'home');
-    return;
-  }
   setTop('سورة ' + surahName(n), rec.name, true);
   view.innerHTML = '<div class="empty">…</div>';
   loadReciter(rid).then(function(){
