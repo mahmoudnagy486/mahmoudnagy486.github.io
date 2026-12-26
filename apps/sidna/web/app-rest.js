@@ -1111,3 +1111,71 @@ back = function () { SAVETOP = null; saveTopPaint(); return __back0.apply(this, 
     }).observe(v, { childList: true, subtree: true });
   } catch (e) { }
 })();
+
+/* ===== شاشة «تشغيل التنبيهات في الخلفية» ===== */
+function battBrand() {
+  var ua = '';
+  try { ua = String(navigator.userAgent || ''); } catch (e) { ua = ''; }
+  var m = ua.toLowerCase();
+  if (/redmi|poco|xiaomi|mi[- ]?[0-9]|m2[0-9]|m3[0-9]/.test(m)) return 'xiaomi';
+  if (/sm-|samsung|galaxy/.test(m)) return 'samsung';
+  if (/cph[0-9]|oppo|realme|rmx/.test(m)) return 'oppo';
+  if (/vivo|iqoo/.test(m)) return 'vivo';
+  if (/huawei|honor|lya-|ane-/.test(m)) return 'huawei';
+  if (/infinix|tecno|itel/.test(m)) return 'tecno';
+  return '';
+}
+var BATT_GUIDE = {
+  xiaomi: ['شاومي / ريدمي (MIUI · HyperOS)',
+    'الإعدادات ← التطبيقات ← إدارة التطبيقات ← المكتبة الشاملة ← «التشغيل التلقائي»: شغّله.',
+    'في نفس الشاشة: «توفير البطارية» ← «بلا قيود».',
+    'الإعدادات ← البطارية ← توفير البطارية ← المكتبة الشاملة ← «بلا قيود».',
+    'من قايمة التطبيقات الأخيرة: اسحب كارت المكتبة لتحت واقفل القفل.'],
+  samsung: ['سامسونج (One UI)',
+    'الإعدادات ← التطبيقات ← المكتبة الشاملة ← البطارية ← «غير مقيد».',
+    'الإعدادات ← البطارية ← حدود استخدام الخلفية: شيل المكتبة من «التطبيقات النايمة».',
+    'من قايمة التطبيقات الأخيرة: اضغط مطوّل على الكارت واختار «تثبيت». '],
+  oppo: ['أوبو / ريلمي (ColorOS)',
+    'الإعدادات ← البطارية ← استهلاك الطاقة في الخلفية ← المكتبة الشاملة ← «اسمح بالنشاط في الخلفية».',
+    'الإعدادات ← التطبيقات ← إدارة التطبيقات ← المكتبة الشاملة ← «التشغيل التلقائي»: شغّله.',
+    'من قايمة التطبيقات الأخيرة: اسحب لتحت على الكارت واقفل القفل.'],
+  vivo: ['فيفو (Funtouch · OriginOS)',
+    'الإعدادات ← البطارية ← استهلاك الطاقة في الخلفية ← المكتبة الشاملة ← «تشغيل عالي».',
+    'الإعدادات ← التطبيقات ← المكتبة الشاملة ← «التشغيل التلقائي» و«التشغيل في الخلفية»: شغّلهم.'],
+  huawei: ['هواوي / هونر (EMUI · MagicOS)',
+    'الإعدادات ← البطارية ← تشغيل التطبيقات ← المكتبة الشاملة ← «إدارة يدوية»، وشغّل التلات خيارات.',
+    'الإعدادات ← التطبيقات ← المكتبة الشاملة ← البطارية ← «تشغيل في الخلفية»: اسمح.'],
+  tecno: ['إنفينكس / تكنو / آيتل',
+    'الإعدادات ← التطبيقات ← المكتبة الشاملة ← البطارية ← «بدون قيود» أو «اسمح بالنشاط في الخلفية».',
+    'من قايمة التطبيقات الأخيرة: اقفل التطبيق بالقفل عشان النظام ما يقفلوش.'],
+  '': ['أندرويد',
+    'الإعدادات ← التطبيقات ← المكتبة الشاملة ← البطارية ← «غير مقيد».']
+};
+function battGuideView() {
+  setTitle('تشغيل التنبيهات في الخلفية'); setBack(true);
+  var g = BATT_GUIDE[battBrand()] || BATT_GUIDE[''];
+  var html = '<div class="ptwarn"><div class="ptwline">' +
+    'أندرويد بيوقف تنبيهات التطبيقات اللي مش بتتفتح كتير، وبعض الموبايلات بتقفل التطبيق من نفسها. ' +
+    'الخطوات اللي تحت بتخلي التنبيهات توصل من غير ما تفتح التطبيق.</div></div>';
+  html += '<div class="rows">';
+  html += row('data-battdo="exempt"', 'استثناء من توفير البطارية', 'بيفتح شاشة النظام — اختار «السماح»', null, 'lvbook', 'button');
+  html += row('data-battdo="notif"', 'إعدادات إشعارات التطبيق', 'للتأكد إن الإشعارات مفعّلة', null, 'lvbook', 'button');
+  html += '</div>';
+  html += '<div class="sett" style="margin-top:16px">' + esc(g[0]) + '</div>';
+  html += '<div class="ptwarn">';
+  for (var i = 1; i < g.length; i++) html += '<div class="ptwline">' + ar(i) + '. ' + esc(g[i]) + '</div>';
+  html += '</div>';
+  view.innerHTML = html;
+  view.onclick = function (e) {
+    e.stopPropagation();
+    var t = e.target.closest('[data-battdo]');
+    if (!t || !window.Android) return;
+    if (t.dataset.battdo === 'exempt') {
+      if (window.Android.askBatteryExemption) window.Android.askBatteryExemption();
+    } else if (window.Android.openChannelSettings) {
+      window.Android.openChannelSettings('daily');
+    } else if (window.Android.askNotificationPermission) {
+      window.Android.askNotificationPermission();
+    }
+  };
+}

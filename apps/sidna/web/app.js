@@ -5279,7 +5279,6 @@ function battGuideView() {
     }
   };
 }
-window.battGuideView = battGuideView;   /* النسخة اللي في app-rest محتاجاها */
 function ptSettingsHome() {
   var d = ptState();
   setTitle('إعدادات حساب الصلاة'); setBack(true);
