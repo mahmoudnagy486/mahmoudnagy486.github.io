@@ -3595,6 +3595,20 @@ function ptNext(d, now) {
   }
   return nextOn(0) || nextOn(1) || { key: '', name: '', at: null, left: 0 };
 }
+/* الجافا بتنادي الدالة دي لما جدولة تنبيهات الصلاة تفشل. من غيرها الفشل
+   كان بيضيع في صمت: الشاشة بتقول كل حاجة تمام والمنبهات مش متسجّلة أصلًا. */
+window.__schedErr = function (m) {
+  try { localStorage.setItem('schedErr', JSON.stringify({ m: String(m || ''), at: Date.now() })); } catch (e) { }
+};
+/* الخطأ بيفضل معروض لحد أول محاولة جدولة جديدة، وبتتمسح قبل النداء */
+function schedErrRow() {
+  try {
+    var x = JSON.parse(localStorage.getItem('schedErr') || 'null');
+    if (!x || !x.m) return null;
+    if (Date.now() - (x.at || 0) > 7 * 86400000) return null;
+    return ['sched', 'آخر محاولة لجدولة تنبيهات الصلاة فشلت، فممكن تنبيهات توصل ناقصة: ' + x.m];
+  } catch (e) { return null; }
+}
 function ptStatus() {
   var out = [];
   if (!window.Android || !window.Android.prayerState) { out.push(['android', 'التنبيهات تعمل في تطبيق أندرويد فقط.']); return out; }
@@ -3603,6 +3617,8 @@ function ptStatus() {
   if (m.notifications === '0') out.push(['perm', 'الإشعارات مغلقة لهذا التطبيق، فلن يصلك تنبيه. افتح الإعدادات وأذن بها.']);
   if (m.exact === '0') out.push(['exact', 'التنبيهات غير مضبوطة بدقة، فقد تتأخر بضع دقائق. اضغط لطلب الإذن.']);
   if (m.battery === '0') out.push(['batt', 'قد يوقف نظام الهاتف التنبيهات لتوفير الطاقة. اضغط لاستثناء التطبيق.']);
+  var se = schedErrRow();
+  if (se) out.push(se);
   return out;
 }
 /* ================= إشعار صلاة الضحى =================
@@ -3770,6 +3786,8 @@ function ptPushNow(d) {
   /* نفس الجدول بالحرف: مفيش داعي نبعته للجافا تاني — الجافا هي اللي بتقف */
   if (ptJs === PT_PUSH_LAST) return out.length;
   PT_PUSH_LAST = ptJs;
+  /* محاولة جديدة: الخطأ القديم يتمسح، ولو دي فشلت الجافا هتكتب واحد جديد */
+  try { localStorage.removeItem('schedErr'); } catch (e) { }
   window.Android.setPrayerSchedule(ptJs);
   return out.length;
 }
