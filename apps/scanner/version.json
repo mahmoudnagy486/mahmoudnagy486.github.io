@@ -1,12 +1,12 @@
 {
  "name": "سكانر",
- "version": "1.4.4",
- "versionCode": 11,
- "size": 4311396,
- "sha256": "f8e5e4a470ab109c99239a5d2c9f3a919d55d8124dcd2da77a164fbe0438521f",
+ "version": "1.4.7",
+ "versionCode": 14,
+ "size": 4357156,
+ "sha256": "721be0348a2a237c62eef6d313b4c86c56f44431305848edcbf1edc6f0814d25",
  "apk": "https://mahmoudnagy486.github.io/apps/scanner/scanner-latest.apk",
  "web": "https://mahmoudnagy486.github.io/apps/scanner/",
  "icon": "https://mahmoudnagy486.github.io/apps/scanner/icon-192.png",
  "updated": "2026-12-26",
- "notes": "استخراج النص: عنوان الورقة مش بيتقص خلاص، والنص بيتنضف من المسافات وعلامات الاتجاه. + PDF بكلمة سر + إصلاح صناديق الإدخال في الـAPK."
+ "notes": "ترتيب الصفحات بالسحب (ضغطة مطوّلة واسحب). + تأكيد إن التصوير بيحفظ الصفحة أوتوماتيك و«تم» بترجع للمستند."
 }

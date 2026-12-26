@@ -1,13 +1,13 @@
 {
  "app": "سكانر",
- "current": "1.4.4",
+ "current": "1.4.7",
  "updated": "2026-12-26",
  "versions": [
   {
-   "v": "1.4.4",
-   "code": 11,
-   "size": 4311396,
-   "sha256": "f8e5e4a470ab109c99239a5d2c9f3a919d55d8124dcd2da77a164fbe0438521f",
+   "v": "1.4.7",
+   "code": 14,
+   "size": 4357156,
+   "sha256": "721be0348a2a237c62eef6d313b4c86c56f44431305848edcbf1edc6f0814d25",
    "url": "https://mahmoudnagy486.github.io/apps/scanner/scanner-latest.apk",
    "date": "2026-12-26"
   }

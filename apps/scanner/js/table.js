@@ -1,6 +1,57 @@
 /* table.js — كشف جدول من صورة وتحويله لصفوف وأعمدة حقيقية. */
 const Table = (function () {
 
+  /* شيل الخطوط الطويلة قبل الـOCR — الخطوط بتخلي المحرك يرجّع صفر كلمات */
+  function stripLongLines(canvas) {
+    const W = canvas.width, H = canvas.height;
+    const src = canvas.getContext('2d', { willReadFrequently: true });
+    const img = src.getImageData(0, 0, W, H);
+    const p = img.data;
+    const dark = new Uint8Array(W * H);
+    for (let i = 0, j = 0; i < W * H; i++, j += 4) {
+      dark[i] = (0.299 * p[j] + 0.587 * p[j + 1] + 0.114 * p[j + 2]) < 150 ? 1 : 0;
+    }
+    const kill = new Uint8Array(W * H);
+    const hMin = Math.max(40, W * 0.18), vMin = Math.max(40, H * 0.18);
+    for (let y = 0; y < H; y++) {
+      let run = 0;
+      for (let x = 0; x <= W; x++) {
+        if (x < W && dark[y * W + x]) { run++; continue; }
+        if (run >= hMin) {
+          for (let k = x - run; k < x; k++) {
+            for (let dy = -1; dy <= 1; dy++) {
+              const yy = y + dy;
+              if (yy >= 0 && yy < H) kill[yy * W + k] = 1;
+            }
+          }
+        }
+        run = 0;
+      }
+    }
+    for (let x = 0; x < W; x++) {
+      let run = 0;
+      for (let y = 0; y <= H; y++) {
+        if (y < H && dark[y * W + x]) { run++; continue; }
+        if (run >= vMin) {
+          for (let k = y - run; k < y; k++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              const xx = x + dx;
+              if (xx >= 0 && xx < W) kill[k * W + xx] = 1;
+            }
+          }
+        }
+        run = 0;
+      }
+    }
+    for (let i = 0, j = 0; i < W * H; i++, j += 4) {
+      if (kill[i]) { p[j] = 255; p[j + 1] = 255; p[j + 2] = 255; }
+    }
+    const out = document.createElement('canvas');
+    out.width = W; out.height = H;
+    out.getContext('2d').putImageData(img, 0, 0);
+    return out;
+  }
+
   /* كشف شبكة الجدول من رسم تقاطعات الخطوط الطويلة */
   function detectGrid(canvas) {
     const W = canvas.width, H = canvas.height;
@@ -150,7 +201,24 @@ const Table = (function () {
 
   /* استخراج الجدول من إحداثيات الكلمات: أعمدة من الفراغات، صفوف من السطور، وتحقق قبل الإخراج */
   async function extract(canvas, onProgress) {
-    const allWords = await OCR.recognizeWords(canvas, 'ara+eng', 3, onProgress);
+    const W0 = canvas.width, H0 = canvas.height;
+    let k = 1;
+    const minSide = 1600;
+    if (Math.min(W0, H0) < minSide) k = Math.min(4, minSide / Math.min(W0, H0));
+    let ocrSrc = canvas;
+    if (k > 1.02) {
+      ocrSrc = document.createElement('canvas');
+      ocrSrc.width = Math.round(W0 * k);
+      ocrSrc.height = Math.round(H0 * k);
+      const ox = ocrSrc.getContext('2d');
+      ox.imageSmoothingQuality = 'high';
+      ox.drawImage(canvas, 0, 0, ocrSrc.width, ocrSrc.height);
+    }
+    try { ocrSrc = stripLongLines(ocrSrc); } catch (e) {}
+    let allWords = await OCR.recognizeWords(ocrSrc, 'ara+eng', 3, onProgress);
+    if (k > 1.02) allWords = allWords.map(function (w) {
+      return { text: w.text, x0: w.x0 / k, y0: w.y0 / k, x1: w.x1 / k, y1: w.y1 / k };
+    });
     if (allWords.length < 6) return { ok: false, reason: 'مفيش كلام كفاية في الصورة', rows: [] };
 
     const W = canvas.width, H = canvas.height;
@@ -247,12 +315,26 @@ const Table = (function () {
     try {
       if (typeof Digits !== 'undefined') {
         const jobs = [];
+        const colNumeric = [];
+        for (let c = 0; c < (cells[0] || []).length; c++) {
+          let withDigit = 0, filled = 0;
+          for (let r = 0; r < cells.length; r++) {
+            const v = cells[r][c];
+            if (!v) continue;
+            filled++;
+            if (/[0-9\u0660-\u0669]/.test(v)) withDigit++;
+          }
+          colNumeric[c] = filled > 0 && withDigit >= 1 && withDigit / filled >= 0.2;
+        }
         for (let r = 0; r < cells.length; r++) {
           for (let c = 0; c < cells[r].length; c++) {
             const val = cells[r][c];
             if (!val || val.length > 5) continue;
             const shortAr = AR.test(val) && val.length <= 2;
             if (AR.test(val) && !shortAr) continue;
+            const hasDigit = /[0-9\u0660-\u0669]/.test(val);
+            const lookalike = val.length <= 3 && /^[0-9\u0660-\u0669.,%\-OolIZEASGbTq|\/]+$/.test(val);
+            if (!hasDigit && !lookalike && !(colNumeric[c] && r > 0 && val.length <= 5 && !/[A-Za-z]{3,}/.test(val))) continue;
             numTotal++;
             jobs.push({ r: r, c: c, keep: AR.test(val) });
           }
@@ -343,5 +425,5 @@ const Table = (function () {
     return out;
   }
 
-  return { detectGrid: detectGrid, extract: extract };
+  return { detectGrid: detectGrid, extract: extract, stripLongLines: stripLongLines };
 })();

@@ -599,6 +599,32 @@ const Scan = (function () {
     return { canvas: out, filter: filter, confidence: conf, note: note, quad: quad, stats: st };
   }
 
+  /* نسخة مخصّصة للـOCR: نشيل خطوط الجدول (بتقطع النص) + ثنائية محلية.
+     مش بنعرضها للمستخدم — الصورة المعروضة تفضل زي ما هي. */
+  function ocrCanvas(processed) {
+    let c = clone(processed);
+    try {
+      if (typeof Table !== 'undefined' && Table.detectGrid) {
+        const grid = Table.detectGrid(processed);
+        if (grid && grid.h && grid.h.length >= 3) {
+          const cx = c.getContext('2d');
+          cx.fillStyle = '#fff';
+          const ht = grid.hT || [], vt = grid.vT || [];
+          for (let i = 0; i < grid.h.length; i++) {
+            const t = Math.max(1, ht[i] || 2) + 1;
+            cx.fillRect(0, grid.h[i] - t / 2, c.width, t);
+          }
+          for (let i = 0; i < (grid.v || []).length; i++) {
+            const t = Math.max(1, vt[i] || 2) + 1;
+            cx.fillRect(grid.v[i] - t / 2, 0, t, c.height);
+          }
+        }
+      }
+    } catch (e) {}
+    try { c = applyFilter(c, 'bw'); } catch (e) {}
+    return c;
+  }
+
   function clone(c) {
     const o = document.createElement('canvas');
     o.width = c.width; o.height = c.height;
@@ -716,5 +742,5 @@ const Scan = (function () {
     });
   }
 
-  return { expandQuad: expandQuad, detectQuad: detectQuad, refineQuad: refineQuad, USE_REFINE: USE_REFINE, warp: warp, applyFilter: applyFilter, autoProcess: autoProcess, analyze: analyze, pickFilter: pickFilter, insetQuad: insetQuad, rotate: rotate, splitHalves: splitHalves, toBlob: toBlob, clone: clone, canvasFromBlob: canvasFromBlob, FILTERS: FILTERS, boxBlur: boxBlur };
+  return { ocrCanvas: ocrCanvas, expandQuad: expandQuad, detectQuad: detectQuad, refineQuad: refineQuad, USE_REFINE: USE_REFINE, warp: warp, applyFilter: applyFilter, autoProcess: autoProcess, analyze: analyze, pickFilter: pickFilter, insetQuad: insetQuad, rotate: rotate, splitHalves: splitHalves, toBlob: toBlob, clone: clone, canvasFromBlob: canvasFromBlob, FILTERS: FILTERS, boxBlur: boxBlur };
 })();

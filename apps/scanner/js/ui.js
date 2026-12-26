@@ -17,6 +17,8 @@
     urls: []
   };
 
+  try { window.__scannerDebug = { doc: function () { return S.doc; } }; } catch (e) {}
+
   function el(id) { return document.getElementById(id); }
   function q(sel) { return document.querySelector(sel); }
 
@@ -322,6 +324,7 @@
     (d.pages || []).forEach(function (p, i) {
       var div = document.createElement('div');
       div.className = 'page';
+      div.dataset.idx = i;
       div.innerHTML = '<img alt=""><span class="pnum">' + (i + 1) + '</span>' +
         '<div class="pacts"><button data-a="left" title="قدّم">◀</button>' +
         '<button data-a="rot" title="تدوير">↻</button>' +
@@ -346,7 +349,59 @@
         };
       });
       wrap.appendChild(div);
+      makeDraggable(div, i);
     });
+  }
+
+  /* سحب الصفحات لإعادة الترتيب (ضغطة مطوّلة شوية عشان ما يتعارضش مع التمرير) */
+  function makeDraggable(div, index) {
+    var pressTimer = null, dragging = false, startY = 0, moved = false;
+    function onDown(ev) {
+      if (ev.target.closest('button')) return;
+      startY = ev.clientY; moved = false;
+      pressTimer = setTimeout(function () {
+        dragging = true;
+        div.classList.add('dragging');
+        try { div.setPointerCapture(ev.pointerId); } catch (e) {}
+        if (navigator.vibrate) navigator.vibrate(15);
+      }, 220);
+    }
+    function onMove(ev) {
+      if (!dragging) {
+        if (Math.abs(ev.clientY - startY) > 10) { clearTimeout(pressTimer); }
+        return;
+      }
+      moved = true;
+      ev.preventDefault();
+      var wrap = el('pages');
+      var kids = Array.prototype.slice.call(wrap.children).filter(function (k) { return k !== div; });
+      var target = null;
+      for (var i = 0; i < kids.length; i++) {
+        var r = kids[i].getBoundingClientRect();
+        if (ev.clientY < r.top + r.height / 2) { target = kids[i]; break; }
+      }
+      if (target) wrap.insertBefore(div, target);
+      else wrap.appendChild(div);
+    }
+    function onUp() {
+      clearTimeout(pressTimer);
+      if (!dragging) return;
+      dragging = false;
+      div.classList.remove('dragging');
+      if (!moved) return;
+      var order = Array.prototype.slice.call(el('pages').children).map(function (k) { return +k.dataset.idx; });
+      var pages = order.map(function (i) { return S.doc.pages[i]; }).filter(Boolean);
+      if (pages.length === S.doc.pages.length) {
+        S.doc.pages = pages;
+        toast('اتغيّر ترتيب الصفحات');
+        saveAndRender();
+      }
+    }
+    div.addEventListener('pointerdown', onDown);
+    div.addEventListener('pointermove', onMove);
+    div.addEventListener('pointerup', onUp);
+    div.addEventListener('pointercancel', onUp);
+    div.addEventListener('contextmenu', function (e) { if (dragging) e.preventDefault(); });
   }
 
   async function rotatePage(i) {
@@ -372,7 +427,9 @@
       var parts = [];
       for (var i = 0; i < d.pages.length; i++) {
         var c = await Scan.canvasFromBlob(d.pages[i].blob);
-        var txt = await OCR.recognize(c, 'ara+eng', function (m) {
+        var oc = c;
+        try { if (Scan.ocrCanvas) oc = Scan.ocrCanvas(c); } catch (e) { oc = c; }
+        var txt = await OCR.recognize(oc, 'ara', function (m) {
           if (m && m.status) {
             var pct = Math.round((m.progress || 0) * 100);
             busy(true, 'استخراج النص — صفحة ' + (i + 1) + ' من ' + d.pages.length + ' · ' + pct + '%');
@@ -381,7 +438,7 @@
         parts.push(txt.trim());
       }
       d.text = parts.join('\n\n— — —\n\n');
-      d.ocrLang = 'ara+eng';
+      d.ocrLang = 'ara';
       d.ocrAt = Date.now();
       await Store.putDoc(d);
       renderDoc();

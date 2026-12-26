@@ -1,8 +1,9 @@
 /* sw.js — كاش أوفلاين للويب. التطبيق بيشتغل من غير نت بعد أول فتحة. */
-const CACHE = 'scanner-v7';
+const CACHE = 'scanner-v9';
 const ASSETS = [
   './', './index.html', './style.css', './manifest.webmanifest',
-  './js/detect.js', './js/digits.js', './js/ocr.js', './js/pdf.js', './js/prep.js', './js/scan.js', './js/store.js', './js/table.js', './js/ui.js', './js/xlsx.js',
+  './js/store.js', './js/scan.js', './js/pdf.js', './js/ocr.js', './js/ui.js',
+  './js/detect.js', './js/table.js', './js/digits.js', './js/xlsx.js', './js/prep.js',
   './vendor/tesseract.min.js', './vendor/worker.min.js',
   './vendor/core/tesseract-core-simd-lstm.wasm.js',
   './vendor/lang/ara.traineddata', './vendor/lang/eng.traineddata',
