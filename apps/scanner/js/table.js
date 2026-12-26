@@ -222,7 +222,10 @@ const Table = (function () {
     const W0 = canvas.width, H0 = canvas.height;
     let k = 1;
     const minSide = 1600;
-    if (Math.min(W0, H0) < minSide) k = Math.min(4, minSide / Math.min(W0, H0));
+    let gEarly = null;
+    try { gEarly = detectGrid(canvas); } catch (e) {}
+    const hasGridEarly = !!(gEarly && gEarly.h && gEarly.h.length >= 3 && gEarly.v && gEarly.v.length >= 2);
+    if (hasGridEarly && Math.min(W0, H0) < minSide) k = Math.min(4, minSide / Math.min(W0, H0));
     let ocrSrc = canvas;
     if (k > 1.02) {
       ocrSrc = document.createElement('canvas');
@@ -232,7 +235,7 @@ const Table = (function () {
       ox.imageSmoothingQuality = 'high';
       ox.drawImage(canvas, 0, 0, ocrSrc.width, ocrSrc.height);
     }
-    try { ocrSrc = stripLongLines(ocrSrc); } catch (e) {}
+    if (hasGridEarly) { try { ocrSrc = stripLongLines(ocrSrc); } catch (e) {} }
     let allWords = await OCR.recognizeWords(ocrSrc, 'ara+eng', 3, onProgress);
     if (k > 1.02) allWords = allWords.map(function (w) {
       return { text: w.text, x0: w.x0 / k, y0: w.y0 / k, x1: w.x1 / k, y1: w.y1 / k };
@@ -249,7 +252,10 @@ const Table = (function () {
       const x0 = grid.v[0], x1 = grid.v[grid.v.length - 1];
       cols = grid.v.slice();
       colT = (grid.vT || []).slice();
-      // مع وجود شبكة: الحدود هي الخطوط نفسها (مفيش أعمدة وهمية على الحواف)
+      // هامش بس لو فيه كلام فعلاً بره آخر خط (وإلا يبقى عمود وهمي)
+      const lastX = cols[cols.length - 1];
+      const hasRight = allWords.some(function (w) { return (w.x0 + w.x1) / 2 > lastX + 6; });
+      if (hasRight) { cols.push(W); colT.push(0); }
       if (grid.band) { tableTop = grid.band[0]; tableBottom = grid.band[1]; }
       words = allWords.filter(function (w) {
         const cx = (w.x0 + w.x1) / 2, cy = (w.y0 + w.y1) / 2;
