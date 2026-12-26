@@ -96,3 +96,46 @@
       .catch(function () { clearTimeout(t); });
   } catch (e) {}
 })();
+
+/* الهوك اللي الغلاف الأصلي بينداه أصلًا: window.__shafaUpdate(name, data)
+   الاسم والأسماء دي جاية من UpdateManager.emit في الـdex (progress / handoff / error / need_permission)
+   والشكل من progressJson: {version, pct, received, total}. */
+window.__shafaUpdate = function (name, data) {
+  try {
+    data = data || {};
+    var box = document.getElementById('updprog');
+    var bar = document.getElementById('updbar');
+    var txt = document.getElementById('updtxt');
+    var btns = document.getElementById('updbtns');
+    function mb(n) { return (Math.round((Number(n) || 0) / 104857.6) / 10).toFixed(1).replace('.', '٫'); }
+    if (name === 'progress') {
+      var p = Math.max(0, Math.min(100, Math.round(Number(data.pct) || 0)));
+      if (btns) btns.style.display = 'none';
+      if (box) box.style.display = '';
+      if (bar) bar.style.width = p + '%';
+      if (txt) txt.textContent = 'بينزل… ' + p + '٪' + (Number(data.total) > 0 ? (' (' + mb(data.received) + ' من ' + mb(data.total) + ' م.ب)') : '');
+      return;
+    }
+    if (name === 'handoff') {
+      if (box) box.style.display = '';
+      if (bar) bar.style.width = '100%';
+      if (txt) txt.textContent = 'خلص التنزيل — كمّل التثبيت من الشاشة اللي هتفتح';
+      return;
+    }
+    if (name === 'need_permission') {
+      if (txt) txt.textContent = 'محتاج تسمح بتثبيت التطبيقات عشان التحديث يتركّب';
+      return;
+    }
+    if (name === 'error') {
+      if (box) box.style.display = 'none';
+      if (btns) btns.style.display = '';
+      if (txt) txt.textContent = '';
+      var m = document.createElement('p');
+      m.className = 'mut';
+      m.style.margin = '8px 0 0';
+      m.textContent = 'التنزيل وقف — جرّب «نزّل من المتصفح»';
+      if (box && box.parentNode) box.parentNode.insertBefore(m, box.nextSibling);
+      return;
+    }
+  } catch (e) {}
+};
