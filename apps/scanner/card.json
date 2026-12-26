@@ -1,13 +1,13 @@
 {
-  "id": "scanner",
-  "name": "سكانر",
-  "desc": "ماسح مستندات: تصوير وقص أوتوماتيك، PDF، واستخراج نص عربي وإنجليزي أوفلاين — من غير إعلانات ولا علامة مائية.",
-  "version": "1.1.0",
-  "versionCode": 2,
-  "size": 4290643,
-  "sha256": "da1f1486685d24cf297b5bfdbdb6119fdf27cebd2a35c13b484f456cc7e8d0ef",
-  "web": "https://mahmoudnagy486.github.io/apps/scanner/",
-  "apk": "https://mahmoudnagy486.github.io/apps/scanner/scanner-latest.apk",
-  "icon": "https://mahmoudnagy486.github.io/apps/scanner/icon-192.png",
-  "updated": "2026-12-26"
+ "id": "scanner",
+ "name": "سكانر",
+ "desc": "ماسح مستندات: تصوير وقص أوتوماتيك، PDF، واستخراج نص عربي وإنجليزي أوفلاين — من غير إعلانات ولا علامة مائية.",
+ "version": "1.2.0",
+ "versionCode": 3,
+ "size": 4294808,
+ "sha256": "3b15a919aa1b36be7b89775636e2dd1704e0b73114a9744debb0de4306dc75b0",
+ "web": "https://mahmoudnagy486.github.io/apps/scanner/",
+ "apk": "https://mahmoudnagy486.github.io/apps/scanner/scanner-latest.apk",
+ "icon": "https://mahmoudnagy486.github.io/apps/scanner/icon-192.png",
+ "updated": "2026-12-26"
 }

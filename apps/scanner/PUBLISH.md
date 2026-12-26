@@ -4,18 +4,13 @@
 مفيش أي ملف بره المجلد ده، ومفيش أي تطبيق تاني بيتلمس.
 
 ## الملفات
-- `index.html`, `style.css`, `js/`, `vendor/`, `manifest.webmanifest`, `sw.js` — واجهة الويب (PWA، شغالة أوفلاين)
-- `icon-192.png`, `icon-512.png`, `icon.svg` — الأيقونة
-- `scanner-latest.apk` + `scanner-1.1.0.apk` — نفس الملف (المسار الثابت + نسخة بالإصدار)
-- `version.json` — اللي التطبيق المثسّب بيقراه للتحديث
-- `versions.json` — أرشيف النسخ
-- `card.json` — بيانات كارت المركز
+- `index.html`, `style.css`, `js/` (store, scan, detect, prep, pdf, ocr, ui), `vendor/`, `manifest.webmanifest`, `sw.js` — واجهة الويب (PWA، أوفلاين)
+- `icon-192.png`, `icon-512.png`, `icon.svg`
+- `scanner-latest.apk` + `scanner-1.2.0.apk` (نفس الملف)
+- `version.json` (الإصدار 1.2.0، code 3) و`versions.json` و`card.json`
 
-## البصمة
-sha256: (شوف version.json) — نفس الملف في المسارين.
-
-## كارت المركز (apps.js / apps.json)
-أضف الكارت بالبيانات اللي في card.json — الاسم «سكانر»، الوصف القصير، الأيقونة، الإصدار 1.1.0، البصمة.
+## كارت المركز
+البيانات جاهزة في `card.json`: الاسم «سكانر»، الوصف، الأيقونة، الإصدار 1.2.0، البصمة.
 
 ## ملاحظة
-زر «فتح الويب» جوه الـAPK بيفتح `https://mahmoudnagy486.github.io/apps/scanner/` — فلو المسار النهائي مختلف، غيّره في `js/ui.js` (المتغير WEB_URL) وابني نسخة جديدة.
+زر «فتح الويب» جوه الـAPK بيفتح `https://mahmoudnagy486.github.io/apps/scanner/`. لو المسار النهائي مختلف، غيّره في `js/ui.js` (المتغير WEB_URL) وابني نسخة جديدة.

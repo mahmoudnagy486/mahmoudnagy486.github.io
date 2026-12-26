@@ -130,7 +130,7 @@ const Scan = (function () {
   }
 
   /* فصل الخلفية: تعبئة من حدود الصورة بمقارنة محلية (بتتبع التدرّج والإضاءة) */
-  function backgroundQuad(data, w, h, tol) {
+  function backgroundQuad(data, w, h, tol, barrier) {
     const n = w * h;
     const bg = new Uint8Array(n);
     const stack = new Int32Array(n);
@@ -143,15 +143,15 @@ const Scan = (function () {
       const i = stack[--sp];
       const x = i % w, y = (i - x) / w;
       const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
-      if (x > 0 && !bg[i - 1] && colorNear(data, i - 1, r, g, b, tol2)) { bg[i - 1] = 1; stack[sp++] = i - 1; }
-      if (x < w - 1 && !bg[i + 1] && colorNear(data, i + 1, r, g, b, tol2)) { bg[i + 1] = 1; stack[sp++] = i + 1; }
-      if (y > 0 && !bg[i - w] && colorNear(data, i - w, r, g, b, tol2)) { bg[i - w] = 1; stack[sp++] = i - w; }
-      if (y < h - 1 && !bg[i + w] && colorNear(data, i + w, r, g, b, tol2)) { bg[i + w] = 1; stack[sp++] = i + w; }
+      if (x > 0 && !bg[i - 1] && (!barrier || !barrier[i - 1]) && colorNear(data, i - 1, r, g, b, tol2)) { bg[i - 1] = 1; stack[sp++] = i - 1; }
+      if (x < w - 1 && !bg[i + 1] && (!barrier || !barrier[i + 1]) && colorNear(data, i + 1, r, g, b, tol2)) { bg[i + 1] = 1; stack[sp++] = i + 1; }
+      if (y > 0 && !bg[i - w] && (!barrier || !barrier[i - w]) && colorNear(data, i - w, r, g, b, tol2)) { bg[i - w] = 1; stack[sp++] = i - w; }
+      if (y < h - 1 && !bg[i + w] && (!barrier || !barrier[i + w]) && colorNear(data, i + w, r, g, b, tol2)) { bg[i + w] = 1; stack[sp++] = i + w; }
     }
     const mask = new Uint8Array(n);
     let fg = 0;
     for (let i = 0; i < n; i++) { if (!bg[i]) { mask[i] = 1; fg++; } }
-    if (fg < n * 0.04) return null;
+    if (fg < n * 0.03) return null;
     return largestComponentQuad(mask, w, h);
   }
 
@@ -162,6 +162,14 @@ const Scan = (function () {
 
   /* كشف حواف الورقة → ٤ نقاط بإحداثيات الصورة الأصلية، أو null */
   function detectQuad(srcCanvas) {
+    if (typeof Detect !== 'undefined' && Detect.find) {
+      const q = Detect.find(srcCanvas);
+      if (q) return q;
+    }
+    return detectQuadLegacy(srcCanvas);
+  }
+
+  function detectQuadLegacy(srcCanvas) {
     const SW = 420;
     const scale = Math.min(1, SW / srcCanvas.width);
     const w = Math.max(40, Math.round(srcCanvas.width * scale));
@@ -209,8 +217,13 @@ const Scan = (function () {
     for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc > n * 0.1) { hiV = v; break; } }
 
     const cands = [];
-    const bgq = backgroundQuad(d.data, w, h, 14);
-    if (bgq) cands.push({ name: 'bg', quad: bgq.quad });
+    const barrier = new Uint8Array(w * h);
+    for (let i = 0; i < barrier.length; i++) barrier[i] = mag[i] > mt * 1.6 ? 1 : 0;
+    for (let bi = 0; bi < 4; bi++) {
+      const tols = [8, 13, 20, 30];
+      const bgq = backgroundQuad(d.data, w, h, tols[bi], bi >= 2 ? barrier : null);
+      if (bgq) cands.push({ name: 'bg' + bi, quad: bgq.quad });
+    }
     const ring = largestComponentQuad(edges, w, h);
     if (ring) cands.push({ name: 'ring', quad: ring.quad });
     const otsuT = otsu(hist);
@@ -229,7 +242,7 @@ const Scan = (function () {
       const quad = cands[qi].quad;
       const ar = quadArea(quad) / n;
       const sup = edgeSupport(edges, w, h, quad);
-      const ok = ar >= 0.12 && ar <= 0.985 && sup >= 0.42;
+      const ok = ar >= 0.055 && ar <= 0.985 && sup >= 0.42;
       const score = ok ? ar * sup * sup : 0;
       dbg.push({ name: cands[qi].name, ar: +ar.toFixed(3), sup: +sup.toFixed(3), score: +score.toFixed(3), quad: quad });
       if (score > bestScore) { bestScore = score; best = quad; }
@@ -543,7 +556,7 @@ const Scan = (function () {
     const best = Scan._lastBest;
     const conf = (quad && best) ? best.score : 0;
     let cropped = null, note = '';
-    if (quad && conf >= 0.34) {
+    if (quad && conf >= 0.45) {
       cropped = warp(srcCanvas, quad, opts.maxSide || 1800);
     }
     if (!cropped) {
