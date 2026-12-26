@@ -177,7 +177,23 @@ window.APPS = [
     downloadLabel: "تحميل",
     webUrl: "https://mahmoudnagy486.github.io/apps/scanner/",
     webLabel: "فتح التطبيق"
+  },
+  {
+    name: "مصروفاتى",
+    kind: "حسابات",
+    icon: "center/assets/masrofaty-icon-192.png",
+    description: "دفتر حسابات إلكتروني: مشترياتك ومدفوعاتك مع كل تاجر، أرصدة بتتحسب لوحدها، كشف حساب لكل تاجر، مرتجعات ومواعيد سداد وتنبيهات، مصروفات ودخل بتصنيفات وميزانية شهرية، تقارير وتصدير PDF وExcel، وقفل برقم سري — كله شغال بدون إنترنت والبيانات على جهازك.",
+    version: "1.0.0",
+    versionCode: 1,
+    updated: "2026-12-26",
+    sizeBytes: 194159,
+    sha256: "96700b99c2682518d8e2624a6e6e61cc67834e4d8cd8f510cb75bfcd6197c3f3",
+    downloadUrl: "https://mahmoudnagy486.github.io/apps/masrofaty/masrofaty-latest.apk",
+    downloadLabel: "تحميل",
+    webUrl: "https://mahmoudnagy486.github.io/apps/masrofaty/",
+    webLabel: "فتح التطبيق"
   }
+
 ];
 
 window.KEYS_FILE = {

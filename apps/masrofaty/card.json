@@ -1,0 +1,16 @@
+{
+ "id": "masrofaty",
+ "name": "مصروفاتى",
+ "sub": "حساباتك ومصروفاتك في مكان واحد",
+ "desc": "دفتر حسابات إلكتروني: مشترياتك ومدفوعاتك مع كل تاجر، أرصدة بتتحسب لوحدها، كشف حساب لكل تاجر، مرتجعات ومواعيد سداد وتنبيهات، مصروفات ودخل بتصنيفات وميزانية شهرية، تقارير وتصدير PDF وExcel، وقفل برقم سري — كله شغال بدون إنترنت والبيانات على جهازك.",
+ "version": "1.0.0",
+ "versionCode": 1,
+ "size": 194159,
+ "sizeBytes": 194159,
+ "sha256": "96700b99c2682518d8e2624a6e6e61cc67834e4d8cd8f510cb75bfcd6197c3f3",
+ "apk": "https://mahmoudnagy486.github.io/apps/masrofaty/masrofaty-latest.apk",
+ "web": "https://mahmoudnagy486.github.io/apps/masrofaty/",
+ "icon": "center/assets/masrofaty-icon-192.png",
+ "kind": "حسابات",
+ "updated": "2026-12-26"
+}

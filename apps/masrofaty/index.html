@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0e7c66">
+<meta name="description" content="مصروفاتى — إدارة الحسابات والمصروفات والتعاملات مع التجار والموردين، بدون إنترنت.">
+<title>مصروفاتى — إدارة الحسابات والمصروفات</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.6 12 3l9 7.6V20a1 1 0 0 1-1 1h-5.2v-6.4H9.2V21H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="7.5" r="3.5"/><path d="M2.5 20.5v-1.6a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1.6"/><path d="M16.5 4.2a3.6 3.6 0 0 1 0 7"/><path d="M21.5 20.5v-1.6a5 5 0 0 0-3.6-4.8"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5.5A2.5 2.5 0 0 1 3 16.5z"/><path d="M3 8.5h18"/><path d="M16.5 13.2h1.8"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V11"/><path d="M10 20V4.5"/><path d="M16 20v-6"/><path d="M21.5 20h-19"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h6"/><path d="M14 7h6"/><path d="M4 17h4"/><path d="M12 17h8"/><circle cx="12" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5 16 16"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3.5 6.5h17"/><path d="M8.5 6.5V4.2h7v2.3"/><path d="M6 6.5 7 20.5h10l1-14"/><path d="M10.5 10.5v6"/><path d="M13.5 10.5v6"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12.5 20.5H21"/><path d="M16.4 3.6a2.1 2.1 0 0 1 3 3L7.5 18.5l-4 1 1-4z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M21.5 16.9v2.6a2 2 0 0 1-2.2 2 19.4 19.4 0 0 1-8.5-3 19.1 19.1 0 0 1-5.9-5.9 19.4 19.4 0 0 1-3-8.6A2 2 0 0 1 3.9 2h2.6a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L7.5 9.8a15.6 15.6 0 0 0 5.9 5.9l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4"/><path d="M16 3v4"/><path d="M3 10.5h18"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M22 18.5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h3.2L9 3.5h6l1.8 3H20a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="3.8"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 20.5h15"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 20.5v-11"/><path d="M7.5 13.5 12 9l4.5 4.5"/><path d="M4.5 3.5h15"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="M15.7 6.8 8.3 10.7"/><path d="M8.3 13.3l7.4 3.9"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10.5" width="16" height="10.5" rx="2.4"/><path d="M7.8 10.5V7.4a4.2 4.2 0 0 1 8.4 0v3.1"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="4" y="10.5" width="16" height="10.5" rx="2.4"/><path d="M7.8 10.5V7.4a4.2 4.2 0 0 1 8.2-1.2"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.8 13.2A8.6 8.6 0 1 1 10.8 3.2a6.7 6.7 0 0 0 10 10z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2"/><path d="M12 19.8V22"/><path d="M2 12h2.2"/><path d="M19.8 12H22"/><path d="M4.9 4.9l1.6 1.6"/><path d="M17.5 17.5l1.6 1.6"/><path d="M19.1 4.9l-1.6 1.6"/><path d="M6.5 17.5l-1.6 1.6"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8.5a6 6 0 1 0-12 0c0 6.5-2.5 8.5-2.5 8.5h17S18 15 18 8.5z"/><path d="M13.7 20.5a2 2 0 0 1-3.4 0"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21z"/><path d="M8.5 8h7"/><path d="M8.5 12h7"/><path d="M8.5 16h4"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M20.5 8 12 3.2 3.5 8v8L12 20.8 20.5 16z"/><path d="M3.5 8 12 12.8 20.5 8"/><path d="M12 20.8v-8"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0l-7.2-7.2V3.4h10l7.2 7.2a2 2 0 0 1 0 2.8z"/><circle cx="7.6" cy="7.6" r="1.6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6.5 9.2 17.3 4 12.1"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="M6 6l12 12"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5.5h18l-7 8v6.2l-4 1.8v-8z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.6a8.4 8.4 0 0 1-12.5 7.4L3.5 21l1.9-4.7A8.4 8.4 0 1 1 21 11.6z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19.5v-15"/><path d="M5.5 11 12 4.5 18.5 11"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4.5v15"/><path d="M5.5 13 12 19.5 18.5 13"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
+  <symbol id="i-sheet" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M4 9h16"/><path d="M4 14.5h16"/><path d="M10 3.5v17"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.5 21.5 20H2.5z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".9" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-whats" viewBox="0 0 24 24"><path d="M20.5 11.7a8.4 8.4 0 0 1-12.4 7.4L3.5 20.8l1.8-4.5A8.4 8.4 0 1 1 20.5 11.7z"/><path d="M8.7 8.4c.3 2.6 2.4 4.7 5 5 .6.1 1.3-.4 1.3-1v-.7l-1.7-.7-.7.7a5.6 5.6 0 0 1-2.2-2.2l.7-.7-.7-1.7h-.7c-.6 0-1.1.6-1 1.3z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 4v5h-5"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19.5H7a4.5 4.5 0 0 1-.7-8.9 6 6 0 0 1 11.5 1.4 3.8 3.8 0 0 1-.3 7.5z"/></symbol>
+</svg>
+
+<div id="app">
+  <header id="topbar">
+    <div class="tb-start">
+      <button id="btnBack" class="icon-btn hidden" aria-label="رجوع"><svg class="ico"><use href="#i-right"/></svg></button>
+      <h1 id="topTitle">مصروفاتى</h1>
+    </div>
+    <div class="tb-end">
+      <button id="btnSearch" class="icon-btn" aria-label="بحث"><svg class="ico"><use href="#i-search"/></svg></button>
+      <button id="btnTheme" class="icon-btn" aria-label="الوضع الليلي"><svg class="ico"><use href="#i-moon"/></svg></button>
+      <button id="btnLock" class="icon-btn hidden" aria-label="قفل"><svg class="ico"><use href="#i-lock"/></svg></button>
+    </div>
+  </header>
+
+  <main id="view"></main>
+
+  <nav id="nav" aria-label="التنقل">
+    <button class="nav-btn on" data-screen="home"><svg class="ico"><use href="#i-home"/></svg><span>الرئيسية</span></button>
+    <button class="nav-btn" data-screen="merchants"><svg class="ico"><use href="#i-users"/></svg><span>التجار</span></button>
+    <button class="nav-btn" data-screen="expenses"><svg class="ico"><use href="#i-wallet"/></svg><span>المصروفات</span></button>
+    <button class="nav-btn" data-screen="reports"><svg class="ico"><use href="#i-chart"/></svg><span>التقارير</span></button>
+    <button class="nav-btn" data-screen="settings"><svg class="ico"><use href="#i-settings"/></svg><span>الإعدادات</span></button>
+  </nav>
+</div>
+
+<div id="lockScreen" class="lock hidden" role="dialog" aria-modal="true" aria-label="قفل التطبيق">
+  <div class="lock-box">
+    <div class="lock-logo"><svg viewBox="0 0 24 24" class="ico lg"><use href="#i-lock"/></svg></div>
+    <h2>مصروفاتى</h2>
+    <p id="lockHint">ادخل الرقم السري</p>
+    <div id="lockDots" class="lock-dots"></div>
+    <div id="lockPad" class="lock-pad"></div>
+    <button id="lockBio" class="btn ghost hidden">فتح ببصمة / قفل الجهاز</button>
+  </div>
+</div>
+
+<div id="sheet" class="sheet-back hidden">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <h3 id="sheetTitle">—</h3>
+      <button id="sheetClose" class="icon-btn" aria-label="إغلاق"><svg class="ico"><use href="#i-x"/></svg></button>
+    </div>
+    <div id="sheetBody" class="sheet-body"></div>
+    <div id="sheetFoot" class="sheet-foot"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<div id="filePick" class="hidden"></div>
+
+<script src="js/db.js"></script>
+<script src="js/model.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/export.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
