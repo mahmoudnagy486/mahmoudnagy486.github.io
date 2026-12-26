@@ -22,6 +22,21 @@ window.APPS = [
     webLabel: "فتح التطبيق"
   },
   {
+    name: "الجامع",
+    kind: "دين",
+    icon: "assets/jamea-icon-192.png",
+    description: "٧٤٬٦٨٠ فتوى صوتية في ١٦ قسمًا — واسم كل مقطع هو السؤال — ومعاها المصحف والراديو والأدعية والابتهالات. الجديد: بحث فوري في كل الفتاوى، والفتاوى بتفتح على طول، والصوت رجع يشتغل.",
+    version: "1.3.9",
+    versionCode: 24,
+    updated: "2026-12-25",
+    sizeBytes: 2575777,
+    sha256: "9bca220ce8fae5a3a42ca5e89c5d0828ca0c985c476b3cce0bdd929f176ba122",
+    downloadUrl: "https://mahmoudnagy486.github.io/quraa/jamea-latest.apk",
+    downloadLabel: "تحميل",
+    webUrl: "https://mahmoudnagy486.github.io/quraa/",
+    webLabel: "فتح التطبيق"
+  },
+  {
     name: "المكتبة الشاملة",
     kind: "دين",
     icon: "assets/sidna-icon-192.png",
