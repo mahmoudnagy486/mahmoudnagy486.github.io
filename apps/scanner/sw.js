@@ -2,7 +2,7 @@
 const CACHE = 'scanner-v5';
 const ASSETS = [
   './', './index.html', './style.css', './manifest.webmanifest',
-  './js/store.js', './js/scan.js', './js/pdf.js', './js/ocr.js', './js/ui.js', './js/table.js', './js/xlsx.js', './js/detect.js', './js/prep.js',
+  './js/store.js', './js/scan.js', './js/pdf.js', './js/ocr.js', './js/ui.js', './js/table.js', './js/xlsx.js', './js/digits.js', './js/detect.js', './js/prep.js',
   './vendor/tesseract.min.js', './vendor/worker.min.js',
   './vendor/core/tesseract-core-simd-lstm.wasm.js',
   './vendor/lang/ara.traineddata', './vendor/lang/eng.traineddata',
