@@ -1,0 +1,15 @@
+{
+ "app": "خطط التسميع",
+ "current": "1.0.1",
+ "updated": "2026-12-26",
+ "versions": [
+  {
+   "v": "1.0.1",
+   "code": 2,
+   "size": 320672,
+   "sha256": "4d66da97e14c30626d9ab42f17ba3685cc61e77f6f26c91ea65d64ace4a2b0ac",
+   "url": "https://mahmoudnagy486.github.io/apps/hifz/hifz-latest.apk",
+   "date": "2026-12-26"
+  }
+ ]
+}

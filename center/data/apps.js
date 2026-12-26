@@ -217,6 +217,20 @@ window.APPS = [
     webLabel: "فتح التطبيق"
   }
 
+,
+  {
+    name: "خطط التسميع",
+    kind: "ديني",
+    icon: "assets/hifz-icon-192.png",
+    description: "حفظ ومراجعة القرآن — خطة على مستواك: ورد يومي (حفظ جديد + مراجعة قريبة + مراجعة بعيدة)، تتبع الأجزاء والصفحات، نسبة إنجاز وسلسلة أيام، اختبار تسميع، وتنبيه يومي. أوفلاين بالكامل من غير إنترنت.",
+    version: "1.0.1",
+    versionCode: 2,
+    updated: "2026-12-26",
+    sizeBytes: 320672,
+    sha256: "4d66da97e14c30626d9ab42f17ba3685cc61e77f6f26c91ea65d64ace4a2b0ac",
+    downloadUrl: "https://mahmoudnagy486.github.io/apps/hifz/hifz-latest.apk",
+    downloadLabel: "تحميل"
+  },
 ];
 
 
