@@ -106,7 +106,12 @@
     return Promise.all([M.db.all('books'), M.db.all('summaries'), M.db.all('notes'), M.db.all('highlights'), M.db.all('sessions')])
       .then(function (r) {
         S.books = r[0] || []; S.summaries = r[1] || []; S.notes = r[2] || []; S.highlights = r[3] || []; S.sessions = r[4] || [];
-        S.books.sort(function (a, b) { return (b.lastOpenedAt || b.addedAt || 0) - (a.lastOpenedAt || a.addedAt || 0); });
+        S.books.sort(function (a, b) {
+          var sa = (a.downloaded || a.source === 'builtin' || a.source === 'upload') ? 1 : 0;
+          var sb = (b.downloaded || b.source === 'builtin' || b.source === 'upload') ? 1 : 0;
+          if (sa !== sb) return sb - sa;
+          return (b.lastOpenedAt || b.addedAt || 0) - (a.lastOpenedAt || a.addedAt || 0);
+        });
         S.summaries.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
       });
   }
@@ -180,7 +185,7 @@
     return '<div class="empty"><svg viewBox="0 0 24 24"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5"/></svg><div>' + esc(text) + '</div>' + (sub ? '<div class="eyebrow" style="margin-top:6px">' + esc(sub) + '</div>' : '') + '</div>';
   }
 
-  window.MK = { S: S, go: go, boot: boot, toast: toast, t: t, loadAll: loadAll };
+  window.MK = { S: S, go: go, boot: boot, toast: toast, t: t, loadAll: loadAll, downloadWikisource: downloadWikisource, summarizeBook: summarizeBook };
 
   /* ================= الرئيسية ================= */
   function renderHome() {
@@ -269,7 +274,17 @@
           : emptyBox(t('noBooks'), t('addFirst')) + '<div style="margin-top:10px"><button class="btn btn-primary btn-block" data-go="add">+ ' + t('add') + '</button></div>');
     } else {
       var sections = cat.sections || [];
-      var books = cat.books || [];
+      var books = (cat.books || []).slice();
+      var builtinTitles = {};
+      (cat.builtin || []).forEach(function (x) { builtinTitles[x.t] = 1; });
+      function rankOf(b) {
+        if (builtinTitles[b.t]) return 0;
+        if (S.books.some(function (x) { return x.title === b.t || (x.title && x.title.indexOf(b.t) === 0); })) return 1;
+        if (b.w) return 2;
+        return 3;
+      }
+      books.forEach(function (b, i) { b._r = rankOf(b); b._i = i; });
+      books.sort(function (a, b) { return (a._r - b._r) || (a._i - b._i); });
       var q = (S.filter.q || '').trim();
       if (q) {
         var hits = books.filter(function (b) {
@@ -322,17 +337,25 @@
   function catalogRow(b, cat) {
     var secName = '';
     (cat.sections || []).forEach(function (s) { if (s.id === b.s) secName = s.name; });
-    var owned = S.books.some(function (x) { return x.title && b.t && x.title.indexOf(b.t) === 0; });
+    var ownedRec = S.books.filter(function (x) { return x.title && b.t && (x.title === b.t || x.title.indexOf(b.t) === 0); })[0];
+    var owned = !!ownedRec;
     var bi = (globalThis.CATALOG.builtin || []).filter(function (x) { return x.t === b.t; })[0];
+    var statusBadge = bi ? '<span class="badge badge-ok">مدمج</span>'
+      : (owned ? '<span class="badge badge-ok">متحمّل</span>' : '<span class="badge">مش متحمّل</span>');
     return '<div class="book" style="margin:8px 0">' +
       '<div class="book-cover" style="background:linear-gradient(150deg,#3a4a6b,#26314a)">' + esc((b.t || '?').charAt(0)) + '</div>' +
-      '<div class="book-main"><div class="book-title">' + esc(b.t) + '</div>' +
+      '<div class="book-main"><div class="book-title">' + esc(b.t) + ' ' + statusBadge + '</div>' +
       '<div class="book-meta">' + esc(b.a || '') + (b.p ? ' · ' + fmtNum(b.p) + ' ' + t('pages') : '') + (secName ? ' · ' + esc(secName) : '') + '</div>' +
       (b.d ? '<div class="book-desc">' + esc(b.d) + '</div>' : '') + '</div>' +
       (bi ? '<div class="row" style="gap:6px;flex:none">' +
           '<button class="btn btn-sm" data-builtin-read="' + bi.id + '">' + (S.settings.lang === 'en' ? 'Read' : 'قراءة') + '</button>' +
           '<button class="btn btn-primary btn-sm" data-builtin="' + bi.id + '">' + t('summarize') + '</button></div>'
-        : '<button class="btn ' + (owned ? 'btn-soft' : '') + ' btn-sm" data-addcopy="' + esc(b.t) + '" data-author="' + esc(b.a || '') + '">' + (owned ? 'موجود' : (S.settings.lang === 'en' ? 'Add copy' : 'أضف نسختك')) + '</button>') + '</div>';
+        : (owned ? '<div class="row" style="gap:6px;flex:none"><button class="btn btn-sm" data-book="' + ownedRec.id + '">قراءة</button>' +
+            '<button class="btn btn-primary btn-sm" data-summarize="' + ownedRec.id + '">' + t('summarize') + '</button></div>'
+          : (b.w ? '<div style="flex:none;text-align:center"><button class="btn btn-soft btn-sm" data-download="' + esc(b.t) + '" data-dl-author="' + esc(b.a || '') + '" data-dl-sec="' + esc(b.s || '') + '">تحميل</button>' +
+              '<div class="eyebrow" style="font-size:10px;margin-top:3px">ملك عام · ويكي مصدر</div></div>'
+            : '<div style="flex:none;text-align:center"><button class="btn btn-sm" data-addcopy="' + esc(b.t) + '" data-author="' + esc(b.a || '') + '">أضف نسختك</button>' +
+              '<div class="eyebrow" style="font-size:10px;margin-top:3px">مش متاح قانونيًا للتحميل</div></div>'))) + '</div>';
   }
 
   /* ================= إضافة كتاب ================= */
@@ -718,6 +741,67 @@
       }).join('') + '</div>' : '<div class="card"><div class="eyebrow">' + (S.settings.lang === 'en' ? 'Select any sentence while reading to highlight it.' : 'حدد أي جملة وانت بتقرأ عشان تعلّمها.') + '</div></div>');
   }
 
+  /* ---------- تحميل كتاب ملك عام من ويكي مصدر (بيتخزن في التخزين الداخلي بس) ---------- */
+  function wsClean(src) {
+    var s = String(src);
+    // شيل القوالب المتداخلة
+    var out = [], depth = 0;
+    for (var i = 0; i < s.length; i++) {
+      if (s.substr(i, 2) === '{{') { depth++; i++; continue; }
+      if (s.substr(i, 2) === '}}' && depth > 0) { depth--; i++; continue; }
+      if (depth === 0) out.push(s.charAt(i));
+    }
+    s = out.join('');
+    s = s.replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1');
+    s = s.replace(/<ref[^>]*>[\s\S]*?<\/ref>/g, '').replace(/<[^>]+>/g, '');
+    s = s.replace(/'{2,}/g, '').replace(/^__.*__$/gm, '');
+    s = s.replace(/^=+\s*(.*?)\s*=+$/gm, '## $1');
+    s = s.replace(/^[ \t]+/gm, '').replace(/\n{3,}/g, '\n\n');
+    return s.trim();
+  }
+
+  function blocksFromText(txt) {
+    var paras = txt.split(/\n\n+/), blocks = [], buf = [], len = 0, page = 1;
+    for (var i = 0; i < paras.length; i++) {
+      buf.push(paras[i]); len += paras[i].length;
+      if (len > 2600) { blocks.push({ page: page++, text: buf.join('\n\n') }); buf = []; len = 0; }
+    }
+    if (buf.length) blocks.push({ page: page, text: buf.join('\n\n') });
+    return blocks;
+  }
+
+  function downloadWikisource(book, onDone) {
+    var title = book.t;
+    var url = 'https://ar.wikisource.org/w/api.php?action=query&prop=revisions&rvslots=main&rvprop=content&redirects=1&format=json&formatversion=2&origin=*&titles=' + encodeURIComponent(title);
+    toast(S.settings.lang === 'en' ? 'Downloading…' : 'بينزّل الكتاب…');
+    return fetch(url).then(function (r) { return r.json(); }).then(function (data) {
+      var pages = (data.query && data.query.pages) || [];
+      var revs = pages[0] && pages[0].revisions;
+      if (!revs || !revs.length) throw new Error('not_found');
+      var txt = wsClean(revs[0].slots.main.content);
+      if (txt.length < 2000) throw new Error('too_short');
+      var blocks = blocksFromText(txt);
+      var doc = M.text.build(blocks, { defaultChapterTitle: 'البداية' });
+      var rec = {
+        id: uid('book'), title: book.t, author: book.a || '', category: book.s || 'other',
+        categoryLabel: (CATEGORIES.filter(function (c) { return c.id === (book.s || 'other'); })[0] || {}).name || '',
+        kind: 'wikisource', pages: blocks.length, blocks: blocks, chaptersCount: doc.chapters.length,
+        sentences: doc.sentences.length, addedAt: Date.now(), progress: 0, favorite: false,
+        source: 'download', downloaded: true, description: book.d || ''
+      };
+      return M.db.put('books', rec).then(function () { return loadAll(); }).then(function () {
+        toast(S.settings.lang === 'en' ? 'Downloaded — saved in your library' : 'اتحمّل واتحفظ في مكتبتك');
+        if (onDone) onDone(rec);
+      });
+    }).catch(function (e) {
+      var msg = (e && e.message === 'too_short')
+        ? (S.settings.lang === 'en' ? 'This title has no full text on Wikisource' : 'الكتاب ده مش موجود كامل على ويكي مصدر — استخدم «أضف نسختك»')
+        : (S.settings.lang === 'en' ? 'Download failed — check your connection' : 'التحميل فشل — اتأكد من الاتصال');
+      toast(msg);
+      if (onDone) onDone(null);
+    });
+  }
+
   /* ---------- كتب مدمجة: تتفتح وتتلخص من غير تحميل ---------- */
   function openBuiltin(id, mode) {
     var meta = ((globalThis.CATALOG || {}).builtin || []).filter(function (x) { return x.id === id; })[0];
@@ -869,6 +953,14 @@
     if ((el = e.target.closest('[data-libmode]'))) { S.libMode = el.getAttribute('data-libmode'); S.filter.q = ''; S.filter.cat = 'all'; renderLibrary(); return; }
     if ((el = e.target.closest('[data-status]'))) { S.filter.status = el.getAttribute('data-status'); renderLibrary(); return; }
     if ((el = e.target.closest('[data-cat]'))) { S.filter.cat = el.getAttribute('data-cat'); renderLibrary(); return; }
+    if ((el = e.target.closest('[data-download]'))) {
+      var tb = el.getAttribute('data-download');
+      el.disabled = true; el.textContent = '…';
+      downloadWikisource({ t: tb, a: el.getAttribute('data-dl-author'), s: el.getAttribute('data-dl-sec') }, function (rec) {
+        if (S.libMode === 'catalog') renderLibrary();
+      });
+      return;
+    }
     if ((el = e.target.closest('[data-builtin-read]'))) { openBuiltin(el.getAttribute('data-builtin-read'), 'read'); return; }
     if ((el = e.target.closest('[data-builtin]'))) { openBuiltin(el.getAttribute('data-builtin')); return; }
     if ((el = e.target.closest('[data-addcopy]'))) {
