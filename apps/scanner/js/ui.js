@@ -593,12 +593,15 @@
       });
       busy(false);
       if (!out.rows || !out.rows.length) {
-        toast('مش لاقي جدول واضح — جرّب صورة أوضح');
+        S.excel.rows = [['', '', ''], ['', '', ''], ['', '', '']];
+        renderExcelGrid();
+        toast('مش لاقي جدول واضح — كتبتلك شبكة فاضية تعدّلها بنفسك');
         return;
       }
       S.excel.rows = out.rows;
       renderExcelGrid();
-      toast('الجدول: ' + out.rows.length + ' صف × ' + out.cols + ' عمود');
+      if (!out.ok) toast('الجدول مش مضمون (' + out.reason + ') — راجعه وعدّل');
+      else toast('الجدول: ' + out.rows.length + ' صف × ' + out.cols + ' عمود');
     } catch (e) {
       busy(false);
       toast('فشل: ' + e.message);
@@ -745,6 +748,24 @@
     };
     el('btnExcelAgain').onclick = extractTable;
     el('btnExcelFlip').onclick = flipExcelColumns;
+    el('btnRowAdd').onclick = function () {
+      if (!S.excel || !S.excel.rows.length) return;
+      var n = S.excel.rows[0].length;
+      var row = []; for (var i = 0; i < n; i++) row.push('');
+      S.excel.rows.push(row); renderExcelGrid();
+    };
+    el('btnRowDel').onclick = function () {
+      if (!S.excel || S.excel.rows.length < 2) return;
+      S.excel.rows.pop(); renderExcelGrid();
+    };
+    el('btnColAdd').onclick = function () {
+      if (!S.excel || !S.excel.rows.length) return;
+      S.excel.rows.forEach(function (r) { r.push(''); }); renderExcelGrid();
+    };
+    el('btnColDel').onclick = function () {
+      if (!S.excel || !S.excel.rows.length || S.excel.rows[0].length < 2) return;
+      S.excel.rows.forEach(function (r) { r.pop(); }); renderExcelGrid();
+    };
     el('btnExcelCsv').onclick = function () { exportExcel('csv'); };
     el('btnExcelXlsx').onclick = function () { exportExcel('xlsx'); };
 

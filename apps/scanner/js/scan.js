@@ -563,6 +563,13 @@ const Scan = (function () {
       cropped = warp(srcCanvas, insetQuad(srcCanvas, 0.02), opts.maxSide || 1800) || srcCanvas;
       note = 'الكشف مش واثق — اتقص بإطار احتياطي، تقدر تعدّل';
     }
+    try {
+      if (typeof Prep !== 'undefined') {
+        const a = Prep.skewAngle(cropped);
+        if (Math.abs(a) > 0.35 && Math.abs(a) < 8) cropped = Prep.deskew(cropped, a);
+        if (cropped.width < 1500) cropped = Prep.upscale(cropped, 2000);
+      }
+    } catch (e) {}
     const st = analyze(cropped);
     const filter = opts.filter || pickFilter(st);
     const out = applyFilter(cropped, filter);
@@ -608,7 +615,16 @@ const Scan = (function () {
       let res;
       if (id === 'gray') { res = g; stretch(res); }
       else if (id === 'shadow') { res = flatten(g, w, h, Math.min(w, h) / 12); stretch(res); }
-      else if (id === 'text') { res = unsharp(flatten(g, w, h, Math.min(w, h) / 12), w, h, 0.9); stretch(res); }
+      else if (id === 'text') {
+        res = unsharp(flatten(g, w, h, Math.min(w, h) / 12), w, h, 0.8);
+        stretch(res);
+        for (let i = 0; i < res.length; i++) {
+          let v = 255 * Math.pow(Math.max(0, res[i]) / 255, 0.88);
+          if (v > 232) v = 255;
+          if (v < 26) v = 0;
+          res[i] = v;
+        }
+      }
       else if (id === 'bw' || id === 'thermal') {
         const base = flatten(g, w, h, Math.min(w, h) / 12);
         const win = Math.max(9, Math.round((id === 'thermal' ? Math.min(w, h) / 34 : Math.min(w, h) / 22)));

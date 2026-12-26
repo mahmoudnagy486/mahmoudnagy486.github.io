@@ -156,3 +156,5 @@ main{padding-bottom:96px;min-height:calc(100% - 60px)}
   padding:8px;font-size:14px;font-family:inherit;text-align:right}
 .excel-grid input:focus{outline:2px solid var(--gold);background:#0e2537}
 .excel-actions{display:flex;gap:10px}
+.excel-edit{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.excel-edit .tile{padding:9px 4px;font-size:13px;text-align:center}

@@ -1,12 +1,12 @@
 {
  "name": "سكانر",
- "version": "1.4.0",
- "versionCode": 7,
+ "version": "1.4.1",
+ "versionCode": 8,
  "size": 4303135,
- "sha256": "1c374d1474fd4a779ab773b4f42413513a2dc12ea59e0b8c2601db393e681f88",
+ "sha256": "e4838915581a98ec0dd0170c43416b3ed5af66e724f31e8c2073e81c3893d807",
  "apk": "https://mahmoudnagy486.github.io/apps/scanner/scanner-latest.apk",
  "web": "https://mahmoudnagy486.github.io/apps/scanner/",
  "icon": "https://mahmoudnagy486.github.io/apps/scanner/icon-192.png",
  "updated": "2026-12-26",
- "notes": "كشف الجدول بقى يشتغل: رسم تقاطعات الخطوط الطويلة + استخراج الخلايا بإحداثيات الكلمات. + وضوح أعلى للصور. مفتاح توقيع جديد (شيل النسخة القديمة مرة واحدة)."
+ "notes": "إكسل: بنية الجدول بقت تطلع صح. الخلايا الرقمية اللي مش متأكدين منها بتتكتب «؟» بدل رقم غلط — اكتبها من المحرر. + وضوح أعلى للصور."
 }
