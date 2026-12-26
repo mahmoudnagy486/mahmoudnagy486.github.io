@@ -63,7 +63,8 @@
       "kind": "صيانة",
       "sizeBytes": 5725546,
       "versionCode": 28,
-      "updated": "2026-12-24"
+      "updated": "2026-12-24",
+      "sha256": "729be49ded0b367bf40e3e53849dd6f74e57bd8d0690c9c21b0528b96295f4fd"
     },
     {
       "id": "shaghly",
@@ -78,7 +79,8 @@
       "kind": "وظايف",
       "updated": "2026-12-24",
       "sizeBytes": 1739628,
-      "versionCode": 41
+      "versionCode": 41,
+      "sha256": "6372083545949a7b1daebd8596a6cb874ad527949d12c2521786a974abe238cf"
     },
     {
       "id": "shafa",
@@ -93,7 +95,8 @@
       "kind": "صحة",
       "sizeBytes": 5101917,
       "versionCode": 47101,
-      "updated": "2026-12-22"
+      "updated": "2026-12-22",
+      "sha256": "39380f3d5521dd9af363bb25f173a6f118a20e872fd6bc4101b2df86efae1d9e"
     },
     {
       "id": "routermate",
@@ -108,7 +111,8 @@
       "kind": "شبكة",
       "sizeBytes": 949044,
       "versionCode": 29,
-      "updated": "2026-12-22"
+      "updated": "2026-12-22",
+      "sha256": "f0eec51d1cc1004607da60132b24196259ec3bdd049cf23d76ac159bd6dd8a15"
     },
     {
       "id": "makhazen",
@@ -139,7 +143,8 @@
       "updated": "2026-12-24",
       "apk": "https://mahmoudnagy486.github.io/apps/microsoft/microsoft.apk",
       "sizeBytes": 2681842,
-      "versionCode": 9
+      "versionCode": 9,
+      "sha256": "3d56fa6c95d6291bb7e114747aaf95982b09864bb75903a27457451a51bd5dc0"
     },
     {
       "id": "kegel",
@@ -154,7 +159,8 @@
       "icon": "center/assets/shadd-icon-192.png",
       "updated": "2026-12-23",
       "apk": "https://mahmoudnagy486.github.io/apps/kegel/kegel-latest.apk",
-      "sizeBytes": 1509947
+      "sizeBytes": 1509947,
+      "sha256": "9590e99dbf7f3cc896cc4f5e9d5e1567b27558d96582dafd218ec86f08a6990c"
     },
     {
       "id": "dm",
