@@ -3740,6 +3740,73 @@ function ptPostMin(d) {
   var n = d && typeof d.postMin === 'number' ? d.postMin : 10;
   return (n >= 0 && n <= 120) ? n : 10;
 }
+/* ================= جدول أوقات الصلاة لسنة كاملة =================
+   الطريقة القديمة: جدول ١٤ يومًا بيتحوّل في الجافا لمنبه لكل عنصر
+   (٥ صلوات × ١٤ يومًا × ٢ = ١٤٠ منبه)، فالتنبيهات كانت بتقف لو التطبيق
+   ماتفتحش ١٤ يوم. الطريقة الجديدة: بنبعت أوقات السنة كلها مرة واحدة
+   (أرقام، ~٢٠ كيلو)، والجافا بتحتفظ بمنبهين بس — واحد للتنبيه قبل الصلاة
+   وواحد لأذكار بعدها — وكل منبه لما يقوم بيقرأ الوقت اللي بعده من الجدول.
+   فالجدول محفوظ على الجهاز وبيغطي سنة، ومفيش أي حاجة محتاجة تتجدد. */
+var PT_TABLE_DAYS = 365;
+var PT_TABLE_REBUILD = 7 * 86400000;   /* الجدول بيتبني تاني كل أسبوع يفتح فيه التطبيق */
+function ptDayKey(dt) {
+  var m = dt.getMonth() + 1, d = dt.getDate();
+  return dt.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (d < 10 ? '0' + d : d);
+}
+function ptMinOf(t) {
+  if (t === null || t === undefined || !isFinite(t)) return -1;
+  return Math.round((((t % 24) + 24) % 24) * 60);
+}
+/* بصمة الإعدادات: لو اتغيرت (مكان/طريقة/مواعيد/صوت) الجدول بيتبني من جديد */
+function ptTableSig(d) {
+  var c = ptCoords(d), postOn = d.post !== 0 && d.post !== false;
+  var on = PRAYERS.map(function (pr) { return d.on[pr[0]] ? 1 : 0; }).join('');
+  var pre = PRAYERS.map(function (pr) {
+    var p = pr[0], pOn = (d.pre && d.pre[p] !== undefined) ? (d.pre[p] ? 1 : 0) : 1;
+    var pm = (d.preMin && d.preMin[p] !== undefined) ? d.preMin[p] : (typeof d.remind === 'number' ? d.remind : 15);
+    return (d.notify && pOn && pm > 0) ? 1 : 0;
+  }).join('');
+  var pmins = PRAYERS.map(function (pr) {
+    var p = pr[0];
+    return (d.preMin && d.preMin[p] !== undefined) ? d.preMin[p] : (typeof d.remind === 'number' ? d.remind : 15);
+  }).join(',');
+  return [c.lat, c.lng, ptTz(d), d.method, on, pre, pmins, postOn ? 1 : 0, ptPostMin(d),
+    d.sound === false ? 0 : 1, d.silent ? 1 : 0].join('|');
+}
+function ptYearTable(d) {
+  var c = ptCoords(d), tz = ptTz(d), now = new Date(), days = [];
+  var postOn = d.post !== 0 && d.post !== false;
+  var cfg = { on: {}, pre: {}, preMin: {}, post: postOn ? 1 : 0, postMin: ptPostMin(d),
+    sound: d.sound === false ? 0 : 1, silent: d.silent ? 1 : 0, chapter: '25' };
+  PRAYERS.forEach(function (pr) {
+    var p = pr[0];
+    var pOn = (d.pre && d.pre[p] !== undefined) ? (d.pre[p] ? 1 : 0) : 1;
+    var pm = (d.preMin && d.preMin[p] !== undefined) ? d.preMin[p] : (typeof d.remind === 'number' ? d.remind : 15);
+    cfg.on[p] = d.on[p] ? 1 : 0;
+    cfg.preMin[p] = pm;
+    cfg.pre[p] = (d.notify && pOn && pm > 0) ? 1 : 0;
+  });
+  for (var k = 0; k < PT_TABLE_DAYS; k++) {
+    var day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k);
+    var t = ptTimesFor(day, c, tz, d.method);
+    days.push([ptDayKey(day), ptMinOf(t.fajr), ptMinOf(t.sunrise), ptMinOf(t.dhuhr),
+      ptMinOf(t.asr), ptMinOf(t.maghrib), ptMinOf(t.isha)]);
+  }
+  return JSON.stringify({ v: 1, built: ptDayKey(now), tz: tz, cfg: cfg, days: days });
+}
+/* بيرجع true لو النسخة الجديدة موجودة واتعامل معاها، false معناها استعمل الطريقة القديمة */
+function ptPushTable(d) {
+  if (!window.Android || !window.Android.setPrayerTable) return false;
+  var sig = ptTableSig(d), now = Date.now(), meta = null;
+  try { meta = JSON.parse(localStorage.getItem('ptTableMeta') || 'null'); } catch (e) { meta = null; }
+  if (meta && meta.sig === sig && (now - (meta.at || 0)) < PT_TABLE_REBUILD) return true;
+  var js = '';
+  try { js = ptYearTable(d); } catch (e) { return false; }
+  if (!js) return false;
+  try { localStorage.setItem('ptTableMeta', JSON.stringify({ sig: sig, at: now })); } catch (e) { }
+  window.Android.setPrayerTable(js);
+  return true;
+}
 function ptPushNow(d) {
   if (!window.Android || !window.Android.setPrayerSchedule) return;
   var postOn = d.post !== 0 && d.post !== false;
@@ -3747,6 +3814,13 @@ function ptPushNow(d) {
   if (!d.notify && !postOn) {
     if (PT_PUSH_LAST !== '[]' && window.Android.cancelPrayerSchedule) window.Android.cancelPrayerSchedule();
     PT_PUSH_LAST = '[]'; return 0;
+  }
+  /* النسخة الجديدة بتحتفظ بسلسلة منبهات صغيرة من جدول السنة */
+  if (window.Android.setPrayerTable) {
+    PT_PUSH_LAST = 'table';
+    try { localStorage.removeItem('schedErr'); } catch (e) { }
+    ptPushTable(d);
+    return 0;
   }
   var c = ptCoords(d), now = new Date(), tz = ptTz(d), out = [];
   for (var k = 0; k < 14; k++) {                       // fourteen days ahead
