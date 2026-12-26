@@ -172,7 +172,7 @@ window.APPS = [
     versionCode: 4,
     updated: "2026-12-26",
     sizeBytes: 4294808,
-    sha256: "25df8daa53e9aa81cdce0d5c70435fb132f70f46b5d522850dfe32450f5113cd",
+    sha256: "b2ff9c013fcf13c2e37778804ae01ee33f1feef6fc83373a6baa574360b80545",
     downloadUrl: "https://mahmoudnagy486.github.io/apps/scanner/scanner-latest.apk",
     downloadLabel: "تحميل",
     webUrl: "https://mahmoudnagy486.github.io/apps/scanner/",
