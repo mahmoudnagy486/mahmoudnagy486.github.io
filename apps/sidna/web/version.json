@@ -1,9 +1,9 @@
 {
- "versionName": "14.206",
- "versionCode": 337,
+ "versionName": "14.207",
+ "versionCode": 338,
  "content": {
-  "version": "14.206-337",
-  "bytes": 100228865,
+  "version": "14.207-338",
+  "bytes": 100114939,
   "files": {
    "app-core.js": {
     "size": 175162,
@@ -3826,9 +3826,9 @@
     "sha256": "08d5460208222c211f2833776eee3e7a1ae2745503dadd6cc906842fa00414da"
    },
    "data/tashkeel-fiqh.js": {
-    "size": 254607,
-    "sha": "4c43d166f8f4d693",
-    "sha256": "4c43d166f8f4d693914271a9f892df96f7a05f34a06992580f1dfa63ddecff2d"
+    "size": 140681,
+    "sha": "41eb7826bcd88e42",
+    "sha256": "41eb7826bcd88e420866a84a13259a36b9dbc324f1ac358a5da99f7edd6d63e2"
    },
    "data/tashkeel-nasih.js": {
     "size": 42745,
