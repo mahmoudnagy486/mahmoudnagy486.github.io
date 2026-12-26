@@ -146,6 +146,8 @@ function normEvent(x, fallbackId){
     duration_sec: x.duration_sec || x.duration || x.dur || 0,
     size_bytes: x.size_bytes || x.size || x.bytes || 0,
     url: x.url || x.audio || x.src || x.link || '',
+    /* نسخ archive.org البديلة لنفس المقطع — بتتجرّب بالترتيب لو الرابط فشل */
+    mirrors: (x.mirrors || x.mirror || []).filter(function(u){ return typeof u === 'string' && u; }).slice(0, 6),
     quality: x.quality || '',
     n: x.n || 0,
     start: x.start || x.offset || 0,
@@ -464,11 +466,13 @@ function withStart(u, s){
 }
 /* كل رابط ليه صوت بيتشغل — mp3 مباشر أو m3u8 عن طريق hls.js */
 function canStream(e){ return !!(e && e.url); }
-function playFull(key, url, title, sub){
+function playFull(key, url, title, sub, mirrors){
   if (!url){ toast('المقطع ده مش متاح للتشغيل'); return; }
   if (!isOnline()){ toast('التشغيل محتاج نت — المقاطع المحمّلة بتشتغل أوف لاين'); return; }
   var wasPrev = (PLAY.mode === 'preview');
-  PLAY = { key:key, mode:'full', cap:0, start:0, skipped:true, retried:false, triedAlt:false, direct:url, label:'تشغيل كامل', t0:Date.now() };
+  PLAY = { key:key, mode:'full', cap:0, start:0, skipped:true, retried:false, triedAlt:false, direct:url, label:'تشغيل كامل', t0:Date.now(),
+           mirrors:(mirrors || []).slice(), orig:url };
+  MIRTRY[key] = 0;
   window.__audioStart = null;
   /* التشغيل أول حاجة: الرابط على المشغل والصوت يبدأ من الشبكة فورًا.
      أى شغل شبكة تانى (فحص التنقل) بيتأجل لما الصوت يشتغل */
@@ -476,19 +480,22 @@ function playFull(key, url, title, sub){
   armSrc(url);
   if (wasPrev){ try { AU.currentTime = 0; } catch(e){} }
   playGuarded();
+  mirWatch();
   $('#plSeek').classList.remove('noseek');
   $('#plPlay').innerHTML = '&#10074;&#10074;';
   deferRangeProbe(url);
 }
-function prevGeneric(key, url, title, sub, start){
+function prevGeneric(key, url, title, sub, start, mirrors){
   if (!url){ toast('المقطع ده مش متاح للتشغيل'); return; }
   if (!isOnline()){ toast('المعاينة محتاجة نت — المقاطع المحمّلة بتشتغل أوف لاين'); return; }
   PLAY = { key:key, mode:'preview', cap:S.pv, start:start || 0, skipped:false, retried:false, triedAlt:false, direct:url,
-           label:'معاينة ' + ar(S.pv) + ' ثانية', t0:Date.now() };
+           label:'معاينة ' + ar(S.pv) + ' ثانية', t0:Date.now(), mirrors:(mirrors || []).slice(), orig:url };
+  MIRTRY[key] = 0;
   window.__audioStart = null;
   showPlayer(title, sub, PLAY.label);
   armSrc(url);
   playGuarded();
+  mirWatch();
   $('#plSeek').classList.add('noseek');
   $('#plPlay').innerHTML = '&#10074;&#10074;';
   deferRangeProbe(url);
@@ -827,6 +834,50 @@ var AU = new Audio();
 window.__au = AU;
 AU.preload = 'metadata';
 var PLAY = { key:null, mode:null, cap:0, label:'' };
+/* ===== المرايا =====
+   بنجرّب url الأول دايمًا، ولو فشل (شبكة/مهلة/4xx-5xx/الصوت مش بيبدأ) بنجرّب
+   mirrors بالترتيب. الميرور اللى يشتغل بيتفتكر للجلسة دى بس — مش بيتخزن فى
+   localStorage ولا بيتكتب مكان url فى التحميلات، وأول ما التطبيق يفتح تانى
+   بيرجع لـurl الأول. */
+var MIRS = {};      /* key → الميرور اللى اشتغل */
+var MIRTRY = {};    /* key → عدد الميرورات اللى اتجرّبت */
+var MIRW = null;    /* مؤقت «الصوت مش بيبدأ» */
+function mirOrder(key, list){
+  var w = MIRS[key];
+  if (!w) return list.slice();
+  return [w].concat(list.filter(function(u){ return u !== w; }));
+}
+function mirNext(){
+  if (!PLAY || !PLAY.key) return false;
+  var list = (PLAY.mirrors || []).filter(Boolean);
+  if (!list.length) return false;
+  var order = mirOrder(PLAY.key, list);
+  var i = MIRTRY[PLAY.key] || 0;
+  if (i >= order.length) return false;
+  var u = order[i];
+  MIRTRY[PLAY.key] = i + 1;
+  MIRS[PLAY.key] = u;
+  PLAY.direct = u;
+  PLAY.retried = true; PLAY.triedAlt = true;
+  if (PLAY.mode !== 'preview') PLAY.start = 0;
+  if (MIRW){ clearTimeout(MIRW); MIRW = null; }
+  try { armSrc(u, true); AU.play(); } catch(e){}
+  paintPlayBtn();
+  return true;
+}
+/* لو الصوت مابدأش خالص فى ٨ ثوانى (مش خطأ صريح، بس ساكت) — جرّب الميرور */
+function mirWatch(){
+  if (MIRW){ clearTimeout(MIRW); MIRW = null; }
+  if (!PLAY || !PLAY.mirrors || !PLAY.mirrors.length) return;
+  var k = PLAY.key;
+  MIRW = setTimeout(function(){
+    MIRW = null;
+    if (!PLAY || PLAY.key !== k) return;
+    if (AU && AU.currentTime > 0.2) return;
+    if (AU && AU.readyState >= 2 && !AU.paused) return;   /* بيتشغل عادى */
+    mirNext();
+  }, 8000);
+}
 
 /* ---------------- صور الأشخاص + الأفاتار ---------------- */
 var PIMGMAP = window.PIMG || {};
@@ -1086,6 +1137,8 @@ AU.addEventListener('play', function(){ paintPlayBtn(); });
 AU.addEventListener('pause', function(){ paintPlayBtn(); });
 AU.addEventListener('error', function(){
   if (!PLAY.key) return;
+  /* الميرورات الأول: نفس المقطع من نسخة تانية على archive.org */
+  if (mirNext()) return;
   if (!PLAY.triedAlt && PLAY.mode === 'preview' && PLAY.rid){
     var rec = reciterById(PLAY.rid), m = moshafOf(rec, PLAY.mid);
     if (m && m.alt){
@@ -1174,7 +1227,7 @@ function setPlayerMini(on, silent){
 function savePlayState(){
   if (!PLAY || !PLAY.key) return;
   var st = {
-    url: PLAY.direct || AU.src || '', t: Math.round((AU.currentTime || 0) * 10) / 10,
+    url: PLAY.orig || PLAY.direct || AU.src || '', t: Math.round((AU.currentTime || 0) * 10) / 10,
     mode: PLAY.mode, key: PLAY.key, cap: PLAY.cap, start: PLAY.start,
     rid: PLAY.rid, mid: PLAY.mid, n: PLAY.n,
     title: LAST_META.t || '', sub: LAST_META.s || '',
@@ -1189,7 +1242,7 @@ function restorePlayState(){
   if (!st || !st.url || !st.title) return false;
   if (Date.now() - (st.ts || 0) > 12 * 3600 * 1000) return false;
   PLAY = { key: st.key || 'restore', mode: st.mode || 'full', cap: st.cap || 0, start: st.start || 0,
-           rid: st.rid, mid: st.mid, n: st.n, direct: st.url, label: '', skipped: true };
+           rid: st.rid, mid: st.mid, n: st.n, direct: st.url, orig: st.url, label: '', skipped: true };
   showPlayer(st.title, st.sub || '', st.badge || '');
   setPlayerMini(!!st.mini, true);
   var pl = $('#player'); if (pl) pl.hidden = false;
@@ -5440,7 +5493,7 @@ view.addEventListener('click', function(e){
       var evP = evById(t.closest('[data-ev]') ? t.closest('[data-ev]').getAttribute('data-ev') : null);
       if (!evP) return;
       if (!canStream(evP)){ toast('التسجيل ده مش بيتشغّل مباشر — جرّب المعاينة أو التحميل'); return; }
-      playFull('ev_' + evP.id, evP.url, evPlayTitle(evP), arD(evFacts(evP)));
+      playFull('ev_' + evP.id, evP.url, evPlayTitle(evP), arD(evFacts(evP)), evP.mirrors);
       return;
     }
     if (act === 'evprev' || act === 'evdl'){
@@ -5448,7 +5501,7 @@ view.addEventListener('click', function(e){
       var evId = evBox ? evBox.getAttribute('data-ev') : null;
       var ev = evById(evId);
       if (!ev) return;
-      if (act === 'evprev') prevGeneric('ev_' + ev.id, ev.url, evPlayTitle(ev), arD(evFacts(ev)), ev.start || 0);
+      if (act === 'evprev') prevGeneric('ev_' + ev.id, ev.url, evPlayTitle(ev), arD(evFacts(ev)), ev.start || 0, ev.mirrors);
       else if (DL['ev_' + ev.id]) {
         openSheet(arD(evTitle(ev)), [
           { label:'تشغيل من البرنامج', fn:function(){ playLocalKey('ev_' + ev.id, evPlayTitle(ev), arD(evFacts(ev))); } },
