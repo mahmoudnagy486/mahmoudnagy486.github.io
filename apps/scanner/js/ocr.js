@@ -28,11 +28,24 @@ const OCR = (function () {
     return worker;
   }
 
+  /* تنظيف النص: مسافات زيادة، علامات اتجاه مخفية، سطور فاضية */
+  function tidy(text) {
+    let t = String(text || '');
+    t = t.replace(/[\u200e\u200f\u202a-\u202e]/g, '');
+    t = t.replace(/\u00a0/g, ' ');
+    t = t.split('\n').map(function (ln) {
+      ln = ln.replace(/[ \t]{2,}/g, ' ').trim();
+      ln = ln.replace(/^[.,;:\-]+\s*/, '');
+      return ln;
+    }).filter(function (ln) { return ln.length > 0 && !/^[.\-_\s]+$/.test(ln); });
+    return t.join('\n');
+  }
+
   async function recognize(canvas, langs, onProgress, psm) {
     const w = await getWorker(langs || 'ara+eng', onProgress);
     if (psm) { try { await w.setParameters({ tessedit_pageseg_mode: String(psm) }); } catch (e) {} }
     const res = await w.recognize(canvas);
-    return (res.data && res.data.text) ? res.data.text : '';
+    return tidy((res.data && res.data.text) ? res.data.text : '');
   }
 
   /* كلمات مع مواقعها — للجداول */
@@ -89,5 +102,5 @@ const OCR = (function () {
     if (worker) { try { await worker.terminate(); } catch (e) {} worker = null; curLang = null; }
   }
 
-  return { recognize: recognize, recognizeWords: recognizeWords, readCell: readCell, terminate: terminate };
+  return { tidy: tidy, recognize: recognize, recognizeWords: recognizeWords, readCell: readCell, terminate: terminate };
 })();

@@ -538,6 +538,18 @@ const Scan = (function () {
     return 'text';
   }
 
+  /* توسيع الرباعي للخارج شوية عشان ما نقصّش حاجة عند حدود الورقة */
+  function expandQuad(quad, f) {
+    f = f === undefined ? 0.015 : f;
+    if (!quad || quad.length < 4) return quad;
+    let cx = 0, cy = 0;
+    for (const p of quad) { cx += p.x; cy += p.y; }
+    cx /= quad.length; cy /= quad.length;
+    return quad.map(function (p) {
+      return { x: p.x + (p.x - cx) * f, y: p.y + (p.y - cy) * f };
+    });
+  }
+
   function insetQuad(canvas, f) {
     f = f || 0.025;
     return [
@@ -556,12 +568,23 @@ const Scan = (function () {
     const best = Scan._lastBest;
     const conf = (quad && best) ? best.score : 0;
     let cropped = null, note = '';
-    if (quad && conf >= 0.35) {
-      cropped = warp(srcCanvas, quad, opts.maxSide || 1800);
+    let quadFrac = 0;
+    if (quad) {
+      let a = 0;
+      for (let i = 0; i < quad.length; i++) {
+        const p1 = quad[i], p2 = quad[(i + 1) % quad.length];
+        a += p1.x * p2.y - p2.x * p1.y;
+      }
+      quadFrac = Math.abs(a / 2) / (srcCanvas.width * srcCanvas.height);
+    }
+    if (quad && conf >= 0.35 && quadFrac >= 0.55) {
+      cropped = warp(srcCanvas, expandQuad(quad, 0.018), opts.maxSide || 1800);
     }
     if (!cropped) {
       cropped = warp(srcCanvas, insetQuad(srcCanvas, 0.02), opts.maxSide || 1800) || srcCanvas;
-      note = 'الكشف مش واثق — اتقص بإطار احتياطي، تقدر تعدّل';
+      note = (quadFrac > 0 && quadFrac < 0.55)
+        ? 'الكشف لقى جزء من الورقة بس — استخدمت الإطار الكامل، تقدر تعدّل'
+        : 'الكشف مش واثق — اتقص بإطار احتياطي، تقدر تعدّل';
     }
     try {
       if (typeof Prep !== 'undefined') {
@@ -693,5 +716,5 @@ const Scan = (function () {
     });
   }
 
-  return { detectQuad: detectQuad, refineQuad: refineQuad, USE_REFINE: USE_REFINE, warp: warp, applyFilter: applyFilter, autoProcess: autoProcess, analyze: analyze, pickFilter: pickFilter, insetQuad: insetQuad, rotate: rotate, splitHalves: splitHalves, toBlob: toBlob, clone: clone, canvasFromBlob: canvasFromBlob, FILTERS: FILTERS, boxBlur: boxBlur };
+  return { expandQuad: expandQuad, detectQuad: detectQuad, refineQuad: refineQuad, USE_REFINE: USE_REFINE, warp: warp, applyFilter: applyFilter, autoProcess: autoProcess, analyze: analyze, pickFilter: pickFilter, insetQuad: insetQuad, rotate: rotate, splitHalves: splitHalves, toBlob: toBlob, clone: clone, canvasFromBlob: canvasFromBlob, FILTERS: FILTERS, boxBlur: boxBlur };
 })();

@@ -1,12 +1,12 @@
 {
  "name": "سكانر",
- "version": "1.4.3",
- "versionCode": 10,
+ "version": "1.4.4",
+ "versionCode": 11,
  "size": 4311396,
- "sha256": "31f0c1f87e957e4b7e0990d90ce4b816725b297160885fcd8c744f3fa0166d2b",
+ "sha256": "f8e5e4a470ab109c99239a5d2c9f3a919d55d8124dcd2da77a164fbe0438521f",
  "apk": "https://mahmoudnagy486.github.io/apps/scanner/scanner-latest.apk",
  "web": "https://mahmoudnagy486.github.io/apps/scanner/",
  "icon": "https://mahmoudnagy486.github.io/apps/scanner/icon-192.png",
  "updated": "2026-12-26",
- "notes": "جديد: PDF بكلمة سر (تشفير RC4 128-bit جوه التطبيق، بدون إنترنت). + إصلاح: صناديق الكتابة جوه الـAPK بقت تفتح نافذة إدخال أصلية (قفل المستند واسم المجلد كانوا مش شغالين)."
+ "notes": "استخراج النص: عنوان الورقة مش بيتقص خلاص، والنص بيتنضف من المسافات وعلامات الاتجاه. + PDF بكلمة سر + إصلاح صناديق الإدخال في الـAPK."
 }
