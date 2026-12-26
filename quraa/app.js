@@ -1214,9 +1214,11 @@ function paintPlayBtn(){
 /* ===== محرك التشغيل: باك-إند أصلي جوه التطبيق، وAU للويب =====
    الأصلي بيشغّل من السيرفس (فالشاشة المقفولة تشتغل). لو السيرفس ما ردّتش
    على أمر التشغيل فى 1200 مللى، بنرجع لـAU على طول — أسوأ حالة هى سلوك 1.1.66. */
-var NAT = { on:false, want:false, playing:false, pos:0, dur:0, key:'', title:'', sub:'', err:'', timer:null };
+var NAT = { on:false, want:false, playing:false, pos:0, dur:0, key:'', title:'', sub:'', err:'', timer:null, dead:false };
 function nativeReady(){
-  try { return !!(IS_APP && window.App && window.App.nativePlay); } catch(e){ return false; }
+  /* مرة واحدة بس: لو السيرفس ما ردّتش، بنقفل المحرك الأصلى للجلسة كلها —
+     بدل ما نفضل نبعت أمر ونستنى ونرجع كل ١.٢ ثانية (إشعار بيرمش وبطارية). */
+  try { return !!(!NAT.dead && IS_APP && window.App && window.App.nativePlay); } catch(e){ return false; }
 }
 function natSend(obj){
   if (!nativeReady()) return false;
@@ -1230,6 +1232,13 @@ function natCmd(cmd, extra){
 function enginePlaying(){
   return NAT.on ? !!NAT.playing : !AU.paused;
 }
+function engineResume(){
+  if (!NAT.on) return false;
+  NAT.playing = true; NAT.want = true;
+  natCmd('play');
+  paintPlayBtn();
+  return true;
+}
 function enginePause(){
   if (NAT.on){ NAT.playing = false; natCmd('pause'); paintPlayBtn(); return; }
   try { AU.pause(); } catch(e){}
@@ -1237,6 +1246,7 @@ function enginePause(){
 }
 /* رجوع كامل لسلوك النسخة الحالية */
 function natFallback(why){
+  NAT.dead = true;
   if (NAT.timer){ clearTimeout(NAT.timer); NAT.timer = null; }
   var wasOn = NAT.on;
   NAT.on = false; NAT.want = false; NAT.playing = false; NAT.err = why || '';
@@ -1251,6 +1261,9 @@ function natApplyState(json){
   var o = null;
   try { o = JSON.parse(json); } catch(e){ return; }
   if (!o) return;
+  /* بعد ما رجعنا للـWebView، أى رسالة حالة متأخرة من السيرفس بتتجاهل —
+     وإلا كانت هتوقف الصوت الشغال وتعلّق الشاشة على محرك مش شغال */
+  if (NAT.dead) return;
   NAT.on = true;
   NAT.playing = !!o.playing;
   NAT.pos = +o.pos || 0;
@@ -1813,6 +1826,13 @@ window.__media = function(cmd){
   if (echo) MEDIA_ECHO = true;
   try {
     if (cmd === 'play'){
+      /* أمر جاي من الإشعار: السيرفس هى اللى شغّلت نفسها — مش نشغّل AU كمان */
+      if (NAT.on){
+        NAT.playing = true; NAT.want = true;
+        if ($('#player').hidden && LAST_META.t) showPlayer(LAST_META.t, LAST_META.s, PLAY.label || 'تشغيل');
+        paintPlayBtn();
+        return;
+      }
       if (!AU.src && PLAY && PLAY.direct){ try { armSrc(PLAY.direct, true); } catch(e){} }
       if (!AU.src) return;                       /* مفيش حاجة نكمّلها */
       if ($('#player').hidden && LAST_META.t) showPlayer(LAST_META.t, LAST_META.s, PLAY.label || 'تشغيل');
@@ -1821,6 +1841,7 @@ window.__media = function(cmd){
       mediaSync(true, LAST_META.t, LAST_META.s);
     }
     else if (cmd === 'pause'){                    /* إيقاف مؤقت: الصوت بس، والمشغل يفضل مفتوح */
+      if (NAT.on){ NAT.playing = false; paintPlayBtn(); return; }   /* السيرفس وقفت نفسها */
       try { AU.pause(); } catch(e){}
       paintPlayBtn();
       mediaSync(false, LAST_META.t, LAST_META.s);
@@ -5573,10 +5594,15 @@ if (_plSleep) _plSleep.addEventListener('click', function(){ sleepMenu(); });
 $('#plPlay').addEventListener('click', function(){
   /* لو الصوت اتفصل والمشغل لسه مفتوح: نرجّع المصدر بدل ما الزرار يبقى ميت */
   if (!AU.src && PLAY && PLAY.direct){ try { armSrc(PLAY.direct, true); } catch(e){} }
-  if (!AU.src) return;
-  /* جوه البرنامج: إيقاف = وقف الصوت بس والنافذة تفضل مفتوحة */
-  if (!enginePlaying()){ playGuarded(); }
-  else { AU.pause(); mediaSync(false, LAST_META.t, LAST_META.s); }
+  if (!AU.src && !NAT.on) return;
+  /* ضغطتين ورا بعض بسرعة على نفس الزرار مايقلبوش الحالة مرتين */
+  var t = Date.now();
+  if (this.__tap && t - this.__tap < 400) return;
+  this.__tap = t;
+  /* جوه البرنامج: إيقاف = وقف الصوت بس والنافذة تفضل مفتوحة.
+     المهم: اللى بيتوقف هو المحرك اللى شغال فعلًا (السيرفس لو شغالة، وإلا AU). */
+  if (!enginePlaying()){ if (!engineResume()) playGuarded(); }
+  else { enginePause(); mediaSync(false, LAST_META.t, LAST_META.s); }
   paintPlayBtn();
 });
 $('#plSeek').addEventListener('input', function(){
