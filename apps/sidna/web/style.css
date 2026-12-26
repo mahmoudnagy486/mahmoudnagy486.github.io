@@ -21,3 +21,7 @@
    السند مخفي افتراضيًا جوه الحديث، وبيبان في مكانه بالضغط على نص الحديث وبيختفي بالضغط تاني. */
 .isn{color:var(--muted);font-size:.93em}
 .hxtap{cursor:pointer}
+
+/* صور الهيئات في دروس الفقه: الصورة مع الجواب في نفس الشاشة */
+.qfig{margin:18px 0;text-align:center}
+.qfig .qimg{display:block;width:100%;max-width:330px;height:auto;margin:0 auto;border:1px solid var(--line);border-radius:16px;background:#fff}

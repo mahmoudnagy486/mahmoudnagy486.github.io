@@ -5983,6 +5983,7 @@ function fiqhQ(q) {
   recPush({ k: 'q', sec: 'fiqh', d: q.id || fq, t: fq, o: q });
   var html = '<div class="qblock"><div class="qhead">السؤال</div><div class="qbody">' + esc(fq) + '</div></div>';
   html += '<div class="qblock"><div class="qhead">الجواب</div><div class="qbody">' + linkify(fa) + '</div></div>';
+  if (q.img) html += '<div class="qblock qfig"><div class="qhead">الهيئة</div><img class="qimg" src="' + esc(q.img) + '" alt="' + esc(fq) + '" loading="lazy" decoding="async"></div>';
   if (fd) {
     html += '<div class="qblock"><div class="qhead">' + esc(dalilLabel(d.kind)) + '</div>' +
       '<div class="qbody qdalil">' + esc(fd) + '</div>' +
@@ -6952,6 +6953,7 @@ function fiqhQ(q, crumb) {
   recPush({ k: 'q', sec: 'fiqh', d: q.id || fq, t: fq, o: q });
   var html = '<div class="qblock"><div class="qhead">السؤال</div><div class="qbody">' + esc(fq) + '</div></div>';
   html += '<div class="qblock"><div class="qhead">الجواب</div><div class="qbody">' + linkify(fa) + '</div></div>';
+  if (q.img) html += '<div class="qblock qfig"><div class="qhead">الهيئة</div><img class="qimg" src="' + esc(q.img) + '" alt="' + esc(fq) + '" loading="lazy" decoding="async"></div>';
   if (fd) {
     html += '<div class="qblock"><div class="qhead">' + esc(dalilLabel(d.kind)) + '</div>' +
       '<div class="qbody qdalil">' + esc(fd) + (function () {

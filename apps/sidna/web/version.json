@@ -1,24 +1,24 @@
 {
- "versionName": "14.195",
- "versionCode": 326,
+ "versionName": "14.196",
+ "versionCode": 327,
  "content": {
-  "version": "14.195-326",
-  "bytes": 99927488,
+  "version": "14.196-327",
+  "bytes": 100145690,
   "files": {
    "app-core.js": {
-    "size": 173914,
-    "sha": "e4d604c1ed7462ff",
-    "sha256": "e4d604c1ed7462ff605d23a84a2a6dedb577a083ddbbc4b4a6cacf8ee820118c"
+    "size": 174089,
+    "sha": "808199ccad2e53de",
+    "sha256": "808199ccad2e53de1f87e7740af9c37a54da2d843579fc5256f44088ab4c3265"
    },
    "app-rest.js": {
-    "size": 214163,
-    "sha": "3a670e5d970e6d80",
-    "sha256": "3a670e5d970e6d802624a80da0fbcf8d89b1c95786ea9fd26ab9f7b725cb7fcf"
+    "size": 214338,
+    "sha": "7dcc46d0384fbce5",
+    "sha256": "7dcc46d0384fbce5e56b08dc434b1f55043028ebb31c66da1a5a3b4298fd9119"
    },
    "app.js": {
-    "size": 528651,
-    "sha": "af393e0f00b2ac47",
-    "sha256": "af393e0f00b2ac47aa24fb37f49c7a72b90203c05708af2ded390f90ccec3af3"
+    "size": 529031,
+    "sha": "818b52f3311335d3",
+    "sha256": "818b52f3311335d33b21f0ef2d705b87050487186f443c9429407235fb02692b"
    },
    "audio/voice-asr.ogg": {
     "size": 14247,
@@ -4356,9 +4356,9 @@
     "sha256": "7f8de8033e1ff6649c696d05bfded7bce752603dc585ee8bbccc737bab77c1a2"
    },
    "style.css": {
-    "size": 89625,
-    "sha": "559d04c3fae07619",
-    "sha256": "559d04c3fae07619f5d895d6c2ac79151e2779f4a83bbdc4a5d95334fb988d4e"
+    "size": 89919,
+    "sha": "4ade25393054bc34",
+    "sha256": "4ade25393054bc345e374da11dd60824cbe9016b21facc70761cf6dd080ba519"
    },
    "sw.js": {
     "size": 1807,
@@ -4411,9 +4411,9 @@
     "sha256": "14d9d8e74cde7578597d7ad4f83d4081220943e91bb35fed4513b9bc49b98071"
    },
    "data/fiqh/sl-asrar.js": {
-    "size": 26459,
-    "sha": "9d2d3276d34db6af",
-    "sha256": "9d2d3276d34db6af8b9b3eb8ff6e169f289cf0e5610b4f4d3a36c419d3497b2e"
+    "size": 26786,
+    "sha": "c30b3a0ca1bdb737",
+    "sha256": "c30b3a0ca1bdb737810d2e4bc0f6656ff37d50c375276b9e1fc4ce31ef095da1"
    },
    "data/fiqh/ad-aqiqa-01.js": {
     "size": 11946,
@@ -4659,6 +4659,46 @@
     "size": 132359,
     "sha": "c0cb2baf9567f2b7",
     "sha256": "c0cb2baf9567f2b70955f3d343125941d4e1e56fe916e6a96d692ecf20f80de6"
+   },
+   "img/asrar/02-takbir.webp": {
+    "size": 21526,
+    "sha": "221b099fbc959b4c",
+    "sha256": "221b099fbc959b4c39c0118e5519a8ab901411cffc18b5a6e9b5096cb8ef9aff"
+   },
+   "img/asrar/04-yadayn.webp": {
+    "size": 36624,
+    "sha": "396617d0a8aa245e",
+    "sha256": "396617d0a8aa245e30cedffaf5b3f2b1e1bbb34c856b9cc63f5483d039293742"
+   },
+   "img/asrar/05-qiyam.webp": {
+    "size": 19060,
+    "sha": "a0c262308d165f91",
+    "sha256": "a0c262308d165f91b14f27cbcb3b66469216ae82b0b763a50d2f840ae5ffe03f"
+   },
+   "img/asrar/07-ruku.webp": {
+    "size": 29466,
+    "sha": "0e26149d8aa57364",
+    "sha256": "0e26149d8aa573641267e5e195496ef319b044a32d2e43d47f3124d4dce62e6f"
+   },
+   "img/asrar/08-itidal.webp": {
+    "size": 20180,
+    "sha": "c17c9cd668e9c56a",
+    "sha256": "c17c9cd668e9c56a2df2ca1d3370d38b3bfde8ec05508756e1d7074966da5a13"
+   },
+   "img/asrar/09-sujud.webp": {
+    "size": 20588,
+    "sha": "f45255d835fd2e5f",
+    "sha256": "f45255d835fd2e5fc682fb0f184fcd4d8eeb2639ba484f422ef7766ece54d696"
+   },
+   "img/asrar/10-tashahhud.webp": {
+    "size": 28376,
+    "sha": "b164a6f57698183b",
+    "sha256": "b164a6f57698183b197b278762a4afe6446bf09e1feedec037f6be8cdbd190a7"
+   },
+   "img/asrar/11-salam.webp": {
+    "size": 27854,
+    "sha": "b20b09775fe6a292",
+    "sha256": "b20b09775fe6a292bccf75318f3af8cffec93cf6030c86441169812258ed4259"
    }
   }
  }
