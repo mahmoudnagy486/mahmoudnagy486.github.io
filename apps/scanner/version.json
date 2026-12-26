@@ -1,12 +1,12 @@
 {
  "name": "سكانر",
- "version": "1.4.1",
- "versionCode": 8,
- "size": 4303135,
- "sha256": "e4838915581a98ec0dd0170c43416b3ed5af66e724f31e8c2073e81c3893d807",
+ "version": "1.4.2",
+ "versionCode": 9,
+ "size": 4307300,
+ "sha256": "a296b15442b469f628f8014ce2bef987e544d6f2252991a692b7c47ef5ceef21",
  "apk": "https://mahmoudnagy486.github.io/apps/scanner/scanner-latest.apk",
  "web": "https://mahmoudnagy486.github.io/apps/scanner/",
  "icon": "https://mahmoudnagy486.github.io/apps/scanner/icon-192.png",
  "updated": "2026-12-26",
- "notes": "إكسل: بنية الجدول بقت تطلع صح. الخلايا الرقمية اللي مش متأكدين منها بتتكتب «؟» بدل رقم غلط — اكتبها من المحرر. + وضوح أعلى للصور."
+ "notes": "إكسل: الأرقام العربية بقت تتقري صح (مطابقة قوالب بالكانفس بدون ملفات زيادة) + بنية الجدول من تقاطعات الخطوط. أي رقم مش متأكدين منه بيتكتب «؟» بدل رقم غلط."
 }

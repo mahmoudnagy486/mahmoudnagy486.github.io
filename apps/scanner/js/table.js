@@ -97,7 +97,28 @@ const Table = (function () {
         };
       }
     }
-    if (!bestGrid) return { h: [], v: [], band: null };
+    if (!bestGrid) return { h: [], v: [], band: null, hT: [], vT: [] };
+    function med(a) { a = a.filter(function (v) { return v > 0; }).sort(function (x, y) { return x - y; }); return a.length ? a[Math.floor(a.length / 2)] : 2; }
+    function thickH(y0) {
+      const c = [];
+      for (let k = 1; k <= 9; k++) {
+        const x = Math.round(W * k / 10);
+        let t = 0;
+        for (let dy = -6; dy <= 6; dy++) { const yy = y0 + dy; if (yy >= 0 && yy < H && dark[yy * W + x]) t++; }
+        c.push(t);
+      }
+      return Math.max(1, med(c));
+    }
+    function thickV(x0) {
+      const c = [];
+      for (let k = 1; k <= 9; k++) {
+        const y = Math.round(H * k / 10);
+        let t = 0;
+        for (let dx = -6; dx <= 6; dx++) { const xx = x0 + dx; if (xx >= 0 && xx < W && dark[y * W + xx]) t++; }
+        c.push(t);
+      }
+      return Math.max(1, med(c));
+    }
     const runs = [];
     let curRun = [bestGrid.h[0]];
     for (let i = 1; i < bestGrid.h.length; i++) {
@@ -107,8 +128,11 @@ const Table = (function () {
     runs.push(curRun);
     let main = runs[0];
     for (const r of runs) if (r.length > main.length) main = r;
-    if (main.length < 3) return { h: [], v: [], band: null };
-    return { h: main, v: bestGrid.v, band: [main[0], main[main.length - 1]] };
+    if (main.length < 3) return { h: [], v: [], band: null, hT: [], vT: [] };
+    return {
+      h: main, v: bestGrid.v, band: [main[0], main[main.length - 1]],
+      hT: main.map(thickH), vT: bestGrid.v.map(thickV)
+    };
   }
 
   function cellOf(x, y, grid) {
@@ -132,13 +156,15 @@ const Table = (function () {
     const W = canvas.width, H = canvas.height;
     const grid = detectGrid(canvas);
     let words = allWords, cols = [], tableTop = 0, tableBottom = H;
+    let rowT = [], colT = [];
 
     if (grid.v.length >= 2) {
       // جدول بخطوط: نطاقه من الخطوط نفسها
       const x0 = grid.v[0], x1 = grid.v[grid.v.length - 1];
       cols = grid.v.slice();
-      if (cols[0] > W * 0.02) cols.unshift(0);
-      if (cols[cols.length - 1] < W * 0.98) cols.push(W);
+      colT = (grid.vT || []).slice();
+      if (cols[0] > W * 0.02) { cols.unshift(0); colT.unshift(0); }
+      if (cols[cols.length - 1] < W * 0.98) { cols.push(W); colT.push(0); }
       if (grid.band) { tableTop = grid.band[0]; tableBottom = grid.band[1]; }
       words = allWords.filter(function (w) {
         const cx = (w.x0 + w.x1) / 2, cy = (w.y0 + w.y1) / 2;
@@ -173,9 +199,16 @@ const Table = (function () {
       const cy = (w.y0 + w.y1) / 2;
       if (cur === null || cy - cur > medH * 0.7) { cur = cy; rowsY.push(cy); }
     }
-    const rows = [Math.max(0, rowsY[0] - medH * 0.6)];
-    for (let i = 0; i < rowsY.length; i++) {
-      rows.push(rowsY[i] + (i === rowsY.length - 1 ? medH * 0.6 : (rowsY[i + 1] - rowsY[i]) / 2));
+    let rows;
+    if (grid.h && grid.h.length >= 3) {
+      rows = grid.h.slice();               // حدود الخلية = تقاطعات الخطوط
+      rowT = (grid.hT || []).slice();
+    } else {
+      rows = [Math.max(0, rowsY[0] - medH * 0.6)];
+      for (let i = 0; i < rowsY.length; i++) {
+        rows.push(rowsY[i] + (i === rowsY.length - 1 ? medH * 0.6 : (rowsY[i + 1] - rowsY[i]) / 2));
+      }
+      rowT = rows.map(function () { return 0; });
     }
 
     // --- توزيع الكلمات على الخلايا ---
@@ -207,15 +240,52 @@ const Table = (function () {
       for (const ch of t) out += (LOOK[ch] !== undefined ? LOOK[ch] : ch);
       return out.replace(/[^0-9٠-٩.,%\-]/g, '');
     }
+    /* ---- الخلايا الرقمية: مطابقة قوالب مرسومة بالكانفس (بدون ملفات) ---- */
     let numTotal = 0, numOk = 0;
+    const AR = /[\u0621-\u064A]/;
+    const inset = function (i, T) { return Math.round(((T && T[i]) || 2) / 2) + 4; };
     try {
-      for (let r = 0; r < cells.length; r++) {
-        for (let c = 0; c < cells[r].length; c++) {
-          const val = cells[r][c];
-          if (!val || val.length > 5 || /[\u0621-\u064A]/.test(val)) continue;
-          numTotal++;
-          // الخلية شكلها رقم: منكتبش رقم مش متأكدين منه — علامة استفهام والمراجعة في المحرر
-          cells[r][c] = '؟';
+      if (typeof Digits !== 'undefined') {
+        const jobs = [];
+        for (let r = 0; r < cells.length; r++) {
+          for (let c = 0; c < cells[r].length; c++) {
+            const val = cells[r][c];
+            if (!val || val.length > 5) continue;
+            const shortAr = AR.test(val) && val.length <= 2;
+            if (AR.test(val) && !shortAr) continue;
+            numTotal++;
+            jobs.push({ r: r, c: c, keep: AR.test(val) });
+          }
+        }
+        function cropAt(r, c, delta) {
+          const x0 = Math.max(0, Math.round(cols[c]) + Math.max(0, inset(c, colT) - delta));
+          const x1 = Math.min(W, Math.round(cols[c + 1]) - Math.max(0, inset(c + 1, colT) - delta));
+          const y0 = Math.max(0, Math.round(rows[r]) + Math.max(0, inset(r, rowT) - delta));
+          const y1 = Math.min(H, Math.round(rows[r + 1]) - Math.max(0, inset(r + 1, rowT) - delta));
+          if (x1 - x0 < 10 || y1 - y0 < 10) return null;
+          const cv = document.createElement('canvas');
+          const K = 3;
+          cv.width = (x1 - x0) * K; cv.height = (y1 - y0) * K;
+          const cx = cv.getContext('2d', { willReadFrequently: true });
+          cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+          cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+          cx.drawImage(canvas, x0, y0, x1 - x0, y1 - y0, 0, 0, cv.width, cv.height);
+          return cv;
+        }
+        for (const j of jobs) {
+          let res = null, cv = cropAt(j.r, j.c, 0);
+          if (cv) { try { res = Digits.read(cv); } catch (e) { res = null; } }
+          if (!res || !res.ok || res.touched) {
+            const cv2 = cropAt(j.r, j.c, 2);
+            if (cv2) {
+              let r2 = null;
+              try { r2 = Digits.read(cv2); } catch (e) { r2 = null; }
+              if (r2 && r2.ok && !r2.touched) res = r2;
+              else if (r2 && r2.ok && (!res || !res.ok)) res = r2;
+            }
+          }
+          if (res && res.ok && !res.touched && res.text.length >= 1 && res.text.length <= 4) { cells[j.r][j.c] = res.text; numOk++; }
+          else if (!j.keep) cells[j.r][j.c] = '؟';
         }
       }
     } catch (e) {}
