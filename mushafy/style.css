@@ -1,0 +1,33 @@
+@font-face{font-family:'AmiriQuran';src:url('fonts/amiri-quran.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'Amiri';font-weight:400;src:url('fonts/amiri-regular.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'Amiri';font-weight:700;src:url('fonts/amiri-bold.woff2') format('woff2');font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#0e1512;font-family:"Amiri",serif;color:#152019}
+.app{min-height:100dvh;display:flex;flex-direction:column;align-items:center;background:#0e1512}
+#screen{width:100%;max-width:430px;display:flex;align-items:center;justify-content:center;background:#0e1512}
+.page{position:relative;width:100%;background:#F7F3E8;overflow:hidden}
+.tx{position:absolute;overflow:hidden}
+#pg{font-family:'AmiriQuran',serif;color:#141008;direction:rtl}
+.lnwrap{display:flex;justify-content:flex-start;overflow:visible}
+.ln{display:inline-block;white-space:nowrap}
+#pg.qcf .ln{display:flex;flex-direction:row;justify-content:space-between}
+#pg.qcf .ln .g{flex:0 0 auto}
+.cart{position:absolute;display:flex;align-items:center;justify-content:center;white-space:nowrap;font-family:"Amiri",serif;color:#fff;z-index:3}
+.cart.sura{left:50%;transform:translateX(-50%);font-weight:700;font-size:15px;letter-spacing:.3px}
+.cart.juz{right:14px;font-size:13px;letter-spacing:.3px;padding:0 6px}
+.pnum{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;
+  background:#14532d;color:#fff;font-family:"Amiri",serif;font-size:11.5px;padding:0 11px;border-radius:9px;z-index:3}
+svg.frame{position:absolute;inset:0;width:100%;height:100%}
+.bar{position:sticky;bottom:0;width:100%;max-width:430px;display:flex;align-items:center;gap:8px;padding:8px 10px;background:#0e1512;color:#e9f0ea;z-index:9}
+.bar button{flex:0 0 auto;min-width:44px;height:40px;border-radius:12px;border:1px solid #24322a;background:#17211b;color:#e9f0ea;font-family:inherit;font-size:15px;cursor:pointer}
+.bar .sp{flex:1;text-align:center;font-size:14px;color:#93a49a}
+.bar .sp b{color:#e9f0ea;font-size:16px}
+.dl{display:inline-flex;align-items:center;gap:8px;margin:10px auto 6px;padding:12px 22px;border-radius:14px;background:#14532d;color:#fff;text-decoration:none;font-size:16px;font-weight:700}
+.foot{width:100%;max-width:430px;padding:10px 14px 18px;text-align:center;color:#7d8c84;font-size:11.5px;line-height:1.7}
+.drawer{position:fixed;inset:0;background:rgba(6,10,8,.55);display:none;z-index:20}
+.drawer.on{display:block}
+.sheet{position:absolute;top:0;right:0;bottom:0;width:86%;max-width:360px;background:#121a16;color:#e9f0ea;overflow:auto;padding:12px}
+.sheet h3{margin:6px 4px 10px;font-size:16px;color:#d7a749}
+.sheet a{display:flex;justify-content:space-between;padding:9px 8px;border-bottom:1px solid #1e2a23;color:#e9f0ea;text-decoration:none;font-size:15px}
+.sheet a span{color:#8fa394;font-size:12px}
+.sheet .close{float:left;background:#17211b;border:1px solid #24322a;color:#e9f0ea;border-radius:10px;padding:6px 12px;font-family:inherit;cursor:pointer}
