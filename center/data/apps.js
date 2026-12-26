@@ -31,9 +31,9 @@ window.APPS = [
     updated: "2026-12-25",
     sizeBytes: 2575777,
     sha256: "9bca220ce8fae5a3a42ca5e89c5d0828ca0c985c476b3cce0bdd929f176ba122",
-    downloadUrl: "https://mahmoudnagy486.github.io/quraa/jamea-latest.apk",
+    downloadUrl: "https://mahmoudnagy486.github.io/apps/jamea/jamea-latest.apk",
     downloadLabel: "تحميل",
-    webUrl: "https://mahmoudnagy486.github.io/quraa/",
+    webUrl: "https://mahmoudnagy486.github.io/apps/jamea/",
     webLabel: "فتح التطبيق"
   },
   {
