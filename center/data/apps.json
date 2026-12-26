@@ -38,16 +38,16 @@
    "name": "الجامع",
    "sub": "فتاوى ومصحف وراديو",
    "desc": "٧٤٬٦٨٠ فتوى صوتية في ١٦ قسمًا — واسم كل مقطع هو السؤال — ومعاها المصحف والراديو والأدعية والابتهالات. الجديد: بحث فوري في كل الفتاوى، والفتاوى بتفتح على طول، والصوت رجع يشتغل.",
-   "version": "1.3.9",
+   "version": "1.3.10",
    "size": 2575777,
    "apk": "https://mahmoudnagy486.github.io/apps/jamea/jamea-latest.apk",
    "web": "https://mahmoudnagy486.github.io/apps/jamea/",
    "icon": "center/assets/jamea-icon-192.png",
    "kind": "دين",
-   "updated": "2026-12-25",
+   "updated": "2026-12-26",
    "sizeBytes": 2575777,
-   "versionCode": 24,
-   "sha256": "9bca220ce8fae5a3a42ca5e89c5d0828ca0c985c476b3cce0bdd929f176ba122"
+   "versionCode": 25,
+   "sha256": "c2798ae2807eb408fb5cdb7e6bf64f951f98c599cf6d8928152d794cf41cd1ae"
   },
   {
    "id": "hadith",
