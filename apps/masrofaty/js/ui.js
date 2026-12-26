@@ -134,8 +134,10 @@ function screenHome() {
   h += '<div class="grid2">' +
     stat('المشتريات', Model.money(o.purchases), 'b-purchase', 'box', o.purchases ? 'من ' + Data.merchants.length + ' تاجر' : 'مفيش مشتريات بعد') +
     stat('المدفوعات', Model.money(o.payments), 'b-payment', 'down', o.payments ? 'إجمالي اللي اتدفع' : 'مفيش مدفوعات بعد') +
-    stat('المستحق للتجار', Model.money(o.due), 'b-due', 'receipt', o.due > 0 ? 'عليك للتجار' : 'مفيش مستحقات') +
-    stat('مصروفاتى الشخصية', Model.money(o.expenses), 'b-expense', 'wallet', 'هذا الشهر: ' + Model.money(ms.expenses)) +
+    stat('المستحق للتجار', Model.money(o.due), 'b-due', 'receipt',
+      o.due < -0.001 ? 'عليك للتجار' : o.due > 0.001 ? 'ليه عند التجار' : 'مفيش مستحقات',
+      o.due < -0.001 ? 't-due' : o.due > 0.001 ? 't-payment' : '') +
+    stat('مصروفات شخصية', Model.money(o.expenses), 'b-expense', 'wallet', 'هذا الشهر: ' + Model.money(ms.expenses)) +
     '</div>';
 
   h += '<div class="grid2" style="margin-top:10px">' +
@@ -172,10 +174,10 @@ function screenHome() {
   return h;
 }
 
-function stat(label, value, bubbleCls, iconName, sub) {
+function stat(label, value, bubbleCls, iconName, sub, valueCls) {
   return '<div class="stat"><div class="row-between"><span class="lab">' + esc(label) + '</span>' +
     '<span class="bubble ' + bubbleCls + '">' + ico(iconName) + '</span></div>' +
-    '<span class="val">' + esc(value) + '</span><span class="sub">' + esc(sub || '') + '</span></div>';
+    '<span class="val ' + (valueCls || '') + '">' + esc(value) + '</span><span class="sub">' + esc(sub || '') + '</span></div>';
 }
 function emptyState(art, title, text, act, btnLabel) {
   return '<div class="empty">' + art + '<b>' + esc(title) + '</b><p>' + esc(text) + '</p>' +
@@ -214,8 +216,8 @@ function screenMerchants() {
       return '<div class="item" data-act="openMerchant" data-id="' + esc(m.id) + '">' +
         '<div class="av">' + esc((m.name || '؟').trim().charAt(0)) + '</div>' +
         '<div class="mid"><b>' + esc(m.name) + '</b><small>' + esc(m.phone || 'بدون رقم') + (m.dueDate ? ' • سداد: ' + Model.fmtDateShort(m.dueDate) : '') + '</small></div>' +
-        '<div class="end"><span class="amt ' + (due > 0.001 ? 't-due' : due < -0.001 ? 't-payment' : 't-muted') + '">' + Model.money(Math.abs(due), false) + '</span>' +
-        '<small>' + (due > 0.001 ? 'مستحق' : due < -0.001 ? 'له عندك' : 'مسدد') + '</small></div>' +
+        '<div class="end"><span class="amt ' + Model.position(due).cls + '">' + Model.money(due, false) + '</span>' +
+        '<small>' + Model.position(due).label + '</small></div>' +
         '<span class="chev">' + ico('left') + '</span></div>';
     }).join('') + '</div>';
     h += '<div class="small muted center" style="margin-top:12px">' + list.length + ' تاجر</div>';
@@ -231,24 +233,29 @@ function screenMerchant() {
   if (!m) { return '<div class="screen">' + emptyState(Charts.art.merchants, 'التاجر مش موجود', 'يمكن اتحذف.', '', '') + '</div>'; }
   const t = Model.totals(m.id);
   const st = Model.statement(m.id);
+  const pos = Model.position(t.due);
   let h = '<div class="screen">';
   h += '<div class="card">' +
     '<div class="row-between" style="align-items:flex-start">' +
     '<div style="display:flex;gap:11px;align-items:center;min-width:0">' +
     '<div class="av" style="width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--primary-soft);color:var(--primary);font-weight:700;font-size:18px">' + esc((m.name || '؟').charAt(0)) + '</div>' +
-    '<div style="min-width:0"><b style="font-size:16px">' + esc(m.name) + '</b>' +
+    '<div style="min-width:0"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+    '<b style="font-size:16px">' + esc(m.name) + '</b>' +
+    '<span class="net-badge ' + pos.cls + '">' + Model.money(t.due, false) + ' <small>' + pos.label + '</small></span></div>' +
     '<div class="small muted">' + esc(m.phone || 'بدون رقم') + (m.address ? ' • ' + esc(m.address) : '') + '</div></div></div>' +
     '<div style="display:flex;gap:4px">' +
     (m.phone ? '<button class="icon-btn" data-act="callMerchant" data-id="' + esc(m.id) + '" aria-label="اتصال">' + ico('phone') + '</button>' : '') +
     '<button class="icon-btn" data-act="merchantMenu" data-id="' + esc(m.id) + '" aria-label="خيارات">' + ico('settings') + '</button>' +
     '</div></div>' +
     (m.notes ? '<div class="inline-note" style="margin:10px 0 0">' + esc(m.notes) + '</div>' : '') +
-    '<div class="summary">' +
-    '<div class="box"><small>المشتريات</small><b class="t-purchase">' + Model.money(t.purchases, false) + '</b></div>' +
-    '<div class="box"><small>المدفوعات</small><b class="t-payment">' + Model.money(t.payments, false) + '</b></div>' +
-    '<div class="box"><small>المتبقي</small><b class="' + (t.due > 0.001 ? 't-due' : t.due < -0.001 ? 't-payment' : 't-muted') + '">' + Model.money(t.due, false) + '</b></div>' +
+    '<div class="summary" style="grid-template-columns:1fr 1fr">' +
+    '<div class="box"><small>إجمالي المدفوعات</small><b class="t-payment">+' + Model.money(t.payments, false) + '</b></div>' +
+    '<div class="box"><small>إجمالي المشتريات</small><b class="t-purchase">−' + Model.money(t.purchases, false) + '</b></div>' +
     '</div>' +
-    (t.returns || t.discounts ? '<div class="small muted" style="margin-top:8px">مرتجعات: ' + Model.money(t.returns) + ' • خصومات: ' + Model.money(t.discounts) + ' • رصيد افتتاحي: ' + Model.money(t.opening) + '</div>' : '') +
+    '<div class="small muted" style="margin-top:8px">' +
+    'مرتجعات <b class="t-payment">+' + Model.money(t.returns, false) + '</b> • ' +
+    'خصومات <b class="t-payment">+' + Model.money(t.discounts, false) + '</b> • ' +
+    'رصيد افتتاحي <b class="t-purchase">−' + Model.money(t.opening, false) + '</b></div>' +
     (m.dueDate ? '<div class="badge ' + (new Date(m.dueDate) < new Date(Model.today()) && t.due > 0 ? 'due' : '') + '" style="margin-top:8px">' + ico('calendar') + ' موعد السداد: ' + Model.fmtDate(m.dueDate) + '</div>' : '') +
     '</div>';
 
@@ -269,8 +276,9 @@ function screenMerchant() {
       return '<div class="item" data-act="openTx" data-id="' + esc(x.id) + '">' +
         '<div class="av b-purchase">' + ico('receipt') + '</div>' +
         '<div class="mid"><b>' + (x.invoiceNo ? 'فاتورة #' + esc(x.invoiceNo) : 'فاتورة شراء') + '</b>' +
-        '<small>' + esc(Model.fmtDateShort(x.date)) + ' • ' + (x.items || []).length + ' صنف' + (x.discount ? ' • خصم ' + Model.money(x.discount, false) : '') + '</small></div>' +
-        '<div class="end"><span class="amt t-purchase">' + Model.money(x.amount, false) + '</span>' +
+        '<small>' + esc(Model.fmtDateShort(x.date)) + ' • ' + (x.items || []).length + ' صنف' + (x.discount ? ' • خصم ' + Model.money(x.discount, false) : '') + '</small>' +
+        ((x.items || []).length ? '<small class="items-line">' + esc((x.items || []).map(function (i) { return i.name; }).join('، ')) + '</small>' : '') + '</div>' +
+        '<div class="end"><span class="amt t-purchase">−' + Model.money(x.amount, false) + '</span>' +
         (x.imageId ? '<small>' + ico('file') + ' مرفق</small>' : '') + '</div></div>';
     }).join('') + '</div>' : emptyState(Charts.art.receipts, 'مفيش مشتريات', 'سجّل أول فاتورة شراء من التاجر ده.', 'newPurchaseFor', 'فاتورة شراء');
   } else if (S.mTab === 'payments') {
@@ -280,16 +288,21 @@ function screenMerchant() {
         '<div class="av b-payment">' + ico('down') + '</div>' +
         '<div class="mid"><b>دفعة' + (x.method ? ' — ' + esc(x.method) : '') + '</b>' +
         '<small>' + esc(Model.fmtDateShort(x.date)) + (x.note ? ' • ' + esc(x.note) : '') + '</small></div>' +
-        '<div class="end"><span class="amt t-payment">' + Model.money(x.amount, false) + '</span></div></div>';
+        '<div class="end"><span class="amt t-payment">+' + Model.money(x.amount, false) + '</span></div></div>';
     }).join('') + '</div>' : emptyState(Charts.art.money, 'مفيش مدفوعات', 'سجّل دفعة للتاجر ده عشان الرصيد يقل.', 'newPaymentFor', 'تسجيل دفعة');
   } else {
     h += '<div class="card tight"><div class="stmt">' + st.rows.slice().reverse().map(function (r) {
       const isOpening = r.type === 'opening';
-      const color = isOpening ? 'var(--muted)' : r.amount >= 0 ? 'var(--purchase)' : 'var(--payment)';
+      const color = r.type === 'purchase' ? 'var(--purchase)' : (r.amount >= 0 ? 'var(--payment)' : 'var(--muted)');
+      const items = (r.type === 'purchase' && r.items && r.items.length)
+        ? '<div class="items-mini">' + r.items.map(function (it) {
+            return '<div class="im"><span class="nm">' + esc(it.name) + '</span><span class="vl">' + it.qty + ' × ' + Model.money(it.unitPrice, false) + ' = ' + Model.money(it.total, false) + '</span></div>';
+          }).join('') + (r.discount ? '<div class="im disc"><span class="nm">خصم الفاتورة</span><span class="vl">−' + Model.money(r.discount, false) + '</span></div>' : '') + '</div>'
+        : '';
       return '<div class="r"><span class="d" style="background:' + color + '"></span>' +
-        '<div class="n"><b>' + esc(r.label) + '</b><small>' + esc(Model.fmtDateShort(r.date)) + (r.note ? ' • ' + esc(r.note) : '') + '</small></div>' +
-        '<div class="v"><span style="color:' + color + '">' + (isOpening ? '' : (r.amount >= 0 ? '+' : '−')) + Model.money(Math.abs(r.amount), false) + '</span>' +
-        '<small>الرصيد: ' + Model.money(r.balance, false) + '</small></div></div>';
+        '<div class="n"><b>' + esc(r.label) + '</b><small>' + esc(Model.fmtDateShort(r.date)) + (r.note ? ' • ' + esc(r.note) : '') + '</small>' + items + '</div>' +
+        '<div class="v"><span style="color:' + color + '">' + (r.amount >= 0 ? '+' : '−') + Model.money(Math.abs(r.amount), false) + '</span>' +
+        '<small>الرصيد: <span dir="ltr" style="unicode-bidi:isolate">' + Model.money(r.balance, false) + '</span></small></div></div>';
     }).join('') + '</div></div>';
     h += '<button class="btn wide sm" style="margin-top:10px" data-act="exportStatement" data-id="' + esc(m.id) + '">' + ico('download') + ' تصدير كشف الحساب PDF</button>';
   }
@@ -299,7 +312,9 @@ function screenMerchant() {
     '<button class="btn sm" data-act="setDueDate" data-id="' + esc(m.id) + '">' + ico('calendar') + ' موعد السداد</button>' +
     '</div>';
   h += '</div>';
-  h += '<button class="fab" data-act="newPurchaseFor" data-id="' + esc(m.id) + '" aria-label="فاتورة شراء">' + ico('plus') + '</button>';
+  if (S.mTab !== 'statement') {
+    h += '<button class="fab" data-act="newPurchaseFor" data-id="' + esc(m.id) + '" aria-label="فاتورة شراء">' + ico('plus') + '</button>';
+  }
   return h;
 }
 
@@ -442,8 +457,9 @@ function screenReports() {
   if (byM.length) {
     h += '<div class="sec-title"><h2>مشتريات التجار في الفترة</h2></div><div class="card tight"><div class="stmt">' +
       byM.map(function (x) {
+        const tt = x.m ? Model.totals(x.m.id) : null;
         return '<div class="r"><span class="d" style="background:var(--purchase)"></span><div class="n"><b>' + esc(x.name) + '</b>' +
-          '<small>' + (x.m ? Model.money(Model.totals(x.m.id).due) + ' مستحق' : '') + '</small></div>' +
+          '<small>' + (tt ? Model.money(tt.due) + ' ' + Model.position(tt.due).label : '') + '</small></div>' +
           '<div class="v">' + Model.money(x.v, false) + '</div></div>';
       }).join('') + '</div></div>';
   }
@@ -525,7 +541,7 @@ function screenSearch() {
           const t = Model.totals(m.id);
           return '<div class="item" data-act="openMerchant" data-id="' + esc(m.id) + '"><div class="av">' + esc((m.name || '؟').charAt(0)) + '</div>' +
             '<div class="mid"><b>' + esc(m.name) + '</b><small>' + esc(m.phone || '') + '</small></div>' +
-            '<div class="end"><span class="amt ' + (t.due > 0 ? 't-due' : 't-muted') + '">' + Model.money(t.due, false) + '</span></div></div>';
+            '<div class="end"><span class="amt ' + Model.position(t.due).cls + '">' + Model.money(t.due, false) + '</span></div></div>';
         }).join('') + '</div>';
     }
     if (r.tx.length) {
@@ -580,7 +596,7 @@ function merchantForm(id) {
     field('اسم التاجر *', inputText('fName', m ? m.name : '', 'مثال: شركة النور')) +
     field('رقم التليفون', inputText('fPhone', m ? m.phone : '', '01xxxxxxxxx', 'tel')) +
     field('العنوان', inputText('fAddress', m ? m.address : '', 'العنوان أو المنطقة')) +
-    field('الرصيد الافتتاحي', inputNum('fOpening', m ? m.openingBalance : '', '0'), 'المبلغ اللي عليك للتاجر قبل ما تبدأ تسجّل') +
+    field('الرصيد الافتتاحي (اللي عليك للتاجر)', inputNum('fOpening', m ? m.openingBalance : '', '0'), 'المبلغ اللي عليك للتاجر قبل ما تبدأ تسجّل. لو هو اللي ليه عندك، اكتبه بالسالب.') +
     field('ملاحظات', '<textarea id="fNotes" placeholder="أي ملاحظات عن التاجر">' + esc(m ? m.notes : '') + '</textarea>');
   openSheet({
     title: m ? 'تعديل التاجر' : 'تاجر جديد',
@@ -1093,21 +1109,29 @@ async function exportStatement(id) {
   try {
     const st = Model.statement(id);
     const R = Export.Report({ title: 'كشف حساب', subtitle: 'مصروفاتى — إدارة الحسابات', period: m.name });
+    const pst = Model.position(st.totals.due);
     R.summary([
-      { label: 'إجمالي المشتريات', value: Model.money(st.totals.purchases) },
-      { label: 'إجمالي المدفوعات', value: Model.money(st.totals.payments) },
-      { label: 'الرصيد المتبقي', value: Model.money(st.totals.due) }
+      { label: 'إجمالي المشتريات', value: '−' + Model.money(st.totals.purchases, false) },
+      { label: 'إجمالي المدفوعات', value: '+' + Model.money(st.totals.payments, false) },
+      { label: 'الرصيد (' + pst.label + ')', value: Model.money(st.totals.due, false) }
     ]);
     R.note('التاجر: ' + m.name + (m.phone ? ' — ' + m.phone : '') + (m.address ? ' — ' + m.address : '') +
       (m.dueDate ? ' | موعد السداد: ' + Model.fmtDate(m.dueDate) : ''));
-    R.title('كشف الحساب');
-    R.table([{ t: 'التاريخ', w: 0.15 }, { t: 'البيان', w: 0.39 }, { t: 'مدين', w: 0.15 }, { t: 'دائن', w: 0.15 }, { t: 'الرصيد', w: 0.16 }],
-      st.rows.slice().reverse().map(function (r) {
-        return [Model.fmtDateShort(r.date), r.label + (r.note ? ' — ' + r.note : ''),
-          r.amount >= 0 ? Model.money(r.amount, false) : '',
-          r.amount < 0 ? Model.money(-r.amount, false) : '',
-          Model.money(r.balance, false)];
-      }));
+    R.title('كشف الحساب التفصيلي');
+    const rows = [];
+    st.rows.slice().reverse().forEach(function (r) {
+      const debit = r.type === 'purchase' ? Model.money(-r.amount, false) : (r.type === 'opening' && r.amount < 0 ? Model.money(-r.amount, false) : '');
+      const credit = (r.type === 'payment' || r.type === 'return' || r.type === 'discount') ? Model.money(r.amount, false) : '';
+      rows.push([Model.fmtDateShort(r.date), r.label + (r.note ? ' — ' + r.note : ''), debit, credit, Model.money(r.balance, false)]);
+      if (r.type === 'purchase' && r.items && r.items.length) {
+        r.items.forEach(function (it) {
+          rows.push(['', '   • ' + it.name + ' — ' + it.qty + ' × ' + Model.money(it.unitPrice, false) + ' = ' + Model.money(it.total, false), '', '', '']);
+        });
+        if (r.discount) rows.push(['', '   • خصم على الفاتورة', '', Model.money(r.discount, false), '']);
+      }
+    });
+    R.table([{ t: 'التاريخ', w: 0.15 }, { t: 'البيان والتفاصيل', w: 0.42 }, { t: 'مدين (عليه)', w: 0.14 }, { t: 'دائن (دفع)', w: 0.14 }, { t: 'الرصيد', w: 0.15 }], rows);
+    R.note('مدين = اللي عليه للتاجر، دائن = اللي دفعه أو اتخصم. موجب في الرصيد = ليه عند التاجر، سالب = عليه.');
     R.note('تم إنشاء الكشف بواسطة تطبيق مصروفاتى — ' + Model.fmtDate(Model.today()));
     const bytes = Export.pagesToPdf(R.finish());
     const how = await Export.deliver(bytes, 'masrofaty-statement-' + Model.today() + '.pdf', 'application/pdf');

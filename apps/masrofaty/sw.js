@@ -1,5 +1,5 @@
 /* sw.js — تشغيل الويب أوفلاين بعد أول زيارة. */
-const CACHE = 'masrofaty-v1';
+const CACHE = 'masrofaty-v2';
 const FILES = [
   './', 'index.html', 'css/app.css', 'js/db.js', 'js/model.js', 'js/charts.js',
   'js/export.js', 'js/ui.js', 'js/app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'

@@ -195,7 +195,9 @@ const Export = (function () {
         ctx.textAlign = 'right'; ctx.font = font('600', 16);
         ctx.fillText(it.label, x + w - 16, y + 28);
         ctx.font = font('700', 26); ctx.fillStyle = ink;
+        ctx.direction = 'ltr'; ctx.textAlign = 'right';
         ctx.fillText(it.value, x + w - 16, y + 64);
+        ctx.direction = 'rtl';
       });
       y += h + 22;
     };
@@ -226,7 +228,10 @@ const Export = (function () {
           ctx.textAlign = 'right';
           const v = r[i] == null ? '' : String(r[i]);
           ctx.fillStyle = (c.muted ? muted : ink);
+          const numeric = /^\s*[-+−]?[\d,.]+\s*$/.test(v);
+          if (numeric) { ctx.direction = 'ltr'; ctx.textAlign = 'right'; }
           ctx.fillText(fitText(ctx, v, widths[i] - 18), x + widths[i] - 10, y + 20);
+          if (numeric) { ctx.direction = 'rtl'; }
         });
         y += 28;
         ctx.strokeStyle = '#eef2f4'; ctx.beginPath(); ctx.moveTo(MG, y - 5); ctx.lineTo(PW - MG, y - 5); ctx.stroke();

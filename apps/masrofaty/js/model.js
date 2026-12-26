@@ -90,7 +90,9 @@ const Model = (function () {
       else if (t.type === 'discount') discounts += a;
     });
     const opening = round2(m.openingBalance || 0);
-    const due = round2(opening + purchases - returns - discounts - payments);
+    /* اتفاقية الإشارة: موجب = ليه فلوس عند التاجر، سالب = عليه فلوس.
+       المشتريات بالسالب، المدفوعات والمرتجعات والخصومات بالموجب، والرصيد الافتتاحي (اللي عليه) بالسالب. */
+    const due = round2(payments + returns + discounts - purchases - opening);
     return {
       opening: opening, purchases: round2(purchases), payments: round2(payments),
       returns: round2(returns), discounts: round2(discounts), due: due, count: count
@@ -104,21 +106,22 @@ const Model = (function () {
     const t = totals(id);
     const rows = [{
       date: m.createdAt ? localISO(new Date(m.createdAt)) : m.firstDate || today(),
-      type: 'opening', label: 'رصيد افتتاحي', amount: t.opening, balance: t.opening, sortKey: '0'
+      type: 'opening', label: t.opening ? 'رصيد افتتاحي (اللي عليه للتاجر)' : 'بداية الحساب',
+      amount: -t.opening, balance: -t.opening, sortKey: '0'
     }];
-    let bal = t.opening;
+    let bal = -t.opening;
     merchantTx(id).forEach(function (x) {
       const a = round2(x.amount);
       let delta = 0, label = '';
-      if (x.type === 'purchase') { delta = a; label = 'فاتورة شراء' + (x.invoiceNo ? ' #' + x.invoiceNo : ''); }
-      else if (x.type === 'payment') { delta = -a; label = 'دفعة' + (x.method ? ' — ' + x.method : ''); }
-      else if (x.type === 'return') { delta = -a; label = 'مرتجع'; }
-      else if (x.type === 'discount') { delta = -a; label = 'خصم'; }
+      if (x.type === 'purchase') { delta = -a; label = 'فاتورة شراء' + (x.invoiceNo ? ' #' + x.invoiceNo : ''); }
+      else if (x.type === 'payment') { delta = a; label = 'دفعة' + (x.method ? ' — ' + x.method : ''); }
+      else if (x.type === 'return') { delta = a; label = 'مرتجع بضاعة'; }
+      else if (x.type === 'discount') { delta = a; label = 'خصم على الحساب'; }
       bal = round2(bal + delta);
       rows.push({
         id: x.id, date: x.date, type: x.type, label: label, amount: delta, balance: bal,
         note: x.note || '', imageId: x.imageId || null, invoiceNo: x.invoiceNo || '', method: x.method || '',
-        items: x.items || []
+        items: x.items || [], discount: round2(x.discount || 0)
       });
     });
     return { rows: rows, totals: t };
@@ -231,12 +234,12 @@ const Model = (function () {
     const out = [];
     Data.merchants.forEach(function (m) {
       const tt = totals(m.id);
-      if (tt.due <= 0.001) return;
+      if (tt.due >= -0.001) return;
       if (!m.dueDate) return;
       const days = Math.round((parseISO(m.dueDate) - parseISO(t)) / 86400000);
       const win = Number(m.remindDays || defDays);
-      if (days < 0) out.push({ merchant: m, due: tt.due, days: days, state: 'overdue' });
-      else if (days <= win) out.push({ merchant: m, due: tt.due, days: days, state: 'soon' });
+      if (days < 0) out.push({ merchant: m, due: -tt.due, days: days, state: 'overdue' });
+      else if (days <= win) out.push({ merchant: m, due: -tt.due, days: days, state: 'soon' });
     });
     out.sort(function (a, b) { return a.days - b.days; });
     return out;
@@ -262,7 +265,15 @@ const Model = (function () {
     return { merchants: merchants, tx: tx, expenses: expenses };
   }
 
+  /* وصف الرصيد: موجب = ليه عند التاجر، سالب = عليه */
+  function position(due) {
+    if (due > 0.001) return { label: 'ليه', cls: 't-payment', full: 'ليه عند التاجر' };
+    if (due < -0.001) return { label: 'عليه', cls: 't-due', full: 'عليه للتاجر' };
+    return { label: 'مسدد', cls: 't-muted', full: 'الحساب مسدد' };
+  }
+
   return {
+    position: position,
     MONTHS: MONTHS, pad: pad, localISO: localISO, today: today, parseISO: parseISO, uid: uid, num: num,
     round2: round2, money: money, money0: money0, fmtDate: fmtDate, fmtDateShort: fmtDateShort,
     fmtDateTime: fmtDateTime, dayName: dayName, monthKey: monthKey, monthLabel: monthLabel,
