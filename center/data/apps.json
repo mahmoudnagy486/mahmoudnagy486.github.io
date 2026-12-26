@@ -119,16 +119,16 @@
    "name": "شفاء",
    "sub": "",
    "desc": "٢٩٤ مرضًا و١٦٥ دواءً و٣٢ عشبة، استشارة تفاعلية، وفاحص تداخلات — يشتغل أوفلاين.",
-   "version": "0.4.72",
-   "size": 5101917,
+   "version": "0.4.73",
+   "size": 5106013,
    "apk": "https://mahmoudnagy486.github.io/apps/shafa/shafa-latest.apk",
    "web": "apps/shafa/",
    "icon": "center/assets/shafa-icon-192.png",
    "kind": "صحة",
-   "sizeBytes": 5101917,
-   "versionCode": 47101,
-   "updated": "2026-12-22",
-   "sha256": "39380f3d5521dd9af363bb25f173a6f118a20e872fd6bc4101b2df86efae1d9e"
+   "sizeBytes": 5106013,
+   "versionCode": 47102,
+   "updated": "2026-12-26",
+   "sha256": "3afa476dbb0d6bd909821a8393dcb6a08bd0197434816fc95ce1e41295224070"
   },
   {
    "id": "routermate",

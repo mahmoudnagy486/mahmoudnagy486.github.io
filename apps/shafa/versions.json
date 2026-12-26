@@ -1,15 +1,15 @@
 {
  "app": "شفاء",
- "current": "0.4.72",
- "updated": "2026-12-22",
+ "current": "0.4.73",
+ "updated": "2026-12-26",
  "versions": [
   {
-   "v": "0.4.72",
-   "code": 47101,
-   "size": 5101917,
-   "sha256": "39380f3d5521dd9af363bb25f173a6f118a20e872fd6bc4101b2df86efae1d9e",
+   "v": "0.4.73",
+   "code": 47102,
+   "size": 5106013,
+   "sha256": "3afa476dbb0d6bd909821a8393dcb6a08bd0197434816fc95ce1e41295224070",
    "url": "https://mahmoudnagy486.github.io/apps/shafa/shafa-latest.apk",
-   "date": "2026-12-22"
+   "date": "2026-12-26"
   }
  ]
 }
