@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سكانر — مسح المستندات واستخراج النص</title>
+<meta name="theme-color" content="#0b1b2b">
+<meta name="description" content="ماسح مستندات أوفلاين: تصوير، قص أوتوماتيك، تحسين، PDF، واستخراج نص عربي وإنجليزي.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header id="topbar">
+  <button id="btnBack" class="icon-btn" title="رجوع" hidden>‹</button>
+  <div class="brand">
+    <img src="icon-192.png" alt="">
+    <div>
+      <h1 id="topTitle">سكانر</h1>
+      <small id="topSub">مسح المستندات واستخراج النص</small>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="btnSearch" class="icon-btn" title="بحث في النصوص">⌕</button>
+    <button id="btnWeb" class="ghost" hidden>فتح الويب</button>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ HOME ============ -->
+<section id="view-home" class="view active">
+  <div id="crumb" class="crumb" hidden></div>
+  <div class="quick">
+    <button id="btnNewFolder" class="tile">＋ مجلد جديد</button>
+    <button id="btnImport" class="tile">⬆ استيراد صورة</button>
+  </div>
+  <div id="foldersWrap" class="section" hidden>
+    <h2 class="sec-title">المجلدات</h2>
+    <div id="folders" class="grid small"></div>
+  </div>
+  <div class="section">
+    <h2 class="sec-title">المستندات</h2>
+    <div id="docs" class="grid"></div>
+    <div id="empty" class="empty">
+      <p>لسه مفيش مستندات.</p>
+      <p class="muted">اضغط زرار الكاميرا تحت واصوّر أول ورقة.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CAMERA ============ -->
+<section id="view-camera" class="view camera-view">
+  <div class="stage">
+    <video id="video" playsinline autoplay muted></video>
+    <canvas id="overlay"></canvas>
+    <div id="camHint" class="cam-hint">وجّه الكاميرا على الورقة</div>
+    <div id="camFallback" class="cam-fallback" hidden>
+      <p>المتصفح مش سامح بالكاميرا هنا.</p>
+      <button id="btnPickFile" class="primary">ارفع صورة من الجهاز</button>
+    </div>
+  </div>
+  <div class="cam-bar">
+    <button id="btnTorch" class="icon-btn" title="الفلاش">☀</button>
+    <button id="btnShutter" class="shutter" title="التصوير"></button>
+    <button id="btnCamDone" class="ghost">تم (<span id="shotCount">0</span>)</button>
+  </div>
+  <div id="shotStrip" class="shot-strip"></div>
+  <input id="fileInput" type="file" accept="image/*" capture="environment" hidden>
+  <input id="galleryInput" type="file" accept="image/*" multiple hidden>
+</section>
+
+<!-- ============ EDIT PAGE ============ -->
+<section id="view-edit" class="view">
+  <div class="edit-stage"><canvas id="editCanvas"></canvas></div>
+  <div class="filters" id="filterBar"></div>
+  <div class="edit-tools">
+    <button id="btnRecrop" class="tile">قص تاني</button>
+    <button id="btnRotatePage" class="tile">تدوير</button>
+    <button id="btnSplitBook" class="tile">تقسيم صفحتين</button>
+    <button id="btnSign" class="tile">إمضاء/ختم</button>
+    <button id="btnEditSave" class="primary grow">حفظ الصفحة</button>
+  </div>
+</section>
+
+<!-- ============ DOCUMENT ============ -->
+<section id="view-doc" class="view">
+  <div class="doc-head">
+    <h2 id="docName" contenteditable="true" spellcheck="false">مستند</h2>
+    <div class="doc-meta" id="docMeta"></div>
+  </div>
+  <div id="pages" class="pages"></div>
+  <div class="doc-tools">
+    <button id="btnAddPage" class="tile">＋ صفحة</button>
+    <button id="btnOCR" class="tile">استخراج النص</button>
+    <button id="btnText" class="tile">النص</button>
+    <button id="btnPDF" class="tile">PDF</button>
+    <button id="btnShare" class="tile">مشاركة</button>
+    <button id="btnLock" class="tile">قفل بكلمة سر</button>
+    <button id="btnDelDoc" class="tile danger">حذف</button>
+  </div>
+</section>
+
+<!-- ============ TEXT ============ -->
+<section id="view-text" class="view">
+  <div class="text-head">
+    <span id="ocrLangLabel" class="muted"></span>
+    <div>
+      <button id="btnCopyText" class="tile">نسخ</button>
+      <button id="btnSaveText" class="tile">حفظ txt</button>
+    </div>
+  </div>
+  <textarea id="ocrText" class="ocr-text" dir="auto" placeholder="لسه مفيش نص مستخرج."></textarea>
+</section>
+
+<!-- ============ SEARCH ============ -->
+<section id="view-search" class="view">
+  <input id="searchInput" class="search-input" type="search" placeholder="دوّر بكلمة في كل اللي اتصوّر…">
+  <div id="searchResults" class="list"></div>
+</section>
+
+</main>
+
+<button id="fab" class="fab" title="تصوير">📷</button>
+<div id="toast" class="toast" hidden></div>
+<div id="busy" class="busy" hidden><div class="spinner"></div><p id="busyText">شغال…</p></div>
+
+<script src="vendor/tesseract.min.js"></script>
+<script src="js/store.js"></script>
+<script src="js/scan.js"></script>
+<script src="js/pdf.js"></script>
+<script src="js/prep.js"></script>
+<script src="js/ocr.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
