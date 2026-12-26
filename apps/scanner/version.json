@@ -1,12 +1,12 @@
 {
  "name": "سكانر",
- "version": "1.3.1",
- "versionCode": 6,
+ "version": "1.4.0",
+ "versionCode": 7,
  "size": 4303135,
- "sha256": "b86ffe7e96ca8aaedec5c60a42bcc44228b300226a22f497a6f6478167a6023d",
+ "sha256": "1c374d1474fd4a779ab773b4f42413513a2dc12ea59e0b8c2601db393e681f88",
  "apk": "https://mahmoudnagy486.github.io/apps/scanner/scanner-latest.apk",
  "web": "https://mahmoudnagy486.github.io/apps/scanner/",
  "icon": "https://mahmoudnagy486.github.io/apps/scanner/icon-192.png",
  "updated": "2026-12-26",
- "notes": "وضوح أعلى: تصحيح ميل دقيق، إزالة ظل وتفاوت إضاءة، تباين محلي، وتكبير تلقائي للنص الصغير — النص بيطلع أسود على أبيض. + صفحة تحويل جدول لإكسيل. مفتاح توقيع جديد: لازم تشيل أي نسخة قديمة مرة واحدة."
+ "notes": "كشف الجدول بقى يشتغل: رسم تقاطعات الخطوط الطويلة + استخراج الخلايا بإحداثيات الكلمات. + وضوح أعلى للصور. مفتاح توقيع جديد (شيل النسخة القديمة مرة واحدة)."
 }
