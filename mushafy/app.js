@@ -834,7 +834,7 @@ function buildTexts() {
         var seg = parts[k];
         if (!seg) continue;
         if (seg.charCodeAt(0) === 0) {
-          out += '<span class="ay-end' + (sel === g ? ' on' : '') + '" data-act="sel-ayah" data-g="' + g + '">' + ar(refOf(g).ayah) + '</span>' +
+          out += '<span class="ay-end' + (sel === g ? ' on' : '') + (view.aud && view.aud.on && view.aud.g === g ? ' playing' : '') + '" data-act="sel-ayah" data-g="' + g + '">' + ar(refOf(g).ayah) + '</span>' +
             (SAJDA[g] ? '<span class="sajda">۩</span>' : '') + ' ';
           g++; firstW = true;
         } else {
@@ -848,7 +848,7 @@ function buildTexts() {
                 ' data-act="recite-word" data-wi="' + wi + '" data-g="' + g + '">' + wd + '</span>';
             }).join(' ') + ' ';
           } else {
-            out += '<span class="w' + (sel === g ? ' on' : '') + '" data-act="sel-ayah" data-g="' + g + '">' + txt + '</span> ';
+            out += '<span class="w' + (sel === g ? ' on' : '') + (view.aud && view.aud.on && view.aud.g === g ? ' playing' : '') + '" data-act="sel-ayah" data-g="' + g + '">' + txt + '</span> ';
           }
         }
       }
@@ -870,17 +870,101 @@ function buildTexts() {
       '<button class="ovl-info" data-act="go-open">الجزء ' + ar(juzOf(PG[p - 1])) + ' • صفحة ' + ar(p) + ' ▾</button>' +
       '</div>' +
       '<div class="ovl-bot">' +
+      '<button data-act="aud-page">تلاوة</button>' +
       '<button data-act="page-prev"' + (p <= 1 ? ' disabled' : '') + '>› السابقة</button>' +
       '<button data-act="font-minus">A−</button>' +
       '<button data-act="font-plus">A+</button>' +
       '<button data-act="page-next"' + (p >= 604 ? ' disabled' : '') + '>التالية ‹</button>' +
       '</div></div></div>';
+    if (view.aud && view.aud.on) {
+      h += '<div class="audbar"><span class="grow">بتتلا: ' + esc(refText(view.aud.g)) + '</span>' +
+        '<button data-act="aud-rep" class="' + (view.aud.rep ? 'on' : '') + '">تكرار</button>' +
+        '<button data-act="aud-stop">وقف</button></div>';
+    }
     if (sel !== null) {
       h += '<div class="selbar"><span class="grow small">' + esc(refText(sel)) + '</span>' +
         '<button class="btn sm primary" data-act="test-from-here">تسميع من هنا</button>' +
         '<button class="btn sm" data-act="sel-clear">✕</button></div>';
     }
     return h;
+  }
+
+  // ================= التلاوة =================
+  // everyayah: SSS = رقم السورة، AAA = رقم الآية (متحقق: 001001.mp3 و002255.mp3 بيرجعوا audio/mpeg + CORS *)
+  var RECITERS = {
+    husary:   { n: 'الحصري',   d: 'Husary_128kbps' },
+    minshawy: { n: 'المنشاوي', d: 'Minshawy_Murattal_128kbps' }
+  };
+  function reciterKey() { var k = localStorage.getItem('hifz.reciter'); return RECITERS[k] ? k : 'husary'; }
+  function ayahAudio(g) {
+    var i = surahIdxOf(g), r = refOf(g);
+    var d = RECITERS[reciterKey()].d;
+    return 'https://everyayah.com/data/' + d + '/' + ('00' + (i + 1)).slice(-3) + ('00' + r.ayah).slice(-3) + '.mp3';
+  }
+  var _htmlAudio = null;
+  function playG(g) {
+    if (!(g >= 0)) return;
+    view.aud = view.aud || { on: false, rep: false, g: null };
+    view.aud.g = g; view.aud.on = true;
+    render();
+    var url = ayahAudio(g);
+    if (window.AndroidBridge && window.AndroidBridge.playAudio) {
+      try { window.AndroidBridge.playAudio(url); } catch (e) { toast('مش قادر أشغّل الصوت'); }
+    } else {
+      try {
+        if (!_htmlAudio) _htmlAudio = new Audio();
+        _htmlAudio.src = url;
+        _htmlAudio.onended = function () { window.__audio && window.__audio('end'); };
+        _htmlAudio.onerror = function () { window.__audio && window.__audio('error'); };
+        var pr = _htmlAudio.play();
+        if (pr && pr.catch) pr.catch(function () { toast('مش قادر أشغّل الصوت'); });
+      } catch (e) { toast('مش قادر أشغّل الصوت'); }
+    }
+  }
+  function stopAudio() {
+    if (view.aud) { view.aud.on = false; view.aud.g = null; }
+    if (window.AndroidBridge && window.AndroidBridge.stopAudio) { try { window.AndroidBridge.stopAudio(); } catch (e) { } }
+    if (_htmlAudio) { try { _htmlAudio.pause(); } catch (e) { } }
+    render();
+  }
+  window.__audio = function (ev) {
+    var a = view.aud;
+    if (!a || !a.on) return;
+    if (ev === 'error') { a.on = false; toast('التلاوة محتاجة إنترنت'); render(); return; }
+    if (ev !== 'end') return;
+    if (a.rep) { playG(a.g); return; }
+    var i = a.q ? a.q.indexOf(a.g) : -1;
+    if (i >= 0 && i + 1 < a.q.length) { playG(a.q[i + 1]); return; }
+    a.on = false; a.g = null; render();
+  };
+
+  // ================= مقارنة التسميع =================
+  function normAr(t) {
+    return String(t || '')
+      .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u06DF]/g, '')
+      .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+      .replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647')
+      .replace(/\u0624/g, '\u0648').replace(/\u0626/g, '\u064A')
+      .replace(/[\u200C-\u200F]/g, '')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function wordsOf(t) { var n = normAr(t); return n ? n.split(' ') : []; }
+  // LCS بين كلمات المتوقع والمسموع → ناقص/زايد/غلط
+  function cmpWords(exp, got) {
+    var n = exp.length, m = got.length, i, j;
+    var dp = [];
+    for (i = 0; i <= n; i++) { dp.push(new Array(m + 1).fill(0)); }
+    for (i = 1; i <= n; i++) for (j = 1; j <= m; j++)
+      dp[i][j] = exp[i - 1] === got[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+    var keep = {}, x = n, y = m;
+    while (x > 0 && y > 0) {
+      if (exp[x - 1] === got[y - 1]) { keep[x - 1] = 1; x--; y--; }
+      else if (dp[x - 1][y] >= dp[x][y - 1]) x--; else y--;
+    }
+    var missing = [], extra = [];
+    for (i = 0; i < n; i++) if (!keep[i]) missing.push(exp[i]);
+    for (j = 0; j < m; j++) if (exp.indexOf(got[j]) < 0) extra.push(got[j]);
+    return { missing: missing, extra: extra, ok: !missing.length && !extra.length };
   }
 
   // ---------- التسميع ----------
@@ -926,7 +1010,10 @@ function buildTexts() {
       '</div>';
     if (shown) {
       h += '<div class="row" style="gap:8px"><button class="btn grow" data-act="rate" data-v="weak">محتاجة مراجعة</button>' +
-        '<button class="btn primary grow" data-act="rate" data-v="ok">متقنة</button></div>';
+        '<button class="btn primary grow" data-act="rate" data-v="ok">متقنة</button></div>' +
+        '<button class="btn wide micbtn" data-act="mic-listen">' + (view.sp && view.sp.on ? 'بسمعك… اتكلم'
+          : (window.AndroidBridge && window.AndroidBridge.speechStart ? 'سمّعني بصوتك' : 'التسميع بالصوت في تطبيق الأندرويد')) + '</button>' +
+        '<p class="tiny muted" style="text-align:center;margin-top:6px">بيصحّح الكلمة الغلط أو الناقصة أو الزيادة. مش بيحكم التجويد.</p>';
     }
     return h;
   }
@@ -942,6 +1029,11 @@ function buildTexts() {
       '<p class="small muted">المظهر</p><div class="seg" style="margin-top:8px">' +
       ['light', 'dark'].map(function (m) {
         return '<button class="' + (theme === m ? 'on' : '') + '" data-act="theme" data-v="' + m + '">' + ({ light: 'فاتح', dark: 'ليلي' })[m] + '</button>';
+      }).join('') + '</div>' +
+      '<div class="hr"></div>' +
+      '<p class="small muted">القارئ (مرتل)</p><div class="seg" style="margin-top:8px">' +
+      ['husary', 'minshawy'].map(function (k) {
+        return '<button class="' + (reciterKey() === k ? 'on' : '') + '" data-act="reciter" data-v="' + k + '">' + RECITERS[k].n + '</button>';
       }).join('') + '</div>' +
       '<div class="hr"></div>' +
       '<p class="small muted">نسخة احتياطية من تقدمك</p>' +
@@ -1056,58 +1148,42 @@ function buildTexts() {
   var QCF_RAW = 'https://raw.githubusercontent.com/MohamadHajjRabee/quran-qcf4/main/pages/';
   var qcfPages = {}, qcfFaces = {}, qcfBusy = {};
 
+  // الخطوط بقت ملفات محلية مسجّلة في qcf.css — مفيش أي تنزيل
   function qcfFont(fam) {
     if (qcfFaces[fam]) return qcfFaces[fam];
-    qcfFaces[fam] = (async function () {
-      var key = 'f:' + fam;
-      var buf = await idbGet(key);
-      if (!buf) {
-        var url = QCF_CDN + (fam === 'QCF4_QBSML' ? fam + '.woff2' : fam + '_W.woff2');
-        var r = await tfetch(url, 9000);
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        buf = await r.arrayBuffer();
-        idbPut(key, buf);
-      }
-      var face = new FontFace(fam, buf);
-      await face.load();
-      document.fonts.add(face);
-      return true;
-    })().catch(function (e) { delete qcfFaces[fam]; throw e; });
+    var pr;
+    if (document.fonts && document.fonts.load) {
+      pr = document.fonts.load('16px "' + fam + '"').then(function () {
+        if (!document.fonts.check('16px "' + fam + '"')) throw new Error('no font ' + fam);
+        return true;
+      });
+    } else { pr = Promise.resolve(true); }
+    qcfFaces[fam] = pr.catch(function (e) { delete qcfFaces[fam]; throw e; });
     return qcfFaces[fam];
   }
 
+  // صفحات المصحف بقت جوه التطبيق: ١٣ ملف، كل ملف ٥٠ صفحة، بيتحمّلوا بـ<script> محلي
+  var QP_CHUNK = 50, qpChunks = {};
+  function loadChunk(c) {
+    if (qpChunks[c]) return qpChunks[c];
+    qpChunks[c] = new Promise(function (res, rej) {
+      var sc = document.createElement('script');
+      sc.src = 'data/qcfp/c' + c + '.js' + (window.QCFP_V ? '?v=' + window.QCFP_V : '');
+      sc.onload = function () { res(1); };
+      sc.onerror = function () { delete qpChunks[c]; rej(new Error('chunk ' + c)); };
+      document.head.appendChild(sc);
+    });
+    return qpChunks[c];
+  }
   function qcfGet(p) {
     if (qcfPages[p]) return Promise.resolve(qcfPages[p]);
-    if (qcfBusy[p]) return qcfBusy[p];
-    qcfBusy[p] = (async function () {
-      var d = await idbGet('p:' + p);
-      if (!d) {
-        var raw = null;
-        try { raw = localStorage.getItem('qcf.p' + p); } catch (e) { }
-        d = raw ? JSON.parse(raw) : null;
-      }
-      if (!d) {
-        // أسماء الصفحات في المصدر دايمًا ٣ أرقام: 007.json / 042.json
-        var s3 = ('00' + p).slice(-3);
-        var names = [s3];
-        if (String(p) !== s3) names.push(String(p));
-        var d2 = null, lastErr = null;
-        for (var i = 0; i < names.length && !d2; i++) {
-          try {
-            var r = await tfetch(QCF_RAW + names[i] + '.json', 8000);
-            if (!r.ok) { lastErr = new Error('HTTP ' + r.status); continue; }
-            d2 = await r.json();
-          } catch (e) { lastErr = e; }
-        }
-        if (!d2) throw (lastErr || new Error('fetch failed'));
-        d = d2;
-        idbPut('p:' + p, d);
-        try { localStorage.setItem('qcf.p' + p, JSON.stringify(d)); } catch (e) { }
-      }
+    var c = Math.floor((p - 1) / QP_CHUNK) + 1;
+    return loadChunk(c).then(function () {
+      var d = window.QP && window.QP[p];
+      if (!d) throw new Error('missing page ' + p);
       qcfPages[p] = d;
       return d;
-    })().catch(function (e) { delete qcfBusy[p]; throw e; });
-    return qcfBusy[p];
+    });
   }
 
   function qcfView() {
@@ -1122,6 +1198,11 @@ function buildTexts() {
           return '<span class="w" style="font-family:\'' + w.font + '\'">' + (w.char || '') + '</span>';
         }).join('') + '</span></div>';
     });
+    if (view.aud && view.aud.on) {
+      body += '<div class="audbar qaud"><span class="grow">بتتلا: ' + esc(refText(view.aud.g)) + '</span>' +
+        '<button data-act="aud-rep" class="' + (view.aud.rep ? 'on' : '') + '">تكرار</button>' +
+        '<button data-act="aud-stop">وقف</button></div>';
+    }
     var s0 = (d.surahs && d.surahs[0]) || {};
     var suraNo = s0.id || 1;
     return '<div class="pageview qview"><div class="mf" id="mf">' +
@@ -1133,6 +1214,7 @@ function buildTexts() {
       '</div>' +
       '<div class="qnav">' +
       '<button data-act="q-close">رجوع</button>' +
+      '<button data-act="aud-page">تلاوة</button>' +
       '<button class="qi qgoto" data-act="go-open">صفحة <bdi>' + ar(p) + '</bdi> من <bdi>٦٠٤</bdi> <i class="gt">▾</i></button>' +
       '<button data-act="q-prev">السابقة</button>' +
       '<button data-act="q-next">التالية</button>' +
@@ -1287,6 +1369,8 @@ function buildTexts() {
   // تحميل مسبق في الخلفية: صفحات ورد الأسبوع الجاي عشان تشتغل أوفلاين
   var pfBusy = false, pfDone = 0;
   async function prefetchWard(nDays) {
+    // كل حاجة بقت محلية — مفيش تحميل مسبق
+    return 0;
     if (pfBusy || !st || !st.schedule || !st.schedule.length) return 0;
     if (navigator.onLine === false) return 0;
     pfBusy = true;
@@ -1327,6 +1411,44 @@ function buildTexts() {
     }).catch(function () { view.page = p; render(); offlineNote(); });
   }
   window.__goPage = goPage;
+
+  // نتيجة التعرّف على الكلام من الجسر الأصلي
+  window.__speech = function (o) {
+    if (!o) return;
+    if (o.event === 'result' || o.event === 'partial') {
+      var heard = o.event === 'result' ? (o.text && o.text[0] || '') : (o.text || '');
+      window.__speechHeard = heard;
+      if (o.event === 'partial') return;
+      var t = view.test;
+      if (!t || !view.sp || !view.sp.on) return;
+      var g = view.sp.g;
+      var cmp = cmpWords(wordsOf(TX[g]), wordsOf(heard));
+      view.sp.on = false;
+      if (!heard) { toast('مسمعتش حاجة — جرّب تاني'); render(); return; }
+      if (cmp.ok) { toast('الآية صح ✓'); }
+      else {
+        var msg = [];
+        if (cmp.missing.length) msg.push('ناقص: ' + cmp.missing.slice(0, 3).join(' '));
+        if (cmp.extra.length) msg.push('زايد: ' + cmp.extra.slice(0, 3).join(' '));
+        toast(msg.join(' • ') || 'في كلمة غلط');
+        st.weak = st.weak || []; st.weak.push(g); save();
+        t.weak = (t.weak || 0) + 1;
+      }
+      if (cmp.ok) t.ok = (t.ok || 0) + 1;
+      t.i++; t.shown = false;
+      if (t.i >= t.list.length) {
+        view.result = { n: t.list.length, ok: t.ok || 0, weak: t.weak || 0, list: t.list.slice() };
+        view.test = null;
+      }
+      render();
+      return;
+    }
+    if (o.event === 'error' || o.event === 'unavailable') {
+      view.sp = null;
+      toast(o.event === 'unavailable' ? 'التعرّف على الصوت مش متاح على الجهاز' : 'مش سامع — جرّب تاني أو قيّم بنفسك');
+      render();
+    }
+  };
 
   function startRecite(s, e) {
     if (!(s > 0)) return;
@@ -1481,6 +1603,30 @@ function buildTexts() {
       case 'q-prev': goPage((view.qcf ? view.qcf.p : view.page) - 1); break;
       case 'q-next': goPage((view.qcf ? view.qcf.p : view.page) + 1); break;
       case 'q-close': view.qcf = null; view.page = null; render(); break;
+      case 'aud-page': {
+        var ap = view.qcf ? view.qcf.p : view.page;
+        var a0 = pageStart(ap), a1 = pageEnd(ap), q = [];
+        for (var ag = a0; ag <= a1; ag++) q.push(ag);
+        view.aud = { on: true, rep: false, g: null, q: q };
+        playG(q[0]);
+        break;
+      }
+      case 'aud-stop': stopAudio(); break;
+      case 'aud-rep': {
+        view.aud = view.aud || { on: false, rep: false, g: null };
+        view.aud.rep = !view.aud.rep;
+        render(); toast(view.aud.rep ? 'تكرار الآية شغال' : 'التكرار وقف');
+        break;
+      }
+      case 'mic-listen': {
+        if (!(window.AndroidBridge && window.AndroidBridge.speechStart)) { toast('التسميع بالصوت في تطبيق الأندرويد — قيّم نفسك بالزرارين فوق'); break; }
+        if (!view.test) break;
+        view.sp = { g: view.test.list[view.test.i], on: true };
+        window.__speechHeard = '';
+        try { AndroidBridge.speechStart(); } catch (e) { toast('مش قادر أشغّل الميكروفون'); }
+        render();
+        break;
+      }
       case 'page-close': view.page = null; view.sel = null; view.ovl = false; render(); break;
       case 'pv-tap': view.ovl = !view.ovl; render(); break;
       case 'open-index': view.index = true; render(); break;
@@ -1538,6 +1684,7 @@ function buildTexts() {
         break;
       }
       case 'theme': localStorage.setItem('hifz.theme', el.getAttribute('data-v')); render(); break;
+      case 'reciter': localStorage.setItem('hifz.reciter', el.getAttribute('data-v')); render(); break;
       case 'font': localStorage.setItem('hifz.font', el.getAttribute('data-v')); render(); break;
       case 'qfont': localStorage.setItem('hifz.qfont2', el.getAttribute('data-v')); applyFont(); render(); break;
       case 'hfont': localStorage.setItem('hifz.hfont', el.getAttribute('data-v')); applyFont(); render(); break;
