@@ -1179,3 +1179,69 @@ function battGuideView() {
     }
   };
 }
+
+/* =====================================================================
+   نسخة من ptPushNow اللي في app-core.js + hook الجدول السنوي (setPrayerTable).
+   السبب: ptPushNow في app.js جوه بلوك فمش بتشتغل، والنسخة الشغالة هي نسخة
+   app-core اللي مفيهاش النداء للجدول. app-rest بيتحمّل آخر واحد فتعريفه هنا
+   هو اللي بيشتغل. أي تغيير في app-core لازم يتقارن بالنسخة دي.
+   ===================================================================== */
+var PT_TABLE_DAYS = 365;
+var PT_TABLE_REBUILD = 7 * 86400000;
+function ptDayKey(dt) {
+  var m = dt.getMonth() + 1, d = dt.getDate();
+  return dt.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (d < 10 ? '0' + d : d);
+}
+function ptMinOf(t) {
+  if (t === null || t === undefined || !isFinite(t)) return -1;
+  return Math.round((((t % 24) + 24) % 24) * 60);
+}
+function ptTableSig(d) {
+  var c = ptCoords(d), postOn = d.post !== 0 && d.post !== false;
+  var on = PRAYERS.map(function (pr) { return d.on[pr[0]] ? 1 : 0; }).join('');
+  var pre = PRAYERS.map(function (pr) {
+    var p = pr[0], pOn = (d.pre && d.pre[p] !== undefined) ? (d.pre[p] ? 1 : 0) : 1;
+    var pm = (d.preMin && d.preMin[p] !== undefined) ? d.preMin[p] : (typeof d.remind === 'number' ? d.remind : 15);
+    return (d.notify && pOn && pm > 0) ? 1 : 0;
+  }).join('');
+  var pmins = PRAYERS.map(function (pr) {
+    var p = pr[0];
+    return (d.preMin && d.preMin[p] !== undefined) ? d.preMin[p] : (typeof d.remind === 'number' ? d.remind : 15);
+  }).join(',');
+  return [c.lat, c.lng, ptTz(d), d.method, on, pre, pmins, postOn ? 1 : 0, ptPostMin(d),
+    d.sound === false ? 0 : 1, d.silent ? 1 : 0].join('|');
+}
+function ptYearTable(d) {
+  var c = ptCoords(d), tz = ptTz(d), now = new Date(), days = [];
+  var postOn = d.post !== 0 && d.post !== false;
+  var cfg = { on: {}, pre: {}, preMin: {}, post: postOn ? 1 : 0, postMin: ptPostMin(d),
+    sound: d.sound === false ? 0 : 1, silent: d.silent ? 1 : 0, chapter: '25' };
+  PRAYERS.forEach(function (pr) {
+    var p = pr[0];
+    var pOn = (d.pre && d.pre[p] !== undefined) ? (d.pre[p] ? 1 : 0) : 1;
+    var pm = (d.preMin && d.preMin[p] !== undefined) ? d.preMin[p] : (typeof d.remind === 'number' ? d.remind : 15);
+    cfg.on[p] = d.on[p] ? 1 : 0;
+    cfg.preMin[p] = pm;
+    cfg.pre[p] = (d.notify && pOn && pm > 0) ? 1 : 0;
+  });
+  for (var k = 0; k < PT_TABLE_DAYS; k++) {
+    var day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k);
+    var t = ptTimesFor(day, c, tz, d.method);
+    days.push([ptDayKey(day), ptMinOf(t.fajr), ptMinOf(t.sunrise), ptMinOf(t.dhuhr),
+      ptMinOf(t.asr), ptMinOf(t.maghrib), ptMinOf(t.isha)]);
+  }
+  return JSON.stringify({ v: 1, built: ptDayKey(now), tz: tz, cfg: cfg, days: days });
+}
+function ptPushTable(d) {
+  if (!window.Android || !window.Android.setPrayerTable) return false;
+  var sig = ptTableSig(d), now = Date.now(), meta = null;
+  try { meta = JSON.parse(localStorage.getItem('ptTableMeta') || 'null'); } catch (e) { meta = null; }
+  if (meta && meta.sig === sig && (now - (meta.at || 0)) < PT_TABLE_REBUILD) return true;
+  var js = '';
+  try { js = ptYearTable(d); } catch (e) { return false; }
+  if (!js) return false;
+  try { localStorage.setItem('ptTableMeta', JSON.stringify({ sig: sig, at: now })); } catch (e) { }
+  window.Android.setPrayerTable(js);
+  return true;
+}
+function ptPushNow(d){if(window.Android&&window.Android.setPrayerSchedule){if(window.Android.setPrayerTable){PT_PUSH_LAST="table";try{localStorage.removeItem("schedErr")}catch(e){}ptPushTable(d);return 0}var postOn=0!==d.post&&!1!==d.post,du=duhaState(),duhaOn=!!du.on;if(!postOn&&!duhaOn)return"[]"!==PT_PUSH_LAST&&window.Android.cancelPrayerSchedule&&window.Android.cancelPrayerSchedule(),PT_PUSH_LAST="[]",0;for(var c=ptCoords(d),now=new Date,tz=ptTz(d),out=[],k=0;k<14;k++){var day=new Date(now.getFullYear(),now.getMonth(),now.getDate()+k),t=ptTimesFor(day,c,tz,d.method),key=day.getFullYear()+"-"+("0"+(day.getMonth()+1)).slice(-2)+"-"+("0"+day.getDate()).slice(-2);if(PRAYERS.forEach(function(pr){var p=pr[0];if(0!==d.on[p]&&!1!==d.on[p]){var m=ptMinutes(t[p]);if(null!==m){var at=new Date(day.getFullYear(),day.getMonth(),day.getDate(),0,m,0).getTime();if(!(at<=Date.now())&&postOn){var postAt=at+6e4*ptPostMin(d);postAt>Date.now()&&out.push({id:"p-"+p+"-"+key,at:postAt,prayer_at:0,title:"أذكار بعد الصلاة",body:"حان وقت أذكار ما بعد صلاة "+pr[1],sound:!1!==d.sound,chapter:"25",prayer:p,file:"",vibrate:1,allowSilent:1})}}}}),duhaOn){var su=ptMinutes(t.sunrise),dh=ptMinutes(t.dhuhr);if(null!==su&&null!==dh){var dm=su+(du.off||0);if(dm>=su+DUHA_LEAD&&dm<=dh-DUHA_TAIL){var dat=new Date(day.getFullYear(),day.getMonth(),day.getDate(),0,dm,0).getTime();dat>Date.now()&&out.push({id:"d-duha-"+key,at:dat,prayer_at:0,title:"صلاة الضحى",body:"حان وقت صلاة الضحى",sound:!1!==d.sound,chapter:"",prayer:"duha",file:"",vibrate:1,allowSilent:1,noopen:1})}}}}if(!out.length)return"[]"!==PT_PUSH_LAST&&(PT_PUSH_LAST="[]",window.Android.cancelPrayerSchedule&&window.Android.cancelPrayerSchedule()),0;var ptJs=JSON.stringify(out);return ptJs===PT_PUSH_LAST||(PT_PUSH_LAST=ptJs,window.Android.setPrayerSchedule(ptJs)),out.length}}
