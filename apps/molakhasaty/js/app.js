@@ -774,12 +774,15 @@
     var title = book.t;
     var url = 'https://ar.wikisource.org/w/api.php?action=query&prop=revisions&rvslots=main&rvprop=content&redirects=1&format=json&formatversion=2&origin=*&titles=' + encodeURIComponent(title);
     toast(S.settings.lang === 'en' ? 'Downloading…' : 'بينزّل الكتاب…');
-    return fetch(url).then(function (r) { return r.json(); }).then(function (data) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) { var e = new Error('http_' + r.status); e.kind = 'http'; e.status = r.status; throw e; }
+      return r.json();
+    }).then(function (data) {
       var pages = (data.query && data.query.pages) || [];
       var revs = pages[0] && pages[0].revisions;
-      if (!revs || !revs.length) throw new Error('not_found');
+      if (!revs || !revs.length) { var e2 = new Error('not_found'); e2.kind = 'missing'; throw e2; }
       var txt = wsClean(revs[0].slots.main.content);
-      if (txt.length < 2000) throw new Error('too_short');
+      if (txt.length < 2000) { var e3 = new Error('too_short'); e3.kind = 'short'; throw e3; }
       var blocks = blocksFromText(txt);
       var doc = M.text.build(blocks, { defaultChapterTitle: 'البداية' });
       var rec = {
@@ -794,9 +797,12 @@
         if (onDone) onDone(rec);
       });
     }).catch(function (e) {
-      var msg = (e && e.message === 'too_short')
-        ? (S.settings.lang === 'en' ? 'This title has no full text on Wikisource' : 'الكتاب ده مش موجود كامل على ويكي مصدر — استخدم «أضف نسختك»')
-        : (S.settings.lang === 'en' ? 'Download failed — check your connection' : 'التحميل فشل — اتأكد من الاتصال');
+      var kind = e && e.kind;
+      var msg;
+      if (kind === 'missing') msg = (S.settings.lang === 'en' ? 'Not on the source — use “Add your copy”' : 'مش موجود على المصدر — استخدم «أضف نسختك»');
+      else if (kind === 'short') msg = (S.settings.lang === 'en' ? 'Source has no full text for this title — add your copy' : 'المصدر عنده نص ناقص للكتاب ده — استخدم «أضف نسختك»');
+      else if (kind === 'http') msg = (S.settings.lang === 'en' ? 'Source refused (HTTP ' + e.status + ') — try again later' : 'المصدر رفض الطلب (HTTP ' + e.status + ') — جرّب بعد شوية');
+      else msg = (S.settings.lang === 'en' ? 'No connection — check your network and retry' : 'الشبكة قطعت — اتأكد من الاتصال وجرّب تاني');
       toast(msg);
       if (onDone) onDone(null);
     });
@@ -957,7 +963,8 @@
       var tb = el.getAttribute('data-download');
       el.disabled = true; el.textContent = '…';
       downloadWikisource({ t: tb, a: el.getAttribute('data-dl-author'), s: el.getAttribute('data-dl-sec') }, function (rec) {
-        if (S.libMode === 'catalog') renderLibrary();
+        if (S.libMode === 'catalog') { renderLibrary(); return; }
+        el.disabled = false; el.textContent = 'تحميل';
       });
       return;
     }
