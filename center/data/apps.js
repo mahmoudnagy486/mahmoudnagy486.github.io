@@ -30,7 +30,7 @@ window.APPS = [
     versionCode: 123,
     updated: "2026-12-26",
     sizeBytes: 2312746,
-    sha256: "8f1939251fd99284522e8167d1d2d77ffff0e7fd74f3e1336f53496a441133bb",
+    sha256: "64c5023d85f757288c83f353e55f6e6bf47a5fb82f89efa7d5047c3582cad5b9",
     downloadUrl: "https://mahmoudnagy486.github.io/quraa/quraa-latest.apk",
     downloadLabel: "تحميل",
     webUrl: "https://mahmoudnagy486.github.io/quraa/",
