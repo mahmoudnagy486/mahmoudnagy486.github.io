@@ -162,6 +162,21 @@ window.APPS = [
     downloadLabel: "تحميل",
     webUrl: "https://mahmoudnagy486.github.io/apps/kegel/",
     webLabel: "فتح التطبيق"
+  },
+  {
+    name: "سكانر",
+    kind: "أدوات",
+    icon: "assets/scanner-icon-192.png",
+    description: "ماسح مستندات: تصوير وقص أوتوماتيك، PDF، واستخراج نص عربي وإنجليزي أوفلاين — من غير إعلانات ولا علامة مائية. نسخة أولى (تجريبي).",
+    version: "1.0.0",
+    versionCode: 1,
+    updated: "2026-12-26",
+    sizeBytes: 4290643,
+    sha256: "da1f1486685d24cf297b5bfdbdb6119fdf27cebd2a35c13b484f456cc7e8d0ef",
+    downloadUrl: "https://mahmoudnagy486.github.io/apps/scanner/scanner-latest.apk",
+    downloadLabel: "تحميل",
+    webUrl: "https://mahmoudnagy486.github.io/apps/scanner/",
+    webLabel: "فتح التطبيق"
   }
 ];
 
