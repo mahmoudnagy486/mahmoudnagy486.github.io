@@ -1,12 +1,12 @@
 {
  "name": "سكانر",
- "version": "1.4.7",
- "versionCode": 14,
+ "version": "1.4.8",
+ "versionCode": 15,
  "size": 4357156,
- "sha256": "721be0348a2a237c62eef6d313b4c86c56f44431305848edcbf1edc6f0814d25",
+ "sha256": "05b19e5f745f3b9a948654dc1c27daa395182773a6acc2af7b9f0ff1ca93c298",
  "apk": "https://mahmoudnagy486.github.io/apps/scanner/scanner-latest.apk",
  "web": "https://mahmoudnagy486.github.io/apps/scanner/",
  "icon": "https://mahmoudnagy486.github.io/apps/scanner/icon-192.png",
  "updated": "2026-12-26",
- "notes": "ترتيب الصفحات بالسحب (ضغطة مطوّلة واسحب). + تأكيد إن التصوير بيحفظ الصفحة أوتوماتيك و«تم» بترجع للمستند."
+ "notes": "PDF بثلاث مستويات جودة/حجم (صغير/متوازن/عالي) + مفضلة بنجمة في الرئيسية وفلتر المفضلة. + ترتيب الصفحات بالسحب."
 }

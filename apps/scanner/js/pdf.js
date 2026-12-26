@@ -219,9 +219,18 @@ const PDF = (function () {
     return new Blob([out], { type: 'application/pdf' });
   }
 
-  async function pageFromBlob(blob) {
-    const c = await Scan.canvasFromBlob(blob);
-    const q = 0.86;
+  async function pageFromBlob(blob, quality, maxSide) {
+    let c = await Scan.canvasFromBlob(blob);
+    const q = quality || 0.86;
+    const ms = maxSide || 0;
+    if (ms && Math.max(c.width, c.height) > ms) {
+      const k = ms / Math.max(c.width, c.height);
+      const t = document.createElement('canvas');
+      t.width = Math.round(c.width * k); t.height = Math.round(c.height * k);
+      const tx = t.getContext('2d'); tx.imageSmoothingQuality = 'high';
+      tx.drawImage(c, 0, 0, t.width, t.height);
+      c = t;
+    }
     const jpeg = await new Promise(r => c.toBlob(r, 'image/jpeg', q));
     const bytes = new Uint8Array(await jpeg.arrayBuffer());
     return { bytes: bytes, w: c.width, h: c.height };
@@ -229,7 +238,7 @@ const PDF = (function () {
 
   async function buildFromPageBlobs(blobs, opts) {
     const pages = [];
-    for (let i = 0; i < blobs.length; i++) pages.push(await pageFromBlob(blobs[i]));
+    for (let i = 0; i < blobs.length; i++) pages.push(await pageFromBlob(blobs[i], opts && opts.quality, opts && opts.maxSide));
     return build(pages, opts);
   }
 

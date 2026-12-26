@@ -159,3 +159,8 @@ main{padding-bottom:96px;min-height:calc(100% - 60px)}
 .excel-actions{display:flex;gap:10px}
 .excel-edit{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
 .excel-edit .tile{padding:9px 4px;font-size:13px;text-align:center}
+
+.fav-star{position:absolute;top:6px;inset-inline-start:6px;background:rgba(10,20,35,.72);border:0;color:#e8c14a;font-size:18px;line-height:1;padding:4px 7px;border-radius:10px;z-index:2}
+.fav-star.on{color:#ffd24a}
+.card{position:relative}
+.icon-btn.on{color:#ffd24a;border-color:#ffd24a}

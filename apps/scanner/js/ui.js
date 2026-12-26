@@ -66,7 +66,15 @@
     S.docs = await Store.allDocs();
     S.folders = await Store.allFolders();
 
-    var inFolder = S.docs.filter(function (d) { return (d.folderId || null) === S.folderId; });
+    var inFolder = S.docs.filter(function (d) {
+      if ((d.folderId || null) !== S.folderId) return false;
+      if (S.favOnly && !d.fav) return false;
+      return true;
+    });
+    if (el('btnFav')) {
+      el('btnFav').textContent = S.favOnly ? '★' : '☆';
+      el('btnFav').classList.toggle('on', !!S.favOnly);
+    }
     var fw = el('foldersWrap');
     var fdiv = el('folders');
     fdiv.innerHTML = '';
@@ -108,6 +116,18 @@
       var thumb = d.pages && d.pages[0] && d.pages[0].blob ? urlOf(d.pages[0].blob) : null;
       c.innerHTML = '<div class="thumb">' + (thumb ? '<img alt="">' : '🔒') + '</div><div class="meta"><b></b><span></span></div>';
       if (thumb) c.querySelector('img').src = thumb;
+      var star = document.createElement('button');
+      star.className = 'fav-star' + (d.fav ? ' on' : '');
+      star.textContent = d.fav ? '★' : '☆';
+      star.title = 'مفضلة';
+      star.onclick = async function (ev) {
+        ev.stopPropagation();
+        d.fav = !d.fav;
+        d.updatedAt = d.updatedAt || Date.now();
+        await Store.putDoc(d);
+        renderHome();
+      };
+      c.appendChild(star);
       c.querySelector('b').textContent = d.name || 'مستند';
       var n = (d.pages || []).length;
       c.querySelector('span').textContent = n + ' صفحة · ' + fmtDate(d.updatedAt);
@@ -465,6 +485,18 @@
 
   function safeName(s) { return (s || 'مستند').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 60); }
 
+  const PDF_PRESETS = {
+    '1': { label: 'حجم صغير', quality: 0.6, maxSide: 1400 },
+    '2': { label: 'متوازن', quality: 0.78, maxSide: 1800 },
+    '3': { label: 'جودة عالية', quality: 0.92, maxSide: 2400 }
+  };
+  function askPdfQuality() {
+    var ans = prompt('جودة الـPDF:\n1 = حجم صغير\n2 = متوازن (الافتراضي)\n3 = جودة عالية', '2');
+    if (ans === null) return null;
+    var k = String(ans).trim() || '2';
+    return PDF_PRESETS[k] || PDF_PRESETS['2'];
+  }
+
   async function exportPDF(withPw) {
     var pw = null;
     if (withPw) {
@@ -474,10 +506,15 @@
       if (pw && pw.length < 4) { toast('كلمة السر قصيرة — ٤ حروف على الأقل'); return; }
       if (!pw) pw = null;
     }
-    busy(true, pw ? 'بجهّز PDF مقفول…' : 'بجهّز الـPDF…');
+    var preset = askPdfQuality();
+    if (preset === null) return;
+    var opts = { quality: preset.quality, maxSide: preset.maxSide };
+    if (pw) opts.password = pw;
+    busy(true, (pw ? 'بجهّز PDF مقفول…' : 'بجهّز الـPDF…') + ' (' + preset.label + ')');
     try {
-      var blob = await buildPDFBlob(pw ? { password: pw } : {});
-      await deliver(blob, safeName(S.doc.name) + (pw ? '-مقفول' : '') + '.pdf', 'application/pdf', pw ? 'PDF مقفول بكلمة سر — جاهز' : 'PDF جاهز');
+      var blob = await buildPDFBlob(opts);
+      await deliver(blob, safeName(S.doc.name) + (pw ? '-مقفول' : '') + '.pdf', 'application/pdf',
+        (pw ? 'PDF مقفول بكلمة سر — جاهز' : 'PDF جاهز') + ' · ' + preset.label + ' · ' + Math.round(blob.size / 1024) + ' ك.ب');
     } catch (e) { toast('فشل: ' + e.message); }
     finally { busy(false); }
   }
@@ -800,6 +837,11 @@
       deliver(blob, safeName(S.doc.name) + '.txt', 'text/plain', 'النص اتحفظ');
     };
 
+    if (el('btnFav')) el('btnFav').onclick = function () {
+      S.favOnly = !S.favOnly;
+      renderHome();
+      toast(S.favOnly ? 'بس المفضلة' : 'كل المستندات');
+    };
     el('btnSearch').onclick = function () { show('search'); el('searchInput').focus(); };
     var si = el('searchInput');
     var sTimer = null;
