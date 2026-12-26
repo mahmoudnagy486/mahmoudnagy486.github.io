@@ -1,24 +1,18 @@
 {
- "app": "المكتبة الشاملة",
- "current": "14.195",
- "updated": "2026-12-26",
- "prev": {
-  "version": "14.191",
-  "url": "https://mahmoudnagy486.github.io/apps/sidna/sidna-al-nabi.apk",
-  "bytes": 37733305,
-  "sha256": "19b61cdb52a556b54080b341555f7e4d3a7d40d09526eecf11206d03a7be5be4"
- },
- "versions": [
-  {
-   "v": "14.195",
-   "code": 326,
-   "size": 40130401,
-   "sha256": "df9d840dc141b0308f29735a30bca8a7843b8a3b7262880b16f3aa597b44c523",
-   "url": "https://mahmoudnagy486.github.io/apps/sidna/sidna-al-nabi.apk",
-   "notes": [
-    "إصلاح تنبيهات الصلاة: عدد المنبهات بقى تحت حد أندرويد (500) فمش بتترمي في صمت، والجدولة بتتعاد بعد ريستارت التليفون."
-   ],
-   "date": "2026-12-26"
-  }
- ]
+  "app": "المكتبة الشاملة",
+  "current": "14.195",
+  "updated": "2026-12-26",
+  "versions": [
+    {
+      "v": "14.195",
+      "code": 326,
+      "size": 40130401,
+      "sha256": "df9d840dc141b0308f29735a30bca8a7843b8a3b7262880b16f3aa597b44c523",
+      "url": "https://mahmoudnagy486.github.io/apps/sidna/sidna-al-nabi.apk",
+      "notes": [
+        "إصلاح تنبيهات الصلاة: عدد المنبهات بقى تحت حد أندرويد (500) فمش بتترمي في صمت، والجدولة بتتعاد بعد ريستارت التليفون."
+      ],
+      "date": "2026-12-26"
+    }
+  ]
 }
