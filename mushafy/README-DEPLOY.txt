@@ -1,46 +1,36 @@
-مصحفى — نسخة الويب (static site)
-=================================
+مصحفى — نسخة الويب (موقع ساكن)
+================================
 
 المحتوى:
-  index.html   الصفحة
-  style.css    التنسيق + البرواز
-  app.js       منطق القارئ (QCF4: يجيب pages/NNN.json + خط الصفحة وقت التشغيل)
-  index-data.json  فهرس ١١٤ سورة + بدايات الأجزاء
-  fonts/       ٧ خطوط woff2 (كلها SIL OFL — مسموح توزيعها)
-  robots.txt   يمنع فهرسة /fonts/
-  manifest.webmanifest  بيانات التطبيق (اسم/أيقونات/لون)
-  icons/       أيقونات الويب (favicon, apple-touch, 192/512/1024, maskable)
+  index.html            الصفحة (بيحمّل app.js وstyle.css بهاش إصدار — حدّثه لو غيّرت الملفات)
+  style.css             التنسيق + برواز BF-1
+  app.js                منطق القارئ
+  index-data.json       فهرس ١١٤ سورة + بدايات الأجزاء
+  fonts/                ٧ خطوط واجهة/مصحف (كلها SIL OFL — مسموح توزيعها)
+  icons/                أيقونات الويب من صورة المستخدم
+  manifest.webmanifest  بيانات التطبيق
+  robots.txt            يمنع فهرسة /fonts/
   هذا الملف
 
-طريقة الرفع:
-  انسخ المجلد زي ما هو في أي مسار، مثلاً /mushafy/ — كل المسارات نسبية،
-  مفيش base path مطلوب ومفيش أي خطوة build أو ملفات تتولّد على السيرفر.
-  موقع ساكن عادي (GitHub Pages / Netlify / أي هوست).
+الرفع:
+  انسخ المجلد زي ما هو (مثلاً في /mushafy/). كل المسارات نسبية، مفيش build.
 
-الخطوط:
-  خطوط الواجهة والمصحف (Amiri, Amiri Quran, Scheherazade New, Reem Kufi,
-  Lateef, Noto Naskh Arabic) محلية في fonts/ — مفيش أي طلب لخطوط خارجية.
-  خطوط QCF لكل صفحة مش موجودة في النسخة دي (ترخيصها مش بيسمح بالتوزيع
-  المفتوح). القارئ بيحاول يجيب fonts/qcf/p<رقم>.woff2 ولو مش موجود
-  بيرجع لخط Amiri Quran المحلي — نفس التخطيط ونفس عدد السطور.
+مهم — الكاش:
+  index.html بيطلب style.css?v=<هاش> وapp.js?v=<هاش>. لو غيّرت أي ملف منهم،
+  غيّر الهاش في index.html (أو خلّي السيرفر يبعت Cache-Control: no-cache للـhtml).
+  من غير كده المتصفح بيعرض نسخة قديمة من الكاش.
 
-الشبكة:
-  النص بييجي وقت التشغيل من https://api.quran.com/api/v4 (بيحتاج إنترنت،
-  ومحتاج السيرفر يسمح بطلبات CORS — api.quran.com بيسمح).
-  بعد أول تحميل للصفحة بتتخزن في localStorage فبتفتح أوفلاين.
+النص والخطوط وقت التشغيل:
+  - بيانات الصفحة: https://raw.githubusercontent.com/MohamadHajjRabee/quran-qcf4/main/pages/NNN.json
+  - خط الصفحة:   https://cdn.jsdelivr.net/gh/MohamadHajjRabee/quran-qcf4@main/fonts-woff2/QCF4_Hafs_NN_W.woff2
+  - خط العناوين: QCF4_QBSML.woff2 (اسم السورة 0xF100+sura-1، الجزء 0xF1D8+juz-1)
+  - لو أي حاجة منهم فشلت: القارئ بيستخدم Amiri Quran المحلي بدل خط الصفحة،
+    واسم السورة/الجزء كنص عادي بدل الجليف. مفيش صفحة بتطلع فاضية.
+  - الصفحات بتتخزن في localStorage بعد أول تحميل.
+
+الترخيص:
+  خطوط QCF من King Fahd Glorious Quran Printing Complex — عبر Quran Foundation.
+  ممنوع بيع الخطوط أو تعديلها. الـcredit ظاهر في فوتر كل صفحة.
 
 زر الأندرويد:
-  اللينك بيشاور على mushafy.apk جنب index.html. لو الـAPK مش مرفوع،
-  يا إما ترفعه بالاسم ده، يا إما نشيل الزرار (قولي وأنا أشيله).
-
-Credit ظاهر في فوتر كل صفحة:
-  King Fahd Glorious Quran Printing Complex — عبر Quran Foundation
-  Quran fonts provided by Quran Foundation
-
----
-آخر حالة (٢٦ ديسمبر):
-- البرواز BF-1 داخل الويب بالكامل (app.js: render()).
-- الهيدر بدون تشكيل + «الجزء السادس عشر» بالحروف (JUZW).
-- مدالية رقم الصفحة متوسّطة على cxE = W/2-22 (نفس مركز البيضاوي).
-- أيقونات + manifest + robots.
-- لسه: قسم الخطوط في تطبيق الأندرويد (٤ خطوط + خط عناوين)، ونقل برواز BF-1 لصفحة المصحف في الأبلكيشن.
+  اللينك بيشاور على mushafy.apk جنب index.html. ارفع الـAPK بالاسم ده أو قولي أشيل الزرار.

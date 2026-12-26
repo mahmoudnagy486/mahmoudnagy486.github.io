@@ -91,7 +91,7 @@ function drawFrame(W, H) {
   const M = 6, G1 = 1, BW = 11, TOPH = 28, BOTH = 28, INSET = 7;
   const FB = M + G1 + BW + 1 + INSET;
   const x0 = M + G1, y0 = M + G1, w0 = W - 2 * (M + G1), h0 = H - 2 * (M + G1);
-  const ELLW = 132, CAPW = 96, GAP = 20, CH = 20, ryE = 10;
+  const ELLW = 132, CAPW = 132, GAP = 20, CH = 20, ryE = 10;
   const gL = (w0 - (ELLW + CAPW + GAP)) / 2;
   const cxE = x0 + gL + ELLW / 2, capRight = x0 + w0 - gL, cyE = y0 + TOPH / 2;
   const pcy = H - (M + G1 + (BOTH - 20) / 2) - 10;
@@ -108,7 +108,8 @@ function drawFrame(W, H) {
   geo += '<rect x="' + (x0 + BW) + '" y="' + (y0 + TOPH) + '" width="' + (w0 - 2 * BW) + '" height="' + (h0 - TOPH - BOTH) + '" fill="none" stroke="' + GOLD + '" stroke-width=".9"/>';
   geo += '<ellipse cx="' + cxE + '" cy="' + cyE + '" rx="' + (ELLW / 2) + '" ry="' + ryE + '" fill="' + GREEN + '" stroke="' + GOLD + '" stroke-width="1.3"/>';
   geo += '<ellipse cx="' + cxE + '" cy="' + cyE + '" rx="' + (ELLW / 2 - 6) + '" ry="' + (ryE - 3) + '" fill="none" stroke="' + GOLD + '" stroke-width=".5" opacity=".75"/>';
-  geo += '<rect x="' + (capRight - CAPW) + '" y="' + (cyE - CH / 2) + '" width="' + CAPW + '" height="' + CH + '" rx="' + (CH / 2) + '" fill="' + GREEN + '" stroke="' + GOLD + '" stroke-width="1.1"/>';
+  geo += '<ellipse cx="' + (capRight - CAPW / 2) + '" cy="' + cyE + '" rx="' + (CAPW / 2) + '" ry="' + ryE + '" fill="' + GREEN + '" stroke="' + GOLD + '" stroke-width="1.3"/>';
+  geo += '<ellipse cx="' + (capRight - CAPW / 2) + '" cy="' + cyE + '" rx="' + (CAPW / 2 - 6) + '" ry="' + (ryE - 3) + '" fill="none" stroke="' + GOLD + '" stroke-width=".5" opacity=".75"/>';
   geo += '<ellipse cx="' + (W / 2) + '" cy="' + pcy + '" rx="24" ry="10" fill="' + GREEN + '" stroke="' + GOLD + '" stroke-width="1.1"/>';
   document.getElementById('defs').innerHTML = defs;
   document.getElementById('geo').innerHTML = geo;
@@ -118,6 +119,7 @@ function drawFrame(W, H) {
   cs.style.top = cj.style.top = (y0 + (TOPH - CH) / 2) + 'px';
   cs.style.height = cj.style.height = CH + 'px';
   cs.style.lineHeight = cj.style.lineHeight = CH + 'px';
+    cs.style.transform = cj.style.transform = 'translateX(-50%) translateY(2px)';
   cs.style.left = cxE + 'px'; cs.style.width = ELLW + 'px';
   cj.style.right = (W - capRight) + 'px'; cj.style.width = CAPW + 'px';
   pn.style.left = (W / 2) + 'px';
@@ -128,38 +130,46 @@ function drawFrame(W, H) {
 
 async function drawHeader(sura, juz, page) {
   const cs = document.getElementById('cs'), cj = document.getElementById('cj'), pn = document.getElementById('pn');
-  const ELLW = 132, CAPW = 96, CH = 20;
+  const ELLW = 132, CAPW = 132, CH = 20;
   let okGlyph = true;
   try { await ensureFont('QCF4_QBSML'); } catch (e) { okGlyph = false; }
   const fitGlyph = (txt, boxW, boxH) => {
     const cv = document.createElement('canvas');
-    cv.width = 500; cv.height = 300;
+    cv.width = 1400; cv.height = 500;
     const c = cv.getContext('2d', { willReadFrequently: true });
     c.fillStyle = '#000';
     c.font = '100px "QCF4_QBSML"';
-    c.fillText(txt, 250, 220);
-    const d = c.getImageData(0, 0, 500, 300).data;
+    c.fillText(txt, 700, 380);
+    const d = c.getImageData(0, 0, 1400, 500).data;
     let mnx = 1e9, mxx = -1, mny = 1e9, mxy = -1;
-    for (let y = 0; y < 300; y++) for (let x = 0; x < 500; x++) {
-      if (d[(y * 500 + x) * 4 + 3] > 40) {
+    for (let y = 0; y < 500; y++) for (let x = 0; x < 1400; x++) {
+      if (d[(y * 1400 + x) * 4 + 3] > 40) {
         if (x < mnx) mnx = x; if (x > mxx) mxx = x;
         if (y < mny) mny = y; if (y > mxy) mxy = y;
       }
     }
-    if (mxx < 0) return 12;
-    const w = mxx - mnx, h = mxy - mny;
-    return Math.min(boxW * 100 / w, boxH * 100 / h);
+    if (mxx < 0) return { w: 0, h: 0 };
+    return { w: mxx - mnx, h: mxy - mny };
   };
   if (okGlyph) {
     const sg = String.fromCodePoint(0xF100 + (sura - 1));
     const jg = String.fromCodePoint(0xF1D8 + (juz - 1));
     cs.textContent = sg; cj.textContent = jg;
     cs.style.fontFamily = cj.style.fontFamily = "'QCF4_QBSML', serif";
-    cs.style.fontSize = Math.min(fitGlyph(sg, ELLW - 30, CH - 6), 13).toFixed(2) + 'px';
-    cj.style.fontSize = Math.min(fitGlyph(jg, CAPW - 26, CH - 6), 11).toFixed(2) + 'px';
+    const targetH = CH - 7;
+    const ms = fitGlyph(sg), mj = fitGlyph(jg);
+    if (!ms.h || !mj.h) okGlyph = false;
+    if (okGlyph) {
+      const sS = Math.min(targetH * 100 / ms.h, (ELLW - 26) * 100 / ms.w, 14);
+      const sJ = Math.min(targetH * 100 / mj.h, (CAPW - 26) * 100 / mj.w, 14);
+      cs.style.fontSize = sS.toFixed(2) + 'px';
+      cj.style.fontSize = sJ.toFixed(2) + 'px';
+      console.log('INK', Math.round(ms.h * sS / 100), Math.round(mj.h * sJ / 100), sS.toFixed(1), sJ.toFixed(1));
+    }
     cs.style.letterSpacing = cj.style.letterSpacing = '0';
     cs.style.lineHeight = cj.style.lineHeight = CH + 'px';
-  } else {
+  }
+  if (!okGlyph) {
     const suraName = (index && index.surahs && index.surahs[sura - 1]) ? index.surahs[sura - 1][0] : '';
     cs.textContent = 'سورة ' + bare(suraName);
     cj.textContent = 'الجزء ' + (JUZW[juz - 1] || ar(juz));
@@ -171,7 +181,17 @@ async function drawHeader(sura, juz, page) {
 
 async function render(n, data) {
   const fam = data.font;
-  pgEl.innerHTML = data.lines.map(l => '<div class="lnwrap"><span class="ln">' +
+  let lines = data.lines;
+  if (n === 1) {
+    lines = lines.filter(l => {
+      const ws = l.words || [];
+      if (ws.some(w => w.type === 'surah_header')) return false;
+      const t = ws.map(w => w.char || '').join('').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\s]/g, '');
+      return !/^سورة/.test(t);
+    });
+  }
+  if (!lines.length) throw new Error('الصفحة فاضية');
+  pgEl.innerHTML = lines.map(l => '<div class="lnwrap"><span class="ln">' +
     l.words.map(w => '<span class="w" style="font-family:\'' + w.font + '\'">' + (w.char || '') + '</span>').join('') +
     '</span></div>').join('');
   const lns = [...pgEl.querySelectorAll('.ln')];

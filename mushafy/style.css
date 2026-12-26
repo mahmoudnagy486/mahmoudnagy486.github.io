@@ -2,9 +2,10 @@
 @font-face{font-family:'Amiri';font-weight:400;src:url('fonts/amiri-regular.woff2') format('woff2');font-display:swap}
 @font-face{font-family:'Amiri';font-weight:700;src:url('fonts/amiri-bold.woff2') format('woff2');font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:#e9e5da;font-family:"Amiri",serif;color:#152019}
+html,html,body{overflow-x:hidden}
+body{margin:0;background:#e9e5da;font-family:"Amiri",serif;color:#152019}
 .app{min-height:100dvh;display:flex;flex-direction:column;align-items:center;background:#e9e5da;padding:10px 0 0}
-#screen{width:100%;max-width:430px;display:flex;align-items:flex-start;justify-content:center;background:#e9e5da}
+#screen{width:100%;max-width:560px;display:flex;align-items:flex-start;justify-content:center;background:#e9e5da}
 .page{position:relative;width:100%;background:#F7F3E8;overflow:hidden;box-shadow:0 2px 14px rgba(60,60,40,.16)}
 .tx{position:absolute;overflow:hidden}
 #pg{color:#141008;direction:rtl}
@@ -16,17 +17,17 @@ html,body{margin:0;background:#e9e5da;font-family:"Amiri",serif;color:#152019}
 .cart.juz{font-size:11px;letter-spacing:.4px;padding:0 4px}
 .pnum{position:absolute;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;color:#fff;font-family:"Amiri",serif;font-size:11px;z-index:3;pointer-events:none}
 svg.frame{position:absolute;inset:0;width:100%;height:100%}
-.status{max-width:430px;width:100%;text-align:center;font-size:14px;color:#4a5a4e;padding:10px 16px;min-height:0;display:none}
+.status{max-width:560px;width:100%;text-align:center;font-size:14px;color:#4a5a4e;padding:10px 16px;min-height:0;display:none}
 .status.on{display:block}
 .status.err{color:#8c2f22}
 .retry{display:none;margin:6px auto 0;padding:8px 18px;border-radius:12px;border:1px solid #24322a;background:#fff;color:#14532d;font-family:inherit;font-size:14px;cursor:pointer}
 .status.err + .retry{display:block}
-.bar{position:sticky;bottom:0;width:100%;max-width:430px;display:flex;align-items:center;gap:8px;padding:8px 10px;background:#e9e5da;color:#26332a;z-index:9}
+.bar{position:sticky;bottom:0;width:100%;max-width:560px;display:flex;align-items:center;gap:8px;padding:8px 10px;background:#e9e5da;color:#26332a;z-index:9}
 .bar button{flex:0 0 auto;min-width:44px;height:40px;border-radius:12px;border:1px solid #c8c3b2;background:#f6f4ec;color:#26332a;font-family:inherit;font-size:16px;cursor:pointer}
 .bar .sp{flex:1;text-align:center;font-size:14px;color:#4a5a4e}
 .bar .sp b{color:#14532d;font-size:15px}
 .dl{display:inline-flex;align-items:center;gap:8px;margin:6px auto;padding:11px 22px;border-radius:14px;background:#14532d;color:#fff;text-decoration:none;font-size:15px;font-weight:700}
-.foot{width:100%;max-width:430px;padding:8px 14px 18px;text-align:center;color:#6d7a70;font-size:11px;line-height:1.8}
+.foot{width:100%;max-width:560px;padding:8px 14px 18px;text-align:center;color:#6d7a70;font-size:11px;line-height:1.8}
 .drawer{position:fixed;inset:0;background:rgba(30,40,32,.45);display:none;z-index:20}
 .drawer.on{display:block}
 .sheet{position:absolute;top:0;right:0;bottom:0;width:86%;max-width:360px;background:#f6f4ec;color:#22302a;overflow:auto;padding:12px}
