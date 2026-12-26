@@ -5,7 +5,7 @@
   var A = '٠١٢٣٤٥٦٧٨٩';
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return A[+d]; }); }
   function mb(b) { return (Math.round((+b || 0) / 104857.6) / 10).toFixed(1).replace('.', '٫') + ' ميجا'; }
-  var CSS = '#updbCard{position:fixed;inset-inline:0;bottom:0;z-index:2147483000;direction:rtl;font-family:inherit;' +
+  var CSS = '#updbCard{position:fixed;inset-inline:0;bottom:0;z-index:2147483000;direction:rtl;font-family:inherit;max-width:560px;margin:0 auto;border-radius:14px 14px 0 0;' +
     'background:#12241f;color:#f3f6f4;border-top:1px solid rgba(255,255,255,.14);box-shadow:0 -8px 28px rgba(0,0,0,.35);' +
     'padding:12px 14px 14px;transform:translateY(110%);transition:transform .28s ease}' +
     '#updbCard.in{transform:none}' +
@@ -13,9 +13,9 @@
     '#updbCard .s{font-size:12px;opacity:.8;margin-bottom:8px}' +
     '#updbCard .track{height:10px;border-radius:6px;background:rgba(255,255,255,.16);overflow:hidden}' +
     '#updbCard .fill{height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#2f9e6f,#5cc98f);transition:width .18s linear}' +
-    '#updbCard .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px}' +
-    '#updbCard .pct{font-size:15px;font-weight:800;letter-spacing:.5px;font-variant-numeric:tabular-nums}' +
-    '#updbCard button{font-family:inherit;font-size:13px;font-weight:700;border:0;border-radius:9px;padding:9px 16px;cursor:pointer;background:#2f9e6f;color:#fff}' +
+    '#updbCard .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}' +
+    '#updbCard .pct{flex:0 0 auto;white-space:nowrap;font-size:16px;font-weight:800;letter-spacing:.5px;font-variant-numeric:tabular-nums}' +
+    '#updbCard button{flex:0 0 auto;white-space:nowrap;min-width:132px;font-family:inherit;font-size:13px;font-weight:700;border:0;border-radius:9px;padding:10px 16px;cursor:pointer;background:#2f9e6f;color:#fff}' +
     '#updbCard button[disabled]{opacity:.55;cursor:default}' +
     '#updbCard button.ghost{background:transparent;border:1px solid rgba(255,255,255,.28);color:#f3f6f4}' +
     '#updbCard .err{color:#ffb4a8;font-size:12px;margin-top:6px}';
@@ -46,6 +46,7 @@
   }
   function setPct(p) {
     p = Math.max(0, Math.min(100, Math.round(p)));
+    if (S.btn && p > 0 && p < 100 && S.btn.disabled && S.btn.textContent !== 'بينزّل…') S.btn.textContent = 'بينزّل…';
     if (S.fill) S.fill.style.width = p + '%';
     if (S.pct) S.pct.textContent = ar(p) + '٪';
     return p;
