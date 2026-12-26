@@ -1,12 +1,12 @@
 {
  "name": "سكانر",
- "version": "1.4.2",
- "versionCode": 9,
- "size": 4307300,
- "sha256": "a296b15442b469f628f8014ce2bef987e544d6f2252991a692b7c47ef5ceef21",
+ "version": "1.4.3",
+ "versionCode": 10,
+ "size": 4311396,
+ "sha256": "31f0c1f87e957e4b7e0990d90ce4b816725b297160885fcd8c744f3fa0166d2b",
  "apk": "https://mahmoudnagy486.github.io/apps/scanner/scanner-latest.apk",
  "web": "https://mahmoudnagy486.github.io/apps/scanner/",
  "icon": "https://mahmoudnagy486.github.io/apps/scanner/icon-192.png",
  "updated": "2026-12-26",
- "notes": "إكسل: الأرقام العربية بقت تتقري صح (مطابقة قوالب بالكانفس بدون ملفات زيادة) + بنية الجدول من تقاطعات الخطوط. أي رقم مش متأكدين منه بيتكتب «؟» بدل رقم غلط."
+ "notes": "جديد: PDF بكلمة سر (تشفير RC4 128-bit جوه التطبيق، بدون إنترنت). + إصلاح: صناديق الكتابة جوه الـAPK بقت تفتح نافذة إدخال أصلية (قفل المستند واسم المجلد كانوا مش شغالين)."
 }

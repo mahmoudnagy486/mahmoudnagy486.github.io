@@ -401,18 +401,26 @@
   }
 
   /* ================= التصدير والمشاركة ================= */
-  async function buildPDFBlob() {
+  async function buildPDFBlob(opts) {
     var blobs = S.doc.pages.map(function (p) { return p.blob; });
-    return PDF.buildFromPageBlobs(blobs, {});
+    return PDF.buildFromPageBlobs(blobs, opts || {});
   }
 
   function safeName(s) { return (s || 'مستند').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 60); }
 
-  async function exportPDF() {
-    busy(true, 'بجهّز الـPDF…');
+  async function exportPDF(withPw) {
+    var pw = null;
+    if (withPw) {
+      var ans = prompt('كلمة سر الـPDF (٤ حروف على الأقل). سيبها فاضية لو مش عايز قفل:');
+      if (ans === null) return;
+      pw = String(ans).trim();
+      if (pw && pw.length < 4) { toast('كلمة السر قصيرة — ٤ حروف على الأقل'); return; }
+      if (!pw) pw = null;
+    }
+    busy(true, pw ? 'بجهّز PDF مقفول…' : 'بجهّز الـPDF…');
     try {
-      var blob = await buildPDFBlob();
-      await deliver(blob, safeName(S.doc.name) + '.pdf', 'application/pdf', 'PDF جاهز');
+      var blob = await buildPDFBlob(pw ? { password: pw } : {});
+      await deliver(blob, safeName(S.doc.name) + (pw ? '-مقفول' : '') + '.pdf', 'application/pdf', pw ? 'PDF مقفول بكلمة سر — جاهز' : 'PDF جاهز');
     } catch (e) { toast('فشل: ' + e.message); }
     finally { busy(false); }
   }
@@ -710,7 +718,8 @@
     el('btnAddPage').onclick = function () { S.shots = []; startCamera(); };
     el('btnOCR').onclick = runOCR;
     el('btnText').onclick = showText;
-    el('btnPDF').onclick = exportPDF;
+    el('btnPDF').onclick = function () { exportPDF(false); };
+    if (el('btnPDFLock')) el('btnPDFLock').onclick = function () { exportPDF(true); };
     el('btnShare').onclick = shareDoc;
     el('btnLock').onclick = toggleLock;
     el('btnDelDoc').onclick = async function () {
