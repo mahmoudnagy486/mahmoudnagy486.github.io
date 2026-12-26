@@ -717,7 +717,15 @@
     var existing = S.books.filter(function (b) { return b.builtinId === id; })[0];
     if (existing) { summarizeBook(existing.id); return; }
     toast(S.settings.lang === 'en' ? 'Opening the book…' : 'بيفتح الكتاب…');
-    fetch('js/data/books/' + id + '.txt').then(function (r) { return r.text(); }).then(function (txt) {
+    fetch('js/data/books/' + id + '.txt.gz').then(function (r) {
+      if (!r.ok) throw new Error('gz_missing');
+      return r.arrayBuffer();
+    }).then(function (buf) {
+      var bytes = new Uint8Array(buf);
+      return new TextDecoder('utf-8').decode(globalThis.fflate.gunzipSync(bytes));
+    }).catch(function () {
+      return fetch('js/data/books/' + id + '.txt').then(function (r) { return r.text(); });
+    }).then(function (txt) {
       var paras = txt.split(/\n\n+/), blocks = [], buf = [], len = 0, page = 1;
       for (var i = 0; i < paras.length; i++) {
         buf.push(paras[i]); len += paras[i].length;
