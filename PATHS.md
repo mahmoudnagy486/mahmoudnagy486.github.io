@@ -19,6 +19,7 @@
 | مايكروسوفت | `apps/microsoft/` | `apps/microsoft/microsoft.apk` | `apps/microsoft/version.json` | `/microsoft/` (استثناء — تحت) |
 | DM | `dm/` | `dm/dm-latest.apk` | `dm/version.json` (+`web.json`) | `dm/app/` |
 | كيجل | `apps/kegel/` | `apps/kegel/kegel-latest.apk` | `apps/kegel/version.json` | `apps/kegel/` |
+| ملخصاتي | `apps/molakhasaty/` | `apps/molakhasaty/molakhasaty-latest.apk` | `apps/molakhasaty/version.json` | `apps/molakhasaty/` |
 
 المركز (`center/`) بيقرا `center/data/apps.js` بس — ده المصدر الوحيد لبيانات الكروت. `center/data/apps.json` نسخة متزامنة معاه.
 

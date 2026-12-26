@@ -2,6 +2,22 @@
  "updated": "2026-12-26",
  "apps": [
   {
+   "id": "molakhasaty",
+   "name": "ملخصاتي",
+   "sub": "تلخيص الكتب والروايات والمراجع",
+   "desc": "تلخيص كتب PDF وEPUB وTXT بالعربي محليًا: ملخص بثلاث مستويات، أهم الأفكار والاقتباسات، أسئلة عن الكتاب بإجابة من النص بالفصل والصفحة، ملاحظات ومفضلة، تصدير واستماع. دليل 269 كتاب و5 كتب كاملة داخل التطبيق.",
+   "version": "1.0.0",
+   "versionCode": 1,
+   "size": 1362243,
+   "apk": "https://mahmoudnagy486.github.io/apps/molakhasaty/molakhasaty-latest.apk",
+   "web": "apps/molakhasaty/",
+   "icon": "center/assets/molakhasaty-icon-192.png",
+   "kind": "كتب",
+   "updated": "2026-12-26",
+   "sizeBytes": 1362243,
+   "sha256": "b377a7c79d3db5338e7172b87532258cbd6823484c8fdd1eedc3a289cdd304aa"
+  },
+  {
    "id": "quraa",
    "name": "قراء مصر",
    "sub": "",

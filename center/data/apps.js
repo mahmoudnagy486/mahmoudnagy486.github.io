@@ -6,6 +6,21 @@
    icon (اختياري: مسار أيقونة مربعة تتحط بدل أول حرف من الاسم) */
 
 window.APPS = [
+{
+  "name": "ملخصاتي",
+  "kind": "كتب",
+  "icon": "assets/molakhasaty-icon-192.png",
+  "description": "تلخيص كتب PDF وEPUB وTXT بالعربي محليًا: ملخص بثلاث مستويات، أهم الأفكار والاقتباسات والتوصيات، أسئلة عن الكتاب بإجابة من النص مع الفصل والصفحة، ملاحظات ومفضلة، مكتبة شخصية وأهداف قراءة، تصدير TXT وPDF واستماع. دليل 269 كتاب تراثي و5 كتب كاملة جاهزة للتجربة — كله أوفلاين.",
+  "version": "1.0.0",
+  "versionCode": 1,
+  "updated": "2026-12-26",
+  "sizeBytes": 1362243,
+  "sha256": "b377a7c79d3db5338e7172b87532258cbd6823484c8fdd1eedc3a289cdd304aa",
+  "downloadUrl": "https://mahmoudnagy486.github.io/apps/molakhasaty/molakhasaty-latest.apk",
+  "downloadLabel": "تحميل",
+  "webUrl": "https://mahmoudnagy486.github.io/apps/molakhasaty/",
+  "webLabel": "فتح التطبيق"
+},
   {
     name: "قراء مصر",
     kind: "دين",
