@@ -168,15 +168,15 @@
    "sub": "",
    "kind": "صحة",
    "desc": "تمارين قاع الحوض بتوقيت مضبوط: ١١ برنامج بوضع نايم وقاعد وواقف، شدّات طويلة وسريعة وسيبان، مدرب جوه التطبيق يشرح خطوة بخطوة، وقسم تمارين بيت بوزن الجسم.",
-   "version": "1.2.1",
-   "versionCode": 4,
-   "size": 1509947,
+   "version": "1.2.2",
+   "versionCode": 5,
+   "size": 1514043,
    "web": "https://mahmoudnagy486.github.io/apps/kegel/",
    "icon": "center/assets/shadd-icon-192.png",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "apk": "https://mahmoudnagy486.github.io/apps/kegel/kegel-latest.apk",
-   "sizeBytes": 1509947,
-   "sha256": "9590e99dbf7f3cc896cc4f5e9d5e1567b27558d96582dafd218ec86f08a6990c"
+   "sizeBytes": 1514043,
+   "sha256": "8707371431e6f70d9d5ac301f1059d51a5dcbb99326be43f26373961208a7a28"
   },
   {
    "id": "dm",

@@ -987,7 +987,7 @@
   /* ---------- التحديث ---------- */
   var upd = { remote: null, busy: false };
   function checkUpdate(manual) {
-    var url = 'version.json?t=' + Date.now();
+    var url = (native() ? 'https://mahmoudnagy486.github.io/apps/kegel/' : '') + 'version.json?t=' + Date.now();
     fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
       upd.remote = j;
       var cur = window.APP_VCODE || 0;
