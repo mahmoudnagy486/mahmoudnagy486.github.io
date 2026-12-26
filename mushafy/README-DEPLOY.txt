@@ -35,3 +35,11 @@
 Credit ظاهر في فوتر كل صفحة:
   King Fahd Glorious Quran Printing Complex — عبر Quran Foundation
   Quran fonts provided by Quran Foundation
+
+---
+آخر حالة (٢٦ ديسمبر):
+- البرواز BF-1 داخل الويب بالكامل (app.js: render()).
+- الهيدر بدون تشكيل + «الجزء السادس عشر» بالحروف (JUZW).
+- مدالية رقم الصفحة متوسّطة على cxE = W/2-22 (نفس مركز البيضاوي).
+- أيقونات + manifest + robots.
+- لسه: قسم الخطوط في تطبيق الأندرويد (٤ خطوط + خط عناوين)، ونقل برواز BF-1 لصفحة المصحف في الأبلكيشن.
