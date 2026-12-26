@@ -34,6 +34,13 @@ var M = (typeof globalThis.M !== 'undefined') ? globalThis.M : (globalThis.M = {
     return letters ? ar / letters : 0;
   }
 
+  // أشكال العرض العربية (ﺍﻟﻔﺼﻞ) → حروف أصلية، وتوحيد اللام-ألف
+  function normalizeForms(s) {
+    var t = String(s);
+    try { t = t.normalize('NFKC'); } catch (e) { /* ignore */ }
+    return t.replace(/\u0640/g, '').replace(/[\uFE70-\uFEFF]/g, '');
+  }
+
   function fixLineDirection(line) {
     var t = line.trim();
     if (!t) return t;
@@ -71,17 +78,23 @@ var M = (typeof globalThis.M !== 'undefined') ? globalThis.M : (globalThis.M = {
             var out = [];
             for (var k = 0; k < order.length; k++) {
               var row = lines[order[k]];
-              var sample = row.map(function (r) { return r.s; }).join(' ');
+              var sample = row.map(function (r) { return r.s; }).join('');
               var rtl = arabicRatio(sample) > 0.4;
               row.sort(function (a, b) { return rtl ? (b.x - a.x) : (a.x - b.x); });
-              var text = '';
+              var text = '', prev = null;
               for (var j = 0; j < row.length; j++) {
-                var piece = row[j].s;
+                var it2 = row[j];
+                var piece = it2.s;
                 if (!piece) continue;
-                if (text && !/\s$/.test(text) && !/^\s/.test(piece) && !/[\u0600-\u06FF]$/.test(text)) text += ' ';
+                if (prev) {
+                  // مسافة حقيقية بس لو فيه فراغ فعلي بين الحرفين (مش كل حرف في item لوحده)
+                  var gap = rtl ? (prev.x - (it2.x + (it2.w || 0))) : (it2.x - (prev.x + (prev.w || 0)));
+                  if (gap > 0.9 && !/\s$/.test(text) && !/^\s/.test(piece)) text += ' ';
+                }
                 text += piece;
+                prev = it2;
               }
-              text = fixLineDirection(text.replace(/\s+/g, ' '));
+              text = fixLineDirection(normalizeForms(text).replace(/\s+/g, ' '));
               if (text) out.push(text);
             }
             blocks.push({ page: n, text: out.join('\n') });
@@ -219,5 +232,5 @@ var M = (typeof globalThis.M !== 'undefined') ? globalThis.M : (globalThis.M = {
     });
   }
 
-  M.extract = { fromFile: fromFile, htmlToText: htmlToText, decodeText: decodeText };
+  M.extract = { fromFile: fromFile, htmlToText: htmlToText, decodeText: decodeText, normalizeForms: normalizeForms };
 })();
