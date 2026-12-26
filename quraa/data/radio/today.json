@@ -1,14 +1,58 @@
 {
  "date": "26-12-2026",
- "generated_at": "2026-12-26T19:08:33",
+ "generated_at": "2026-12-26T20:06:00",
  "definition": "مقاطع اتقصت من بث النهاردة (segments.json) — مش دفعات استيراد",
  "counts": {
-  "reciter": 11,
+  "reciter": 12,
   "mubtahil": 10,
-  "program": 67,
-  "total": 88
+  "program": 70,
+  "total": 92
  },
  "items": [
+  {
+   "id": "seg_26-12-2026_07:00:00PM_1800",
+   "type": "program",
+   "group": "programs",
+   "title": "تقدمة التلاوة",
+   "from": "07:30 PM",
+   "to": "07:34 PM",
+   "cut_at": "2026-12-26T20:05",
+   "hour": "07:00:00 PM.mp3",
+   "date": "26-12-2026"
+  },
+  {
+   "id": "seg_26-12-2026_07:00:00PM_1500",
+   "type": "program",
+   "group": "programs",
+   "title": "ومضة تفسيرية",
+   "from": "07:25 PM",
+   "to": "07:27 PM",
+   "cut_at": "2026-12-26T20:05",
+   "hour": "07:00:00 PM.mp3",
+   "date": "26-12-2026"
+  },
+  {
+   "id": "seg_26-12-2026_07:00:00PM_300",
+   "type": "reciter",
+   "group": "quran",
+   "title": "تسجيل إذاعة",
+   "from": "07:05 PM",
+   "to": "07:14 PM",
+   "cut_at": "2026-12-26T20:05",
+   "hour": "07:00:00 PM.mp3",
+   "date": "26-12-2026"
+  },
+  {
+   "id": "seg_26-12-2026_07:00:00PM_0",
+   "type": "program",
+   "group": "programs",
+   "title": "كتابات إسلامية",
+   "from": "07:00 PM",
+   "to": "07:04 PM",
+   "cut_at": "2026-12-26T20:05",
+   "hour": "07:00:00 PM.mp3",
+   "date": "26-12-2026"
+  },
   {
    "id": "seg_26-12-2026_06:00:00PM_1860",
    "type": "reciter",
@@ -513,50 +557,6 @@
    "to": "06:55 AM",
    "cut_at": "2026-12-26T16:47",
    "hour": "06:00:00 AM.mp3",
-   "date": "26-12-2026"
-  },
-  {
-   "id": "seg_26-12-2026_06:00:00AM_3000",
-   "type": "program",
-   "group": "programs",
-   "title": "حديث الصباح",
-   "from": "06:50 AM",
-   "to": "06:53 AM",
-   "cut_at": "2026-12-26T16:47",
-   "hour": "06:00:00 AM.mp3",
-   "date": "26-12-2026"
-  },
-  {
-   "id": "seg_26-12-2026_06:00:00AM_2700",
-   "type": "program",
-   "group": "programs",
-   "title": "دلالات في ختام الآيات",
-   "from": "06:45 AM",
-   "to": "06:49 AM",
-   "cut_at": "2026-12-26T16:47",
-   "hour": "06:00:00 AM.mp3",
-   "date": "26-12-2026"
-  },
-  {
-   "id": "seg_26-12-2026_06:00:00AM_2400",
-   "type": "program",
-   "group": "programs",
-   "title": "القرآن المجود",
-   "from": "06:40 AM",
-   "to": "06:44 AM",
-   "cut_at": "2026-12-26T16:47",
-   "hour": "06:00:00 AM.mp3",
-   "date": "26-12-2026"
-  },
-  {
-   "id": "seg_26-12-2026_03:00:00PM_3540",
-   "type": "program",
-   "group": "programs",
-   "title": "ليعلموا",
-   "from": "03:59 PM",
-   "to": "03:59 PM",
-   "cut_at": "2026-12-26T16:45",
-   "hour": "03:00:00 PM.mp3",
    "date": "26-12-2026"
   }
  ],
