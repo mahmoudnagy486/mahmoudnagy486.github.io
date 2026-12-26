@@ -76,6 +76,12 @@
         go.addEventListener('click', function () {
           var base = (window.SHAFA_APP && window.SHAFA_APP.siteBase) ? window.SHAFA_APP.siteBase() : '';
           var url = base ? (base.replace(/\/$/, '') + '/' + apk) : apk;
+          if (window.UPDB && window.UPDB.download) {
+            box.querySelector('#updbtns').style.display = 'none';
+            box.querySelector('#updprog').style.display = 'none';
+            window.UPDB.download(url, 'shafa-' + (j.version || '') + '.apk', 'تحديث شفاء', size);
+            return;
+          }
           box.querySelector('#updbtns').style.display = 'none';
           box.querySelector('#updprog').style.display = '';
           try {
