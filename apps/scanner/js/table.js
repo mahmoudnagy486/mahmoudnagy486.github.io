@@ -249,8 +249,7 @@ const Table = (function () {
       const x0 = grid.v[0], x1 = grid.v[grid.v.length - 1];
       cols = grid.v.slice();
       colT = (grid.vT || []).slice();
-      if (cols[0] > W * 0.02) { cols.unshift(0); colT.unshift(0); }
-      if (cols[cols.length - 1] < W * 0.98) { cols.push(W); colT.push(0); }
+      // مع وجود شبكة: الحدود هي الخطوط نفسها (مفيش أعمدة وهمية على الحواف)
       if (grid.band) { tableTop = grid.band[0]; tableBottom = grid.band[1]; }
       words = allWords.filter(function (w) {
         const cx = (w.x0 + w.x1) / 2, cy = (w.y0 + w.y1) / 2;
@@ -332,6 +331,7 @@ const Table = (function () {
     const inset = function (i, T) { return Math.round(((T && T[i]) || 2) / 2) + 4; };
     try {
       if (typeof Digits !== 'undefined') {
+        const hasGrid = !!(grid && grid.h && grid.h.length >= 3 && grid.v && grid.v.length >= 2);
         const jobs = [];
         const colNumeric = [];
         for (let c = 0; c < (cells[0] || []).length; c++) {
@@ -348,8 +348,7 @@ const Table = (function () {
           for (let c = 0; c < cells[r].length; c++) {
             const val = cells[r][c];
             if (!val) {
-              // خلية فاضية في عمود رقمي: لازم تبقى «؟» على الأقل، مش فاضية
-              if (colNumeric[c] && r > 0) { numTotal++; jobs.push({ r: r, c: c, keep: false, empty: true }); }
+              if (hasGrid && r > 0) { numTotal++; jobs.push({ r: r, c: c, keep: false, empty: true }); }
               continue;
             }
             if (val.length > 5) continue;

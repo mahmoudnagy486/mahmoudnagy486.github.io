@@ -1,12 +1,12 @@
 {
  "name": "سكانر",
- "version": "1.4.9",
- "versionCode": 16,
+ "version": "1.4.10",
+ "versionCode": 17,
  "size": 4357156,
- "sha256": "365df43d2b9dad8b437d7e432d4638721a519565d55e3576c8af1a0497a1a5de",
+ "sha256": "cfe2c14a1f4fb8ab74e4040ffc08d38900bf524819410f156512b8a13f2b45bf",
  "apk": "https://mahmoudnagy486.github.io/apps/scanner/scanner-latest.apk",
  "web": "https://mahmoudnagy486.github.io/apps/scanner/",
  "icon": "https://mahmoudnagy486.github.io/apps/scanner/icon-192.png",
  "updated": "2026-12-26",
- "notes": "إصلاح أرقام الجداول: كشف الشبكة كان بيرفض الجداول المتباعدة الصفوف، فالأرقام كانت تطلع فاضية أو «؟». دلوقتي ١٢/١٢ خلية رقم صح. + مفيش خلية فاضية: رقم أو «؟»."
+ "notes": "إصلاح: مفيش خلية فاضية في الجداول (رقم أو «؟») + شيل الأعمدة الوهمية على حواف الجدول."
 }

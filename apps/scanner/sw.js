@@ -1,5 +1,5 @@
 /* sw.js — كاش أوفلاين للويب. التطبيق بيشتغل من غير نت بعد أول فتحة. */
-const CACHE = 'scanner-v11';
+const CACHE = 'scanner-v12';
 const ASSETS = [
   './', './index.html', './style.css', './manifest.webmanifest',
   './js/store.js', './js/scan.js', './js/pdf.js', './js/ocr.js', './js/ui.js',
