@@ -45,12 +45,22 @@
     d.appendChild(head); d.appendChild(subEl); d.appendChild(track); d.appendChild(row); d.appendChild(err);
     (document.body || document.documentElement).appendChild(d);
     S.card = d; S.fill = fill; S.pct = pct; S.btn = btn; S.sub = subEl; S.err = err;
-    if (!S.keep) S.keep = setInterval(function () {
+    if (!S.keep) {
+      S.keep = setInterval(function () { reattach(); }, 800);
       try {
-        if (!S.card) return;
-        if (!document.body.contains(S.card)) document.body.appendChild(S.card);
+        if (window.MutationObserver && document.body) {
+          new MutationObserver(function () { reattach(); }).observe(document.body, { childList: true });
+        }
       } catch (e) { }
-    }, 1000);
+    }
+  }
+  function reattach() {
+    try {
+      if (!S.card) return;
+      var body = document.body;
+      if (!body) return;
+      if (S.card.parentNode !== body) body.appendChild(S.card);
+    } catch (e) { }
   }
   function setPct(p) {
     p = Math.max(0, Math.min(100, Math.round(p)));
