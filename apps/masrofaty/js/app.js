@@ -1,5 +1,5 @@
 /* app.js — تشغيل التطبيق: التحميل، القفل، الوضع الليلي، الخدمة الأوفلاين. */
-window.APP_VERSION = '1.0.0';
+window.APP_VERSION = '1.0.3';
 window.WEB_URL = 'https://mahmoudnagy486.github.io/apps/masrofaty/';
 
 (function () {
