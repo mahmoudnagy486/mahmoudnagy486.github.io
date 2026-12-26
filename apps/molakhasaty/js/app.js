@@ -170,8 +170,10 @@
       (opts.desc && b.description ? '<div class="book-desc">' + esc(b.description) + '</div>' : '') +
       (prog > 0 ? '<div class="progress"><i style="width:' + prog + '%"></i></div>' : '') +
       '</div>' +
-      '<button class="btn btn-soft btn-sm" data-summarize="' + b.id + '">' + t('summarize') + '</button>' +
-      '</div>';
+      '<div class="row" style="gap:6px;flex:none">' +
+        '<button class="btn btn-sm" data-book="' + b.id + '">' + (S.settings.lang === 'en' ? 'Read' : 'قراءة') + '</button>' +
+        '<button class="btn btn-primary btn-sm" data-summarize="' + b.id + '">' + t('summarize') + '</button>' +
+      '</div></div>';
   }
 
   function emptyBox(text, sub) {
@@ -279,11 +281,12 @@
         var bi = (cat.builtin || []);
         body = (bi.length ? '<div class="card" style="margin-bottom:12px;border-color:var(--primary)"><div class="row"><b>' +
           (S.settings.lang === 'en' ? 'Ready inside the app' : 'كتب جاهزة داخل التطبيق') + '</b><span class="spacer"></span><span class="badge badge-ok">' + bi.length + '</span></div>' +
-          '<div class="eyebrow" style="margin:6px 0 8px">' + (S.settings.lang === 'en' ? 'Open and summarize with one tap — no download.' : 'دوس «لخص الآن» وهيتلخص على طول من غير ما تحمّل حاجة.') + '</div>' +
+          '<div class="eyebrow" style="margin:6px 0 8px">' + (S.settings.lang === 'en' ? 'Tap Read to open the book, or Summarize — no download.' : 'دوس «قراءة» تفتح الكتاب، أو «لخص الكتاب» يتلخص على طول من غير ما تحمّل حاجة.') + '</div>' +
           bi.map(function (x) {
             return '<div class="list-row"><div style="flex:1;min-width:0"><div class="book-title">' + esc(x.t) + '</div>' +
               '<div class="book-meta">' + esc(x.a) + ' · ' + esc((sections.filter(function (y) { return y.id === x.s; })[0] || {}).name || '') + '</div></div>' +
-              '<button class="btn btn-soft btn-sm" data-builtin="' + x.id + '">' + (S.settings.lang === 'en' ? 'Summarize now' : 'لخص الآن') + '</button></div>';
+              '<div class="row" style="gap:6px;flex:none"><button class="btn btn-sm" data-builtin-read="' + x.id + '">' + (S.settings.lang === 'en' ? 'Read' : 'قراءة') + '</button>' +
+              '<button class="btn btn-primary btn-sm" data-builtin="' + x.id + '">' + t('summarize') + '</button></div></div>';
           }).join('') + '</div>' : '') +
           '<div class="chips" style="margin-bottom:12px">' + sections.map(function (s) {
           return '<button class="chip ' + (S.filter.cat === s.id ? 'active' : '') + '" data-cat="' + s.id + '">' + esc(s.name) + '</button>';
@@ -326,7 +329,9 @@
       '<div class="book-main"><div class="book-title">' + esc(b.t) + '</div>' +
       '<div class="book-meta">' + esc(b.a || '') + (b.p ? ' · ' + fmtNum(b.p) + ' ' + t('pages') : '') + (secName ? ' · ' + esc(secName) : '') + '</div>' +
       (b.d ? '<div class="book-desc">' + esc(b.d) + '</div>' : '') + '</div>' +
-      (bi ? '<button class="btn btn-soft btn-sm" data-builtin="' + bi.id + '">' + (S.settings.lang === 'en' ? 'Summarize now' : 'لخص الآن') + '</button>'
+      (bi ? '<div class="row" style="gap:6px;flex:none">' +
+          '<button class="btn btn-sm" data-builtin-read="' + bi.id + '">' + (S.settings.lang === 'en' ? 'Read' : 'قراءة') + '</button>' +
+          '<button class="btn btn-primary btn-sm" data-builtin="' + bi.id + '">' + t('summarize') + '</button></div>'
         : '<button class="btn ' + (owned ? 'btn-soft' : '') + ' btn-sm" data-addcopy="' + esc(b.t) + '" data-author="' + esc(b.a || '') + '">' + (owned ? 'موجود' : (S.settings.lang === 'en' ? 'Add copy' : 'أضف نسختك')) + '</button>') + '</div>';
   }
 
@@ -407,11 +412,14 @@
   /* ================= ملخصاتي ================= */
   function renderSummaries() {
     var el = $('#view-summaries');
-    el.innerHTML = '<h1 class="h1">' + t('summaries') + '</h1>' +
-      '<p class="sub">' + (S.settings.lang === 'en' ? 'Every summary is built only from sentences inside the book.' : 'كل ملخص مبني على جمل من الكتاب نفسه — مفيش أي معلومة مخترعة.') + '</p>' +
+    el.innerHTML = '<div class="row" style="align-items:flex-start"><div style="flex:1"><h1 class="h1">' + t('summaries') + '</h1>' +
+      '<p class="sub">' + (S.settings.lang === 'en' ? 'Every summary is built only from sentences inside the book.' : 'كل ملخص مبني على جمل من الكتاب نفسه — مفيش أي معلومة مخترعة.') + '</p></div>' +
+      '<button class="btn btn-primary" id="sum-add" style="flex:none">+ ' + (S.settings.lang === 'en' ? 'Add book' : 'أضف كتاب') + '</button></div>' +
       '<div style="margin-top:12px"></div>' +
       (S.summaries.length ? '<div class="grid">' + S.summaries.map(summaryRow).join('') + '</div>'
-        : emptyBox(S.settings.lang === 'en' ? 'No summaries yet' : 'مفيش ملخصات لسه', S.settings.lang === 'en' ? 'Open a book and press summarize.' : 'افتح كتاب واضغط «لخص الكتاب».'));
+        : emptyBox(S.settings.lang === 'en' ? 'No summaries yet' : 'مفيش ملخصات لسه', S.settings.lang === 'en' ? 'Press + to add a book from your device.' : 'دوس + وأضف كتاب من جهازك، وهيتلخص على طول.'));
+    var addBtn = $('#sum-add');
+    if (addBtn) addBtn.onclick = function () { go('add'); };
   }
 
   /* ================= التلخيص ================= */
@@ -711,11 +719,11 @@
   }
 
   /* ---------- كتب مدمجة: تتفتح وتتلخص من غير تحميل ---------- */
-  function openBuiltin(id) {
+  function openBuiltin(id, mode) {
     var meta = ((globalThis.CATALOG || {}).builtin || []).filter(function (x) { return x.id === id; })[0];
     if (!meta) return;
     var existing = S.books.filter(function (b) { return b.builtinId === id; })[0];
-    if (existing) { summarizeBook(existing.id); return; }
+    if (existing) { if (mode === 'read') go('book', existing.id); else summarizeBook(existing.id); return; }
     toast(S.settings.lang === 'en' ? 'Opening the book…' : 'بيفتح الكتاب…');
     fetch('js/data/books/' + id + '.txt.gz').then(function (r) {
       if (!r.ok) throw new Error('gz_missing');
@@ -740,7 +748,9 @@
         sentences: doc.sentences.length, addedAt: Date.now(), progress: 0, favorite: false,
         source: 'builtin', description: meta.d || ''
       };
-      return M.db.put('books', book).then(function () { return loadAll(); }).then(function () { summarizeBook(book.id); });
+      return M.db.put('books', book).then(function () { return loadAll(); }).then(function () {
+        if (mode === 'read') go('book', book.id); else summarizeBook(book.id);
+      });
     }).catch(function () { toast(S.settings.lang === 'en' ? 'Could not open the book' : 'مقدرتش أفتح الكتاب'); });
   }
 
@@ -859,6 +869,7 @@
     if ((el = e.target.closest('[data-libmode]'))) { S.libMode = el.getAttribute('data-libmode'); S.filter.q = ''; S.filter.cat = 'all'; renderLibrary(); return; }
     if ((el = e.target.closest('[data-status]'))) { S.filter.status = el.getAttribute('data-status'); renderLibrary(); return; }
     if ((el = e.target.closest('[data-cat]'))) { S.filter.cat = el.getAttribute('data-cat'); renderLibrary(); return; }
+    if ((el = e.target.closest('[data-builtin-read]'))) { openBuiltin(el.getAttribute('data-builtin-read'), 'read'); return; }
     if ((el = e.target.closest('[data-builtin]'))) { openBuiltin(el.getAttribute('data-builtin')); return; }
     if ((el = e.target.closest('[data-addcopy]'))) {
       go('add', { title: el.getAttribute('data-addcopy'), author: el.getAttribute('data-author') });

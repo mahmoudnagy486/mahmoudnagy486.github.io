@@ -180,3 +180,5 @@ html[dir="ltr"] .quote{border-radius:12px 0 0 12px}
 
 .chips.wrap{flex-wrap:wrap;overflow:visible}
 .num{unicode-bidi:isolate;direction:ltr;display:inline-block}
+
+.brand-mark img{border-radius:inherit;display:block}
