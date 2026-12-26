@@ -6,16 +6,16 @@
       "name": "قراء مصر",
       "sub": "",
       "desc": "٤٤١ قارئًا · استماع وتحميل لكل سورة، بالوضع الليلي.",
-      "version": "1.1.106",
-      "versionCode": 121,
+      "version": "1.1.107",
+      "versionCode": 122,
       "size": 2312746,
       "apk": "https://mahmoudnagy486.github.io/quraa/quraa-latest.apk",
       "web": "quraa/",
       "icon": "center/assets/quraa-icon-192.png",
       "kind": "دين",
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "sizeBytes": 2312746,
-      "sha256": "ef7c9e369cb4e84d9f82c9e10949d74712a797a3780755fe9d9e94e50be60cfc"
+      "sha256": "8f1939251fd99284522e8167d1d2d77ffff0e7fd74f3e1336f53496a441133bb"
     },
     {
       "id": "jamea",
@@ -38,16 +38,16 @@
       "name": "المكتبة الشاملة",
       "sub": "سيدنا النبي",
       "desc": "٤٩٬٥٥٢ حديث من ١٥ كتابًا، وقاموس غريب الحديث، وشبهات العقيدة، وأذكار وتفسير وفقه وسيرة. الجديد: إصلاح تنبيهات الصلاة — عدد المنبهات بقى تحت حد أندرويد (٥٠٠) فمش بتترمي في صمت، والجدولة بتتعاد لوحدها بعد ريستارت التليفون.",
-      "version": "14.195",
-      "size": 40130401,
+      "version": "14.197",
+      "size": 40335815,
       "apk": "https://mahmoudnagy486.github.io/apps/sidna/sidna-al-nabi.apk",
       "web": "https://mahmoudnagy486.github.io/apps/sidna/web/",
       "icon": "center/assets/sidna-icon-192.png",
       "kind": "دين",
       "updated": "2026-12-26",
-      "sizeBytes": 40130401,
-      "versionCode": 326,
-      "sha256": "df9d840dc141b0308f29735a30bca8a7843b8a3b7262880b16f3aa597b44c523"
+      "sizeBytes": 40335815,
+      "versionCode": 328,
+      "sha256": "7c36a97b4cb6a7394d8f6d3f3c13cb1930d1b16e9dcd977e5834f275dd4de405"
     },
     {
       "id": "homecare",
