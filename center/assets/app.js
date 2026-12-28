@@ -369,6 +369,13 @@
       dl.appendChild(iconDownload());
       dl.appendChild(document.createTextNode("تحميل للموبايل"));
       actions.appendChild(dl);
+    } else if (item.soon) {
+      /* تطبيق لسه مفيش له APK: زرار «قريباً» معطّل بدل رابط مكسور (طلب محمود ٢٨ ديسمبر) */
+      var soon = el("span", "btn btn-primary is-soon");
+      soon.setAttribute("aria-disabled", "true");
+      soon.appendChild(iconDownload());
+      soon.appendChild(document.createTextNode("قريباً"));
+      actions.appendChild(soon);
     }
     /* ويب */
     if (openHref) {
