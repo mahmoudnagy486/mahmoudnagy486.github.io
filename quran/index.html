@@ -13,6 +13,7 @@
   <div id="boot" class="boot">جارٍ التحميل…</div>
 </div>
 <div id="toast" class="toast" hidden></div>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js")})}</script>
 <script src="app.js"></script>
 </body>
 </html>
