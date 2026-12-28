@@ -852,3 +852,6 @@ body.has-admin-bar { padding-bottom: 78px; }
   .admin-savebar { padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
   .admin-savebar-note { flex: 1 1 100%; }
 }
+
+/* تطبيق لسه مفيش له APK */
+.btn.is-soon{opacity:.55;cursor:default;pointer-events:none}
