@@ -17,7 +17,7 @@ function fmtDate(s){const [y,m,d]=s.split('-').map(Number);const x=new Date(y,m-
 function daysBetween(a,b){const p=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};return Math.round((p(b)-p(a))/864e5);}
 
 const KEY='quranPlan.v1';
-const ST={meta:null,text:null,route:'today',openSeg:null,mapSurah:null,test:null};
+const ST={meta:null,text:null,route:'today',openSeg:null,mapSurah:null,test:null,read:null};
 
 function freshState(){
   const t=today();
@@ -129,7 +129,7 @@ function grade(segs, score){
 
 /* ---------- views ---------- */
 function nav(active){
-  const tabs=[['today','اليوم'],['map','الخريطة'],['progress','التقدّم']];
+  const tabs=[['today','اليوم'],['read','المصحف'],['map','الخريطة'],['progress','التقدّم']];
   return '<nav class="nav">'+tabs.map(([r,l])=>
     `<a href="#/${r}" class="${active===r?'on':''}"><span class="d"></span>${l}</a>`).join('')+'</nav>';
 }
@@ -183,7 +183,8 @@ function viewToday(){
         <div class="stepper"><button data-act="count" data-d="-1">−</button><span>${ar(n)}</span><button data-act="count" data-d="1">+</button></div>
       </div>
       ${segHtml}
-      <button class="btn" style="background:#F4E7C2;color:#0E4A35;margin-top:10px" data-act="start-new" ${list.length?'':'disabled'}>ابدأ التسميع والاختبار</button>
+      <button class="btn" style="background:#F4E7C2;color:#0E4A35;margin-top:10px" data-act="read-first" ${list.length?'':'disabled'}>اقرأ ورد اليوم واحفظه</button>
+      <button class="btn ghost" style="margin-top:8px" data-act="start-new" ${list.length?'':'disabled'}>ابدأ الاختبار مباشرة</button>
     </div>
     <div class="sec"><span>مراجعة مستحقة</span><span class="chip ${due.length?'y':''}">${ar(due.length)}</span></div>
     <div class="card">${dueHtml}
@@ -194,6 +195,48 @@ function viewToday(){
       <div class="stat"><b>${ar(freshCount)}</b><span>متبقٍ في الخطة</span></div>
     </div>
   </div>`+nav('today');
+}
+
+async function loadPages(){ if(ST.pages) return ST.pages;
+  const r=await fetch('data/pages.json'); if(!r.ok) throw new Error('pages'); ST.pages=await r.json(); return ST.pages; }
+function segAt(s,ayah){ return segmentsOf(s).find(x=>ayah>=x.from&&ayah<=x.to)||null; }
+function viewRead(){
+  const s=(ST.read&&ST.read.surah)||state.settings.startSurah||1;
+  const segs=segmentsOf(s);
+  const txt=ST.text&&ST.text[s], pg=ST.pages&&ST.pages[String(s)];
+  const opts=ST.meta.surahs.map(x=>`<option value="${x.n}" ${x.n===s?'selected':''}>${esc(x.name)} · ${ar(x.n)}</option>`).join('');
+  let body='<div class="card"><div class="empty">جارٍ تحميل السورة…</div></div>', sub=segCount(segs.length);
+  if(txt&&pg){
+    const pages=[...new Set(pg)];
+    const page=(ST.read&&ST.read.page)||(ST.read&&ST.read.from?pg[ST.read.from-1]:pages[0]);
+    const i=Math.max(0,pages.indexOf(page));
+    const ayahs=[]; for(let a=1;a<=pg.length;a++) if(pg[a-1]===page) ayahs.push(a);
+    const seg=segs.find(x=>ayahs[0]>=x.from&&ayahs[0]<=x.to)||null;
+    ST.read=ST.read||{surah:s,from:null,page:null}; ST.read.page=page;
+    if(seg) sub='المقطع '+ar(segs.indexOf(seg)+1)+' من '+ar(segs.length)+' · '+esc(seg.title||'');
+    body=(seg?`<button class="btn" style="margin:2px 0 10px" data-act="read-done" data-key="${seg.key}">تم الحفظ — اختبرني</button>`:'')+`<div class="page">
+      <div class="page-h"><span>${esc(surahName(s))}</span><span class="page-j">${seg?('الآيات '+rng(ar(seg.from),ar(seg.to))):''}</span></div>
+      <div class="mush page-b">${ayahs.map(a=>'<span class="ay">'+esc(txt[a-1])+'<span class="num">'+ar(a)+'</span></span>').join(' ')}</div>
+      <div class="page-f">${ar(page)}</div>
+    </div>
+    <div class="grid2" style="margin-top:8px">
+      <button class="btn ghost sm" data-act="page-prev" ${i<=0?'disabled':''}>الصفحة السابقة</button>
+      <button class="btn ghost sm" data-act="page-next" ${i>=pages.length-1?'disabled':''}>الصفحة التالية</button>
+    </div>
+`;
+  }else{
+    Promise.all([loadText(s),loadPages()]).then(()=>{ if(ST.route==='read'&&(!ST.read||ST.read.surah===s)) render(); }).catch(()=>toast('تعذّر تحميل النص'));
+  }
+  return statusBar()+`<div class="appbar"><div><div class="ttl">${esc(surahName(s))}</div>
+    <div class="sub">${sub} · صفحة ${ar((ST.read&&ST.read.page)||1)} من ${ar(604)}</div></div>${gear()}</div>
+    <div class="content"><select data-act="read-surah">${opts}</select>
+    <div class="sec"><span>اقرأ واحفظ</span><span class="muted">ثم اضغط تم الحفظ</span></div>
+    ${body}</div>`+nav('read');
+}
+function openRead(surah,from,page){
+  ST.read={surah:surah,from:from||null,page:page||null};
+  if(ST.route!=='read'){ location.hash='#/read'; return; }
+  render();
 }
 
 function viewMap(){
@@ -214,7 +257,10 @@ function viewMap(){
         <input type="text" id="rename" value="${esc(seg.title||'')}" placeholder="المقطع ${ar(i+1)}">
         <div class="grid2" style="margin-top:10px">
           <button class="btn lite sm" data-act="rename-save" data-key="${seg.key}">حفظ العنوان</button>
-          <button class="btn sm" data-act="test-seg" data-key="${seg.key}">اختبر المقطع</button>
+          <button class="btn sm" data-act="read-seg" data-key="${seg.key}">اقرأ المقطع</button>
+        </div>
+        <div class="grid2" style="margin-top:8px">
+          <button class="btn ghost sm" data-act="test-seg" data-key="${seg.key}">اختبر المقطع</button>
         </div>
       </div>`:''}`;
   }).join('');
@@ -480,6 +526,7 @@ function render(){
   if(!ST.meta){ app.innerHTML='<div class="boot">جارٍ التحميل…</div>'; return; }
   let html='';
   switch(ST.route){
+    case 'read': html=viewRead(); break;
     case 'map': html=viewMap(); break;
     case 'plan': html=viewPlan(); break;
     case 'progress': html=viewProgress(); break;
@@ -487,6 +534,7 @@ function render(){
     default: html=viewToday();
   }
   app.innerHTML=html;
+  if(ST.route==='read'&&ST.read&&ST.read.from){const t=document.getElementById('rd-active'); if(t){t.scrollIntoView({block:'start'}); return;} }
   window.scrollTo(0,0);
 }
 function route(){
@@ -512,6 +560,17 @@ document.addEventListener('click',e=>{
     save(); ST.openSeg=null; render(); toast('حُفظ العنوان'); return;
   }
   if(act==='test-seg'){ startTest('seg',el.dataset.key); return; }
+  if(act==='read-seg'){ const g=segmentByKey(el.dataset.key); openRead(g.surah,g.from); return; }
+  if(act==='read-done'){ startTest('seg',el.dataset.key); return; }
+  if(act==='page-prev'||act==='page-next'){
+    const s0=ST.read.surah, pg=ST.pages[String(s0)], txt=ST.text[s0];
+    const pages=[...new Set(pg)];
+    const cur=ST.read.page||(ST.read.from?pg[ST.read.from-1]:pages[0]);
+    const i=pages.indexOf(cur)+(act==='page-next'?1:-1);
+    if(i<0||i>=pages.length) return;
+    ST.read.page=pages[i]; render(); return;
+  }
+  if(act==='read-first'){ const l=todayPortion().list; if(!l.length){toast('لا يوجد ورد اليوم');return;} openRead(l[0].surah,l[0].from); return; }
   if(act==='save-plan'){
     const ss=+$('#ss').value, sa=Math.max(1,+$('#sa').value||1), es=+$('#es').value, ea=Math.max(1,+$('#ea').value||1), dc=+$('#dc').value;
     const sa2=Math.min(sa,surahAyat(ss)), ea2=Math.min(ea,surahAyat(es));
@@ -536,6 +595,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
   const el=e.target;
   if(el.dataset.act==='map-surah'){ ST.mapSurah=+el.value; render(); return; }
+  if(el.dataset.act==='read-surah'){ openRead(+el.value,null); return; }
   if(el.id==='importfile'){
     const f=el.files&&el.files[0]; if(!f) return;
     const r=new FileReader();
