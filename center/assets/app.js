@@ -482,25 +482,29 @@
     }
   }
 
-  /* بيعيد بناء الشبكتين من البيانات، وناقص اللي ممسوح */
+  /* تطبيق مخفي من المركز لكل الزوار (hidden في data/apps.js)،
+     أو مخفي على المتصفح ده بس (القايمة المحلية القديمة) */
+  function isVisible(item) {
+    if (item && item.hidden) return false;
+    return hiddenIds().indexOf(appKey(item)) < 0;
+  }
+
   function renderGrids() {
-    var hidden = hiddenIds();
     var grid = document.getElementById("apps-grid");
     grid.innerHTML = "";
     var shown = 0;
     apps.forEach(function (item) {
-      if (hidden.indexOf(appKey(item)) >= 0) return;
+      if (!isVisible(item)) return;
       grid.appendChild(buildCard(item, { hero: shown === 0 }));
       shown++;
     });
     var otherGrid = document.getElementById("other-grid");
     otherGrid.innerHTML = "";
     other.forEach(function (item) {
-      if (hidden.indexOf(appKey(item)) >= 0) return;
+      if (!isVisible(item)) return;
       otherGrid.appendChild(buildCard(item));
     });
-    /* شريط «المخفي» اتشال مع الكارت البسيط (مفيش زرار إخفاء خلاص) */
-    updateAppsCount(apps.length - hidden.length);
+    updateAppsCount(shown);
   }
 
   /* العدّاد بيعدّ الظاهر بس: لو فيه تطبيق ممسوح بيقل واحد */
@@ -539,7 +543,7 @@
     var filesEntry = window.FILES_ENTRY || null;
     if (filesEntry) {
       document.getElementById("files-grid").appendChild(buildFilesCard(filesEntry));
-      document.getElementById("files-count").textContent = arabicNumber(apps.length) + " تطبيق";
+      document.getElementById("files-count").textContent = arabicNumber(apps.filter(isVisible).length) + " تطبيق";
     } else {
       document.getElementById("files-section").hidden = true;
     }
@@ -586,3 +590,4 @@
     }
   }
 })();
+
