@@ -1,8 +1,10 @@
 /* خطة الحفظ — تطبيق ثابت بلا بناء */
 'use strict';
 
-const AR_D='٠١٢٣٤٥٦٧٨٩';
-const ar=n=>String(n).replace(/[0-9]/g,d=>AR_D[+d]);
+// Western digits everywhere in the interface: Arabic-Indic ٥ reads as a dot at small sizes
+const ar=n=>String(n);
+// ranges must stay left-to-right inside RTL text, or "1–12" flips to "12–1"
+const rng=(a,b)=>'<span dir="ltr">'+a+'–'+b+'</span>';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -143,7 +145,7 @@ function segRow(seg,{idx,status,action,extra}={}){
   return `<div class="seg ${st.cls==='g'?'done':''}" ${action?`data-act="${action}" data-key="${seg.key}"`:''}>
     <div class="n">${ar(idx||'')}</div>
     <div class="body"><div class="t">${esc(title)}</div>
-      <div class="r">الآيات ${ar(seg.from)}–${ar(seg.to)} · ${ayahCount(seg.to-seg.from+1)}</div></div>
+      <div class="r">الآيات ${rng(ar(seg.from),ar(seg.to))} · ${ayahCount(seg.to-seg.from+1)}</div></div>
     <span class="chip ${st.cls}">${st.label}</span>${extra||''}</div>`;
 }
 
@@ -164,7 +166,7 @@ function viewToday(){
     const late=daysBetween(s.p.due,today());
     return `<div class="seg"><div class="n">${ar(i+1)}</div><div class="body">
       <div class="t">${esc(s.title||('المقطع '+ar(i+1)))}</div>
-      <div class="r">الآيات ${ar(s.from)}–${ar(s.to)} · ${late>0?'متأخرة '+ar(late)+' يوم':'مستحقة اليوم'}</div></div>
+      <div class="r">الآيات ${rng(ar(s.from),ar(s.to))} · ${late>0?'متأخرة '+ar(late)+' يوم':'مستحقة اليوم'}</div></div>
       <span class="chip ${late>0?'r':'y'}">${late>0?'متأخرة':'اليوم'}</span></div>`;
   }).join(''):'<div class="empty">لا مراجعة مستحقة اليوم.</div>';
 
@@ -205,7 +207,7 @@ function viewMap(){
     return `<div class="seg ${st.cls==='g'?'done':''}" data-act="seg-open" data-key="${seg.key}">
       <div class="n">${ar(i+1)}</div>
       <div class="body"><div class="t">${esc(seg.title||('المقطع '+ar(i+1)))}</div>
-      <div class="r">الآيات ${ar(seg.from)}–${ar(seg.to)} · ${ar(seg.to-seg.from+1)} آيات</div></div>
+      <div class="r">الآيات ${rng(ar(seg.from),ar(seg.to))} · ${ar(seg.to-seg.from+1)} آيات</div></div>
       <span class="chip ${st.cls}">${st.label}</span></div>
       ${open?`<div class="card" style="margin-top:-2px">
         <label>عنوان المقطع (يمكن تعديله)</label>
@@ -277,7 +279,7 @@ function viewProgress(){
     const p=state.progress[s.key];
     return `<div class="seg"><div class="n">${ar(plan.indexOf(s)+1)}</div><div class="body">
       <div class="t">${esc(s.title||('المقطع '+ar(plan.indexOf(s)+1)))}</div>
-      <div class="r">الآيات ${ar(s.from)}–${ar(s.to)} · قوة ${ar(p.strength)}٪</div></div>
+      <div class="r">الآيات ${rng(ar(s.from),ar(s.to))} · قوة ${ar(p.strength)}٪</div></div>
       <span class="chip r">راجع</span></div>`;
   }).join('');
   return statusBar()+`<div class="appbar"><div><div class="ttl">تقدّمك</div>
