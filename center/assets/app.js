@@ -157,8 +157,8 @@
         ? "بيانات التطبيقات مبيتحمّلش."
         : "مفيش تطبيقات بتظهر على النسخة دي.");
     }
-    /* أدوات الإدارة بتتبني بعد ما الصفحة تفتح، وبتبان بس لو فيه توكن صالح */
-    try { bootAdmin(); } catch (errAdmin) { /* الزائر مايتأثرش لو حصلت أي مشكلة هنا */ }
+    /* أدوات الإدارة بتتبني بعد ما الصفحة تفتح بالباسورد — من غير توكن */
+    try { bootAdmin(); } catch (errAdmin) { /* الصفحة ما تتأثرش لو حصلت أي مشكلة هنا */ }
   }
 
   function alreadyUnlocked() {
@@ -591,8 +591,9 @@
 
   /* ==================== وضع الإدارة ====================
      أدوات الإدارة على الكارت نفسه: سويتش إخفاء/إظهار، وقايمة خيارات فيها حذف.
-     مش بتظهر غير لما المتصفح ده يكون فيه توكن جيت هوب صالح لصاحب المركز.
-     الزائر العادي مش بيتبني عنده أي عنصر من دول، فالصفحة تفضل زي ما هي بالظبط. */
+     بتظهر على طول بعد ما الصفحة تتفتح بالباسورد — من غير توكن ومن غير زرار قفل.
+     التوكن مطلوب وقت الحفظ بس: أول ضغطة على «حفظ على المركز» بتطلبه، وبيتخزن
+     في المتصفح ده (localStorage) عشان ما يتطلبش تاني. */
 
   var ADMIN_REPO = {
     owner: "mahmoudnagy486",
@@ -608,15 +609,45 @@
     on: false,
     token: "",
     sha: "",
-    prefix: "",
-    suffix: "",
     list: [],
     archive: [],
+    /* نسخة وقت آخر قراءة أو حفظ — بنقارن بيها عشان نعرف إيه اللي اتغير في المتصفح */
+    base: [],
+    baseArchive: [],
     dirty: false,
     busy: false,
-    actions: [],
     ui: false
   };
+
+  function cloneList(list) {
+    return JSON.parse(JSON.stringify(Array.isArray(list) ? list : []));
+  }
+
+  function indexByKey(list) {
+    var map = {};
+    for (var i = 0; i < list.length; i++) map[appKey(list[i])] = list[i];
+    return map;
+  }
+
+  /* ملخّص اللي اتغير في المتصفح — بيتحط في رسالة الكوميت */
+  function adminChangeSummary(base, cur) {
+    var baseMap = indexByKey(base);
+    var curMap = indexByKey(cur);
+    var out = [];
+    cur.forEach(function (item) {
+      var key = appKey(item);
+      var before = baseMap[key];
+      if (!before) { out.push("استرجاع «" + (item.name || key) + "»"); return; }
+      if (!!before.hidden !== !!item.hidden) {
+        out.push((item.hidden ? "إخفاء " : "إظهار ") + "«" + (item.name || key) + "»");
+      }
+    });
+    base.forEach(function (item) {
+      var key = appKey(item);
+      if (!curMap[key]) out.push("حذف «" + (item.name || key) + "» من العرض");
+    });
+    return out;
+  }
 
   function tokenGet() { try { return localStorage.getItem(ADMIN_TOKEN_KEY) || ""; } catch (e) { return ""; } }
   function tokenSet(v) { try { localStorage.setItem(ADMIN_TOKEN_KEY, v); } catch (e) {} }
@@ -625,10 +656,11 @@
   function adminApi(path, opts) {
     opts = opts || {};
     var headers = {
-      "Authorization": "Bearer " + admin.token,
       "Accept": "application/vnd.github+json",
       "X-GitHub-Api-Version": "2022-11-28"
     };
+    /* القراءة بتحصل من غير توكن لو مفيش توكن محفوظ — الملف عام أصلاً */
+    if (admin.token) headers["Authorization"] = "Bearer " + admin.token;
     if (opts.body) headers["Content-Type"] = "application/json";
     return fetch(ADMIN_API + path, {
       method: opts.method || "GET",
@@ -837,58 +869,102 @@
       "?ref=" + encodeURIComponent(ADMIN_REPO.branch);
   }
 
-  /* ---------- تحميل بيانات المركز من جيت هوب ---------- */
+  /* ---------- قراءة ملف المركز من جيت هوب ---------- */
 
-  function adminLoad() {
+  function adminFetchFile() {
     return adminApi(adminFileUrl()).then(function (data) {
-      var text = b64decode(data.content);
-      var parsed = parseAppsFile(text);
-      admin.sha = data.sha;
-      admin.prefix = parsed.prefix;
-      admin.suffix = parsed.suffix;
-      admin.list = parsed.apps;
-      admin.archive = parsed.archive;
-      admin.dirty = false;
-      admin.busy = false;
-      admin.actions = [];
-      admin.on = true;
-      adminBuildUI();
-      document.body.classList.add("is-admin");
-      var strip = document.getElementById("admin-strip");
-      if (strip) strip.hidden = false;
-      var entry = document.getElementById("admin-entry");
-      if (entry) entry.classList.add("is-on");
-      adminSetStatus("متصل. أي تغيير بيتحفظ لما تضغط «حفظ على المركز». عدد التطبيقات في الملف: " + arabicNum(admin.list.length));
-      renderGrids();
-      adminRenderArchive();
-      adminRenderBar();
+      var parsed = parseAppsFile(b64decode(data.content));
+      return {
+        sha: data.sha,
+        prefix: parsed.prefix,
+        suffix: parsed.suffix,
+        list: parsed.apps,
+        archive: parsed.archive
+      };
     });
   }
 
-  /* ---------- واجهة الإدارة (بتتبني مرة واحدة) ---------- */
-
-  function iconLock() {
-    var ns = "http://www.w3.org/2000/svg";
-    var svg = document.createElementNS(ns, "svg");
-    svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("fill", "none");
-    svg.setAttribute("stroke", "currentColor");
-    svg.setAttribute("stroke-width", "1.8");
-    svg.setAttribute("stroke-linecap", "round");
-    svg.setAttribute("stroke-linejoin", "round");
-    svg.setAttribute("aria-hidden", "true");
-    var rect = document.createElementNS(ns, "rect");
-    rect.setAttribute("x", "4.5");
-    rect.setAttribute("y", "10.5");
-    rect.setAttribute("width", "15");
-    rect.setAttribute("height", "9.5");
-    rect.setAttribute("rx", "2.4");
-    var path = document.createElementNS(ns, "path");
-    path.setAttribute("d", "M8.2 10.5V7.6a3.8 3.8 0 0 1 7.6 0v2.9");
-    svg.appendChild(rect);
-    svg.appendChild(path);
-    return svg;
+  /* قراءة الملف: بالتوكن لو موجود، ولو التوكن مرفوض بنقرا من غير توكن */
+  function adminReadFile() {
+    return adminFetchFile().catch(function (err) {
+      var st = err && err.status;
+      if ((st === 401 || st === 403) && admin.token) {
+        tokenDrop();
+        admin.token = "";
+        return adminFetchFile();
+      }
+      throw err;
+    });
   }
+
+  /* بنطبّق اللي اتعمل في المتصفح على أحدث نسخة من الملف على جيت هوب،
+     عشان أي حد تاني بيشتغل على نفس الملف ما يتلغي شغله. */
+  function adminApplyLocal(fresh, freshArchive, base, cur, curArchive) {
+    var baseMap = indexByKey(base);
+    var curMap = indexByKey(cur);
+    var list = [];
+    var archive = [];
+    var removed = [];
+    var restored = [];
+    var i, j, k;
+
+    /* 1. اللي اتحذف في المتصفح بيتشال من القايمة ويروح الأرشيف */
+    for (i = 0; i < fresh.length; i++) {
+      k = appKey(fresh[i]);
+      if (baseMap[k] && !curMap[k]) {
+        var gone = cloneList([fresh[i]])[0];
+        delete gone.hidden;
+        gone.archivedAt = new Date().toISOString().slice(0, 10);
+        gone.archivedIndex = i;
+        removed.push(gone);
+      } else {
+        list.push(fresh[i]);
+      }
+    }
+
+    /* 2. سويتش الإخفاء/الإظهار */
+    for (i = 0; i < list.length; i++) {
+      var now = curMap[appKey(list[i])];
+      if (!now) continue;
+      if (now.hidden) list[i].hidden = true;
+      else delete list[i].hidden;
+    }
+
+    /* 3. اللي كان في «محذوف من العرض» ورجع */
+    var listKeys = indexByKey(list);
+    for (i = 0; i < cur.length; i++) {
+      k = appKey(cur[i]);
+      if (listKeys[k]) continue;
+      var back = cloneList([cur[i]])[0];
+      delete back.archivedAt;
+      delete back.archivedIndex;
+      /* مكانه: بعد أقرب عنصر قبله في ترتيب المتصفح */
+      var at = 0;
+      for (j = i - 1; j >= 0; j--) {
+        var prevKey = appKey(cur[j]);
+        var found = -1;
+        for (var q = 0; q < list.length; q++) {
+          if (appKey(list[q]) === prevKey) { found = q; break; }
+        }
+        if (found >= 0) { at = found + 1; break; }
+      }
+      list.splice(at, 0, back);
+      listKeys[k] = back;
+      restored.push(k);
+    }
+
+    /* 4. الأرشيف: نسخة جيت هوب من غير اللي رجع، وفوقها اللي اتحذف دلوقتي */
+    for (i = 0; i < freshArchive.length; i++) {
+      k = appKey(freshArchive[i]);
+      if (restored.indexOf(k) >= 0) continue;
+      archive.push(freshArchive[i]);
+    }
+    for (i = removed.length - 1; i >= 0; i--) archive.unshift(removed[i]);
+
+    return { list: list, archive: archive };
+  }
+
+  /* ---------- واجهة الإدارة (بتتبني مرة واحدة) ---------- */
 
   function iconDots() {
     var ns = "http://www.w3.org/2000/svg";
@@ -917,11 +993,11 @@
     card.setAttribute("aria-modal", "true");
     card.setAttribute("aria-labelledby", "admin-dialog-title");
 
-    var title = el("h2", "admin-dialog-title", "دخول الإدارة");
+    var title = el("h2", "admin-dialog-title", "توكن الحفظ");
     title.id = "admin-dialog-title";
     card.appendChild(title);
     card.appendChild(el("p", "admin-dialog-note",
-      "الصق توكن جيت هوب بتاع المركز (صلاحية Contents قراءة وكتابة). بيتخزن في المتصفح ده لوحده، ومش بيتبعت لأي مكان غير api.github.com."));
+      "عشان تحفظ على المركز محتاج توكن جيت هوب (صلاحية Contents قراءة وكتابة). بيتخزن في المتصفح ده لوحده، ومش بيتبعت لأي مكان غير api.github.com — وبيتطلب تاني بس لو مسحته."));
 
     var input = document.createElement("input");
     input.className = "admin-dialog-input";
@@ -939,7 +1015,7 @@
     card.appendChild(err);
 
     var row = el("div", "admin-dialog-row");
-    var go = el("button", "btn btn-primary", "اتصال");
+    var go = el("button", "btn btn-primary", "حفظ");
     go.type = "button";
     go.id = "admin-token-go";
     var cancel = el("button", "btn btn-ghost", "إلغاء");
@@ -967,18 +1043,7 @@
     if (admin.ui) return;
     admin.ui = true;
 
-    /* زر دخول الإدارة: أيقونة صغيرة في ركن الهيدر، مش في طريق حد */
     var header = document.querySelector(".site-header");
-    if (header && !document.getElementById("admin-entry")) {
-      var entry = el("button", "admin-entry");
-      entry.type = "button";
-      entry.id = "admin-entry";
-      entry.title = "الإدارة";
-      entry.setAttribute("aria-label", "دخول الإدارة");
-      entry.appendChild(iconLock());
-      entry.addEventListener("click", function (e) { e.stopPropagation(); adminOpenDialog(); });
-      header.appendChild(entry);
-    }
 
     /* شريط حالة الإدارة، تحت الهيدر */
     var strip = el("div", "admin-strip");
@@ -996,6 +1061,7 @@
     inner.appendChild(reload);
     var signout = el("button", "btn btn-ghost", "خروج");
     signout.type = "button";
+    signout.title = "بيمسح التوكن المحفوظ من المتصفح";
     signout.addEventListener("click", function () { adminSignOut(); });
     inner.appendChild(signout);
     strip.appendChild(inner);
@@ -1017,7 +1083,7 @@
     bar.appendChild(barNote);
     var revert = el("button", "btn btn-ghost", "تراجع");
     revert.type = "button";
-    revert.addEventListener("click", function () { adminReload(); });
+    revert.addEventListener("click", function () { adminRevert(); });
     bar.appendChild(revert);
     var save = el("button", "btn btn-primary", "حفظ على المركز");
     save.type = "button";
@@ -1157,7 +1223,6 @@
 
   function adminToggleHidden(item, hidden) {
     if (hidden) item.hidden = true; else delete item.hidden;
-    admin.actions.push((hidden ? "إخفاء " : "إظهار ") + "«" + (item.name || "") + "»");
     adminMarkDirty();
   }
 
@@ -1174,7 +1239,6 @@
     /* بنسجّل مكانه الأصلي عشان لما يترجع يرجع في نفس الترتيب */
     copy.archivedIndex = i;
     admin.archive.unshift(copy);
-    admin.actions.push("حذف «" + (item.name || "") + "» من العرض");
     adminMarkDirty();
   }
 
@@ -1190,7 +1254,6 @@
     delete copy.archivedAt;
     delete copy.archivedIndex;
     admin.list.splice(at, 0, copy);
-    admin.actions.push("استرجاع «" + (item.name || "") + "»");
     adminMarkDirty();
   }
 
@@ -1210,68 +1273,124 @@
 
   /* ---------- الحفظ ---------- */
 
-  function adminCommitMessage() {
-    var acts = admin.actions.slice(0, 5).join("، ");
+  function adminCommitMessage(summary) {
+    var acts = (summary || []).slice(0, 5).join("، ");
     return "إدارة المركز: " + (acts || "تحديث ظهور التطبيقات");
   }
 
   function adminSave() {
     if (admin.busy || !admin.dirty) return;
-    if (!admin.token) { adminSetStatus("محتاج توكن الأول."); return; }
+    /* التوكن بيتطلب أول مرة بس — بعد كده محفوظ في المتصفح ده */
+    if (!admin.token) { adminAskToken(); return; }
+    adminDoSave();
+  }
+
+  function adminDoSave() {
+    if (admin.busy || !admin.dirty) return;
     admin.busy = true;
     adminRenderBar();
     adminSetStatus("بيحفظ على المركز…");
-    var text = buildAppsFile(admin);
-    adminApi(adminFileUrl())
+    var message = adminCommitMessage(adminChangeSummary(admin.base, admin.list));
+    var next = null;
+    adminReadFile()
       .then(function (fresh) {
-        if (fresh.sha !== admin.sha) {
-          throw new Error("الملف اتغير من مكان تاني. اضغط «تحديث من جيت هوب» وجرب تاني.");
-        }
+        next = adminApplyLocal(fresh.list, fresh.archive, admin.base, admin.list, admin.archive);
+        var text = buildAppsFile({
+          prefix: fresh.prefix,
+          suffix: fresh.suffix,
+          list: next.list,
+          archive: next.archive
+        });
         return adminApi("/repos/" + ADMIN_REPO.owner + "/" + ADMIN_REPO.repo + "/contents/" + ADMIN_REPO.path, {
           method: "PUT",
           body: JSON.stringify({
-            message: adminCommitMessage(),
+            message: message,
             content: b64encode(text),
-            sha: admin.sha,
+            sha: fresh.sha,
             branch: ADMIN_REPO.branch
           })
         });
       })
       .then(function (data) {
         if (data && data.content && data.content.sha) admin.sha = data.content.sha;
+        admin.list = next.list;
+        admin.archive = next.archive;
+        admin.base = cloneList(next.list);
+        admin.baseArchive = cloneList(next.archive);
         admin.dirty = false;
         admin.busy = false;
-        admin.actions = [];
         adminSetStatus("اتحفظ على المركز. التغيير بيظهر على الموقع بعد دقيقة تقريبًا.");
+        renderGrids();
         adminRenderArchive();
         adminRenderBar();
       })
       .catch(function (err) {
         admin.busy = false;
-        adminSetStatus("الحفظ فشل: " + (err && err.message ? err.message : "خطأ غير معروف"));
+        var st = err && err.status;
+        if (st === 401 || st === 403) {
+          tokenDrop();
+          admin.token = "";
+          adminSetStatus("التوكن مرفوض أو مش عنده صلاحية الكتابة. اضغط «حفظ على المركز» تاني وهنطلب توكن جديد.");
+        } else {
+          adminSetStatus("الحفظ فشل: " + (err && err.message ? err.message : "خطأ غير معروف"));
+        }
         adminRenderBar();
       });
   }
 
   function adminReload() {
     if (admin.dirty && !window.confirm("فيه تغييرات لسه متحفظتش. تحمّل النسخة اللي على جيت هوب وتضيّعها؟")) return;
+    admin.busy = true;
     adminSetStatus("بيقرأ من جيت هوب…");
-    adminLoad().catch(function (err) {
-      admin.busy = false;
-      adminSetStatus("مش قادر أقرا الملف: " + (err && err.message ? err.message : "خطأ غير معروف"));
-    });
+    adminReadFile()
+      .then(function (fresh) {
+        admin.sha = fresh.sha;
+        admin.list = fresh.list;
+        admin.archive = fresh.archive;
+        admin.base = cloneList(fresh.list);
+        admin.baseArchive = cloneList(fresh.archive);
+        admin.dirty = false;
+        admin.busy = false;
+        adminSetStatus("اتقرأ من جيت هوب. عدد التطبيقات في الملف: " + arabicNum(admin.list.length));
+        renderGrids();
+        adminRenderArchive();
+        adminRenderBar();
+      })
+      .catch(function (err) {
+        admin.busy = false;
+        var st = err && err.status;
+        if (st === 401 || st === 403 || st === 404) {
+          tokenDrop();
+          admin.token = "";
+        }
+        adminSetStatus("مش قادر أقرا الملف: " + (err && err.message ? err.message : "خطأ غير معروف"));
+        adminRenderBar();
+      });
+  }
+
+  /* تراجع: بيرجّع آخر نسخة كانت في المتصفح قبل التعديل — من غير أي توكن */
+  function adminRevert() {
+    if (admin.dirty && !window.confirm("فيه تغييرات لسه متحفظتش. ترجّعها وتضيّعها؟")) return;
+    admin.list = cloneList(admin.base);
+    admin.archive = cloneList(admin.baseArchive);
+    admin.dirty = false;
+    adminSetStatus("رجعت لآخر نسخة قبل التعديل. مفيش تغييرات متحفظتش.");
+    renderGrids();
+    adminRenderArchive();
+    adminRenderBar();
   }
 
   /* ---------- الدخول والخروج ---------- */
 
-  function adminOpenDialog() {
+  /* بيفتح دايلوج التوكن — بيتنادى وقت الحفظ بس */
+  function adminAskToken() {
     adminBuildUI();
     var dlg = document.getElementById("admin-dialog");
     var input = document.getElementById("admin-token-input");
     var go = document.getElementById("admin-token-go");
     document.getElementById("admin-dialog-error").textContent = "";
     go.disabled = false;
-    go.textContent = "اتصال";
+    go.textContent = "حفظ";
     input.value = "";
     dlg.hidden = false;
     setTimeout(function () {
@@ -1293,55 +1412,45 @@
         var full = String((repo && repo.full_name) || "").toLowerCase();
         var canWrite = !!(repo && repo.permissions && repo.permissions.push);
         if (full !== want || !canWrite) throw new Error("التوكن مش مقبول على المستودع ده.");
-        return adminLoad();
-      })
-      .then(function () {
         tokenSet(token);
         document.getElementById("admin-dialog").hidden = true;
+        adminDoSave();
       })
       .catch(function (err) {
         admin.token = "";
-        admin.on = false;
-        errEl.textContent = "مش قادر أدخل: " + (err && err.message ? err.message : "خطأ غير معروف");
+        errEl.textContent = "مش قادر أحفظ بالتوكن ده: " + (err && err.message ? err.message : "خطأ غير معروف");
         go.disabled = false;
-        go.textContent = "اتصال";
+        go.textContent = "حفظ";
       });
   }
 
+  /* الخروج بيمسح التوكن بس — أدوات الإدارة بتفضل ظاهرة */
   function adminSignOut() {
     tokenDrop();
     admin.token = "";
-    admin.on = false;
-    admin.dirty = false;
-    admin.busy = false;
-    admin.list = [];
-    admin.archive = [];
-    document.body.classList.remove("is-admin", "has-admin-bar");
-    var strip = document.getElementById("admin-strip");
-    if (strip) strip.hidden = true;
-    var bar = document.getElementById("admin-savebar");
-    if (bar) bar.hidden = true;
-    var arch = document.getElementById("admin-archive");
-    if (arch) { arch.innerHTML = ""; arch.hidden = true; }
-    var entry = document.getElementById("admin-entry");
-    if (entry) entry.classList.remove("is-on");
-    renderGrids();
+    adminSetStatus("التوكن اتشال من المتصفح. التعديل لسه شغال، وأول حفظ هيطلب توكن تاني.");
   }
 
   function bootAdmin() {
     adminBuildUI();
-    var saved = tokenGet();
-    if (!saved) return;
-    admin.token = saved;
-    adminLoad().catch(function (err) {
-      admin.token = "";
-      admin.on = false;
-      admin.busy = false;
-      /* توكن مرفوض أو مش موجود: بنشيله بهدوء ونرجع لوضع الزائر.
-         لو المشكلة شبكة، بنسيبه لحد المرة الجاية. */
-      var st = err && err.status;
-      if (st === 401 || st === 403 || st === 404) tokenDrop();
-    });
+    admin.on = true;
+    admin.token = tokenGet();
+    admin.sha = "";
+    admin.list = cloneList(apps);
+    admin.archive = cloneList(window.APPS_ARCHIVE);
+    admin.base = cloneList(admin.list);
+    admin.baseArchive = cloneList(admin.archive);
+    admin.dirty = false;
+    admin.busy = false;
+    document.body.classList.add("is-admin");
+    var strip = document.getElementById("admin-strip");
+    if (strip) strip.hidden = false;
+    adminSetStatus(admin.token
+      ? "التعديل شغال. أي تغيير بيتحفظ لما تضغط «حفظ على المركز»."
+      : "التعديل شغال. أول مرة تحفظ هيطلب توكن جيت هوب، وبعد كده بيتخزن في المتصفح ده.");
+    renderGrids();
+    adminRenderArchive();
+    adminRenderBar();
   }
 
   if (alreadyUnlocked()) {
