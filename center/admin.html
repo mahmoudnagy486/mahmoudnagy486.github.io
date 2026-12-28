@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https:; connect-src https://api.github.com; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>إدارة المركز</title>
+<link href="assets/fonts.css" rel="stylesheet">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .adm-wrap { max-width: 760px; margin: 0 auto; padding: 28px 18px 120px; }
+  .adm-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+  .adm-title { font-size: 1.35rem; font-weight: 700; margin: 0; }
+  .adm-sub { color: var(--muted); font-size: .88rem; margin: 4px 0 0; }
+  .adm-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px; }
+  .adm-card h2 { font-size: 1rem; margin: 0 0 8px; }
+  .adm-card p { margin: 0 0 10px; color: var(--ink-soft); font-size: .9rem; }
+  .adm-label { display: block; font-size: .82rem; color: var(--muted); margin: 10px 0 4px; }
+  .adm-input { width: 100%; font: inherit; font-size: .95rem; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); }
+  .adm-input:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 1px; }
+  .adm-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .adm-btn { font: inherit; font-size: .9rem; font-weight: 600; border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; min-height: 44px; }
+  .adm-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .adm-btn.primary[disabled] { opacity: .5; cursor: not-allowed; }
+  .adm-btn:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+  .adm-note { font-size: .82rem; color: var(--muted); margin-top: 8px; }
+  .adm-note a { color: var(--accent); }
+  .adm-status { font-size: .85rem; margin-top: 10px; min-height: 1.2em; }
+  .adm-status.ok { color: var(--accent); }
+  .adm-status.err { color: #b3261e; }
+
+  .adm-apps { display: grid; gap: 10px; }
+  .adm-app { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; position: relative; }
+  .adm-app.is-hidden { background: #faf7ef; }
+  .adm-icon { width: 40px; height: 40px; border-radius: 11px; background: var(--accent-soft); display: grid; place-items: center; flex: 0 0 auto; overflow: hidden; font-weight: 700; color: var(--accent-dark); }
+  .adm-icon img { width: 40px; height: 40px; object-fit: cover; }
+  .adm-main { flex: 1 1 auto; min-width: 0; }
+  .adm-name { font-weight: 600; font-size: .95rem; margin: 0; }
+  .adm-meta { color: var(--muted); font-size: .78rem; margin: 2px 0 0; }
+  .adm-chip { font-size: .72rem; border-radius: 999px; padding: 2px 9px; background: var(--accent-soft); color: var(--accent-dark); white-space: nowrap; }
+  .adm-chip.hidden { background: #efe6d2; color: #7a6320; }
+
+  .adm-switch { position: relative; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: .8rem; color: var(--muted); }
+  .adm-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .adm-track { width: 44px; height: 26px; border-radius: 999px; background: #ddd6c6; transition: background .15s; position: relative; flex: 0 0 auto; }
+  .adm-track::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .15s; }
+  .adm-switch input:checked + .adm-track { background: var(--accent); }
+  .adm-switch input:checked + .adm-track::after { transform: translateX(-18px); }
+  html[dir="ltr"] .adm-switch input:checked + .adm-track::after { transform: translateX(18px); }
+  .adm-switch input:focus-visible + .adm-track { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+
+  .adm-menu-btn { border: 1px solid var(--line); background: transparent; border-radius: 10px; width: 40px; height: 40px; font-size: 1.1rem; line-height: 1; cursor: pointer; color: var(--ink-soft); }
+  .adm-menu { position: absolute; inset-inline-end: 10px; top: 56px; z-index: 5; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 26px -14px rgba(29,39,36,.45); padding: 6px; min-width: 190px; }
+  .adm-menu button { display: block; width: 100%; text-align: start; font: inherit; font-size: .88rem; padding: 9px 10px; border: 0; background: transparent; border-radius: 8px; cursor: pointer; color: var(--ink); }
+  .adm-menu button:hover { background: var(--accent-soft); }
+  .adm-menu button.danger { color: #b3261e; }
+  .adm-menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 2px; }
+
+  .adm-savebar { position: sticky; bottom: 0; margin-top: 18px; background: rgba(255,253,248,.96); border-top: 1px solid var(--line); padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .adm-dirty { font-size: .85rem; color: var(--ink-soft); margin-inline-end: auto; }
+
+  .adm-empty { color: var(--muted); font-size: .9rem; padding: 10px 0; }
+  .adm-section-title { font-size: .95rem; font-weight: 700; margin: 22px 0 10px; }
+  .adm-banner { background: #fbf3dd; border: 1px solid #eadfbf; color: #6b5518; border-radius: 12px; padding: 10px 12px; font-size: .85rem; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+<div class="adm-wrap">
+
+  <div class="adm-top">
+    <div>
+      <h1 class="adm-title">إدارة المركز</h1>
+      <p class="adm-sub">إخفاء وإظهار التطبيقات لكل الزوار، وحذف تطبيق من العرض من غير ما تلمس ملفاته.</p>
+    </div>
+    <a class="adm-btn" href="index.html">رجوع للمركز</a>
+  </div>
+
+  <div class="adm-banner" id="preview-banner" hidden>
+    معاينة محلية للشكل بس. الحفظ على جيت هوب متوقف لأن مفيش توكن في المتصفح ده.
+  </div>
+
+  <!-- 1) التوكن -->
+  <section class="adm-card" id="token-card">
+    <h2>توكن جيت هوب</h2>
+    <p>الصفحة بتحتاج توكن شخصي من جيت هوب عشان تكتب في ملف بيانات المركز. بيتخزن في المتصفح ده لوحده، ومش بيتبعت لأي مكان غير <code>api.github.com</code>، ومش بيتحفظ في المستودع ولا في الشات.</p>
+    <label class="adm-label" for="token">التوكن (fine-grained، صلاحية Contents: Read and write على مستودع المركز)</label>
+    <div class="adm-row">
+      <input class="adm-input" id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_..." style="flex:1 1 260px">
+      <button class="adm-btn primary" id="connect">اتصال</button>
+    </div>
+    <p class="adm-note">لو مش عندك توكن: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">أنشئ واحد من هنا</a>، اختار المستودع <bdi>mahmoudnagy486.github.io</bdi>، وادّي صلاحية <bdi>Contents</bdi> قراءة وكتابة. التوكن مش هيظهر تاني بعد ما تنشئه، فانسخه على طول.</p>
+    <p class="adm-status" id="token-status"></p>
+  </section>
+
+  <!-- 2) شريط الحالة -->
+  <section class="adm-card" id="repo-card" hidden>
+    <div class="adm-row" style="justify-content:space-between">
+      <div>
+        <p style="margin:0;font-size:.9rem"><b id="repo-name">mahmoudnagy486.github.io</b></p>
+        <p class="adm-meta" id="repo-branch-line">الفرع: <bdi id="branch-label">main</bdi></p>
+      </div>
+      <div class="adm-row">
+        <button class="adm-btn" id="reload">تحديث من جيت هوب</button>
+        <button class="adm-btn" id="change-token">تغيير التوكن</button>
+      </div>
+    </div>
+    <p class="adm-status" id="repo-status"></p>
+  </section>
+
+  <!-- 3) التطبيقات -->
+  <section id="apps-section" hidden>
+    <h2 class="adm-section-title">التطبيقات</h2>
+    <div class="adm-apps" id="apps-list"></div>
+    <p class="adm-empty" id="apps-empty" hidden>مفيش تطبيقات في الملف.</p>
+
+    <div class="adm-savebar">
+      <span class="adm-dirty" id="dirty">مفيش تغييرات</span>
+      <button class="adm-btn" id="revert">تراجع</button>
+      <button class="adm-btn primary" id="save" disabled>حفظ على المركز</button>
+    </div>
+    <p class="adm-status" id="save-status"></p>
+
+    <h2 class="adm-section-title">محذوف من العرض</h2>
+    <p class="adm-note" style="margin:0 0 8px">الحذف بيشيل التطبيق من المركز بس. ملفات الـ APK ونسخة الويب بتفضل في المستودع زي ما هي.</p>
+    <div class="adm-apps" id="archive-list"></div>
+    <p class="adm-empty" id="archive-empty">مفيش حاجة محذوفة.</p>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var OWNER = "mahmoudnagy486";
+  var REPO = "mahmoudnagy486.github.io";
+  var PATH = "center/data/apps.js";
+  var BRANCH = "main";
+  var TOKEN_KEY = "center-admin-token";
+  var API = "https://api.github.com";
+
+  var PREVIEW = /(\?|&)preview=1/.test(location.search);
+
+  var state = { token: "", sha: "", prefix: "", suffix: "", apps: [], archive: [], dirty: false, busy: false };
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function status(node, msg, kind) {
+    node.textContent = msg || "";
+    node.className = "adm-status" + (kind ? " " + kind : "");
+  }
+
+  function arabicNum(v) {
+    return String(v == null ? "" : v).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".charAt(+d); });
+  }
+
+  function sizeLabel(bytes) {
+    if (!bytes) return "";
+    var mb = bytes / 1048576;
+    var s = mb >= 10 ? mb.toFixed(1) : mb.toFixed(2);
+    s = s.replace(/\.?0+$/, "");
+    return arabicNum(s.replace(".", "٫")) + " ميجا";
+  }
+
+  /* ---------- قراءة ملف apps.js وكتابته ---------- */
+
+  var APPS_RE = /window\.APPS\s*=\s*(\[[\s\S]*?\])\s*;/;
+  var ARCHIVE_RE = /(?:^|\n)\s*\/\*[\s\S]*?\*\/\s*\n\s*window\.APPS_ARCHIVE\s*=\s*(\[[\s\S]*?\])\s*;/;
+
+  function parseFile(text) {
+    var m = text.match(APPS_RE);
+    if (!m) throw new Error("مش لاقي window.APPS في الملف");
+    var apps = Function("return (" + m[1] + ")")();
+    var archive = [];
+    var am = text.match(ARCHIVE_RE);
+    if (am) archive = Function("return (" + am[1] + ")")();
+    var suffix = text.slice(m.index + m[0].length);
+    if (am) suffix = suffix.replace(ARCHIVE_RE, "\n");
+    return {
+      prefix: text.slice(0, m.index) + "window.APPS = ",
+      suffix: suffix,
+      apps: apps,
+      archive: archive
+    };
+  }
+
+  function buildFile(parsed) {
+    var out = parsed.prefix + JSON.stringify(parsed.apps, null, 2) + ";\n";
+    if (parsed.archive.length) {
+      out += "\n/* تطبيقات محذوفة من العرض — بترجع من صفحة الإدارة، وملفاتها باقية زي ما هي */\n" +
+        "window.APPS_ARCHIVE = " + JSON.stringify(parsed.archive, null, 2) + ";\n";
+    }
+    return out + parsed.suffix;
+  }
+
+  function b64encode(str) {
+    var bytes = new TextEncoder().encode(str);
+    var bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function b64decode(b64) {
+    var bin = atob(String(b64).replace(/\s/g, ""));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder("utf-8").decode(bytes);
+  }
+
+  function api(path, opts) {
+    opts = opts || {};
+    opts.headers = opts.headers || {};
+    opts.headers["Authorization"] = "Bearer " + state.token;
+    opts.headers["Accept"] = "application/vnd.github+json";
+    opts.headers["X-GitHub-Api-Version"] = "2022-11-28";
+    if (opts.body) opts.headers["Content-Type"] = "application/json";
+    return fetch(API + path, opts).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (data) {
+        if (!r.ok) {
+          var msg = (data && data.message) || ("HTTP " + r.status);
+          throw new Error(msg);
+        }
+        return data;
+      });
+    });
+  }
+
+  function loadFromGitHub() {
+    status($("repo-status"), "بيقرأ من جيت هوب…");
+    return api("/repos/" + OWNER + "/" + REPO + "/contents/" + PATH + "?ref=" + encodeURIComponent(BRANCH))
+      .then(function (data) {
+        var text = b64decode(data.content);
+        var parsed = parseFile(text);
+        state.sha = data.sha;
+        state.prefix = parsed.prefix;
+        state.suffix = parsed.suffix;
+        state.apps = parsed.apps;
+        state.archive = parsed.archive;
+        state.dirty = false;
+        status($("repo-status"), "البيانات محدّثة من الفرع " + BRANCH, "ok");
+        render();
+      })
+      .catch(function (err) {
+        status($("repo-status"), "مش قادر أقرأ الملف: " + err.message, "err");
+        throw err;
+      });
+  }
+
+  function save() {
+    if (state.busy || !state.dirty) return;
+    if (!state.token) { status($("save-status"), "محتاج توكن الأول.", "err"); return; }
+    state.busy = true;
+    $("save").disabled = true;
+    status($("save-status"), "بيحفظ على المركز…");
+    var text = buildFile(state);
+    api("/repos/" + OWNER + "/" + REPO + "/contents/" + PATH, {
+      method: "PUT",
+      body: JSON.stringify({
+        message: "إدارة المركز: تحديث ظهور التطبيقات",
+        content: b64encode(text),
+        sha: state.sha,
+        branch: BRANCH
+      })
+    }).then(function (data) {
+      state.sha = data.content.sha;
+      state.dirty = false;
+      status($("save-status"), "اتحفظ على المركز. التغيير بيظهر على الموقع بعد دقيقة تقريبًا.", "ok");
+      render();
+    }).catch(function (err) {
+      status($("save-status"), "الحفظ فشل: " + err.message, "err");
+    }).then(function () {
+      state.busy = false;
+      render();
+    });
+  }
+
+  /* ---------- الرسم ---------- */
+
+  function appRow(item, opts) {
+    opts = opts || {};
+    var row = el("div", "adm-app" + (item.hidden && !opts.archive ? " is-hidden" : ""));
+
+    var icon = el("div", "adm-icon");
+    if (item.icon) {
+      var img = document.createElement("img");
+      img.src = item.icon;
+      img.alt = "";
+      img.width = 40; img.height = 40;
+      img.loading = "lazy";
+      icon.appendChild(img);
+    } else {
+      icon.textContent = String(item.name || "?").trim().charAt(0);
+    }
+    row.appendChild(icon);
+
+    var main = el("div", "adm-main");
+    main.appendChild(el("p", "adm-name", item.name || "(بلا اسم)"));
+    var bits = [];
+    if (item.version) bits.push("إصدار " + arabicNum(item.version));
+    var sz = sizeLabel(item.sizeBytes);
+    if (sz) bits.push(sz);
+    main.appendChild(el("p", "adm-meta", bits.join(" · ")));
+    row.appendChild(main);
+
+    var chip = el("span", "adm-chip" + (item.hidden && !opts.archive ? " hidden" : ""),
+      opts.archive ? "محذوف" : (item.hidden ? "مخفي" : "ظاهر"));
+    row.appendChild(chip);
+
+    if (opts.archive) {
+      var restore = el("button", "adm-btn", "استرجاع");
+      restore.addEventListener("click", function () { restoreApp(item); });
+      row.appendChild(restore);
+      return row;
+    }
+
+    var label = el("label", "adm-switch");
+    var input = document.createElement("input");
+    input.type = "checkbox";
+    input.checked = !item.hidden;
+    input.setAttribute("aria-label", (item.hidden ? "إظهار " : "إخفاء ") + (item.name || ""));
+    input.addEventListener("change", function () { toggleHidden(item, !input.checked); });
+    label.appendChild(input);
+    label.appendChild(el("span", "adm-track"));
+    row.appendChild(label);
+
+    var menuBtn = el("button", "adm-menu-btn", "⋮");
+    menuBtn.type = "button";
+    menuBtn.setAttribute("aria-haspopup", "true");
+    menuBtn.setAttribute("aria-expanded", "false");
+    menuBtn.setAttribute("aria-label", "خيارات " + (item.name || ""));
+    row.appendChild(menuBtn);
+
+    var menu = el("div", "adm-menu");
+    menu.hidden = true;
+
+    var del = el("button", null, "حذف من المركز");
+    del.className = "danger";
+    del.addEventListener("click", function () { removeApp(item); });
+    menu.appendChild(del);
+    menu.appendChild(document.createElement("hr"));
+
+    var copy = el("button", null, "نسخ رابط التحميل");
+    copy.addEventListener("click", function () { copyLink(item, copy); });
+    menu.appendChild(copy);
+
+    if (item.webUrl) {
+      var open = el("button", null, "فتح نسخة الويب");
+      open.addEventListener("click", function () { window.open(item.webUrl, "_blank", "noopener"); });
+      menu.appendChild(open);
+    }
+
+    row.appendChild(menu);
+    menuBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var open = menu.hidden;
+      closeMenus();
+      menu.hidden = !open;
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    return row;
+  }
+
+  function closeMenus() {
+    var menus = document.querySelectorAll(".adm-menu");
+    for (var i = 0; i < menus.length; i++) menus[i].hidden = true;
+    var btns = document.querySelectorAll(".adm-menu-btn");
+    for (var j = 0; j < btns.length; j++) btns[j].setAttribute("aria-expanded", "false");
+  }
+  document.addEventListener("click", closeMenus);
+
+  function render() {
+    var list = $("apps-list");
+    list.innerHTML = "";
+    state.apps.forEach(function (item) { list.appendChild(appRow(item)); });
+    $("apps-empty").hidden = state.apps.length > 0;
+
+    var arch = $("archive-list");
+    arch.innerHTML = "";
+    state.archive.forEach(function (item) { arch.appendChild(appRow(item, { archive: true })); });
+    $("archive-empty").hidden = state.archive.length > 0;
+
+    $("dirty").textContent = state.dirty ? "فيه تغييرات لسه متحفظتش" : "مفيش تغييرات";
+    $("save").disabled = !state.dirty || !state.token || state.busy;
+  }
+
+  /* ---------- الأفعال ---------- */
+
+  function markDirty() { state.dirty = true; render(); }
+
+  function toggleHidden(item, hidden) {
+    if (hidden) item.hidden = true; else delete item.hidden;
+    markDirty();
+  }
+
+  function removeApp(item) {
+    closeMenus();
+    var ok = window.confirm("تحذف «" + (item.name || "") + "» من عرض المركز؟\nملفات الـ APK ونسخة الويب مش هتتمسح، وتقدر ترجّعه من تحت.");
+    if (!ok) return;
+    var i = state.apps.indexOf(item);
+    if (i < 0) return;
+    state.apps.splice(i, 1);
+    var copy = {};
+    for (var k in item) if (Object.prototype.hasOwnProperty.call(item, k)) copy[k] = item[k];
+    delete copy.hidden;
+    copy.archivedAt = new Date().toISOString().slice(0, 10);
+    state.archive.unshift(copy);
+    markDirty();
+  }
+
+  function restoreApp(item) {
+    var i = state.archive.indexOf(item);
+    if (i < 0) return;
+    state.archive.splice(i, 1);
+    var copy = {};
+    for (var k in item) if (Object.prototype.hasOwnProperty.call(item, k)) copy[k] = item[k];
+    delete copy.archivedAt;
+    state.apps.push(copy);
+    markDirty();
+  }
+
+  function copyLink(item, btn) {
+    var url = item.downloadUrl || "";
+    if (!url) { btn.textContent = "مفيش رابط تحميل"; return; }
+    function done() { btn.textContent = "اتنسخ"; setTimeout(function () { btn.textContent = "نسخ رابط التحميل"; }, 1200); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, function () { window.prompt("انسخ الرابط:", url); });
+    } else {
+      window.prompt("انسخ الرابط:", url);
+    }
+  }
+
+  /* ---------- الاتصال ---------- */
+
+  function connect(token) {
+    state.token = token;
+    status($("token-status"), "بيتحقق من التوكن…");
+    api("/repos/" + OWNER + "/" + REPO)
+      .then(function (repo) {
+        try { localStorage.setItem(TOKEN_KEY, token); } catch (e) {}
+        $("token-card").hidden = true;
+        $("repo-card").hidden = false;
+        $("apps-section").hidden = false;
+        $("repo-name").textContent = repo.full_name || (OWNER + "/" + REPO);
+        $("branch-label").textContent = repo.default_branch || BRANCH;
+        return loadFromGitHub();
+      })
+      .catch(function (err) {
+        state.token = "";
+        try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+        status($("token-status"), "التوكن مش مقبول: " + err.message, "err");
+      });
+  }
+
+  $("connect").addEventListener("click", function () {
+    var v = $("token").value.trim();
+    if (!v) { status($("token-status"), "الصق التوكن الأول.", "err"); return; }
+    connect(v);
+  });
+
+  $("token").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); $("connect").click(); }
+  });
+
+  $("change-token").addEventListener("click", function () {
+    try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+    state.token = "";
+    state.apps = []; state.archive = [];
+    $("token").value = "";
+    $("token-card").hidden = false;
+    $("repo-card").hidden = true;
+    $("apps-section").hidden = true;
+    status($("token-status"), "");
+    status($("repo-status"), "");
+    status($("save-status"), "");
+  });
+
+  $("reload").addEventListener("click", function () {
+    if (state.dirty && !window.confirm("فيه تغييرات متحفظتش. تحمّل النسخة اللي على جيت هوب وتضيّعها؟")) return;
+    loadFromGitHub();
+  });
+
+  $("revert").addEventListener("click", function () {
+    if (!state.dirty) return;
+    if (!window.confirm("ترجع لآخر نسخة محفوظة على جيت هوب؟")) return;
+    loadFromGitHub();
+  });
+
+  $("save").addEventListener("click", save);
+
+  /* ---------- وضع المعاينة (?preview=1) ---------- */
+
+  if (PREVIEW) {
+    $("preview-banner").hidden = false;
+    $("token-card").hidden = true;
+    var s = document.createElement("script");
+    s.src = "data/apps.js";
+    s.onload = function () {
+      var apps = Array.isArray(window.APPS) ? window.APPS : [];
+      state.apps = apps;
+      state.archive = Array.isArray(window.APPS_ARCHIVE) ? window.APPS_ARCHIVE : [];
+      $("repo-card").hidden = false;
+      $("apps-section").hidden = false;
+      $("repo-name").textContent = OWNER + "/" + REPO;
+      $("branch-label").textContent = BRANCH;
+      status($("repo-status"), "معاينة محلية: البيانات من الملف المحلي، والحفظ متوقف.", "ok");
+      if (/(\?|&)demo=1/.test(location.search)) {
+        if (state.apps[1]) state.apps[1].hidden = true;
+        if (state.apps[2]) {
+          var moved = JSON.parse(JSON.stringify(state.apps[2]));
+          moved.archivedAt = "2026-12-28";
+          state.archive = [moved];
+          state.apps.splice(2, 1);
+        }
+      }
+      render();
+      if (/(\?|&)menu=1/.test(location.search)) {
+        var firstBtn = document.querySelector(".adm-menu-btn");
+        if (firstBtn) setTimeout(function () { firstBtn.click(); }, 60);
+      }
+    };
+    document.body.appendChild(s);
+  } else {
+    var saved = "";
+    try { saved = localStorage.getItem(TOKEN_KEY) || ""; } catch (e) {}
+    if (saved) connect(saved);
+  }
+})();
+</script>
+</body>
+</html>
