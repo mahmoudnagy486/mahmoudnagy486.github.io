@@ -207,34 +207,51 @@ function viewRead(){
   const opts=ST.meta.surahs.map(x=>`<option value="${x.n}" ${x.n===s?'selected':''}>${esc(x.name)} · ${ar(x.n)}</option>`).join('');
   let body='<div class="card"><div class="empty">جارٍ تحميل السورة…</div></div>', sub=segCount(segs.length);
   if(txt&&pg){
-    const pages=[...new Set(pg)];
-    const page=(ST.read&&ST.read.page)||(ST.read&&ST.read.from?pg[ST.read.from-1]:pages[0]);
-    const i=Math.max(0,pages.indexOf(page));
-    const ayahs=[]; for(let a=1;a<=pg.length;a++) if(pg[a-1]===page) ayahs.push(a);
-    const seg=segs.find(x=>ayahs[0]>=x.from&&ayahs[0]<=x.to)||null;
-    ST.read=ST.read||{surah:s,from:null,page:null}; ST.read.page=page;
-    if(seg) sub='المقطع '+ar(segs.indexOf(seg)+1)+' من '+ar(segs.length)+' · '+esc(seg.title||'');
-    body=(seg?`<button class="btn" style="margin:2px 0 10px" data-act="read-done" data-key="${seg.key}">تم الحفظ — اختبرني</button>`:'')+`<div class="page">
-      <div class="page-h"><span>${esc(surahName(s))}</span><span class="page-j">${seg?('الآيات '+rng(ar(seg.from),ar(seg.to))):''}</span></div>
-      <div class="mush page-b">${ayahs.map(a=>'<span class="ay">'+esc(txt[a-1])+'<span class="num">'+ar(a)+'</span></span>').join(' ')}</div>
-      <div class="page-f">${ar(page)}</div>
-    </div>
-    <div class="grid2" style="margin-top:8px">
-      <button class="btn ghost sm" data-act="page-prev" ${i<=0?'disabled':''}>الصفحة السابقة</button>
-      <button class="btn ghost sm" data-act="page-next" ${i>=pages.length-1?'disabled':''}>الصفحة التالية</button>
-    </div>
-`;
+    const nAy=pg.length;
+    // النطاق اللي المستخدم اختاره للجلسة دي (من آية إلى آية)
+    let from=(ST.read&&ST.read.from)||null, to=(ST.read&&ST.read.to)||null;
+    if(!from){
+      const fresh=segs.find(x=>!(state.progress[x.key]&&state.progress[x.key].stage));
+      from=fresh?fresh.from:1; to=fresh?fresh.to:Math.min(nAy,from+4);
+    }
+    from=Math.max(1,Math.min(from,nAy)); to=Math.max(from,Math.min(to,nAy));
+    ST.read={surah:s,from:from,to:to,page:null};
+    const rangeAyahs=[]; for(let a=from;a<=to;a++) rangeAyahs.push(a);
+    const pages=[...new Set(rangeAyahs.map(a=>pg[a-1]))];
+    const page=(ST.read.page&&pages.indexOf(ST.read.page)>=0)?ST.read.page:pages[0];
+    ST.read.page=page;
+    const ayahs=rangeAyahs.filter(a=>pg[a-1]===page);
+    const seg=segs.find(x=>from>=x.from&&from<=x.to)||null;
+    sub=(seg?('المقطع '+ar(segs.indexOf(seg)+1)+' من '+ar(segs.length)+' · '+esc(seg.title||'')):segCount(segs.length));
+    const i=pages.indexOf(page);
+    body=`<div class="card" style="padding:12px">
+        <div class="grid2">
+          <div><label>من الآية</label><input type="number" id="rd-from" min="1" max="${nAy}" value="${from}" inputmode="numeric"></div>
+          <div><label>إلى الآية</label><input type="number" id="rd-to" min="1" max="${nAy}" value="${to}" inputmode="numeric"></div>
+        </div>
+        <button class="btn lite sm" style="margin-top:10px" data-act="range-set">اعرض النطاق</button>
+      </div>
+      <button class="btn" style="margin:10px 0" data-act="read-done">تم الحفظ — اختبرني</button>
+      <div class="page">
+        <div class="page-h"><span>${esc(surahName(s))}</span><span class="page-j">الآيات ${rng(ar(from),ar(to))}</span></div>
+        <div class="mush page-b">${ayahs.map(a=>'<span class="ay">'+esc(txt[a-1])+'<span class="num">'+ar(a)+'</span></span>').join(' ')}</div>
+        <div class="page-f">${ar(page)}</div>
+      </div>
+      <div class="grid2" style="margin-top:8px">
+        <button class="btn ghost sm" data-act="page-prev" ${i<=0?'disabled':''}>الصفحة السابقة</button>
+        <button class="btn ghost sm" data-act="page-next" ${i>=pages.length-1?'disabled':''}>الصفحة التالية</button>
+      </div>`;
   }else{
     Promise.all([loadText(s),loadPages()]).then(()=>{ if(ST.route==='read'&&(!ST.read||ST.read.surah===s)) render(); }).catch(()=>toast('تعذّر تحميل النص'));
   }
   return statusBar()+`<div class="appbar"><div><div class="ttl">${esc(surahName(s))}</div>
-    <div class="sub">${sub} · صفحة ${ar((ST.read&&ST.read.page)||1)} من ${ar(604)}</div></div>${gear()}</div>
+    <div class="sub">${sub}</div></div>${gear()}</div>
     <div class="content"><select data-act="read-surah">${opts}</select>
-    <div class="sec"><span>اقرأ واحفظ</span><span class="muted">ثم اضغط تم الحفظ</span></div>
+    <div class="sec"><span>اقرأ واحفظ</span><span class="muted">اختَر النطاق ثم «تم الحفظ»</span></div>
     ${body}</div>`+nav('read');
 }
-function openRead(surah,from,page){
-  ST.read={surah:surah,from:from||null,page:page||null};
+function openRead(surah,from,to){
+  ST.read={surah:surah,from:from||null,to:to||null,page:null};
   if(ST.route!=='read'){ location.hash='#/read'; return; }
   render();
 }
@@ -361,6 +378,17 @@ function ayahCount(n){return n===1?'آية واحدة':n===2?'آيتان':(n>=3&
 function segmentByKey(key){
   const [s,f]=key.split(':').map(Number);
   return segmentsOf(s).find(x=>x.from===f)||{surah:s,from:f,to:f,key,title:null};
+}
+async function startTestSegs(segs){
+  if(!segs||!segs.length){toast('لا يوجد ما يُختبر الآن');return;}
+  $('#app').innerHTML=statusBar()+'<div class="empty">جارٍ تحضير الأسئلة…</div>';
+  try{ for(const s of [...new Set(segs.map(x=>x.surah))]) await loadText(s); }
+  catch(e){ toast('تعذّر تحميل النص'); return; }
+  const qs=buildQuestions(segs);
+  if(!qs.length){toast('لا توجد آيات كافية في هذا النطاق');return;}
+  ST.test={segs,questions:qs,idx:0,correct:0,answered:0,mode:'seg',pick:null,done:false,result:null};
+  location.hash='#/test';
+  if(ST.route==='test') render(); else ST.route='test';
 }
 async function startTest(kind,key){
   let segs=[];
@@ -561,16 +589,25 @@ document.addEventListener('click',e=>{
   }
   if(act==='test-seg'){ startTest('seg',el.dataset.key); return; }
   if(act==='read-seg'){ const g=segmentByKey(el.dataset.key); openRead(g.surah,g.from); return; }
-  if(act==='read-done'){ startTest('seg',el.dataset.key); return; }
+  if(act==='read-done'){
+    const r=ST.read; if(!r){return;}
+    const segs=[{surah:r.surah,from:r.from,to:r.to,key:r.surah+':'+r.from,title:null}];
+    startTestSegs(segs); return;
+  }
   if(act==='page-prev'||act==='page-next'){
-    const s0=ST.read.surah, pg=ST.pages[String(s0)], txt=ST.text[s0];
-    const pages=[...new Set(pg)];
-    const cur=ST.read.page||(ST.read.from?pg[ST.read.from-1]:pages[0]);
-    const i=pages.indexOf(cur)+(act==='page-next'?1:-1);
+    const s0=ST.read.surah, pg=ST.pages[String(s0)];
+    const rp=[]; for(let a=ST.read.from;a<=ST.read.to;a++) rp.push(pg[a-1]);
+    const pages=[...new Set(rp)];
+    const i=pages.indexOf(ST.read.page)+(act==='page-next'?1:-1);
     if(i<0||i>=pages.length) return;
     ST.read.page=pages[i]; render(); return;
   }
-  if(act==='read-first'){ const l=todayPortion().list; if(!l.length){toast('لا يوجد ورد اليوم');return;} openRead(l[0].surah,l[0].from); return; }
+  if(act==='range-set'){
+    const f=+($('#rd-from')||{}).value||1, t=+($('#rd-to')||{}).value||f;
+    if(t<f){ toast('النهاية قبل البداية'); return; }
+    ST.read={surah:ST.read.surah,from:f,to:t,page:null}; render(); return;
+  }
+  if(act==='read-first'){ const l=todayPortion().list; if(!l.length){toast('لا يوجد ورد اليوم');return;} openRead(l[0].surah,l[0].from,l[0].to); return; }
   if(act==='save-plan'){
     const ss=+$('#ss').value, sa=Math.max(1,+$('#sa').value||1), es=+$('#es').value, ea=Math.max(1,+$('#ea').value||1), dc=+$('#dc').value;
     const sa2=Math.min(sa,surahAyat(ss)), ea2=Math.min(ea,surahAyat(es));
