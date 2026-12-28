@@ -157,6 +157,8 @@
         ? "بيانات التطبيقات مبيتحمّلش."
         : "مفيش تطبيقات بتظهر على النسخة دي.");
     }
+    /* أدوات الإدارة بتتبني بعد ما الصفحة تفتح، وبتبان بس لو فيه توكن صالح */
+    try { bootAdmin(); } catch (errAdmin) { /* الزائر مايتأثرش لو حصلت أي مشكلة هنا */ }
   }
 
   function alreadyUnlocked() {
@@ -379,6 +381,7 @@
       actions.appendChild(op);
     }
     card.appendChild(actions);
+    if (admin.on) adminDecorateCard(card, item);
 
     return card;
   }
@@ -493,11 +496,22 @@
     var grid = document.getElementById("apps-grid");
     grid.innerHTML = "";
     var shown = 0;
-    apps.forEach(function (item) {
-      if (!isVisible(item)) return;
-      grid.appendChild(buildCard(item, { hero: shown === 0 }));
-      shown++;
-    });
+    if (admin.on) {
+      /* في وضع الإدارة بنعرض كل حاجة، حتى المخفي، عشان تقدر ترجّعه من نفس الكارت */
+      var heroUsed = false;
+      admin.list.forEach(function (item) {
+        var hero = !heroUsed && !item.hidden;
+        if (hero) heroUsed = true;
+        grid.appendChild(buildCard(item, { hero: hero }));
+        if (!item.hidden) shown++;
+      });
+    } else {
+      apps.forEach(function (item) {
+        if (!isVisible(item)) return;
+        grid.appendChild(buildCard(item, { hero: shown === 0 }));
+        shown++;
+      });
+    }
     var otherGrid = document.getElementById("other-grid");
     otherGrid.innerHTML = "";
     other.forEach(function (item) {
@@ -574,6 +588,761 @@
     if (document.visibilityState !== "visible") clearOpenTimer();
   });
   window.addEventListener("pagehide", clearOpenTimer);
+
+  /* ==================== وضع الإدارة ====================
+     أدوات الإدارة على الكارت نفسه: سويتش إخفاء/إظهار، وقايمة خيارات فيها حذف.
+     مش بتظهر غير لما المتصفح ده يكون فيه توكن جيت هوب صالح لصاحب المركز.
+     الزائر العادي مش بيتبني عنده أي عنصر من دول، فالصفحة تفضل زي ما هي بالظبط. */
+
+  var ADMIN_REPO = {
+    owner: "mahmoudnagy486",
+    repo: "mahmoudnagy486.github.io",
+    path: "center/data/apps.js",
+    branch: "main"
+  };
+  /* نفس المفتاح اللي center/admin.html بيستخدمه، فالتوكن الواحد بيشتغل في المكانين */
+  var ADMIN_TOKEN_KEY = "center-admin-token";
+  var ADMIN_API = "https://api.github.com";
+
+  var admin = {
+    on: false,
+    token: "",
+    sha: "",
+    prefix: "",
+    suffix: "",
+    list: [],
+    archive: [],
+    dirty: false,
+    busy: false,
+    actions: [],
+    ui: false
+  };
+
+  function tokenGet() { try { return localStorage.getItem(ADMIN_TOKEN_KEY) || ""; } catch (e) { return ""; } }
+  function tokenSet(v) { try { localStorage.setItem(ADMIN_TOKEN_KEY, v); } catch (e) {} }
+  function tokenDrop() { try { localStorage.removeItem(ADMIN_TOKEN_KEY); } catch (e) {} }
+
+  function adminApi(path, opts) {
+    opts = opts || {};
+    var headers = {
+      "Authorization": "Bearer " + admin.token,
+      "Accept": "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28"
+    };
+    if (opts.body) headers["Content-Type"] = "application/json";
+    return fetch(ADMIN_API + path, {
+      method: opts.method || "GET",
+      headers: headers,
+      body: opts.body || undefined,
+      cache: "no-store",
+      credentials: "omit"
+    }).then(function (res) {
+      return res.text().then(function (txt) {
+        var data = {};
+        try { data = txt ? JSON.parse(txt) : {}; } catch (e) { data = {}; }
+        if (!res.ok) {
+          var err = new Error((data && data.message) || ("HTTP " + res.status));
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+
+  function b64encode(str) {
+    var bytes = new TextEncoder().encode(str);
+    var bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function b64decode(b64) {
+    var bin = atob(String(b64).replace(/\s/g, ""));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder("utf-8").decode(bytes);
+  }
+
+  /* ---------- قراءة ملف البيانات وكتابته ----------
+     قارئ صغير لمصفوفة JavaScript مكتوبة بإيد (مفاتيح من غير علامات تنصيص،
+     تعليقات، فواصل زيادة) من غير eval، عشان يشتغل تحت أي Content-Security-Policy
+     وما يعتمدش على تحويل نصي ممكن ياكل حقل. لو الملف فيه حاجة مش مفهومة بيرمي
+     خطأ واضح بدل ما يحفظ نسخة ناقصة. */
+
+  function parseLiteralAt(src, start) {
+    var i = start;
+    var n = src.length;
+
+    function fail(msg) {
+      var line = src.slice(0, i).split("\n").length;
+      throw new Error(msg + " (سطر " + line + ")");
+    }
+    function skip() {
+      for (;;) {
+        while (i < n && /\s/.test(src.charAt(i))) i++;
+        if (src.charAt(i) === "/" && src.charAt(i + 1) === "/") {
+          while (i < n && src.charAt(i) !== "\n") i++;
+          continue;
+        }
+        if (src.charAt(i) === "/" && src.charAt(i + 1) === "*") {
+          var end = src.indexOf("*/", i + 2);
+          if (end < 0) fail("تعليق مش مقفول");
+          i = end + 2;
+          continue;
+        }
+        break;
+      }
+    }
+    function str() {
+      var q = src.charAt(i);
+      i++;
+      var out = "";
+      while (i < n) {
+        var c = src.charAt(i);
+        if (c === q) { i++; return out; }
+        if (c === "\\") {
+          var nx = src.charAt(i + 1);
+          i += 2;
+          if (nx === "n") out += "\n";
+          else if (nx === "t") out += "\t";
+          else if (nx === "r") out += "\r";
+          else if (nx === "b") out += "\b";
+          else if (nx === "f") out += "\f";
+          else if (nx === "u") { out += String.fromCharCode(parseInt(src.substr(i, 4), 16)); i += 4; }
+          else if (nx === "x") { out += String.fromCharCode(parseInt(src.substr(i, 2), 16)); i += 2; }
+          else out += nx;
+          continue;
+        }
+        out += c;
+        i++;
+      }
+      fail("نص مش مقفول");
+    }
+    function key() {
+      skip();
+      var c = src.charAt(i);
+      if (c === '"' || c === "'") return str();
+      var m = /^[A-Za-z_$][A-Za-z0-9_$]*/.exec(src.slice(i));
+      if (!m) fail("اسم حقل مش مفهوم");
+      i += m[0].length;
+      return m[0];
+    }
+    function value() {
+      skip();
+      var c = src.charAt(i);
+      if (c === "{") return object();
+      if (c === "[") return array();
+      if (c === '"' || c === "'") return str();
+      var m = /^-?\d+(\.\d+)?([eE][+-]?\d+)?/.exec(src.slice(i));
+      if (m) { i += m[0].length; return Number(m[0]); }
+      if (src.substr(i, 4) === "true") { i += 4; return true; }
+      if (src.substr(i, 5) === "false") { i += 5; return false; }
+      if (src.substr(i, 4) === "null") { i += 4; return null; }
+      fail("حاجة مش مفهومة في الملف");
+    }
+    function object() {
+      var obj = {};
+      i++;
+      for (;;) {
+        skip();
+        if (src.charAt(i) === "}") { i++; return obj; }
+        if (i >= n) fail("قوس مش مقفول");
+        var k = key();
+        skip();
+        if (src.charAt(i) !== ":") fail("ناقص نقطتين بعد " + k);
+        i++;
+        obj[k] = value();
+        skip();
+        if (src.charAt(i) === ",") { i++; continue; }
+        if (src.charAt(i) === "}") { i++; return obj; }
+        fail("ناقص فاصلة");
+      }
+    }
+    function array() {
+      var arr = [];
+      i++;
+      for (;;) {
+        skip();
+        if (src.charAt(i) === "]") { i++; return arr; }
+        if (i >= n) fail("قوس مش مقفول");
+        arr.push(value());
+        skip();
+        if (src.charAt(i) === ",") { i++; continue; }
+        if (src.charAt(i) === "]") { i++; return arr; }
+        fail("ناقص فاصلة");
+      }
+    }
+
+    var val = value();
+    return { value: val, end: i };
+  }
+
+  var APPS_HEAD_RE = /window\.APPS\s*=\s*/;
+  var ARCHIVE_HEAD_RE = /window\.APPS_ARCHIVE\s*=\s*/;
+
+  function skipToSemicolon(text, at) {
+    var k = at;
+    while (k < text.length && /\s/.test(text.charAt(k))) k++;
+    if (text.charAt(k) === ";") k++;
+    return k;
+  }
+
+  function parseAppsFile(text) {
+    var m = APPS_HEAD_RE.exec(text);
+    if (!m) throw new Error("مش لاقي window.APPS في الملف");
+    var parsed = parseLiteralAt(text, m.index + m[0].length);
+    var appsEnd = skipToSemicolon(text, parsed.end);
+
+    var rest = text.slice(appsEnd);
+    var archive = [];
+    var am = ARCHIVE_HEAD_RE.exec(rest);
+    if (am) {
+      var ap = parseLiteralAt(rest, am.index + am[0].length);
+      archive = ap.value;
+      var aEnd = skipToSemicolon(rest, ap.end);
+      /* بنشيل بلوك الأرشيف ومعاه التعليق اللي فوقه، عشان ما يتكررش عند الحفظ */
+      var cut = am.index;
+      var before = rest.slice(0, am.index);
+      var from = am.index;
+      for (;;) {
+        var idx = before.lastIndexOf("/*", from - 1);
+        if (idx < 0) break;
+        var close = before.indexOf("*/", idx);
+        if (close > idx && /^\s*$/.test(before.slice(close + 2))) { cut = idx; break; }
+        from = idx;
+      }
+      rest = rest.slice(0, cut).replace(/\s+$/, "\n\n") + rest.slice(aEnd).replace(/^\s*/, "");
+    }
+
+    return {
+      prefix: text.slice(0, m.index) + "window.APPS = ",
+      suffix: rest,
+      apps: parsed.value,
+      archive: archive
+    };
+  }
+
+  function buildAppsFile(state) {
+    var out = state.prefix + JSON.stringify(state.list, null, 2) + ";\n";
+    if (state.archive.length) {
+      out += "\n/* تطبيقات محذوفة من العرض: بترجع من صفحة الإدارة، وملفاتها باقية زي ما هي */\n" +
+        "window.APPS_ARCHIVE = " + JSON.stringify(state.archive, null, 2) + ";\n";
+    }
+    return out + state.suffix;
+  }
+
+  function adminFileUrl() {
+    return "/repos/" + ADMIN_REPO.owner + "/" + ADMIN_REPO.repo + "/contents/" + ADMIN_REPO.path +
+      "?ref=" + encodeURIComponent(ADMIN_REPO.branch);
+  }
+
+  /* ---------- تحميل بيانات المركز من جيت هوب ---------- */
+
+  function adminLoad() {
+    return adminApi(adminFileUrl()).then(function (data) {
+      var text = b64decode(data.content);
+      var parsed = parseAppsFile(text);
+      admin.sha = data.sha;
+      admin.prefix = parsed.prefix;
+      admin.suffix = parsed.suffix;
+      admin.list = parsed.apps;
+      admin.archive = parsed.archive;
+      admin.dirty = false;
+      admin.busy = false;
+      admin.actions = [];
+      admin.on = true;
+      adminBuildUI();
+      document.body.classList.add("is-admin");
+      var strip = document.getElementById("admin-strip");
+      if (strip) strip.hidden = false;
+      var entry = document.getElementById("admin-entry");
+      if (entry) entry.classList.add("is-on");
+      adminSetStatus("متصل. أي تغيير بيتحفظ لما تضغط «حفظ على المركز». عدد التطبيقات في الملف: " + arabicNum(admin.list.length));
+      renderGrids();
+      adminRenderArchive();
+      adminRenderBar();
+    });
+  }
+
+  /* ---------- واجهة الإدارة (بتتبني مرة واحدة) ---------- */
+
+  function iconLock() {
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.8");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    var rect = document.createElementNS(ns, "rect");
+    rect.setAttribute("x", "4.5");
+    rect.setAttribute("y", "10.5");
+    rect.setAttribute("width", "15");
+    rect.setAttribute("height", "9.5");
+    rect.setAttribute("rx", "2.4");
+    var path = document.createElementNS(ns, "path");
+    path.setAttribute("d", "M8.2 10.5V7.6a3.8 3.8 0 0 1 7.6 0v2.9");
+    svg.appendChild(rect);
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function iconDots() {
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "currentColor");
+    svg.setAttribute("aria-hidden", "true");
+    var ys = [6, 12, 18];
+    for (var i = 0; i < ys.length; i++) {
+      var c = document.createElementNS(ns, "circle");
+      c.setAttribute("cx", "12");
+      c.setAttribute("cy", String(ys[i]));
+      c.setAttribute("r", "1.7");
+      svg.appendChild(c);
+    }
+    return svg;
+  }
+
+  function adminBuildDialog() {
+    var dlg = el("div", "admin-dialog");
+    dlg.id = "admin-dialog";
+    dlg.hidden = true;
+
+    var card = el("div", "admin-dialog-card");
+    card.setAttribute("role", "dialog");
+    card.setAttribute("aria-modal", "true");
+    card.setAttribute("aria-labelledby", "admin-dialog-title");
+
+    var title = el("h2", "admin-dialog-title", "دخول الإدارة");
+    title.id = "admin-dialog-title";
+    card.appendChild(title);
+    card.appendChild(el("p", "admin-dialog-note",
+      "الصق توكن جيت هوب بتاع المركز (صلاحية Contents قراءة وكتابة). بيتخزن في المتصفح ده لوحده، ومش بيتبعت لأي مكان غير api.github.com."));
+
+    var input = document.createElement("input");
+    input.className = "admin-dialog-input";
+    input.id = "admin-token-input";
+    input.type = "password";
+    input.autocomplete = "off";
+    input.spellcheck = false;
+    input.dir = "ltr";
+    input.placeholder = "github_pat_...";
+    input.setAttribute("aria-label", "توكن جيت هوب");
+    card.appendChild(input);
+
+    var err = el("p", "admin-dialog-error", "");
+    err.id = "admin-dialog-error";
+    card.appendChild(err);
+
+    var row = el("div", "admin-dialog-row");
+    var go = el("button", "btn btn-primary", "اتصال");
+    go.type = "button";
+    go.id = "admin-token-go";
+    var cancel = el("button", "btn btn-ghost", "إلغاء");
+    cancel.type = "button";
+    row.appendChild(go);
+    row.appendChild(cancel);
+    card.appendChild(row);
+
+    dlg.appendChild(card);
+    document.body.appendChild(dlg);
+
+    function close() { dlg.hidden = true; }
+    cancel.addEventListener("click", close);
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) close(); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !dlg.hidden) close();
+    });
+    go.addEventListener("click", function () { adminConnect(input.value.replace(/^\s+|\s+$/g, "")); });
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); go.click(); }
+    });
+  }
+
+  function adminBuildUI() {
+    if (admin.ui) return;
+    admin.ui = true;
+
+    /* زر دخول الإدارة: أيقونة صغيرة في ركن الهيدر، مش في طريق حد */
+    var header = document.querySelector(".site-header");
+    if (header && !document.getElementById("admin-entry")) {
+      var entry = el("button", "admin-entry");
+      entry.type = "button";
+      entry.id = "admin-entry";
+      entry.title = "الإدارة";
+      entry.setAttribute("aria-label", "دخول الإدارة");
+      entry.appendChild(iconLock());
+      entry.addEventListener("click", function (e) { e.stopPropagation(); adminOpenDialog(); });
+      header.appendChild(entry);
+    }
+
+    /* شريط حالة الإدارة، تحت الهيدر */
+    var strip = el("div", "admin-strip");
+    strip.id = "admin-strip";
+    strip.hidden = true;
+    var inner = el("div", "wrap admin-strip-inner");
+    inner.appendChild(el("span", "admin-strip-tag", "وضع الإدارة"));
+    var note = el("span", "admin-strip-note", "");
+    note.id = "admin-strip-note";
+    inner.appendChild(note);
+    var reload = el("button", "btn btn-ghost", "تحديث من جيت هوب");
+    reload.type = "button";
+    reload.id = "admin-reload";
+    reload.addEventListener("click", function () { adminReload(); });
+    inner.appendChild(reload);
+    var signout = el("button", "btn btn-ghost", "خروج");
+    signout.type = "button";
+    signout.addEventListener("click", function () { adminSignOut(); });
+    inner.appendChild(signout);
+    strip.appendChild(inner);
+    if (header && header.parentNode) header.parentNode.insertBefore(strip, header.nextSibling);
+
+    /* بلوك «محذوف من العرض» تحت التطبيقات */
+    var arch = el("section", "admin-archive");
+    arch.id = "admin-archive";
+    arch.hidden = true;
+    var anchor = document.getElementById("hidden-bar") || document.getElementById("apps-grid");
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(arch, anchor.nextSibling);
+
+    /* شريط الحفظ تحت */
+    var bar = el("div", "admin-savebar");
+    bar.id = "admin-savebar";
+    bar.hidden = true;
+    var barNote = el("span", "admin-savebar-note", "");
+    barNote.id = "admin-savebar-note";
+    bar.appendChild(barNote);
+    var revert = el("button", "btn btn-ghost", "تراجع");
+    revert.type = "button";
+    revert.addEventListener("click", function () { adminReload(); });
+    bar.appendChild(revert);
+    var save = el("button", "btn btn-primary", "حفظ على المركز");
+    save.type = "button";
+    save.id = "admin-save";
+    save.addEventListener("click", function () { adminSave(); });
+    bar.appendChild(save);
+    document.body.appendChild(bar);
+
+    adminBuildDialog();
+  }
+
+  function adminSetStatus(msg) {
+    var note = document.getElementById("admin-strip-note");
+    if (note) note.textContent = msg || "";
+  }
+
+  function adminRenderBar() {
+    var bar = document.getElementById("admin-savebar");
+    if (!bar) return;
+    var show = admin.on && admin.dirty;
+    bar.hidden = !show;
+    document.body.classList.toggle("has-admin-bar", !!show);
+    var note = document.getElementById("admin-savebar-note");
+    if (note) note.textContent = admin.busy ? "بيحفظ…" : "فيه تغييرات لسه متحفظتش";
+    var save = document.getElementById("admin-save");
+    if (save) save.disabled = !!admin.busy;
+  }
+
+  function adminRenderArchive() {
+    var box = document.getElementById("admin-archive");
+    if (!box) return;
+    box.innerHTML = "";
+    if (!admin.archive.length) { box.hidden = true; return; }
+    box.hidden = false;
+    box.appendChild(el("h3", "admin-archive-title", "محذوف من العرض (" + arabicNum(admin.archive.length) + ")"));
+    var list = el("ul", "hidden-list admin-archive-list");
+    admin.archive.forEach(function (item) {
+      var li = el("li", "hidden-item");
+      li.appendChild(el("span", "hidden-name", item.name || "(بلا اسم)"));
+      var back = el("button", "btn btn-ghost hidden-back", "استرجاع");
+      back.type = "button";
+      back.addEventListener("click", function () { adminRestore(item); });
+      li.appendChild(back);
+      list.appendChild(li);
+    });
+    box.appendChild(list);
+  }
+
+  /* ---------- أدوات على الكارت نفسه ---------- */
+
+  function adminDecorateCard(card, item) {
+    if (item.hidden) card.classList.add("card-admin-off");
+
+    var row = el("div", "card-admin");
+
+    var wrap = el("label", "card-admin-switch");
+    var input = document.createElement("input");
+    input.type = "checkbox";
+    input.checked = !item.hidden;
+    input.setAttribute("role", "switch");
+    input.setAttribute("aria-label", (item.hidden ? "إظهار " : "إخفاء ") + (item.name || ""));
+    var track = el("span", "card-admin-track");
+    var label = el("span", "card-admin-switch-label", item.hidden ? "مخفي" : "ظاهر");
+    wrap.appendChild(input);
+    wrap.appendChild(track);
+    wrap.appendChild(label);
+    input.addEventListener("change", function () { adminToggleHidden(item, !input.checked); });
+    row.appendChild(wrap);
+
+    var tools = el("div", "card-admin-tools");
+    var btn = el("button", "card-menu-btn");
+    btn.type = "button";
+    btn.setAttribute("aria-haspopup", "true");
+    btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-label", "خيارات " + (item.name || ""));
+    btn.appendChild(iconDots());
+
+    var menu = el("div", "card-menu");
+    menu.hidden = true;
+
+    var toggle = el("button", "card-menu-item", item.hidden ? "إظهار في المركز" : "إخفاء من المركز");
+    toggle.type = "button";
+    toggle.addEventListener("click", function () {
+      closeAllMenus();
+      adminToggleHidden(item, !item.hidden);
+    });
+    menu.appendChild(toggle);
+
+    var del = el("button", "card-menu-item danger", "حذف من المركز");
+    del.type = "button";
+    del.addEventListener("click", function () {
+      closeAllMenus();
+      adminRemove(item);
+    });
+    menu.appendChild(del);
+
+    if (item.downloadUrl || item.webUrl) menu.appendChild(document.createElement("hr"));
+
+    if (item.downloadUrl) {
+      var copy = el("button", "card-menu-item", "نسخ رابط التحميل");
+      copy.type = "button";
+      copy.addEventListener("click", function () { adminCopyLink(item, copy); });
+      menu.appendChild(copy);
+    }
+    if (item.webUrl) {
+      var open = el("button", "card-menu-item", "فتح نسخة الويب");
+      open.type = "button";
+      open.addEventListener("click", function () {
+        closeAllMenus();
+        window.open(item.webUrl, "_blank", "noopener");
+      });
+      menu.appendChild(open);
+    }
+
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var opening = menu.hidden;
+      closeAllMenus();
+      if (opening) {
+        menu.hidden = false;
+        btn.setAttribute("aria-expanded", "true");
+      }
+    });
+
+    tools.appendChild(btn);
+    tools.appendChild(menu);
+    row.appendChild(tools);
+    card.appendChild(row);
+  }
+
+  function adminMarkDirty() {
+    admin.dirty = true;
+    renderGrids();
+    adminRenderArchive();
+    adminRenderBar();
+  }
+
+  function adminToggleHidden(item, hidden) {
+    if (hidden) item.hidden = true; else delete item.hidden;
+    admin.actions.push((hidden ? "إخفاء " : "إظهار ") + "«" + (item.name || "") + "»");
+    adminMarkDirty();
+  }
+
+  function adminRemove(item) {
+    var ok = window.confirm("تحذف «" + (item.name || "") + "» من عرض المركز؟\nملفات الـ APK ونسخة الويب مش هتتمسح، وتقدر ترجّعه من «محذوف من العرض» تحت.");
+    if (!ok) return;
+    var i = admin.list.indexOf(item);
+    if (i < 0) return;
+    admin.list.splice(i, 1);
+    var copy = {};
+    for (var k in item) if (Object.prototype.hasOwnProperty.call(item, k)) copy[k] = item[k];
+    delete copy.hidden;
+    copy.archivedAt = new Date().toISOString().slice(0, 10);
+    /* بنسجّل مكانه الأصلي عشان لما يترجع يرجع في نفس الترتيب */
+    copy.archivedIndex = i;
+    admin.archive.unshift(copy);
+    admin.actions.push("حذف «" + (item.name || "") + "» من العرض");
+    adminMarkDirty();
+  }
+
+  function adminRestore(item) {
+    var i = admin.archive.indexOf(item);
+    if (i < 0) return;
+    admin.archive.splice(i, 1);
+    var copy = {};
+    for (var k in item) if (Object.prototype.hasOwnProperty.call(item, k)) copy[k] = item[k];
+    var at = typeof item.archivedIndex === "number" ? item.archivedIndex : admin.list.length;
+    if (!(at >= 0)) at = admin.list.length;
+    if (at > admin.list.length) at = admin.list.length;
+    delete copy.archivedAt;
+    delete copy.archivedIndex;
+    admin.list.splice(at, 0, copy);
+    admin.actions.push("استرجاع «" + (item.name || "") + "»");
+    adminMarkDirty();
+  }
+
+  function adminCopyLink(item, btn) {
+    var url = item.downloadUrl || "";
+    if (!url) { btn.textContent = "مفيش رابط تحميل"; return; }
+    function done() {
+      btn.textContent = "اتنسخ";
+      setTimeout(function () { btn.textContent = "نسخ رابط التحميل"; }, 1200);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, function () { window.prompt("انسخ الرابط:", url); });
+    } else {
+      window.prompt("انسخ الرابط:", url);
+    }
+  }
+
+  /* ---------- الحفظ ---------- */
+
+  function adminCommitMessage() {
+    var acts = admin.actions.slice(0, 5).join("، ");
+    return "إدارة المركز: " + (acts || "تحديث ظهور التطبيقات");
+  }
+
+  function adminSave() {
+    if (admin.busy || !admin.dirty) return;
+    if (!admin.token) { adminSetStatus("محتاج توكن الأول."); return; }
+    admin.busy = true;
+    adminRenderBar();
+    adminSetStatus("بيحفظ على المركز…");
+    var text = buildAppsFile(admin);
+    adminApi(adminFileUrl())
+      .then(function (fresh) {
+        if (fresh.sha !== admin.sha) {
+          throw new Error("الملف اتغير من مكان تاني. اضغط «تحديث من جيت هوب» وجرب تاني.");
+        }
+        return adminApi("/repos/" + ADMIN_REPO.owner + "/" + ADMIN_REPO.repo + "/contents/" + ADMIN_REPO.path, {
+          method: "PUT",
+          body: JSON.stringify({
+            message: adminCommitMessage(),
+            content: b64encode(text),
+            sha: admin.sha,
+            branch: ADMIN_REPO.branch
+          })
+        });
+      })
+      .then(function (data) {
+        if (data && data.content && data.content.sha) admin.sha = data.content.sha;
+        admin.dirty = false;
+        admin.busy = false;
+        admin.actions = [];
+        adminSetStatus("اتحفظ على المركز. التغيير بيظهر على الموقع بعد دقيقة تقريبًا.");
+        adminRenderArchive();
+        adminRenderBar();
+      })
+      .catch(function (err) {
+        admin.busy = false;
+        adminSetStatus("الحفظ فشل: " + (err && err.message ? err.message : "خطأ غير معروف"));
+        adminRenderBar();
+      });
+  }
+
+  function adminReload() {
+    if (admin.dirty && !window.confirm("فيه تغييرات لسه متحفظتش. تحمّل النسخة اللي على جيت هوب وتضيّعها؟")) return;
+    adminSetStatus("بيقرأ من جيت هوب…");
+    adminLoad().catch(function (err) {
+      admin.busy = false;
+      adminSetStatus("مش قادر أقرا الملف: " + (err && err.message ? err.message : "خطأ غير معروف"));
+    });
+  }
+
+  /* ---------- الدخول والخروج ---------- */
+
+  function adminOpenDialog() {
+    adminBuildUI();
+    var dlg = document.getElementById("admin-dialog");
+    var input = document.getElementById("admin-token-input");
+    var go = document.getElementById("admin-token-go");
+    document.getElementById("admin-dialog-error").textContent = "";
+    go.disabled = false;
+    go.textContent = "اتصال";
+    input.value = "";
+    dlg.hidden = false;
+    setTimeout(function () {
+      try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+    }, 30);
+  }
+
+  function adminConnect(token) {
+    var errEl = document.getElementById("admin-dialog-error");
+    var go = document.getElementById("admin-token-go");
+    if (!token) { errEl.textContent = "الصق التوكن الأول."; return; }
+    errEl.textContent = "";
+    go.disabled = true;
+    go.textContent = "بيتحقق…";
+    admin.token = token;
+    var want = (ADMIN_REPO.owner + "/" + ADMIN_REPO.repo).toLowerCase();
+    adminApi("/repos/" + ADMIN_REPO.owner + "/" + ADMIN_REPO.repo)
+      .then(function (repo) {
+        var full = String((repo && repo.full_name) || "").toLowerCase();
+        var canWrite = !!(repo && repo.permissions && repo.permissions.push);
+        if (full !== want || !canWrite) throw new Error("التوكن مش مقبول على المستودع ده.");
+        return adminLoad();
+      })
+      .then(function () {
+        tokenSet(token);
+        document.getElementById("admin-dialog").hidden = true;
+      })
+      .catch(function (err) {
+        admin.token = "";
+        admin.on = false;
+        errEl.textContent = "مش قادر أدخل: " + (err && err.message ? err.message : "خطأ غير معروف");
+        go.disabled = false;
+        go.textContent = "اتصال";
+      });
+  }
+
+  function adminSignOut() {
+    tokenDrop();
+    admin.token = "";
+    admin.on = false;
+    admin.dirty = false;
+    admin.busy = false;
+    admin.list = [];
+    admin.archive = [];
+    document.body.classList.remove("is-admin", "has-admin-bar");
+    var strip = document.getElementById("admin-strip");
+    if (strip) strip.hidden = true;
+    var bar = document.getElementById("admin-savebar");
+    if (bar) bar.hidden = true;
+    var arch = document.getElementById("admin-archive");
+    if (arch) { arch.innerHTML = ""; arch.hidden = true; }
+    var entry = document.getElementById("admin-entry");
+    if (entry) entry.classList.remove("is-on");
+    renderGrids();
+  }
+
+  function bootAdmin() {
+    adminBuildUI();
+    var saved = tokenGet();
+    if (!saved) return;
+    admin.token = saved;
+    adminLoad().catch(function (err) {
+      admin.token = "";
+      admin.on = false;
+      admin.busy = false;
+      /* توكن مرفوض أو مش موجود: بنشيله بهدوء ونرجع لوضع الزائر.
+         لو المشكلة شبكة، بنسيبه لحد المرة الجاية. */
+      var st = err && err.status;
+      if (st === 401 || st === 403 || st === 404) tokenDrop();
+    });
+  }
 
   if (alreadyUnlocked()) {
     openSite();

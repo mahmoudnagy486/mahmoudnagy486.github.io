@@ -129,6 +129,7 @@ body {
 /* ---------- الهيدر ---------- */
 
 .site-header {
+  position: relative;
   padding: 62px 0 30px;
   border-bottom: 1px solid var(--line);
   background: linear-gradient(180deg, #faf7ef 0%, rgba(250, 247, 239, 0) 100%);
@@ -619,4 +620,235 @@ body {
 @media (max-width: 640px) {
   .grid > .card:first-child { padding: 20px; }
   .grid > .card:first-child .card-name { font-size: 1.35rem; }
+}
+
+/* ==================== وضع الإدارة ====================
+   كل اللي تحت ده للعناصر اللي بتتبني بس لما المتصفح يكون فيه توكن صالح.
+   الزائر العادي مش بيتبني عنده أي عنصر منها، فمفيش أي تغيير في شكله. */
+
+/* زر صغير في ركن الهيدر: مدخل الإدارة، مش في طريق حد */
+.admin-entry {
+  position: absolute;
+  top: 14px;
+  inset-inline-start: 14px;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  opacity: .4;
+  cursor: pointer;
+  transition: opacity .15s ease, color .15s ease, background .15s ease, border-color .15s ease;
+}
+.admin-entry:hover,
+.admin-entry:focus-visible {
+  opacity: 1;
+  color: var(--accent-dark);
+  background: var(--surface);
+  border-color: var(--line);
+}
+.admin-entry:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.admin-entry svg { width: 17px; height: 17px; }
+.admin-entry.is-on {
+  opacity: 1;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: transparent;
+}
+
+/* شريط حالة الإدارة */
+.admin-strip {
+  background: var(--accent-soft);
+  border-bottom: 1px solid var(--line);
+  color: var(--accent-dark);
+  font-size: 13.5px;
+}
+.admin-strip[hidden] { display: none !important; }
+.admin-strip-inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+.admin-strip-tag {
+  font-weight: 600;
+  font-size: 12.5px;
+  letter-spacing: .04em;
+  background: var(--accent);
+  color: #fdfcf8;
+  border-radius: 999px;
+  padding: 3px 11px;
+}
+.admin-strip-note { color: var(--ink-soft); margin-inline-end: auto; }
+.admin-strip .btn { font-size: 12.5px; padding: 6px 12px; }
+
+/* نافذة التوكن */
+.admin-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(29, 39, 36, .42);
+}
+.admin-dialog[hidden] { display: none !important; }
+.admin-dialog-card {
+  width: 100%;
+  max-width: 390px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  padding: 24px 22px 20px;
+}
+.admin-dialog-title {
+  font-family: "Amiri", "Noto Naskh Arabic", serif;
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+.admin-dialog-note {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+.admin-dialog-input {
+  width: 100%;
+  font: inherit;
+  font-size: 15px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+}
+.admin-dialog-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(31, 95, 82, .12);
+}
+.admin-dialog-error {
+  min-height: 1.2em;
+  margin: 9px 0 0;
+  font-size: 13px;
+  color: #9c3b2e;
+}
+.admin-dialog-row { display: flex; gap: 9px; margin-top: 12px; }
+.admin-dialog-row .btn { flex: 1 1 auto; }
+
+/* أدوات الكارت: سويتش + قايمة خيارات */
+.card-admin {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.card-admin-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-inline-end: auto;
+}
+.card-admin-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.card-admin-track {
+  width: 40px;
+  height: 24px;
+  border-radius: 999px;
+  background: #ddd6c6;
+  position: relative;
+  flex: 0 0 auto;
+  transition: background .15s ease;
+}
+.card-admin-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  inset-inline-start: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+  transition: transform .15s ease;
+}
+.card-admin-switch input:checked + .card-admin-track { background: var(--accent); }
+.card-admin-switch input:checked + .card-admin-track::after { transform: translateX(-16px); }
+html[dir="ltr"] .card-admin-switch input:checked + .card-admin-track::after { transform: translateX(16px); }
+.card-admin-switch input:focus-visible + .card-admin-track { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+.card-admin-tools { position: relative; display: flex; align-items: center; }
+.card-menu-item.danger { color: #9c3b2e; }
+.card-menu-item.danger:hover { background: #fbf3f0; color: #8a2f22; }
+.card-menu hr { border: 0; border-top: 1px solid var(--line); margin: 5px 2px; }
+
+/* الكارت المخفي: نفس الكارت بس باهت وواضح إنه مخفي */
+.card.card-admin-off {
+  background: #faf7ef;
+  border-color: #d9d0bd;
+}
+.card.card-admin-off .card-top,
+.card.card-admin-off .card-actions { opacity: .55; }
+
+/* بلوك «محذوف من العرض» */
+.admin-archive {
+  margin-top: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.admin-archive[hidden] { display: none !important; }
+.admin-archive-title {
+  font-family: "Amiri", "Noto Naskh Arabic", serif;
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--ink-soft);
+}
+.admin-archive-list { margin: 0; }
+
+/* شريط الحفظ */
+.admin-savebar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 11px 22px calc(11px + env(safe-area-inset-bottom));
+  background: rgba(255, 253, 248, .97);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -12px 30px -24px rgba(29, 39, 36, .5);
+}
+.admin-savebar[hidden] { display: none !important; }
+.admin-savebar-note { font-size: 13.5px; color: var(--ink-soft); margin-inline-end: auto; }
+.admin-savebar .btn { font-size: 14px; padding: 9px 15px; }
+body.has-admin-bar { padding-bottom: 78px; }
+
+@media (max-width: 640px) {
+  .admin-strip-inner { gap: 8px; }
+  .admin-strip-note { flex: 1 1 100%; }
+  .admin-savebar { padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+  .admin-savebar-note { flex: 1 1 100%; }
 }
