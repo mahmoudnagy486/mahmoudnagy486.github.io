@@ -187,22 +187,35 @@ async function auPlayIdx(i){
   const a = auAudio();
   a.src = rec ? URL.createObjectURL(rec.blob) : it.url;
   a.playbackRate = AU.rate;
-  try{ await a.play(); }catch(e){ if(AU.onError) AU.onError('تعذّر التشغيل'); }
+  try{ await a.play(); auNative('start', it); }catch(e){ if(AU.onError) AU.onError('تعذّر التشغيل'); }
   if(AU.onTrack) AU.onTrack(it, i, AU.list.length);
   if(window.savePos && it && it.surah && it.ayah) savePos(it.surah, it.ayah);
 }
 function auToggle(){
   const a = auAudio();
   if(!a.src) return false;
-  if(a.paused){ a.play(); } else { a.pause(); }
+  if(a.paused){ a.play(); auNative('start', AU.list[AU.idx]); } else { a.pause(); auNative('pause'); }
   return !a.paused;
 }
+function auResume(){ const a=auAudio(); if(a.src){ a.play(); auNative('start', AU.list[AU.idx]); } }
+function auPause(){ const a=auAudio(); if(a.src){ a.pause(); auNative('pause'); } }
 function auNext(){ if(AU.idx+1 < AU.list.length) auPlayIdx(AU.idx+1); else { if(AU.repeat==='all') auPlayIdx(0); else auStop(); } }
 function auPrev(){ if(AU.idx>0) auPlayIdx(AU.idx-1); }
-function auStop(){ const a = auAudio(); a.pause(); a.removeAttribute('src'); AU.list=[]; AU.idx=0; if(AU.onTrack) AU.onTrack(null); }
+function auStop(){ const a = auAudio(); a.pause(); a.removeAttribute('src'); AU.list=[]; AU.idx=0; auNative('stop'); if(AU.onTrack) AU.onTrack(null); }
 function auSeek(sec){ const a=auAudio(); try{ a.currentTime=sec; }catch(e){} }
 function auRate(r){ AU.rate=r; auAudio().playbackRate=r; }
 function auIsPlaying(){ return AU.player && !AU.player.paused; }
+/* تشغيل في الخلفية: نخبّر الغلاف الأندرويدي عشان يشغّل خدمة وإشعار تحكم */
+function auNative(kind, it){
+  if(!window.HifzyNative) return;
+  try{
+    if(kind==='start'&&window.HifzyNative.audioStarted){
+      const nm=(typeof surahName==='function'&&it)?surahName(it.surah):'';
+      window.HifzyNative.audioStarted(nm?('سورة '+nm+' · آية '+it.ayah):'حفظي', 'حفظي — تلاوة');
+    } else if(kind==='pause'&&window.HifzyNative.audioPaused) window.HifzyNative.audioPaused();
+    else if(kind==='stop'&&window.HifzyNative.audioStopped) window.HifzyNative.audioStopped();
+  }catch(e){}
+}
 
 /* قائمة الآيات لنطاق: سورة/من/إلى، بالمشغّل الحالي */
 function auItemsFor(reciterId, surah, from, to){
