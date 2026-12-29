@@ -10,7 +10,7 @@
   --ui:'Amiri','Noto Naskh Arabic',system-ui,sans-serif;
   --display:'Amiri','Noto Naskh Arabic',serif;
   --ink:#16241C;--green:#0E4A35;--green2:#12694A;--gold:#C9A227;--gold2:#8A6B2A;
-  --paper:#F8F2E4;--card:#FFFCF3;--line:#E6D9BC;--muted:#8A948A;--soft:#F0EBDE;--red:#A2472C;
+  --quran:'AmiriQ','Amiri',serif;--paper:#F8F2E4;--card:#FFFCF3;--line:#E6D9BC;--muted:#8A948A;--soft:#F0EBDE;--red:#A2472C;
 }
 html,body{min-height:100%;-webkit-text-size-adjust:100%}
 html{scroll-behavior:smooth}
@@ -202,16 +202,106 @@ label{font-size:11px;color:#6E7A70;font-weight:700;display:block;margin:10px 2px
 /* ---------- ألوان المواضيع جوه المصحف ---------- */
 .mush .ay.tinted{padding:0;margin:0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 /* صفحة المصحف الحقيقية: 15 سطر */
-.mpage{background:#FCF7EA;border:1px solid #E3D6B6;border-radius:8px;padding:12px 14px;
+.mpage{background:#FCF7EA;border:1px solid #E3D6B6;border-radius:8px;padding:10px 12px;
   box-shadow:inset 0 0 0 3px #FCF7EA,inset 0 0 0 4px #E7D9B4;
-  height:calc(100dvh - 250px);min-height:420px;display:flex;flex-direction:column;position:relative}
-.mline{flex:1 1 0;display:flex;align-items:center;overflow:hidden}
-.ltext{width:100%;text-align:justify;text-align-last:justify;font-family:'AmiriQ';
-  font-size:var(--fs,20px);line-height:1.95;color:#14241C;direction:rtl}
+  display:flex;flex-direction:column;position:relative}
+.mline{flex:1 1 0;min-height:0;display:flex;align-items:center}
+.ltext{width:100%;text-align:justify;text-align-last:justify;font-family:var(--qfont,'AmiriQ'),serif;
+  font-size:var(--fs,20px);line-height:1.62;color:#14241C;direction:rtl;white-space:nowrap}
 .mpage-n{text-align:center;font-family:var(--display);font-size:12px;color:#8A6B1F;padding-top:2px}
 .ltext .hl{border-radius:3px;padding:1px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .ltext .w{cursor:pointer}
 .ltext .med{color:#8A6B1F;font-family:var(--display);font-size:.72em;margin:0 2px;cursor:pointer}
-@media (min-width:700px){ .mpage{height:calc(100dvh - 230px)} }
+
 .tlabel{display:inline-block;font-family:var(--ui);font-size:10px;font-weight:700;border-radius:999px;
   padding:1px 8px;margin:0 1px;border:1px solid transparent;vertical-align:middle;line-height:1.6}
+
+/* خط مصحف المدينة: KFGQPC Uthmanic Script HAFS */
+@font-face{font-family:'HafsQ';src:url('fonts/hafs.woff2') format('woff2');font-display:block;font-weight:400}
+.ltext{font-family:var(--qfont,'AmiriQ'),serif}
+.mline .med{display:inline-flex;align-items:center;justify-content:center;min-width:1.46em;height:1.46em;
+  border-radius:999px;border:1px solid #C9A227;color:#8A6B1F;font-family:var(--display);
+  font-size:.58em;line-height:1;margin:0 .2em;vertical-align:middle;
+  background:radial-gradient(circle,#FCF7EA 52%,#F2E3BC 53%);
+  box-shadow:0 0 0 1.5px #FCF7EA,0 0 0 2.5px rgba(201,162,39,.42)}
+/* شريط أدوات فوق الصفحة، مياخدش مساحة من النص */
+.readbar{display:flex;gap:6px;align-items:center;margin:6px 0 6px}
+.readbar select{flex:1;min-height:38px;padding:6px 10px;font-size:13px;margin:0}
+.readbar .iconbtn{width:38px;height:38px;border-radius:10px}
+
+/* ---------- صفحة المصحف: الشاشة للقرآن، والتحكم في زرار عائم ---------- */
+.fab{position:fixed;left:14px;bottom:86px;width:44px;height:44px;border-radius:50%;
+  border:1px solid rgba(14,74,53,.18);background:rgba(253,249,238,.75);color:var(--green);
+  font-size:17px;z-index:55;backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.10)}
+.ctrl-panel{position:fixed;left:10px;right:10px;bottom:78px;z-index:56;max-width:520px;margin:0 auto;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;
+  box-shadow:0 10px 30px rgba(0,0,0,.16)}
+.ctrl-panel select{margin:0}
+
+/* ---------- شريط اسم السورة، البسملة، وصدق الله العظيم ---------- */
+.mline.srow{flex:0 0 auto;align-items:center;justify-content:center;padding:2px 0}
+.sband{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;
+  width:100%;min-height:20px;padding:1px 26px 1px 10px;border:1px solid #C8A24A;border-radius:7px;
+  background:linear-gradient(180deg,#12613F,#0E4A35);color:#FBF4DF;
+  box-shadow:inset 0 0 0 2px rgba(251,244,223,.13);font-family:'AmiriQ',serif;
+  font-size:calc(var(--fs,20px) * .66)}
+.sband .sb-name{font-size:1.02em;padding:0 4px;white-space:nowrap}
+.sband .sb-side{font-family:var(--ui);font-size:9.5px;opacity:.92;white-space:nowrap}
+.sband .sb-no{position:absolute;right:5px;top:50%;transform:translateY(-50%);
+  width:18px;height:18px;border-radius:50%;border:1px solid rgba(200,162,74,.9);
+  display:flex;align-items:center;justify-content:center;font-family:var(--ui);font-size:9px}
+.mline.sboth{flex:0 0 auto;flex-direction:column;justify-content:center;gap:1px;padding:1px 0}
+.mline.sboth .sband{min-height:18px;font-size:calc(var(--fs,20px) * .58)}
+.mbasm{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;
+  font-family:'AmiriQ',serif;color:#0E4A35;font-size:calc(var(--fs,20px) * .8)}
+.mbasm .btxt{font-size:calc(var(--fs,20px) * 1.02);white-space:nowrap;word-spacing:.22em;font-family:var(--bfont,'AmiriQ'),serif}
+.mbasm .bline{flex:1;border-top:1px solid rgba(200,162,74,.28)}
+.mline.has-sadaq{flex:1.7 1 0;flex-direction:column;justify-content:center;gap:0}
+.mline .sadaq{display:block;width:100%;text-align:center;font-family:'AmiriQ',serif;
+  font-size:calc(var(--fs,20px) * .5);color:#8A6B1F;opacity:.92;line-height:1.5;margin-top:-.1em}
+.mline.has-sadaq .ltext{line-height:1.62}
+.mline.mblank{visibility:hidden}
+.mline.has-sadaq .sadaq{margin-bottom:2px}
+
+/* ---------- ألوان العلامات والتقدم ---------- */
+.ltext .hl.mk{background:rgba(47,111,176,.20)!important;box-shadow:inset 0 -2px 0 rgba(47,111,176,.55);border-radius:4px}
+.ltext .hl.pg{background:rgba(14,74,53,.11)!important;border-radius:4px}
+.ltext .hl.rv{background:rgba(184,134,11,.13)!important;border-radius:4px}
+
+/* ---------- القوائم داخل الشيت ---------- */
+.menu-row{display:flex;align-items:center;gap:8px;padding:4px 0 8px}
+.menu-row span{font-size:12px;color:var(--muted,#6b6b6b)}
+.menu-row select{flex:1;margin:0}
+.menu-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+  background:transparent;border:0;border-bottom:1px solid var(--line,#eee);padding:11px 4px;
+  font-family:var(--ui);font-size:13.5px;color:var(--ink,#1b2a22);text-align:right;cursor:pointer}
+.menu-item:last-child{border-bottom:0}
+.menu-item .muted{font-size:11px;color:#8a8a8a}
+.rec-list,.surah-list{max-height:62vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.surah-list{border-top:1px solid var(--line,#eee)}
+.srow2{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line,#f0ece1)}
+.srow2 .sname{flex:1;text-align:right;background:transparent;border:0;font-family:var(--ui);font-size:13.5px;color:var(--ink,#1b2a22);cursor:pointer;padding:2px 0}
+.srow2 .sname .muted{font-size:11px;color:#9a9a9a}
+.srow2 .dlbtn{width:34px;height:34px;border-radius:10px;border:1px solid rgba(14,74,53,.22);
+  background:rgba(14,74,53,.06);color:var(--green,#0E4A35);font-size:15px;cursor:pointer}
+.srow2 .ok-dl{font-size:10.5px;color:#1c7a4a;white-space:nowrap}
+.ay-info{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}
+.ay-info span{font-family:var(--ui);font-size:10.5px;color:#6b6b6b;background:#F4EEDF;border:1px solid #E6DCC2;border-radius:999px;padding:2px 8px}
+.mi{width:16px;height:16px;vertical-align:-3px;margin-inline-end:6px;opacity:.9}
+.menu-row select{max-width:190px;min-height:34px;font-size:12.5px;padding:4px 8px}
+
+.ltext .med2{display:inline;margin:0 .04em;cursor:pointer;letter-spacing:0}
+.ltext .w{letter-spacing:0}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5b6b60}
+.fld span{padding-inline-start:2px}
+.fld input{font-family:var(--ui);font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+/* ---------- قراءة بملء الشاشة: قرآن بس ---------- */
+body.nochrome{background:#FCF7EA;overflow:hidden}
+body.nochrome .statusbar,body.nochrome .appbar,body.nochrome .fab,body.nochrome .ctrl-panel,
+body.nochrome .nav,body.nochrome .tabbar,body.nochrome .player-bar,body.nochrome .content>select{display:none!important}
+body.nochrome .content{padding:0!important;margin:0!important;max-width:none!important}
+body.nochrome .mpage{position:fixed;left:0;top:0;right:0;bottom:0;border:0!important;border-radius:0!important;
+  box-shadow:none!important;padding:5px 6px 3px!important;margin:0!important}
+body.nochrome .mpage-n{font-size:10.5px;padding-top:0;opacity:.55}
+body.nochrome .mline.srow{padding:0}
+body.nochrome .mbasm .bline{border-top-color:rgba(200,162,74,.22)}

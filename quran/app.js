@@ -27,12 +27,12 @@ function freshState(){
     notifs:{ward:{on:false,time:'07:00'},mulk:{on:false,time:'21:00'},
             kahf:{on:false,time:'08:00'},baqarah:{on:false,time:'21:30'}},
     ayahs:{}, play:{from:null,to:null,perAyah:3,loops:1,gap:600}, lastPos:null,
-    progress:{}, history:[], customTitles:{}};
+    progress:{}, history:[], customTitles:{}, marks:{}};
 }
 function loadState(){
   try{const raw=localStorage.getItem(KEY); if(!raw) return freshState();
     const s=JSON.parse(raw); if(!s||!s.settings) return freshState();
-    s.progress=s.progress||{}; s.history=s.history||[]; s.customTitles=s.customTitles||{};
+    s.progress=s.progress||{}; s.history=s.history||[]; s.customTitles=s.customTitles||{}; s.marks=s.marks||{};
     s.day=s.day||{date:today(),count:null};
     s.notifs=notifDefaults(s.notifs, s.reminder);
     delete s.reminder;
@@ -291,30 +291,130 @@ function segAt(s,ayah){ return segmentsOf(s).find(x=>ayah>=x.from&&ayah<=x.to)||
 async function loadLayout(page){
   ST.lay=ST.lay||{};
   if(ST.lay[page]) return ST.lay[page];
-  try{ const r=await fetch('data/layout/'+String(page).padStart(3,'0')+'.json');
+  try{ const r=await fetch('data/qpc/'+String(page).padStart(3,'0')+'.json');
     ST.lay[page]=r.ok?await r.json():null; }catch(e){ ST.lay[page]=null; }
   return ST.lay[page];
 }
+async function loadSurahInfo(){ if(ST.sinfo) return ST.sinfo;
+  try{ const r=await fetch('data/surahinfo.json'); ST.sinfo=r.ok?await r.json():[]; }catch(e){ ST.sinfo=[]; }
+  return ST.sinfo; }
+function si(n){ const a=ST.sinfo&&ST.sinfo[n-1];
+  return a||{n:n,name:surahName(n),ayat:surahAyat(n),place:'makkah',bismillah:(n!==1&&n!==9)}; }
+function qfName(page){ return 'QCF'+page; }
+function loadQFont(page){
+  const nm=qfName(page);
+  ST.qfonts=ST.qfonts||{};
+  if(ST.qfonts[nm]) return ST.qfonts[nm];
+  ST.qfonts[nm]=new Promise((res,rej)=>{
+    try{
+      const ff=new FontFace(nm,'url(fonts/qcf/p'+String(page).padStart(3,'0')+'.woff2)');
+      ff.load().then(f=>{ document.fonts.add(f); res(nm); }).catch(rej);
+    }catch(e){ rej(e); }
+  });
+  return ST.qfonts[nm];
+}
+const BASM='\u0628\u0650\u0633\u0645\u0650 \u0671\u0644\u0644\u064e\u0651\u0647\u0650 \u0671\u0644\u0631\u064e\u0651\u062d\u0645\u064e\u0670\u0646\u0650 \u0671\u0644\u0631\u064e\u0651\u062d\u0650\u064a\u0645\u0650';
+/* البسملة بنفس خط الصفحة: بناخد سطر البسملة من صفحة ١ (آية ١) ونستخدمه في كل السور */
+async function loadBasm(){
+  if(ST.basm!==undefined) return ST.basm;
+  try{
+    const r=await fetch('data/qpc/001.json'); const d=r.ok?await r.json():null;
+    const line=d&&d.find(ln=>(ln||[]).some(x=>x[0]==='w'&&x[2]===1&&x[3]===1));
+    ST.basm=line?line.filter(x=>x[0]==='w').map(x=>x[1]).join(' '):null;
+  }catch(e){ ST.basm=null; }
+  return ST.basm;
+}
+function bandHtml(su){
+  const i=si(su), place=i.place==='madinah'?'\u0645\u062f\u0646\u064a\u0629':'\u0645\u0643\u064a\u0629';
+  return `<div class="sband"><span class="sb-side">${place}</span><span class="sb-name">\u0633\u0648\u0631\u0629 ${esc(i.name)}</span><span class="sb-side">${ar(i.ayat)} \u0622\u064a\u0629</span><span class="sb-no">${ar(i.n)}</span></div>`;
+}
+function basmHtml(){
+  const codes=ST.basm;
+  if(codes) return `<div class="mbasm" style="--bfont:'QCF1'"><span class="bline"></span><span class="btxt">${esc(codes)}</span><span class="bline"></span></div>`;
+  return `<div class="mbasm"><span class="bline"></span><span class="btxt">${BASM}</span><span class="bline"></span></div>`;
+}
 const AR_DIGITS={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
 function westNum(t){ return String(t).replace(/[٠-٩]/g,d=>AR_DIGITS[d]||d); }
+/* العرض الحقيقي المرسوم لمحتوى سطر (مش عرض الصندوق) */
+function contentW(el){
+  const rg=document.createRange(); rg.selectNodeContents(el);
+  const r=rg.getBoundingClientRect();
+  return Math.max(1, r.width);
+}
 function fitPage(){
   const box=document.getElementById('mpage'); if(!box) return;
-  /* الصفحة تاخد كل المساحة الفاضية تحت الهيدر وفوق شريط التنقل */
-  const top=box.getBoundingClientRect().top+window.scrollY;
-  const h=Math.max(360, window.innerHeight - top - 78);
-  box.style.height=h+'px';
-  const lines=[...box.querySelectorAll('.mline')];
-  if(!lines.length) return;
-  const inner=box.clientHeight-24; /* هامش داخلي */
-  let fs=Math.max(13,Math.min(40, inner/lines.length/1.95));
-  box.style.setProperty('--fs', fs.toFixed(1)+'px');
-  for(let i=0;i<26;i++){
-    const bad=lines.some(l=>l.scrollHeight>l.clientHeight+1) || box.scrollWidth>box.clientWidth+2;
-    if(!bad) break;
-    fs-=0.8;
-    if(fs<10) break;
-    box.style.setProperty('--fs', fs.toFixed(1)+'px');
+  const full=document.body.classList.contains('nochrome');
+  let availW, availH;
+  if(full){
+    availW=window.innerWidth-10;
+    availH=window.innerHeight-10;
+  }else{
+    const host=box.parentElement;
+    availW=(host?host.clientWidth:window.innerWidth)-4;
+    const top=box.getBoundingClientRect().top+window.scrollY;
+    availH=Math.max(320, window.innerHeight-top-96);
   }
+  let h=availH, w=full?availW:h*15/22;
+  if(!full && w>availW){ w=availW; h=w*22/15; }
+  if(full && h>availH) h=availH;
+  box.style.width=Math.floor(w)+'px';
+  box.style.height=Math.floor(h)+'px';
+  box.style.margin='0 auto';
+  const texts=[...box.querySelectorAll('.ltext')];
+  if(!texts.length) return;
+  const rowsEls=[...box.querySelectorAll('.mline')];
+  const nRows=Math.max(1, rowsEls.length);
+  const innerH=Math.max(120, box.clientHeight-20-18);
+  const rowH=innerH/nRows;
+  const setFs=v=>box.style.setProperty('--fs', v.toFixed(2)+'px');
+  const reset=t=>{ t.style.fontSize=''; t.style.wordSpacing='0px'; t.style.textAlign='right'; t.style.textAlignLast='right'; };
+  const BASE=20;
+  texts.forEach(reset); setFs(BASE);
+  const nat=texts.map(t=>contentW(t));
+  const avail=texts.map(t=>(t.clientWidth||1)-2);
+  let minRatio=Infinity;
+  texts.forEach((t,i)=>{ minRatio=Math.min(minRatio, avail[i]/nat[i]); });
+  const fsV=rowH/1.62;
+  let fs=Math.max(7, Math.min(44, BASE*minRatio, fsV));
+  setFs(fs);
+  /* أي سطر لسه أوسع من صندوقه: خط السطر نفسه يصغّر — ممنوع يتقص */
+  texts.forEach((t,i)=>{
+    const need=BASE*(avail[i]/nat[i]);
+    if(need<fs-0.05) t.style.fontSize=Math.max(7, need*0.99).toFixed(2)+'px';
+  });
+  /* البسملة: تتقاس زي أي سطر */
+  const bt=box.querySelector('.mbasm .btxt');
+  if(bt){
+    bt.style.fontSize='';
+    const availB=Math.max(80,(box.clientWidth||300)-46);
+    const natB=contentW(bt);
+    const fs0=parseFloat(getComputedStyle(bt).fontSize)||18;
+    if(natB>availB) bt.style.fontSize=Math.max(8,fs0*availB/natB*0.98).toFixed(2)+'px';
+  }
+  justifyLines(box);
+}
+/* قياس الصفحة تاني بعد ما خطوط الصفحة تخلص تحميل (المقاسات بتتغير) */
+function refitPage(){
+  if(!document.getElementById('mpage')) return;
+  fitPage();
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ if(document.getElementById('mpage')) fitPage(); }).catch(()=>{});
+  setTimeout(()=>{ if(document.getElementById('mpage')) fitPage(); }, 260);
+}
+/* زي المطبوع: كل سطر يملأ العرض بالظبط، والفرق يتوزّع على المسافات بين الكلمات */
+function justifyLines(box){
+  const lines=[...box.querySelectorAll('.ltext')];
+  lines.forEach(el=>{
+    el.style.wordSpacing='0px'; el.style.textAlign='right'; el.style.textAlignLast='right';
+    const avail=(el.clientWidth||1)-2;
+    const nat=contentW(el);
+    if(nat>=avail) return;
+    const gaps=Math.max(0,(el.textContent.trim().split(/\s+/).length)-1);
+    if(!gaps){ el.style.textAlign='center'; el.style.textAlignLast='center'; return; }
+    const extra=(avail-nat)/gaps;
+    const fs=parseFloat(getComputedStyle(el).fontSize)||16;
+    if(extra>fs*1.5){ el.style.textAlign='center'; el.style.textAlignLast='center'; return; }
+    el.style.wordSpacing=extra.toFixed(2)+'px';
+  });
 }
 const TOPIC_COLORS=['#0E4A35','#A2472C','#3B5BA5','#7A3E8F','#8A6B1F','#1F6F6B','#8A5A00','#4A6B2A'];
 function hexA(hex,a){
@@ -323,6 +423,15 @@ function hexA(hex,a){
   return 'rgba('+r+','+g+','+b+','+a+')';
 }
 function colorsOn(){ return !!state.settings.colors; }
+function isMarked(s,a){ return !!(state.marks&&state.marks[s+':'+a]); }
+function markKey(s,a){ return s+':'+a; }
+function toggleMark(s,a){ state.marks=state.marks||{}; const k=markKey(s,a);
+  if(state.marks[k]) delete state.marks[k]; else state.marks[k]=Date.now(); save(); }
+function markList(){ return Object.keys(state.marks||{}).map(k=>{ const [s,a]=k.split(':').map(Number); return {s:s,a:a,t:state.marks[k]}; })
+  .sort((x,y)=>x.s-y.s||x.a-y.a); }
+function ayShade(su,ay){ if(isMarked(su,ay)) return 'mk';
+  const r=ayRec(su,ay); if(r&&r.st==='m') return 'pg'; if(r&&r.st==='r') return 'rv'; return ''; }
+
 function viewRead(){
   const s=(ST.read&&ST.read.surah)||state.settings.startSurah||1;
   const segs=segmentsOf(s);
@@ -365,8 +474,14 @@ function viewRead(){
       const jh=ST.juz?juzOf(s,ayahs[0]||1):null;
       sub='صفحة '+ar(page)+' من '+ar(604)+(jh?(' · الجزء '+ar(jh.juz)+' · الحزب '+ar(jh.hizb)):'');
       const lay=ST.lay&&ST.lay[page];
-      if(!lay){
-        loadLayout(page).then(()=>{ if(ST.route==='read'&&ST.read&&ST.read.page===page) render(); }).catch(()=>{});
+      const fontOk=!!(ST.qfonts&&ST.qfonts[qfName(page)]);
+      const needsBasm=!!(lay&&lay.some(ln=>(ln||[]).some(x=>x[0]==='w'&&x[3]===1&&x[2]!==1&&x[2]!==9)));
+      const basmOk=!needsBasm || (!!ST.basm && !!(ST.qfonts&&ST.qfonts[qfName(1)]));
+      if(!lay||!ST.sinfo||!fontOk||!basmOk){
+        if(!ST.sinfo) loadSurahInfo().then(()=>{ if(ST.route==='read') render(); }).catch(()=>{});
+        if(!lay) loadLayout(page).then(()=>{ if(ST.route==='read'&&ST.read&&ST.read.page===page) render(); }).catch(()=>{});
+        if(!fontOk) loadQFont(page).then(()=>{ if(ST.route==='read'&&ST.read&&ST.read.page===page) render(); }).catch(()=>{});
+        if(!basmOk){ Promise.all([loadBasm(),loadQFont(1)]).then(()=>{ if(ST.route==='read'&&ST.read&&ST.read.page===page) render(); }).catch(()=>{}); }
         body='<div class="card"><div class="empty">جارٍ تحميل الصفحة…</div></div>';
       }else{
         const useColors=colorsOn();
@@ -380,33 +495,65 @@ function viewRead(){
         /* صفحة المصحف: قرآن بس — مفيش أسماء مواضيع، بس تظليل */
         const labelAt=()=>'';
         /* كل سطر: كلمات متصلة، والتظليل بيتجمّع في سبان واحد لكل موضوع */
-        const lineHtml=(line)=>{
-          const out=[]; let run=null, runCol=null;
-          const flush=()=>{ if(run){ out.push(`<span class="hl"${runCol?` style="background:${hexA(runCol,0.17)}"`:''}>${run}</span>`); run=null; runCol=null; } };
+        const lineHtml=(line,sadaq)=>{
+          const out=[]; let run=null, runKey=null;
+          const flush=()=>{ if(run){ const p=runKey.split('|'); const col=p[0], cls=p[1];
+              out.push(`<span class="hl ${cls}"${col?` style="background:${hexA(col,0.17)}"`:''}>${run}</span>`); run=null; runKey=null; } };
           line.forEach(([kind,text,su,ay])=>{
-            if(kind==='e'){ flush(); out.push(`<span class="med" data-act="ayah-menu" data-s="${su}" data-a="${ay}">${westNum(text)}</span>`); return; }
+            if(kind==='e'){ flush(); out.push(`<span class="med2" data-s="${su}" data-a="${ay}" data-lp="1">${esc(text)}</span>`); return; }
             const col=colorFor(su,ay);
             const lb=labelAt(su,ay);
             if(lb){ flush(); out.push(lb); }
-            if(run!==null && col!==runCol) flush();
-            const w=`<span class="w" data-act="ayah-menu" data-s="${su}" data-a="${ay}">${esc(text)}</span>`;
-            run=(run===null)?w:(run+' '+w); runCol=col;
+            const key=col+'|'+ayShade(su,ay);
+            if(run!==null && key!==runKey) flush();
+            const w=`<span class="w" data-s="${su}" data-a="${ay}" data-lp="1">${esc(text)}</span>`;
+            run=(run===null)?w:(run+' '+w); runKey=key;
           });
           flush();
-          return `<div class="mline"><span class="ltext">${out.join(' ')}</span></div>`;
+          return `<div class="mline${sadaq?' has-sadaq':''}"><span class="ltext">${out.join(' ')}</span>`+(sadaq?'<span class="sadaq">\u0635\u062f\u0642 \u0627\u0644\u0644\u0647 \u0627\u0644\u0639\u0638\u064a\u0645</span>':'')+`</div>`;
         };
-        body=`<div class="rowbtns" style="display:flex;gap:8px;justify-content:flex-end;margin:2px 0 8px">
-            <button class="chip ${useColors?'on':''}" data-act="toggle-colors">${useColors?'المواضيع ملوّنة':'ألوان المواضيع'}</button>
-          </div>
-          <div class="mpage" id="mpage">
-            ${lay.filter(l=>l&&l.length).map(l=>lineHtml(l)).join('')}
+        /* شبكة الصفحة: 15 سطر، وشريط اسم السورة والبسملة بياخدوا مكانهم من نفس الشبكة */
+        const rows=[]; let slots=0, prevS=null;
+        const flushBlanks=()=>{ while(slots>0){ rows.push(['blank']); slots--; } };
+        lay.forEach(ln=>{
+          const ws=(ln||[]).filter(x=>x[0]==='w'||x[0]==='e');
+          if(!ws.length){ slots++; return; }
+          const su0=ws[0][2], ay0=ws[0][3];
+          const ins=[];
+          if(ay0===1&&su0!==prevS){ ins.push(['band',su0]); if(si(su0).bismillah) ins.push(['basm',su0]); }
+          if(ins.length&&ins.length>slots){
+            flushBlanks();
+            rows.push([ins.length>1?'bandbasm':'band',su0]);
+          }else{
+            ins.forEach(x=>{ rows.push(x); slots=Math.max(0,slots-1); });
+            flushBlanks();
+          }
+          rows.push(['text',su0,ay0,ws]);
+          prevS=ws[ws.length-1][2];
+        });
+        flushBlanks();
+        while(rows.length&&rows[0][0]==='blank') rows.shift();
+        while(rows.length&&rows[rows.length-1][0]==='blank') rows.pop();
+        /* صدق الله العظيم في آخر سطر من كل سورة */
+        const lastRow={};
+        rows.forEach((r,i)=>{
+          if(r[0]!=='text') return;
+          const su=r[1], ay=Math.max.apply(null,r[3].map(x=>x[3]));
+          if(!lastRow[su]||ay>lastRow[su].ay) lastRow[su]={i:i,ay:ay};
+        });
+        const sadaqRow={};
+        Object.keys(lastRow).forEach(k=>{ const su=+k; if(lastRow[k].ay===si(su).ayat) sadaqRow[lastRow[k].i]=true; });
+        body=`<div class="mpage" id="mpage" style="--qfont:'${qfName(page)}'">
+            ${rows.map((r,i)=>{
+              if(r[0]==='text') return lineHtml(r[3], !!sadaqRow[i]);
+              if(r[0]==='band') return `<div class="mline srow">${bandHtml(r[1])}</div>`;
+              if(r[0]==='basm') return `<div class="mline srow">${basmHtml()}</div>`;
+              if(r[0]==='bandbasm') return `<div class="mline srow sboth">${bandHtml(r[1])}${basmHtml()}</div>`;
+              return '<div class="mline mblank"></div>';
+            }).join('')}
             <div class="mpage-n">${westNum(String(page))}</div>
           </div>
-          <div class="grid3" style="margin-top:8px">
-            <button class="btn ghost sm" data-act="page-prev" ${page<=1?'disabled':''}>السابق</button>
-            <button class="btn lite sm" data-act="go" data-to="#/index">الفهرس</button>
-            <button class="btn ghost sm" data-act="page-next" ${page>=604?'disabled':''}>التالي</button>
-          </div>`;
+          `;
       }
       /* صفحة القراءة: قرآن فقط. المتشابهات والمعاني والتقييم بتظهر لما تدوس على الآية */
     }
@@ -414,12 +561,26 @@ function viewRead(){
     Promise.all([loadText(s),loadPages()]).then(()=>{ if(ST.route==='read'&&(!ST.read||ST.read.surah===s)) render(); }).catch(()=>toast('تعذّر تحميل النص'));
   }
   const pageNo=(ST.read&&ST.read.page)||1;
-  const back=ward?'<button class="iconbtn" data-act="go" data-to="#/today" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 6l6 6-6 6"/></svg></button>':gear();
+  const back=ward?'<button class="iconbtn" data-act="go" data-to="#/today" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 6l6 6-6 6"/></svg></button>':'';
+  const panelOpen=!!ST.panel;
+  const fab=`<button class="fab" data-act="open-menu" aria-label="القائمة">☰</button>`;
+  const panel=panelOpen?`<div class="ctrl-panel">
+      <select data-act="read-surah" aria-label="السورة">${opts}</select>
+      <div class="grid3" style="margin-top:8px">
+        <button class="btn lite sm" data-act="audio-play-range">▶ تشغيل</button>
+        <button class="btn ghost sm" data-act="audio-more">⤓ تحميل</button>
+        <button class="btn ${colorsOn()?'':'ghost'} sm" data-act="toggle-colors">▨ تظليل</button>
+      </div>
+      <div class="grid3" style="margin-top:8px">
+        <button class="btn ghost sm" data-act="page-prev">السابق</button>
+        <button class="btn ghost sm" data-act="go" data-to="#/index">الفهرس</button>
+        <button class="btn ghost sm" data-act="page-next">التالي</button>
+      </div>
+    </div>`:'';
   return statusBar()+`<div class="appbar"><div><div class="ttl">${esc(surahName(s))}</div>
     <div class="sub">${sub}</div></div>${back}</div>
-    <div class="content"><select data-act="read-surah">${opts}</select>
-    ${audioPanel(s)}
-    ${body}${playerBar()}</div>`+nav('read');
+    <div class="content">${ward?('<select data-act="read-surah">'+opts+'</select>'+audioPanel(s)):''}
+    ${body}${playerBar()}</div>${fab}${panel}`+nav('read');
 }
 
 function unitsForSurah(s){
@@ -902,6 +1063,8 @@ function render(){
     default: html=viewToday();
   }
   app.innerHTML=html;
+  const fullBleed=(ST.route==='read' && !(ST.read&&ST.read.src==='ward') && !ST.chrome);
+  document.body.classList.toggle('nochrome', !!fullBleed);
   if(ST.route==='audio'||ST.route==='read') audioTotals();
   if(ST.route==='read'&&ST.read&&ST.read.from){const t=document.getElementById('rd-active'); if(t){t.scrollIntoView({block:'start'}); return;} }
   window.scrollTo(0,0);
@@ -914,6 +1077,7 @@ function route(){
 }
 
 /* ---------- actions ---------- */
+document.addEventListener('input',e=>{ if(e.target&&(e.target.id==='ar-from'||e.target.id==='ar-to')) rangeHint(); });
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]'); if(!el) return;
   const act=el.dataset.act;
@@ -937,7 +1101,7 @@ document.addEventListener('click',e=>{
     const to=el.dataset.to?+el.dataset.to:(r.to||from);
     startTestSegs([{surah:r.surah,from:from,to:to,key:r.surah+':'+from,title:null}]); return;
   }
-  if(act==='page-prev'||act==='page-next'){
+  if(act==='page-prev'||act==='page-next'){ ST.panel=false;
     const s0=ST.read.surah, pg=ST.pages[String(s0)];
     const cur=ST.read.page||pg[0];
     const i=pg.indexOf(cur)+(act==='page-next'?1:-1);
@@ -978,6 +1142,7 @@ document.addEventListener('click',e=>{
   if(act==='audio-dl-range'){ audioDownload('range'); return; }
   if(act==='audio-dl-page'){ audioDownload('page'); return; }
   if(act==='audio-dl-surah'){ audioDownload('surah'); return; }
+  if(act==='panel-toggle'){ ST.panel=!ST.panel; render(); return; }
   if(act==='toggle-colors'){
     state.settings.colors=!state.settings.colors; save(); render();
     toast(state.settings.colors?'ألوان المواضيع شغالة':'الألوان مقفولة');
@@ -1516,15 +1681,222 @@ function sheet(html){
   el.hidden=false;
 }
 function closeSheet(){ const el=document.getElementById('sheet'); if(el){ el.hidden=true; el.innerHTML=''; } }
+
+function ico(n){
+  const P={
+    audio:'<path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="2" y="14" width="4" height="6" rx="1.2"/><rect x="18" y="14" width="4" height="6" rx="1.2"/>',
+    mark:'<path d="M6 3h12v18l-6-4-6 4z" fill="currentColor" stroke="currentColor"/>',
+    color:'<rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2" opacity=".45"/>',
+    list:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+    gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"/>',
+    check:'<path d="M5 13l4 4L19 7"/>'
+  };
+  return `<svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">${P[n]||''}</svg>`;
+}
+/* ---------- القائمة الرئيسية ---------- */
+function openMainMenu(){
+  const s=(ST.read&&ST.read.surah)||1;
+  const opts=(ST.meta?ST.meta.surahs:[]).map(x=>`<option value="${x.n}" ${x.n===s?'selected':''}>${esc(x.name)} · ${ar(x.n)}</option>`).join('');
+  sheet(`<div class="sheet-h"><b>القائمة</b><button class="iconbtn" data-act="sheet-close" aria-label="قفل">✕</button></div>
+    <div class="menu-row"><span>السورة</span><select data-act="read-surah">${opts}</select></div>
+    <button class="menu-item" data-act="open-audio"><span>${ico('audio')} الصوت</span><span class="muted">القرّاء والتحميل</span></button>
+    <button class="menu-item" data-act="toggle-colors"><span>${ico('color')} تظليل المواضيع</span><span class="muted">${colorsOn()?'مفتوح':'مقفول'}</span></button>
+    <button class="menu-item" data-act="open-marks"><span>${ico('mark')} العلامات</span><span class="muted">${markList().length?ar(markList().length):'مفيش'}</span></button>
+    <button class="menu-item" data-act="go" data-to="#/index"><span>${ico('list')} فهرس السور</span></button>
+    <button class="menu-item" data-act="go" data-to="#/plan"><span>${ico('gear')} الخطة والإعدادات</span></button>
+    <div class="grid2" style="margin-top:8px">
+      <button class="btn ghost sm" data-act="page-prev">الصفحة السابقة</button>
+      <button class="btn ghost sm" data-act="page-next">الصفحة التالية</button>
+    </div>`);
+}
+
+/* ---------- الصوت: القرّاء ثم السور ---------- */
+function openReciters(){
+  const cur=(AU&&AU.reciter)||'';
+  const rows=AU.reciters.map(r=>`<button class="menu-item" data-act="pick-reciter" data-id="${r.id}">
+      <span>${esc(r.name)}${r.id===cur?' ✓':''}</span><span class="muted">${r.mode==='surah'?'سورة كاملة':'آية آية'}</span></button>`).join('');
+  sheet(`<div class="sheet-h"><b>القرّاء</b><button class="iconbtn" data-act="sheet-close" aria-label="قفل">✕</button></div>
+    <div class="rec-list">${rows}</div>`);
+}
+async function auSurahDoneSet(recId){
+  const rec=auReciter(recId); const set=new Set(); const cnt={};
+  try{
+    const list=await auList();
+    list.forEach(x=>{ const k=String(x.key).split(':'); if(k[0]!==rec.id) return; const n=+k[1]; if(n) cnt[n]=(cnt[n]||0)+1; });
+  }catch(e){}
+  Object.keys(cnt).forEach(k=>{ const n=+k; const need=rec.mode==='ayah'?surahAyat(n):1; if(cnt[n]>=need) set.add(n); });
+  return set;
+}
+async function openSurahList(recId){
+  AU.reciter=recId; try{ localStorage.setItem('hifzy.reciter',recId); }catch(e){}
+  const rec=auReciter(recId);
+  await loadMeta().catch(()=>{});
+  const done=await auSurahDoneSet(recId);
+  const rows=[];
+  for(let s=1;s<=114;s++){
+    const dn=done.has(s);
+    rows.push(`<div class="srow2">
+      <button class="sname" data-act="play-surah" data-s="${s}">${esc(surahName(s))}<span class="muted"> · ${ar(s)}</span></button>
+      ${dn?'<span class="ok-dl">✓ محمّلة</span>':`<button class="dlbtn" data-act="dl-surah" data-s="${s}" aria-label="تحميل">⤓</button>`}
+    </div>`);
+  }
+  sheet(`<div class="sheet-h"><b>${esc(rec.name)}</b><button class="iconbtn" data-act="sheet-close" aria-label="قفل">✕</button></div>
+    <div class="muted" style="font-size:11.5px;margin:-2px 0 8px">دوس على اسم السورة تسمعها، و⤓ تحمّلها للاستماع بدون نت.</div>
+    <div class="surah-list">${rows.join('')}</div>`);
+}
+/* ---------- نطاق الاستماع: سور / صفحات / آيات / أرباع / أجزاء ---------- */
+const SCOPES=[['s','سور','١١٤ سورة'],['p','صفحات','٦٠٤ صفحة'],['a','آيات','من آية لآية'],['q','أرباع','٢٤٠ ربع'],['j','أجزاء','٣٠ جزء']];
+function openScope(recId){
+  AU.reciter=recId; try{ localStorage.setItem('hifzy.reciter',recId); }catch(e){}
+  const rec=auReciter(recId);
+  const rows=SCOPES.map(([k,t,sub])=>`<button class="menu-item" data-act="pick-scope" data-sc="${k}">
+      <span>${t}</span><span class="muted">${sub}</span></button>`).join('');
+  sheet(`<div class="sheet-h"><b>${esc(rec.name)}</b><button class="iconbtn" data-act="sheet-close" aria-label="قفل">✕</button></div>
+    <div class="muted" style="font-size:11.5px;margin:-2px 0 8px">تسمع إزاي؟ اختار النطاق.</div>
+    <div class="rec-list">${rows}</div>`);
+}
+function totalAyat(){ let t=0; for(let s=1;s<=114;s++) t+=surahAyat(s); return t; }
+function sa2g(s,a){ let t=0; for(let i=1;i<s;i++) t+=surahAyat(i); return t+a; }
+function g2sa(g){ let t=0; for(let s=1;s<=114;s++){ const n=surahAyat(s); if(g<=t+n) return {s:s,a:g-t}; t+=n; } return {s:114,a:surahAyat(114)}; }
+function unitAyahs(kind,id){
+  const out=[];
+  if(kind==='s'){ const n=surahAyat(id); for(let a=1;a<=n;a++) out.push([id,a]); return out; }
+  if(kind==='p'){ for(let s=1;s<=114;s++){ const arr=ST.pages&&ST.pages[String(s)]; if(!arr) continue;
+      for(let a=1;a<=arr.length;a++) if(arr[a-1]===id) out.push([s,a]); } return out; }
+  const f=(kind==='j')?2:4;
+  if(!ST.juz) return out;
+  Object.keys(ST.juz).forEach(s=>{ (ST.juz[s]||[]).forEach(run=>{ if(run[f]===id){ for(let a=run[0];a<=run[1];a++) out.push([+s,a]); } }); });
+  out.sort((x,y)=>x[0]-y[0]||x[1]-y[1]);
+  return out;
+}
+async function auDoneKeys(recId){
+  const set=new Set();
+  try{ const list=await auList(); list.forEach(x=>{ const k=String(x.key).split(':'); if(k[0]===recId&&k[1]&&k[2]) set.add(k[1]+':'+k[2]); }); }catch(e){}
+  return set;
+}
+function unitDone(set,ays){ return ays.length>0 && ays.every(([s,a])=>set.has(s+':'+a)); }
+function itemsForAyahs(recId,ays){
+  const byS={}; ays.forEach(([s,a])=>{ (byS[s]=byS[s]||[]).push(a); });
+  let items=[];
+  Object.keys(byS).forEach(s=>{ const arr=byS[s].sort((x,y)=>x-y); items=items.concat(auItemsFor(recId,+s,arr[0],arr[arr.length-1])); });
+  return items;
+}
+function unitLabel(kind,id,ays){
+  if(kind==='s') return esc(surahName(id));
+  if(kind==='p'){ const f=ays[0], l=ays[ays.length-1]; return 'صفحة '+ar(id)+(f?' <span class="muted">· '+esc(surahName(f[0]))+' '+ar(f[1])+'–'+ar(l[1])+'</span>':''); }
+  if(kind==='q') return 'الربع '+ar(id);
+  return 'الجزء '+ar(id);
+}
+async function openUnitList(recId,kind){
+  AU.reciter=recId;
+  const rec=auReciter(recId);
+  await Promise.all([loadMeta().catch(()=>{}),loadPages().catch(()=>{}),loadJuz().catch(()=>{})]);
+  const done=await auDoneKeys(recId);
+  const ids=kind==='s'?Array.from({length:114},(_,i)=>i+1):(kind==='p'?Array.from({length:604},(_,i)=>i+1):(kind==='q'?Array.from({length:240},(_,i)=>i+1):Array.from({length:30},(_,i)=>i+1)));
+  const rows=ids.map(id=>{
+    const ays=unitAyahs(kind,id);
+    const dn=unitDone(done,ays);
+    return `<div class="srow2">
+      <button class="sname" data-act="play-unit" data-sc="${kind}" data-u="${id}">${unitLabel(kind,id,ays)}</button>
+      ${dn?'<span class="ok-dl">✓ محمّلة</span>':`<button class="dlbtn" data-act="dl-unit" data-sc="${kind}" data-u="${id}" aria-label="تحميل">⤓</button>`}
+    </div>`;
+  }).join('');
+  const titles={s:'السور',p:'الصفحات',q:'الأرباع',j:'الأجزاء'};
+  sheet(`<div class="sheet-h"><b>${esc(rec.name)} · ${titles[kind]||''}</b><button class="iconbtn" data-act="sheet-close" aria-label="قفل">✕</button></div>
+    <div class="muted" style="font-size:11.5px;margin:-2px 0 8px">دوس على الاسم تسمعه، و⤓ تحمّله للاستماع بدون نت.</div>
+    <div class="surah-list">${rows}</div>`);
+}
+function rangeVals(){
+  const tot=totalAyat();
+  const f=document.getElementById('ar-from'), t=document.getElementById('ar-to');
+  let a=Math.max(1,Math.min(tot,parseInt((f&&f.value)||'1',10)||1));
+  let b=Math.max(1,Math.min(tot,parseInt((t&&t.value)||'1',10)||1));
+  if(a>b){ const x=a; a=b; b=x; }
+  return {from:a,to:b,tot:tot};
+}
+function rangeHint(){
+  const h=document.getElementById('ar-hint'); if(!h) return;
+  const v=rangeVals(), A=g2sa(v.from), B=g2sa(v.to);
+  h.textContent='من '+surahName(A.s)+' '+ar(A.a)+' إلى '+surahName(B.s)+' '+ar(B.a)+' · '+ar(v.to-v.from+1)+' آية · ترقيم المصحف '+ar(v.from)+'–'+ar(v.to);
+}
+function openAyahRange(recId){
+  const rec=auReciter(recId);
+  const tot=totalAyat();
+  const cur=(ST.read&&ST.read.surah)||1;
+  const curA=(state.settings&&state.settings.startAyah)||1;
+  const g0=sa2g(cur,curA);
+  sheet(`<div class="sheet-h"><b>${esc(rec.name)} · آيات</b><button class="iconbtn" data-act="sheet-close" aria-label="قفل">✕</button></div>
+    <div class="muted" style="font-size:11.5px;margin:-2px 0 8px">من آية رقم كام لآية رقم كام (ترقيم المصحف من ١ لـ ${ar(tot)}).</div>
+    <div class="grid2">
+      <label class="fld"><span>من آية</span><input id="ar-from" type="number" min="1" max="${tot}" value="${g0}"></label>
+      <label class="fld"><span>لآية</span><input id="ar-to" type="number" min="1" max="${tot}" value="${Math.min(tot,g0+9)}"></label>
+    </div>
+    <div class="muted" id="ar-hint" style="font-size:11.5px;margin:6px 0 10px"></div>
+    <div class="grid2">
+      <button class="btn lite sm" data-act="range-play">▶ تشغيل</button>
+      <button class="btn sm" data-act="range-dl">⤓ تحميل</button>
+    </div>`);
+  setTimeout(rangeHint,20);
+}
+async function dlUnit(recId,kind,id){
+  const ays=unitAyahs(kind,id);
+  if(!ays.length){ toast('مفيش آيات'); return; }
+  const items=itemsForAyahs(recId,ays);
+  toast('جاري تحميل '+ar(items.length)+' ملف…');
+  const st=await auDownload(items,(p)=>{ toast('تحميل '+ar(p.done)+' / '+ar(p.total)); });
+  toast(st.errors?('خلص مع '+ar(st.errors)+' خطأ'):'خلص التحميل ✓');
+  openUnitList(recId,kind);
+}
+async function dlRange(recId,from,to){
+  const a=Math.min(from,to), b=Math.max(from,to);
+  const ays=[]; for(let g=a;g<=b;g++){ const x=g2sa(g); ays.push([x.s,x.a]); }
+  const items=itemsForAyahs(recId,ays);
+  toast('جاري تحميل '+ar(items.length)+' ملف…');
+  const st=await auDownload(items,(p)=>{ toast('تحميل '+ar(p.done)+' / '+ar(p.total)); });
+  toast(st.errors?('خلص مع '+ar(st.errors)+' خطأ'):'خلص التحميل ✓');
+}
+
+async function dlSurah(recId,s){
+  const rec=auReciter(recId);
+  const items=auItemsFor(recId,s,1,surahAyat(s));
+  toast('جاري تحميل '+surahName(s)+'…');
+  const st=await auDownload(items,(p)=>{ const el=document.getElementById('dltext'); if(el) el.textContent=ar(p.done)+' / '+ar(p.total); });
+  toast(st.errors?('خلص مع '+ar(st.errors)+' خطأ'):'خلص التحميل ✓');
+  openSurahList(recId);
+}
+
+/* ---------- العلامات ---------- */
+function openMarks(){
+  const l=markList();
+  const rows=l.length?l.map(x=>`<button class="menu-item" data-act="open-ayah" data-s="${x.s}" data-a="${x.a}">
+      <span>${esc(surahName(x.s))} · آية ${ar(x.a)}</span><span class="muted">${esc((ST.pages&&ST.pages[String(x.s)]&&('صفحة '+ar(ST.pages[String(x.s)][x.a-1]))))||''}</span></button>`).join('')
+    :'<div class="muted" style="padding:14px 4px;text-align:center">مفيش علامات لسه. اضغط مطوّل على أي آية وعلّمها.</div>';
+  sheet(`<div class="sheet-h"><b>العلامات</b><button class="iconbtn" data-act="sheet-close" aria-label="قفل">✕</button></div>
+    <div class="rec-list">${rows}</div>`);
+}
+
 async function openAyahMenu(s,a){
-  await loadText(s);
+  await loadText(s); await loadPages(); await loadJuz().catch(()=>{});
   const text=((ST.text&&ST.text[s])||[])[a-1]||'';
   const rec=ayRec(s,a);
+  const mk=isMarked(s,a);
+  const page=(ST.pages&&ST.pages[String(s)])?ST.pages[String(s)][a-1]:null;
+  const jh=juzOf(s,a);
+  const nw=String(text||'').trim().split(/\s+/).filter(Boolean).length;
+  const seg=segAt(s,a);
   const g=await gharibFor(s,a);
   const mut=await mutPairs(s,a);
   sheet(`<div class="sheet-h"><b>${esc(surahName(s))} · آية ${ar(a)}</b>
       <button class="iconbtn" data-act="sheet-close" aria-label="قفل">✕</button></div>
-    <div style="font-family:var(--quran);font-size:19px;line-height:2.1;margin:6px 0 12px">${esc(text)}</div>
+    <div class="ay-info">
+      <span>${page?('صفحة '+ar(page)):''}</span>
+      <span>${jh?('الجزء '+ar(jh.juz)):''}</span>
+      <span>${jh?('الحزب '+ar(jh.hizb)):''}</span>
+      <span>${ar(nw)} كلمة</span>
+      ${seg?('<span>'+esc(seg.title||('مقطع '+ar(segmentsOf(s).indexOf(seg)+1)))+'</span>'):''}
+    </div>
+    <div style="font-family:'AmiriQ','Amiri',serif;font-size:19px;line-height:2.1;margin:6px 0 12px">${esc(text)}</div>
+    <button class="btn ${mk?'':'lite'} sm" data-act="ay-mark" data-s="${s}" data-a="${a}">${mk?ico('mark')+' إزالة العلامة':ico('mark')+' علّم الآية'}</button>
     <div class="grid2">
       <button class="btn lite sm" data-act="play-ayah" data-a="${a}">▶ تشغيل</button>
       <button class="btn ghost sm" data-act="cu-start" data-s="${s}" data-from="${a}" data-to="${a}">الستار</button>
@@ -1585,12 +1957,62 @@ async function fillReadExtras(){
     ${mutRows.length?'<div class="sec"><span>آيات في الصفحة ليها متشابهات</span></div><div class="card">'+mutRows.join('')+'</div>':''}`;
 }
 
+/* ---------- الضغط المطوّل على الآية ---------- */
+let LPT=null, LPFired=false, LPStart=null;
+document.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('.w,.med2,.med,.ay,[data-lp]'); if(!el) return;
+  const s=+(el.dataset.s|| (ST.read&&ST.read.surah)||1), a=+(el.dataset.a||0);
+  if(!a) return;
+  LPFired=false; LPStart={x:e.clientX,y:e.clientY};
+  clearTimeout(LPT);
+  LPT=setTimeout(()=>{ LPFired=true; try{ if(navigator.vibrate) navigator.vibrate(18); }catch(_){}
+    openAyahMenu(s,a); },480);
+},true);
+document.addEventListener('pointermove',e=>{
+  if(!LPStart) return;
+  if(Math.abs(e.clientX-LPStart.x)>10||Math.abs(e.clientY-LPStart.y)>10){ clearTimeout(LPT); LPStart=null; }
+},true);
+/* دوسة واحدة على الصفحة: تظهر/تختفي الأدوات — والقرآن بس هو اللي على الشاشة */
+let TAPStart=null;
+document.addEventListener('pointerdown',e=>{ TAPStart={x:e.clientX,y:e.clientY,t:Date.now()}; },true);
+['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,(e)=>{
+  clearTimeout(LPT); LPStart=null;
+  if(!TAPStart) return;
+  const moved=Math.abs(e.clientX-TAPStart.x)>10||Math.abs(e.clientY-TAPStart.y)>10;
+  const quick=(Date.now()-TAPStart.t)<420;
+  TAPStart=null;
+  if(LPFired){ LPFired=false; return; }
+  if(moved||!quick) return;
+  if(ST.route!=='read') return;
+  if(ST.read&&ST.read.src==='ward') return;
+  const sh=document.getElementById('sheet'); if(sh&&!sh.hidden) return;
+  if(e.target.closest('.fab,.ctrl-panel,.sheet-card,.tabbar,.appbar,.statusbar')) return;
+  ST.chrome=!ST.chrome;
+  document.body.classList.toggle('nochrome', !ST.chrome);
+  render();
+},true));
+
 /* ---------- معالجات الأحداث ---------- */
 document.addEventListener('click',async (e)=>{
   const el=e.target.closest('[data-act]'); if(!el) return;
   const act=el.dataset.act;
   if(act==='sheet-close'){ closeSheet(); return; }
-  if(act==='ayah-menu'){ const a=+el.dataset.a; openAyahMenu((ST.read&&ST.read.surah)||1,a); return; }
+  if(act==='ayah-menu'){ const a=+el.dataset.a; openAyahMenu(+(el.dataset.s||(ST.read&&ST.read.surah)||1),a); return; }
+  if(act==='open-menu'){ openMainMenu(); return; }
+  if(act==='open-audio'){ openReciters(); return; }
+  if(act==='pick-reciter'){ openScope(el.dataset.id); return; }
+  if(act==='pick-scope'){ const sc=el.dataset.sc; if(sc==='a') openAyahRange(AU.reciter); else openUnitList(AU.reciter,sc); return; }
+  if(act==='dl-unit'){ dlUnit(AU.reciter, el.dataset.sc, +el.dataset.u); return; }
+  if(act==='play-unit'){ const sc=el.dataset.sc, u=+el.dataset.u;
+    const items=itemsForAyahs(AU.reciter,unitAyahs(sc,u)); closeSheet(); auPlayList(items,0); setTimeout(refreshPlayer,80); return; }
+  if(act==='range-play'){ const v=rangeVals(); const ays=[]; for(let g=v.from;g<=v.to;g++){ const x=g2sa(g); ays.push([x.s,x.a]); }
+    closeSheet(); auPlayList(itemsForAyahs(AU.reciter,ays),0); setTimeout(refreshPlayer,80); return; }
+  if(act==='range-dl'){ const v=rangeVals(); dlRange(AU.reciter,v.from,v.to); return; }
+  if(act==='dl-surah'){ dlSurah(AU.reciter, +el.dataset.s); return; }
+  if(act==='play-surah'){ const s0=+el.dataset.s; const items=auItemsFor(AU.reciter,s0,1,surahAyat(s0)); closeSheet(); auPlayList(items,0); setTimeout(refreshPlayer,80); return; }
+  if(act==='open-marks'){ openMarks(); return; }
+  if(act==='ay-mark'){ const s0=+el.dataset.s, a0=+el.dataset.a; toggleMark(s0,a0); render();
+    toast(isMarked(s0,a0)?'اتعلّمت الآية 🔖':'اتشالت العلامة'); openAyahMenu(s0,a0); return; }
   if(act==='ay-status'){
     const s=+el.dataset.s, a=+el.dataset.a, st=el.dataset.st;
     const cur=ayRec(s,a);
@@ -1645,7 +2067,10 @@ const _renderBase=render;
 render=function(){
   _renderBase();
   if(ST.route==='read') setTimeout(fillReadExtras,40);
-  if(ST.route==='read') setTimeout(fitPage,30);
+  if(ST.route==='read'){
+    setTimeout(fitPage,30);
+    refitPage();
+  }
   if(ST.route==='curtain'&&ST.cu&&!ST.text) loadText(ST.cu.surah).then(render).catch(()=>{});
   if(ST.route==='mutashabih'&&!ST.mutBox) setTimeout(()=>fillMutashabih(ST.mutSurah||(ST.read&&ST.read.surah)||state.settings.startSurah),40);
 };
