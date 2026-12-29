@@ -408,3 +408,9 @@ html,body{max-width:100%;overflow-x:hidden}
 #sheet{max-width:100vw;overflow:hidden}
 
 body.zoomed .pnav{display:none!important}
+
+/* ---------- اللمس في صفحة القراءة ----------
+   السحب بيتحكم فيه التطبيق مش المتصفح. من غير touch-action المتصفح بياخد الحركة
+   ويلغي إشارات اللمس (pointercancel) قبل ما السحبة توصل عتبة التقليب. */
+#mpage,.mpage{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.readfull,body.readfull{overscroll-behavior:none}
