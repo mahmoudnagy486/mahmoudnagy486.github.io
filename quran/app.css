@@ -201,5 +201,17 @@ label{font-size:11px;color:#6E7A70;font-weight:700;display:block;margin:10px 2px
 
 /* ---------- ألوان المواضيع جوه المصحف ---------- */
 .mush .ay.tinted{padding:0;margin:0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+/* صفحة المصحف الحقيقية: 15 سطر */
+.mpage{background:#FCF7EA;border:1px solid #E3D6B6;border-radius:8px;padding:12px 14px;
+  box-shadow:inset 0 0 0 3px #FCF7EA,inset 0 0 0 4px #E7D9B4;
+  height:calc(100dvh - 250px);min-height:420px;display:flex;flex-direction:column;position:relative}
+.mline{flex:1 1 0;display:flex;align-items:center;overflow:hidden}
+.ltext{width:100%;text-align:justify;text-align-last:justify;font-family:'AmiriQ';
+  font-size:var(--fs,20px);line-height:1.95;color:#14241C;direction:rtl}
+.mpage-n{text-align:center;font-family:var(--display);font-size:12px;color:#8A6B1F;padding-top:2px}
+.ltext .hl{border-radius:3px;padding:1px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ltext .w{cursor:pointer}
+.ltext .med{color:#8A6B1F;font-family:var(--display);font-size:.72em;margin:0 2px;cursor:pointer}
+@media (min-width:700px){ .mpage{height:calc(100dvh - 230px)} }
 .tlabel{display:inline-block;font-family:var(--ui);font-size:10px;font-weight:700;border-radius:999px;
   padding:1px 8px;margin:0 1px;border:1px solid transparent;vertical-align:middle;line-height:1.6}
