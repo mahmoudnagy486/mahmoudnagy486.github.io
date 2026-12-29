@@ -84,7 +84,7 @@ body{font-family:var(--ui);background:var(--paper);color:var(--ink);
 .nav a.on{color:var(--green);font-weight:700}
 .nav .d{width:16px;height:16px;border:1.6px solid currentColor;border-radius:5px;opacity:.85}
 .nav a.on .d{background:currentColor;opacity:1}
-select,input[type=number],input[type=date],input[type=text],textarea{
+select,input[type=number],input[type=date],input[type=time],input[type=text],textarea{
   width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);
   font-family:var(--ui);font-size:16px;color:var(--ink);appearance:none}
 label{font-size:11px;color:#6E7A70;font-weight:700;display:block;margin:10px 2px 5px}
@@ -305,3 +305,15 @@ body.nochrome .mpage{position:fixed;left:0;top:0;right:0;bottom:0;border:0!impor
 body.nochrome .mpage-n{font-size:10.5px;padding-top:0;opacity:.55}
 body.nochrome .mline.srow{padding:0}
 body.nochrome .mbasm .bline{border-top-color:rgba(200,162,74,.22)}
+
+/* أذكار الصباح والمساء */
+.adh{cursor:pointer;transition:transform .08s ease}
+.adh:active{transform:scale(.995)}
+.adh-t{font-family:var(--quran);font-size:16.5px;line-height:2;color:var(--ink)}
+.adh-f{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.7}
+.adh-foot{display:flex;align-items:center;gap:10px;margin-top:9px}
+.adh-c{min-width:44px;height:30px;border-radius:15px;background:var(--green);color:#fff;font-weight:700;font-size:13px;
+  display:inline-flex;align-items:center;justify-content:center;padding:0 10px;flex:0 0 auto}
+.adh-c.one{background:var(--soft);color:var(--green)}
+.adh-s{font-size:10.5px;color:var(--muted);line-height:1.5;flex:1;opacity:.85}
+.adh-src{font-size:11px;color:var(--muted);text-align:center;margin:14px 0 6px;line-height:1.8}

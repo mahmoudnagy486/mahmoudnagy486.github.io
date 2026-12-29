@@ -49,7 +49,11 @@ const NOTIFS=[
   {key:'kahf',name:'سورة الكهف',desc:'كل جمعة',def:'08:00',dow:5,
    body:'جمعة مباركة — وقت سورة الكهف.'},
   {key:'baqarah',name:'آخر آيتين من البقرة',desc:'كل يوم',def:'21:30',dow:-1,
-   body:'وقت آخر آيتين من البقرة — آمَنَ الرَّسُولُ…'}
+   body:'وقت آخر آيتين من البقرة — آمَنَ الرَّسُولُ…'},
+  {key:'morning',name:'أذكار الصباح',desc:'كل يوم',def:'06:00',dow:-1,
+   body:'وقت أذكار الصباح — افتح حفظي وابدأ الأذكار.'},
+  {key:'evening',name:'أذكار المساء',desc:'كل يوم',def:'18:00',dow:-1,
+   body:'وقت أذكار المساء — افتح حفظي وابدأ الأذكار.'}
 ];
 function notifDefaults(cur,legacy){
   const out={};
@@ -299,7 +303,8 @@ async function loadSurahInfo(){ if(ST.sinfo) return ST.sinfo;
   try{ const r=await fetch('data/surahinfo.json'); ST.sinfo=r.ok?await r.json():[]; }catch(e){ ST.sinfo=[]; }
   return ST.sinfo; }
 function si(n){ const a=ST.sinfo&&ST.sinfo[n-1];
-  return a||{n:n,name:surahName(n),ayat:surahAyat(n),place:'makkah',bismillah:(n!==1&&n!==9)}; }
+  const m=ST.meta&&ST.meta.surahs&&ST.meta.surahs[n-1];
+  return a||{n:n,name:surahName(n),ayat:surahAyat(n),place:(m&&m.place)||null,bismillah:(n!==1&&n!==9)}; }
 function qfName(page){ return 'QCF'+page; }
 function loadQFont(page){
   const nm=qfName(page);
@@ -325,7 +330,7 @@ async function loadBasm(){
   return ST.basm;
 }
 function bandHtml(su){
-  const i=si(su), place=i.place==='madinah'?'\u0645\u062f\u0646\u064a\u0629':'\u0645\u0643\u064a\u0629';
+  const i=si(su), place=(i.place==='madinah'?'\u0645\u062f\u0646\u064a\u0629':(i.place==='makkah'?'\u0645\u0643\u064a\u0629':''));
   return `<div class="sband"><span class="sb-side">${place}</span><span class="sb-name">\u0633\u0648\u0631\u0629 ${esc(i.name)}</span><span class="sb-side">${ar(i.ayat)} \u0622\u064a\u0629</span><span class="sb-no">${ar(i.n)}</span></div>`;
 }
 function basmHtml(){
@@ -622,6 +627,46 @@ function viewTopics(){
         <button class="btn lite sm" style="margin-top:8px" data-act="topics-range">اعرض النطاق</button>
         <button class="btn" style="margin-top:10px" data-act="topics-open" ${topics.length?'':'disabled'}>اقرأ المواضيع المختارة متواصلة</button>
       </div>
+    </div>`+nav('');
+}
+/* ---------- أذكار الصباح والمساء (حصن المسلم) ---------- */
+function todayKey(){ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+async function loadAdhkar(){ if(ST.adhkar) return ST.adhkar;
+  try{ const r=await fetch('data/adhkar.json'); ST.adhkar=r.ok?await r.json():null; }catch(e){ ST.adhkar=null; }
+  return ST.adhkar; }
+function adhkarPart(){ return ST.rsub==='evening'?'evening':'morning'; }
+function adhkarProg(){
+  if(!state.adhkar||state.adhkar.day!==todayKey()) state.adhkar={day:todayKey(),morning:{},evening:{}};
+  const p=adhkarPart(); state.adhkar[p]=state.adhkar[p]||{};
+  return state.adhkar[p];
+}
+function viewAdhkar(){
+  const part=adhkarPart();
+  const title=part==='evening'?'أذكار المساء':'أذكار الصباح';
+  if(!ST.adhkar){ loadAdhkar().then(()=>{ if(ST.route==='adhkar') render(); }).catch(()=>{}); }
+  const list=(ST.adhkar&&ST.adhkar[part])||[];
+  const prog=adhkarProg();
+  const left=list.filter((d,i)=>(prog[i]||0)<d.c);
+  const doneCount=list.length-left.length;
+  const rows=left.map(d=>{
+    const i=list.indexOf(d), got=prog[i]||0, rem=d.c-got;
+    return `<div class="card adh" data-act="adhkar-tap" data-i="${i}">
+      <div class="adh-t">${esc(d.t)}</div>
+      ${d.f?`<div class="adh-f">${esc(d.f)}</div>`:''}
+      <div class="adh-foot">
+        <span class="adh-c${d.c>1?'':' one'}">${ar(rem)}${d.c>1?' / '+ar(d.c):''}</span>
+        ${d.s?`<span class="adh-s">${esc(d.s.length>110?d.s.slice(0,110)+'…':d.s)}</span>`:''}
+      </div>
+    </div>`;
+  }).join('');
+  const empty=left.length?'':`<div class="card"><div class="empty">تمّت أذكار ${part==='evening'?'المساء':'الصباح'} ✓<br><span class="muted" style="font-size:11.5px">هترجع تاني بعد نص الليل</span></div></div>`;
+  return statusBar()+`<div class="appbar"><div><div class="ttl">${title}</div>
+    <div class="sub">${list.length?('خلصت '+ar(doneCount)+' من '+ar(list.length)):'جارٍ التحميل…'}</div></div>
+    <button class="iconbtn" data-act="go" data-to="#/today" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    <div class="content">
+      ${list.length?`<div class="progress" style="margin-bottom:10px"><i style="width:${list.length?Math.round(doneCount*100/list.length):0}%"></i></div>`:''}
+      ${rows}${empty}
+      <div class="adh-src">المصدر: ${esc((ST.adhkar&&ST.adhkar.src)||'حصن المسلم — سعيد بن علي بن وهف القحطاني')}</div>
     </div>`+nav('');
 }
 function viewIndex(){
@@ -1058,6 +1103,7 @@ function render(){
     case 'mutashabih': html=viewMutashabih(); break;
     case 'map': html=viewMap(); break;
     case 'plan': html=viewPlan(); break;
+    case 'adhkar': html=viewAdhkar(); break;
     case 'progress': html=viewProgress(); break;
     case 'test': html=viewTest(); break;
     default: html=viewToday();
@@ -1072,6 +1118,7 @@ function render(){
 function route(){
   const h=(location.hash||'#/today').replace(/^#\/?/,'');
   ST.route=(h.split('/')[0]||'today');
+  ST.rsub=(h.split('/')[1]||'');
   if(ST.route!=='map') ST.openSeg=null;
   render();
 }
@@ -1702,6 +1749,8 @@ function openMainMenu(){
     <button class="menu-item" data-act="open-audio"><span>${ico('audio')} الصوت</span><span class="muted">القرّاء والتحميل</span></button>
     <button class="menu-item" data-act="toggle-colors"><span>${ico('color')} تظليل المواضيع</span><span class="muted">${colorsOn()?'مفتوح':'مقفول'}</span></button>
     <button class="menu-item" data-act="open-marks"><span>${ico('mark')} العلامات</span><span class="muted">${markList().length?ar(markList().length):'مفيش'}</span></button>
+    <button class="menu-item" data-act="go" data-to="#/adhkar/morning"><span>☀ أذكار الصباح</span><span class="muted">ذكر اليوم</span></button>
+    <button class="menu-item" data-act="go" data-to="#/adhkar/evening"><span>☾ أذكار المساء</span><span class="muted">ذكر الليل</span></button>
     <button class="menu-item" data-act="go" data-to="#/index"><span>${ico('list')} فهرس السور</span></button>
     <button class="menu-item" data-act="go" data-to="#/plan"><span>${ico('gear')} الخطة والإعدادات</span></button>
     <div class="grid2" style="margin-top:8px">
@@ -2011,6 +2060,15 @@ document.addEventListener('click',async (e)=>{
   if(act==='dl-surah'){ dlSurah(AU.reciter, +el.dataset.s); return; }
   if(act==='play-surah'){ const s0=+el.dataset.s; const items=auItemsFor(AU.reciter,s0,1,surahAyat(s0)); closeSheet(); auPlayList(items,0); setTimeout(refreshPlayer,80); return; }
   if(act==='open-marks'){ openMarks(); return; }
+  if(act==='adhkar-tap'){
+    const i=+el.dataset.i, part=(ST.rsub==='evening'?'evening':'morning');
+    const list=(ST.adhkar&&ST.adhkar[part])||[]; const d=list[i]; if(!d) return;
+    const p=adhkarProg(); p[i]=(p[i]||0)+1;
+    const done=p[i]>=d.c;
+    save(); render();
+    if(done) toast('تم ✓');
+    return;
+  }
   if(act==='ay-mark'){ const s0=+el.dataset.s, a0=+el.dataset.a; toggleMark(s0,a0); render();
     toast(isMarked(s0,a0)?'اتعلّمت الآية 🔖':'اتشالت العلامة'); openAyahMenu(s0,a0); return; }
   if(act==='ay-status'){
