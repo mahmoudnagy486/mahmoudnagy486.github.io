@@ -331,6 +331,9 @@ body.readfull .topbar{position:fixed;top:var(--sat,0px);left:0;right:0;z-index:4
 body.readfull .fab{display:none!important}
 body.readfull .nav,body.readfull .tabbar{display:none!important}
 body.readfull .zoompill{bottom:calc(var(--sab,0px) + 14px);right:calc(var(--sar,0px) + 12px)}
+/* القراءة في وضع ملء الشاشة: مفيش أي سكرول، والصفحة ورقة متوسّطة والكريمي بيماك الحواف */
+html.readfull,html.readfull body{overflow:hidden!important;height:100%!important;max-height:100%!important}
+body.readfull{background:#FCF7EA}
 body.nochrome .mline.srow{padding:0}
 body.nochrome .mbasm .bline{border-top-color:rgba(200,162,74,.22)}
 
