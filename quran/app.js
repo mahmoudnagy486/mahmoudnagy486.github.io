@@ -462,21 +462,17 @@ function audioPanel(s){
   const r=auReciter();
   const opts=AU.reciters.map(x=>`<option value="${x.id}" ${x.id===r.id?'selected':''}>${esc(x.name)}${x.mode==='surah'?' — سورة كاملة':''}</option>`).join('');
   return `<div class="card" style="padding:10px;margin-top:8px">
-    <select data-act="reciter">${opts}</select>
-    <div class="grid2" style="margin-top:8px">
-      <button class="btn lite sm" data-act="audio-play-range">▶ تشغيل النطاق</button>
-      <button class="btn ghost sm" data-act="audio-dl-range">⤓ تحميل النطاق</button>
-    </div>
-    <div class="grid2" style="margin-top:8px">
-      <button class="btn ghost sm" data-act="audio-dl-page">⤓ تحميل الصفحة</button>
-      <button class="btn ghost sm" data-act="audio-dl-surah">⤓ تحميل السورة</button>
+    <div style="display:flex;gap:8px;align-items:center">
+      <select data-act="reciter" style="flex:1;margin:0">${opts}</select>
+      <button class="btn lite sm" style="width:auto;min-width:92px;margin:0" data-act="audio-play-range">▶ تشغيل</button>
+      <button class="btn ghost sm" style="width:auto;min-width:52px;margin:0" data-act="audio-more">⤓</button>
     </div>
     <div id="dlbar" hidden style="margin-top:10px">
       <div class="muted" id="dltext" style="font-size:11.5px"></div>
       <div class="progress" style="margin:6px 0"><i id="dlprog" style="width:0%"></i></div>
       <button class="btn ghost sm" data-act="audio-cancel">إلغاء</button>
     </div>
-    <div class="muted" style="margin-top:8px;font-size:11.5px">على الجهاز: <span id="audtotal">…</span> · <a href="#/audio" style="color:var(--green);font-weight:700">الصوتيات</a></div>
+    <div class="muted" style="margin-top:6px;font-size:11px">على الجهاز: <span id="audtotal">…</span> · <a href="#/audio" style="color:var(--green);font-weight:700">الصوتيات</a></div>
   </div>`;
 }
 function playerBar(){
@@ -908,6 +904,16 @@ document.addEventListener('click',e=>{
   if(act==='audio-dl-range'){ audioDownload('range'); return; }
   if(act==='audio-dl-page'){ audioDownload('page'); return; }
   if(act==='audio-dl-surah'){ audioDownload('surah'); return; }
+  if(act==='audio-more'){
+    sheet(`<div class="sheet-h"><b>تحميل التلاوة</b><button class="iconbtn" data-act="sheet-close" aria-label="قفل">✕</button></div>
+      <div class="muted" style="margin:6px 0 12px">اختار إيه اللي تحمّله للاستماع بلا إنترنت.</div>
+      <div class="grid2">
+        <button class="btn lite sm" data-act="audio-dl-page">تحميل الصفحة</button>
+        <button class="btn lite sm" data-act="audio-dl-range">تحميل النطاق</button>
+      </div>
+      <button class="btn ghost sm" style="margin-top:8px" data-act="audio-dl-surah">تحميل السورة كاملة</button>`);
+    return;
+  }
   if(act==='audio-cancel'){ if(AU.busy){ AU.busy.cancelled=true; toast('اتلغى التحميل'); } return; }
   if(act==='player-toggle'){ auToggle(); setTimeout(refreshPlayer,60); return; }
   if(act==='player-next'){ auNext(); setTimeout(refreshPlayer,80); return; }
