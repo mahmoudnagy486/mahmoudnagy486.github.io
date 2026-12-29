@@ -19,7 +19,19 @@
 window.addEventListener('error',function(e){try{var d=document.getElementById('errbox')||document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:0;right:0;bottom:0;background:#B3261E;color:#fff;font:12px/1.6 monospace;padding:8px;z-index:99999;white-space:pre-wrap;direction:ltr';d.textContent='ERR '+(e.message||'')+' @'+(e.filename||'').split('/').pop()+':'+(e.lineno||'');document.body.appendChild(d);}catch(x){}});
 window.addEventListener('unhandledrejection',function(e){try{var d=document.getElementById('errbox')||document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:0;right:0;bottom:0;background:#B3261E;color:#fff;font:12px/1.6 monospace;padding:8px;z-index:99999;white-space:pre-wrap;direction:ltr';d.textContent='REJ '+((e.reason&&(e.reason.message||e.reason))||'');document.body.appendChild(d);}catch(x){}});
 </script>
-<script>if("serviceWorker" in navigator && location.host.indexOf("appassets")<0){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+<script>
+/* تحديث تلقائي: لما يوصلك إصدار جديد من التطبيق، الصفحة تعيد تحميل نفسها مرة واحدة */
+if("serviceWorker" in navigator && location.host.indexOf("appassets")<0){
+  addEventListener("load",function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+    navigator.serviceWorker.addEventListener("controllerchange",function(){
+      if(sessionStorage.getItem("hifzy.reloaded")==="1") return;
+      sessionStorage.setItem("hifzy.reloaded","1");
+      location.reload();
+    });
+  });
+}
+</script>
 <script src="audio.js"></script>
 <script src="app.js"></script>
 </body>
