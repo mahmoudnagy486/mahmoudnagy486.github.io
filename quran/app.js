@@ -288,6 +288,34 @@ function viewToday(){
 async function loadPages(){ if(ST.pages) return ST.pages;
   const r=await fetch('data/pages.json'); if(!r.ok) throw new Error('pages'); ST.pages=await r.json(); return ST.pages; }
 function segAt(s,ayah){ return segmentsOf(s).find(x=>ayah>=x.from&&ayah<=x.to)||null; }
+async function loadLayout(page){
+  ST.lay=ST.lay||{};
+  if(ST.lay[page]) return ST.lay[page];
+  try{ const r=await fetch('data/layout/'+String(page).padStart(3,'0')+'.json');
+    ST.lay[page]=r.ok?await r.json():null; }catch(e){ ST.lay[page]=null; }
+  return ST.lay[page];
+}
+const AR_DIGITS={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
+function westNum(t){ return String(t).replace(/[٠-٩]/g,d=>AR_DIGITS[d]||d); }
+function fitPage(){
+  const box=document.getElementById('mpage'); if(!box) return;
+  /* الصفحة تاخد كل المساحة الفاضية تحت الهيدر وفوق شريط التنقل */
+  const top=box.getBoundingClientRect().top+window.scrollY;
+  const h=Math.max(360, window.innerHeight - top - 78);
+  box.style.height=h+'px';
+  const lines=[...box.querySelectorAll('.mline')];
+  if(!lines.length) return;
+  const inner=box.clientHeight-24; /* هامش داخلي */
+  let fs=Math.max(13,Math.min(40, inner/lines.length/1.95));
+  box.style.setProperty('--fs', fs.toFixed(1)+'px');
+  for(let i=0;i<26;i++){
+    const bad=lines.some(l=>l.scrollHeight>l.clientHeight+1) || box.scrollWidth>box.clientWidth+2;
+    if(!bad) break;
+    fs-=0.8;
+    if(fs<10) break;
+    box.style.setProperty('--fs', fs.toFixed(1)+'px');
+  }
+}
 const TOPIC_COLORS=['#0E4A35','#A2472C','#3B5BA5','#7A3E8F','#8A6B1F','#1F6F6B','#8A5A00','#4A6B2A'];
 function hexA(hex,a){
   const h=hex.replace('#','');
@@ -330,36 +358,56 @@ function viewRead(){
       body+='<div id="gx"></div>';
       body+=playCard(s);
     }else{
-      /* المصحف: صفحة كاملة بالشكل الطبيعي، من غير أي تقسيم */
+      /* المصحف: تخطيط صفحة المصحف الحقيقي — 15 سطر بالظبط */
       const page=(ST.read&&ST.read.page)||pg[0];
       ST.read.page=page;
       const ayahs=[]; for(let a=1;a<=nAy;a++) if(pg[a-1]===page) ayahs.push(a);
       const jh=ST.juz?juzOf(s,ayahs[0]||1):null;
-      const useColors=colorsOn();
-      const segIdx={}; if(useColors) segs.forEach((g,i)=>{ for(let a=g.from;a<=g.to;a++) segIdx[a]=i; });
-      const renderAyah=(a)=>{
-        const si=useColors?segIdx[a]:undefined;
-        const g=(si!==undefined)?segs[si]:null;
-        const col=g?TOPIC_COLORS[si%TOPIC_COLORS.length]:null;
-        const label=(g&&a===g.from)
-          ? `<span class="tlabel" style="color:${col};border-color:${hexA(col,0.35)};background:${hexA(col,0.08)}">${esc(g.title||('الموضوع '+ar(si+1)))}</span> ` : '';
-        const style=col?` style="text-decoration:underline;text-decoration-color:${hexA(col,0.55)};text-decoration-thickness:2px;text-underline-offset:5px"`:'';
-        return label+`<span class="ay${col?' tinted':''}"${style} id="ay-${a}" data-act="ayah-menu" data-a="${a}">${esc(txt[a-1])}<span class="num" data-act="play-ayah" data-a="${a}">${ar(a)}</span></span>`;
-      };
       sub='صفحة '+ar(page)+' من '+ar(604)+(jh?(' · الجزء '+ar(jh.juz)+' · الحزب '+ar(jh.hizb)):'');
-      body=`<div class="rowbtns" style="display:flex;gap:8px;justify-content:flex-end;margin:2px 0 8px">
-          <button class="chip ${useColors?'on':''}" data-act="toggle-colors">${useColors?'المواضيع ملوّنة':'ألوان المواضيع'}</button>
-        </div>
-        <div class="page">
-          <div class="page-h"><span>${esc(surahName(s))}</span><span class="page-j">${jh?('الجزء '+ar(jh.juz)+' · الحزب '+ar(jh.hizb)):''}</span></div>
-          <div class="mush page-b paged">${ayahs.map(renderAyah).join(' ')}</div>
-          <div class="page-f">${ar(page)}</div>
-        </div>
-        <div class="grid3" style="margin-top:8px">
-          <button class="btn ghost sm" data-act="page-prev" ${page<=1?'disabled':''}>السابق</button>
-          <button class="btn lite sm" data-act="go" data-to="#/index">الفهرس</button>
-          <button class="btn ghost sm" data-act="page-next" ${page>=604?'disabled':''}>التالي</button>
-        </div>`;
+      const lay=ST.lay&&ST.lay[page];
+      if(!lay){
+        loadLayout(page).then(()=>{ if(ST.route==='read'&&ST.read&&ST.read.page===page) render(); }).catch(()=>{});
+        body='<div class="card"><div class="empty">جارٍ تحميل الصفحة…</div></div>';
+      }else{
+        const useColors=colorsOn();
+        const segOfAyah={};
+        if(useColors){
+          let si=0;
+          const all=[]; for(let su=1;su<=114;su++){ if(su===s){ segmentsOf(s).forEach((g,i)=>{ for(let a=g.from;a<=g.to;a++) segOfAyah[s+':'+a]=i; }); } }
+        }
+        const segsS=useColors?segmentsOf(s):[];
+        const colorFor=(su,ay)=> (su===s&&segOfAyah[su+':'+ay]!==undefined)?TOPIC_COLORS[segOfAyah[su+':'+ay]%TOPIC_COLORS.length]:null;
+        /* صفحة المصحف: قرآن بس — مفيش أسماء مواضيع، بس تظليل */
+        const labelAt=()=>'';
+        /* كل سطر: كلمات متصلة، والتظليل بيتجمّع في سبان واحد لكل موضوع */
+        const lineHtml=(line)=>{
+          const out=[]; let run=null, runCol=null;
+          const flush=()=>{ if(run){ out.push(`<span class="hl"${runCol?` style="background:${hexA(runCol,0.17)}"`:''}>${run}</span>`); run=null; runCol=null; } };
+          line.forEach(([kind,text,su,ay])=>{
+            if(kind==='e'){ flush(); out.push(`<span class="med" data-act="ayah-menu" data-s="${su}" data-a="${ay}">${westNum(text)}</span>`); return; }
+            const col=colorFor(su,ay);
+            const lb=labelAt(su,ay);
+            if(lb){ flush(); out.push(lb); }
+            if(run!==null && col!==runCol) flush();
+            const w=`<span class="w" data-act="ayah-menu" data-s="${su}" data-a="${ay}">${esc(text)}</span>`;
+            run=(run===null)?w:(run+' '+w); runCol=col;
+          });
+          flush();
+          return `<div class="mline"><span class="ltext">${out.join(' ')}</span></div>`;
+        };
+        body=`<div class="rowbtns" style="display:flex;gap:8px;justify-content:flex-end;margin:2px 0 8px">
+            <button class="chip ${useColors?'on':''}" data-act="toggle-colors">${useColors?'المواضيع ملوّنة':'ألوان المواضيع'}</button>
+          </div>
+          <div class="mpage" id="mpage">
+            ${lay.filter(l=>l&&l.length).map(l=>lineHtml(l)).join('')}
+            <div class="mpage-n">${westNum(String(page))}</div>
+          </div>
+          <div class="grid3" style="margin-top:8px">
+            <button class="btn ghost sm" data-act="page-prev" ${page<=1?'disabled':''}>السابق</button>
+            <button class="btn lite sm" data-act="go" data-to="#/index">الفهرس</button>
+            <button class="btn ghost sm" data-act="page-next" ${page>=604?'disabled':''}>التالي</button>
+          </div>`;
+      }
       /* صفحة القراءة: قرآن فقط. المتشابهات والمعاني والتقييم بتظهر لما تدوس على الآية */
     }
   }else{
@@ -1597,6 +1645,7 @@ const _renderBase=render;
 render=function(){
   _renderBase();
   if(ST.route==='read') setTimeout(fillReadExtras,40);
+  if(ST.route==='read') setTimeout(fitPage,30);
   if(ST.route==='curtain'&&ST.cu&&!ST.text) loadText(ST.cu.surah).then(render).catch(()=>{});
   if(ST.route==='mutashabih'&&!ST.mutBox) setTimeout(()=>fillMutashabih(ST.mutSurah||(ST.read&&ST.read.surah)||state.settings.startSurah),40);
 };
