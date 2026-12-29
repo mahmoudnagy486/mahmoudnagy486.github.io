@@ -270,7 +270,6 @@ function viewToday(){
     </div>
     <div class="grid3" style="margin-top:10px">
       <button class="btn ghost sm" data-act="go" data-to="#/search">بحث</button>
-      <button class="btn ghost sm" data-act="go" data-to="#/topics">مواضيع الورد</button>
       <button class="btn ghost sm" data-act="cu-start" data-s="${(list[0]||{}).surah||state.settings.startSurah}" data-from="${(list[0]||{}).from||state.settings.startAyah}" data-to="${(list[0]||{}).to||state.settings.startAyah}">الستار</button>
       <button class="btn ghost sm" data-act="mut-for" data-s="${(list[0]||{}).surah||state.settings.startSurah}" data-a="${(list[0]||{}).from||state.settings.startAyah}">المتشابهات</button>
     </div>
@@ -289,6 +288,13 @@ function viewToday(){
 async function loadPages(){ if(ST.pages) return ST.pages;
   const r=await fetch('data/pages.json'); if(!r.ok) throw new Error('pages'); ST.pages=await r.json(); return ST.pages; }
 function segAt(s,ayah){ return segmentsOf(s).find(x=>ayah>=x.from&&ayah<=x.to)||null; }
+const TOPIC_COLORS=['#0E4A35','#A2472C','#3B5BA5','#7A3E8F','#8A6B1F','#1F6F6B','#8A5A00','#4A6B2A'];
+function hexA(hex,a){
+  const h=hex.replace('#','');
+  const r=parseInt(h.slice(0,2),16), g=parseInt(h.slice(2,4),16), b=parseInt(h.slice(4,6),16);
+  return 'rgba('+r+','+g+','+b+','+a+')';
+}
+function colorsOn(){ return !!state.settings.colors; }
 function viewRead(){
   const s=(ST.read&&ST.read.surah)||state.settings.startSurah||1;
   const segs=segmentsOf(s);
@@ -329,10 +335,24 @@ function viewRead(){
       ST.read.page=page;
       const ayahs=[]; for(let a=1;a<=nAy;a++) if(pg[a-1]===page) ayahs.push(a);
       const jh=ST.juz?juzOf(s,ayahs[0]||1):null;
+      const useColors=colorsOn();
+      const segIdx={}; if(useColors) segs.forEach((g,i)=>{ for(let a=g.from;a<=g.to;a++) segIdx[a]=i; });
+      const renderAyah=(a)=>{
+        const si=useColors?segIdx[a]:undefined;
+        const g=(si!==undefined)?segs[si]:null;
+        const col=g?TOPIC_COLORS[si%TOPIC_COLORS.length]:null;
+        const label=(g&&a===g.from)
+          ? `<span class="tlabel" style="color:${col};border-color:${hexA(col,0.35)};background:${hexA(col,0.08)}">${esc(g.title||('الموضوع '+ar(si+1)))}</span> ` : '';
+        const style=col?` style="text-decoration:underline;text-decoration-color:${hexA(col,0.55)};text-decoration-thickness:2px;text-underline-offset:5px"`:'';
+        return label+`<span class="ay${col?' tinted':''}"${style} id="ay-${a}" data-act="ayah-menu" data-a="${a}">${esc(txt[a-1])}<span class="num" data-act="play-ayah" data-a="${a}">${ar(a)}</span></span>`;
+      };
       sub='صفحة '+ar(page)+' من '+ar(604)+(jh?(' · الجزء '+ar(jh.juz)+' · الحزب '+ar(jh.hizb)):'');
-      body=`<div class="page">
+      body=`<div class="rowbtns" style="display:flex;gap:8px;justify-content:flex-end;margin:2px 0 8px">
+          <button class="chip ${useColors?'on':''}" data-act="toggle-colors">${useColors?'المواضيع ملوّنة':'ألوان المواضيع'}</button>
+        </div>
+        <div class="page">
           <div class="page-h"><span>${esc(surahName(s))}</span><span class="page-j">${jh?('الجزء '+ar(jh.juz)+' · الحزب '+ar(jh.hizb)):''}</span></div>
-          <div class="mush page-b paged">${ayahs.map(a=>'<span class="ay" id="ay-'+a+'" data-act="ayah-menu" data-a="'+a+'">'+esc(txt[a-1])+'<span class="num" data-act="play-ayah" data-a="'+a+'">'+ar(a)+'</span></span>').join(' ')}</div>
+          <div class="mush page-b paged">${ayahs.map(renderAyah).join(' ')}</div>
           <div class="page-f">${ar(page)}</div>
         </div>
         <div class="grid3" style="margin-top:8px">
@@ -825,7 +845,6 @@ function render(){
     case 'index': html=viewIndex(); break;
     case 'notifs': html=viewNotifs(); break;
     case 'search': html=viewSearch(); break;
-    case 'topics': html=viewTopics(); break;
     case 'curtain': html=viewCurtain(); break;
     case 'mutashabih': html=viewMutashabih(); break;
     case 'map': html=viewMap(); break;
@@ -902,10 +921,20 @@ document.addEventListener('click',e=>{
   if(act==='topic-clear'){ if(ST.read) ST.read.topics=[]; render(); return; }
   if(act==='open-page'){ ST.read={surah:+el.dataset.s,page:+el.dataset.p,topics:[],src:'mushaf'}; location.hash='#/read'; render(); return; }
   if(act==='play-ayah'){ const a=+el.dataset.a; const r=ST.read; const items=auItemsFor(AU.reciter,r.surah,a,Math.max(a,r.to)); auPlayList(items,0); setTimeout(refreshPlayer,60); return; }
-  if(act==='audio-play-range'){ const r=ST.read; const items=auItemsFor(AU.reciter,r.surah,r.from,r.to); auPlayList(items,0); setTimeout(refreshPlayer,60); return; }
+  if(act==='audio-play-range'){
+    const base=audioRange();
+    const items=auItemsFor(AU.reciter,base.surah,base.from,base.to);
+    if(!items.length){ toast('مفيش آيات للتشغيل'); return; }
+    auPlayList(items,0); setTimeout(refreshPlayer,60); return;
+  }
   if(act==='audio-dl-range'){ audioDownload('range'); return; }
   if(act==='audio-dl-page'){ audioDownload('page'); return; }
   if(act==='audio-dl-surah'){ audioDownload('surah'); return; }
+  if(act==='toggle-colors'){
+    state.settings.colors=!state.settings.colors; save(); render();
+    toast(state.settings.colors?'ألوان المواضيع شغالة':'الألوان مقفولة');
+    return;
+  }
   if(act==='audio-more'){
     sheet(`<div class="sheet-h"><b>تحميل التلاوة</b><button class="iconbtn" data-act="sheet-close" aria-label="قفل">✕</button></div>
       <div class="muted" style="margin:6px 0 12px">اختار إيه اللي تحمّله للاستماع بلا إنترنت.</div>
@@ -1059,9 +1088,25 @@ async function audioTotals(){
     }
   }
 }
+/* النطاق الصوتي: نطاق الورد لو موجود، وإلا آيات الصفحة اللي هو واقف عليها */
+function audioRange(){
+  const r=ST.read||{};
+  const s=r.surah||state.settings.startSurah||1;
+  if(r.from&&r.to) return {surah:s,from:r.from,to:r.to};
+  const pg=(ST.pages&&ST.pages[String(s)])||null;
+  if(pg){
+    const page=r.page||pg[0];
+    let from=null,to=null;
+    for(let a=1;a<=pg.length;a++) if(pg[a-1]===page){ if(from===null) from=a; to=a; }
+    if(from) return {surah:s,from:from,to:to};
+  }
+  return {surah:s,from:1,to:surahAyat(s)};
+}
 async function audioDownload(scope){
-  const r=ST.read; if(!r) return;
-  let from=r.from, to=r.to;
+  const r=ST.read||{};
+  const base=audioRange();
+  let from=base.from, to=base.to;
+  r.from=r.from||base.from; r.to=r.to||base.to;
   if(scope==='surah'){ from=1; to=surahAyat(r.surah); }
   if(scope==='page'){
     const pg=ST.pages[String(r.surah)];
@@ -1072,7 +1117,8 @@ async function audioDownload(scope){
   }
   const items=auItemsFor(AU.reciter,r.surah,from,to);
   const bar=document.getElementById('dlbar'), txt=document.getElementById('dltext'), prog=document.getElementById('dlprog');
-  if(!bar) return;
+  if(!items.length){ toast('مفيش آيات محددة للتحميل'); return; }
+  if(!bar){ toast('افتح شاشة المصحف الأول'); return; }
   bar.hidden=false; txt.textContent='بحسب الحجم…'; prog.style.width='0%';
   const sz=await auSizeOf(items);
   txt.textContent=`${auReciter().name} · ${ar(items.length)} ملف · حوالي ${fmtBytes(sz.bytes)}${sz.unknown?' (بعض الملفات مش معروف حجمها)':''}`;
@@ -1083,7 +1129,8 @@ async function audioDownload(scope){
   });
   AU.busy=null;
   bar.hidden=true;
-  toast(st.cancelled?'اتلغى التحميل':(st.errors?('خلص مع '+ar(st.errors)+' ملف فشل'):'خلص التحميل — يشتغل بلا نت'));
+  if(!st.cancelled && !st.bytes) toast('التحميل فشل — اتأكد من الاتصال');
+  else toast(st.cancelled?'اتلغى التحميل':(st.errors?('خلص مع '+ar(st.errors)+' ملف فشل'):'خلص التحميل — يشتغل بلا نت'));
   audioTotals();
 }
 
