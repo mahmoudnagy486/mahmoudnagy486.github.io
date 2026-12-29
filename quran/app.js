@@ -340,7 +340,7 @@ function viewRead(){
           <button class="btn lite sm" data-act="go" data-to="#/index">الفهرس</button>
           <button class="btn ghost sm" data-act="page-next" ${page>=604?'disabled':''}>التالي</button>
         </div>`;
-      body+='<div id="gx"></div>';
+      /* صفحة القراءة: قرآن فقط. المتشابهات والمعاني والتقييم بتظهر لما تدوس على الآية */
     }
   }else{
     Promise.all([loadText(s),loadPages()]).then(()=>{ if(ST.route==='read'&&(!ST.read||ST.read.surah===s)) render(); }).catch(()=>toast('تعذّر تحميل النص'));
