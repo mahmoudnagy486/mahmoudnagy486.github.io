@@ -560,19 +560,53 @@ function renderFlow(flow,lines,items,meas,g,W,readS){
 }
 function fitPage(){
   const box=document.getElementById('mpage'); if(!box) return;
-  /* الصفحة بتملأ الشاشة كلها زي ١.١.٣ — بس من غير ما تدخل تحت شريط الحالة أو شريط الإيماءات */
+  /* الصفحة ورقة بمقاس ثابت ٤١٢×٩١٥ بتتحجّم كوحدة واحدة عشان تدخل في أي شاشة من غير أي قص:
+     fit = min(العرض/٤١٢، الارتفاع/٩١٥)، وتتوسّط أفقي ورأسي، والكريمي بيماك الحواف.
+     على الموبايل ٤١٢×٩١٥ المقاس بيطلع ١:١ فبتملأ الشاشة زي ما هي معتمدة. */
   const cs=getComputedStyle(document.documentElement);
   const pxv=v=>{ const n=parseFloat(v); return isFinite(n)?n:0; };
   const sat=pxv(cs.getPropertyValue('--sat')), sab=pxv(cs.getPropertyValue('--sab'));
   const sal=pxv(cs.getPropertyValue('--sal')), sar=pxv(cs.getPropertyValue('--sar'));
-  const availW=window.innerWidth-sal-sar;
-  const availH=window.innerHeight-sat-sab;
-  box.style.left=sal+'px'; box.style.top=sat+'px';
-  box.style.width=Math.floor(availW)+'px';
-  box.style.height=Math.floor(availH)+'px';
+  const availW=Math.max(200,window.innerWidth-sal-sar);
+  const availH=Math.max(240,window.innerHeight-sat-sab);
+  const PW=412, PH=915;
+  const s=Math.min(availW/PW, availH/PH);
+  const w=Math.max(160,Math.floor(PW*s)), h=Math.max(240,Math.floor(PH*s));
+  box.style.left=Math.round(sal+(availW-w)/2)+'px';
+  box.style.top=Math.round(sat+(availH-h)/2)+'px';
+  box.style.width=w+'px';
+  box.style.height=h+'px';
   box.style.margin='0';
+  window.__hifzyBox={w:w,h:h,s:+s.toFixed(4),marginX:Math.round((availW-w)/2),marginY:Math.round((availH-h)/2)};
   const flow=document.getElementById('mflow');
   if(flow) fitFlow(box,flow);
+  placeZoomPill(availW,availH,w,h,sat,sab,sal,sar);
+}
+/* زرار التقريب: في هامش الكريمي لو فيه هامش حوالين الورقة، وإلا جوّه الورقة في الشريط الكريمي
+   اللي تحت النص جنب الميدالية — مش فوق أي كلمة */
+function placeZoomPill(availW,availH,w,h,sat,sab,sal,sar){
+  const pill=document.querySelector('.zoompill'); if(!pill) return;
+  const pw=pill.offsetWidth||52, ph=pill.offsetHeight||26;
+  const mR=(availW-w)/2, mB=(availH-h)/2;
+  pill.style.left='auto';
+  if(mR>=pw+18){
+    pill.style.right=Math.round(sar+(mR-pw)/2)+'px';
+    pill.style.bottom=Math.round(sat+(availH-ph)/2)+'px';
+    return;
+  }
+  if(mB>=ph+18){
+    pill.style.right=Math.round(sar+(availW-pw)/2)+'px';
+    pill.style.bottom=Math.round(sab+(mB-ph)/2)+'px';
+    return;
+  }
+  /* مفيش هامش: نجيب آخر سطر نص ونحط الزرار في الفراغ الكريمي تحته */
+  const box=document.getElementById('mpage'), flow=document.getElementById('mflow');
+  if(!box||!flow) return;
+  const br=box.getBoundingClientRect(), fr=flow.getBoundingClientRect();
+  const stripTop=fr.bottom, stripH=Math.max(0,br.bottom-stripTop);
+  const top=stripTop+Math.max(2,(stripH-ph)/2);
+  pill.style.right=Math.round(window.innerWidth-br.right+10)+'px';
+  pill.style.bottom=Math.round(window.innerHeight-(top+ph))+'px';
 }
 /* اختيار أكبر مقاس خط بيملأ ارتفاع الصفحة، وبعدها تمديد المسافة بين السطور تكمّل الباقي */
 function flowHeight(flow){
@@ -582,7 +616,8 @@ function flowHeight(flow){
   return flow.scrollHeight;
 }
 function chooseFit(items,meas,W,H){
-  const MIN=21, MAX=27.5, RMIN=1.58, TARGET=0.10*W;
+  /* حدود المقاس بتتحجّم مع عرض الصفحة: الورقة لما تتصغّر عشان تدخل الشاشة، الخط بيصغّر معاها بنفس النسبة */
+  const k=W/400, MIN=21*k, MAX=27.5*k, RMIN=1.58, TARGET=0.10*W;
   const nMarks=items.filter(it=>it.k!=='w'&&it.k!=='e').length;
   const evalG=g=>{
     const lines=packFlow(items,meas,g,W);
@@ -637,9 +672,16 @@ function fitFlow(box,flow){
   justifyExact(flow,W);
   centreBandNames(flow);
   const marks=[...flow.querySelectorAll('.fband,.fbasm')].reduce((a,e)=>a+e.getBoundingClientRect().height,0);
-  const pitch=(H-marks)/Math.max(1,out.textLines);
+  let pitch=(H-marks)/Math.max(1,out.textLines);
   flow.style.fontSize=best.g.toFixed(2)+'px';
   flow.style.lineHeight=(pitch/best.g).toFixed(3);
+  /* ما فيش سطر يتقصّ من تحت: لو المحتوى طلع أطول من الصندوق ولو بكام بكسل، نضغط المسافة بين السطور شويّة */
+  for(let k2=0;k2<10;k2++){
+    const over=flowHeight(flow)-H;
+    if(over<=0.4) break;
+    pitch-=Math.max(0.15, over/Math.max(1,out.textLines));
+    flow.style.lineHeight=(pitch/best.g).toFixed(3);
+  }
   box.style.setProperty('--fs', best.g.toFixed(2)+'px');
   window.__hifzyFit={g:+best.g.toFixed(2),pitch:+pitch.toFixed(2),r:+(pitch/best.g).toFixed(3),
     lines:out.textLines,width:W,height:box.clientHeight,pitchOverWidth:+(pitch/W).toFixed(3),
@@ -1360,6 +1402,7 @@ function render(){
   const fullBleed=(ST.route==='read' && !(ST.read&&ST.read.src==='ward') && !ST.chrome);
   document.body.classList.toggle('nochrome', !!fullBleed);
   document.body.classList.toggle('readfull', ST.route==='read' && !(ST.read&&ST.read.src==='ward'));
+  document.documentElement.classList.toggle('readfull', ST.route==='read' && !(ST.read&&ST.read.src==='ward'));
   if(ST.route==='audio'||ST.route==='read') audioTotals();
   if(ST.route==='read'&&ST.read&&ST.read.from){const t=document.getElementById('rd-active'); if(t){t.scrollIntoView({block:'start'}); return;} }
   window.scrollTo(0,0);
