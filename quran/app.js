@@ -396,6 +396,8 @@ function viewTopics(){
     </div>`+nav('');
 }
 function viewIndex(){
+  /* صفحة كل سورة بتيجي من data/pages.json — لازم تكون محمّلة قبل ما نرسم الفهرس */
+  if(!ST.pages){ loadPages().then(()=>{ if(ST.route==='index') render(); }).catch(()=>{}); }
   const rows=ST.meta.surahs.map((x,i)=>{
     const s=x.n;
     const first=(ST.pages&&ST.pages[String(s)])?ST.pages[String(s)][0]:null;
@@ -403,7 +405,7 @@ function viewIndex(){
       <div class="n">${ar(s)}</div>
       <div class="body"><div class="t">${esc(x.name)}</div>
       <div class="r">${ayahCount(x.ayat)}${first?' · صفحة '+ar(first):''}</div></div>
-      <span class="chip">${first?'ص '+ar(first):''}</span></div>`;
+      <span class="chip">${first?'ص '+ar(first):'…'}</span></div>`;
   }).join('');
   return statusBar()+`<div class="appbar"><div><div class="ttl">فهرس السور</div>
     <div class="sub">${ar(114)} سورة · ${ar(604)} صفحة</div></div>${gear()}</div>
