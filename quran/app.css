@@ -198,3 +198,8 @@ label{font-size:11px;color:#6E7A70;font-weight:700;display:block;margin:10px 2px
   .nav{max-width:1120px}
   .mush,.page-b{font-size:28px}
 }
+
+/* ---------- ألوان المواضيع جوه المصحف ---------- */
+.mush .ay.tinted{padding:0;margin:0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.tlabel{display:inline-block;font-family:var(--ui);font-size:10px;font-weight:700;border-radius:999px;
+  padding:1px 8px;margin:0 1px;border:1px solid transparent;vertical-align:middle;line-height:1.6}
