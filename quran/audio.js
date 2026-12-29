@@ -160,7 +160,7 @@ function auEnded(){
   if(!it){ auStop(); return; }
   AU._played++;
   const per = Math.max(1, AU.perAyah||1), loops = Math.max(1, AU.loops||1);
-  const gap = Math.max(0, AU.gap||0);
+  const gap = Math.max(0, (AU.gap||0))*1000;
   if(per > 1 && AU._played < per){
     setTimeout(()=>{ const a=auAudio(); if(!a.src) return; a.currentTime=0; a.play().catch(()=>{}); }, gap);
     return;
