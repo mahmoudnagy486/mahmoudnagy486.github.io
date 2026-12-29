@@ -216,8 +216,6 @@ label{font-size:11px;color:#6E7A70;font-weight:700;display:block;margin:10px 2px
 .tlabel{display:inline-block;font-family:var(--ui);font-size:10px;font-weight:700;border-radius:999px;
   padding:1px 8px;margin:0 1px;border:1px solid transparent;vertical-align:middle;line-height:1.6}
 
-/* خط مصحف المدينة: KFGQPC Uthmanic Script HAFS */
-@font-face{font-family:'HafsQ';src:url('fonts/hafs.woff2') format('woff2');font-display:block;font-weight:400}
 .ltext{font-family:var(--qfont,'AmiriQ'),serif}
 .mline .med{display:inline-flex;align-items:center;justify-content:center;min-width:1.46em;height:1.46em;
   border-radius:999px;border:1px solid #C9A227;color:#8A6B1F;font-family:var(--display);
@@ -256,12 +254,7 @@ label{font-size:11px;color:#6E7A70;font-weight:700;display:block;margin:10px 2px
   font-family:'AmiriQ',serif;color:#0E4A35;font-size:calc(var(--fs,20px) * .8)}
 .mbasm .btxt{font-size:calc(var(--fs,20px) * 1.02);white-space:nowrap;word-spacing:.22em;font-family:var(--bfont,'AmiriQ'),serif}
 .mbasm .bline{flex:1;border-top:1px solid rgba(200,162,74,.28)}
-.mline.has-sadaq{flex:1.7 1 0;flex-direction:column;justify-content:center;gap:0}
-.mline .sadaq{display:block;width:100%;text-align:center;font-family:'AmiriQ',serif;
-  font-size:calc(var(--fs,20px) * .5);color:#8A6B1F;opacity:.92;line-height:1.5;margin-top:-.1em}
-.mline.has-sadaq .ltext{line-height:1.62}
 .mline.mblank{visibility:hidden}
-.mline.has-sadaq .sadaq{margin-bottom:2px}
 
 /* ---------- ألوان العلامات والتقدم ---------- */
 .ltext .hl.mk{background:rgba(47,111,176,.20)!important;box-shadow:inset 0 -2px 0 rgba(47,111,176,.55);border-radius:4px}

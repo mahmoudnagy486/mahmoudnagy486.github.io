@@ -539,18 +539,10 @@ function viewRead(){
         flushBlanks();
         while(rows.length&&rows[0][0]==='blank') rows.shift();
         while(rows.length&&rows[rows.length-1][0]==='blank') rows.pop();
-        /* صدق الله العظيم في آخر سطر من كل سورة */
-        const lastRow={};
-        rows.forEach((r,i)=>{
-          if(r[0]!=='text') return;
-          const su=r[1], ay=Math.max.apply(null,r[3].map(x=>x[3]));
-          if(!lastRow[su]||ay>lastRow[su].ay) lastRow[su]={i:i,ay:ay};
-        });
-        const sadaqRow={};
-        Object.keys(lastRow).forEach(k=>{ const su=+k; if(lastRow[k].ay===si(su).ayat) sadaqRow[lastRow[k].i]=true; });
+        /* مفيش «صدق الله العظيم»: البسملة وشريط السورة بييجوا بعد آخر آية مباشرة */
         body=`<div class="mpage" id="mpage" style="--qfont:'${qfName(page)}'">
             ${rows.map((r,i)=>{
-              if(r[0]==='text') return lineHtml(r[3], !!sadaqRow[i]);
+              if(r[0]==='text') return lineHtml(r[3], false);
               if(r[0]==='band') return `<div class="mline srow">${bandHtml(r[1])}</div>`;
               if(r[0]==='basm') return `<div class="mline srow">${basmHtml()}</div>`;
               if(r[0]==='bandbasm') return `<div class="mline srow sboth">${bandHtml(r[1])}${basmHtml()}</div>`;
@@ -1149,16 +1141,7 @@ document.addEventListener('click',e=>{
     startTestSegs([{surah:r.surah,from:from,to:to,key:r.surah+':'+from,title:null}]); return;
   }
   if(act==='page-prev'||act==='page-next'){ ST.panel=false;
-    const s0=ST.read.surah, pg=ST.pages[String(s0)];
-    const cur=ST.read.page||pg[0];
-    const i=pg.indexOf(cur)+(act==='page-next'?1:-1);
-    if(i>=0 && i<pg.length){ ST.read.page=pg[i]; render(); return; }
-    // عبر السور: ننتقل لأول/آخر صفحة في السورة اللي بعدها
-    const nextS=act==='page-next'?s0+1:s0-1;
-    if(nextS<1||nextS>114) return;
-    const np=ST.pages[String(nextS)];
-    ST.read={surah:nextS,page:act==='page-next'?np[0]:np[np.length-1],topics:[]};
-    loadText(nextS).then(()=>render()).catch(()=>toast('تعذّر تحميل النص'));
+    turnPage(act==='page-next'?1:-1);
     return;
   }
   if(act==='topics-open'){
@@ -2006,10 +1989,87 @@ async function fillReadExtras(){
     ${mutRows.length?'<div class="sec"><span>آيات في الصفحة ليها متشابهات</span></div><div class="card">'+mutRows.join('')+'</div>':''}`;
 }
 
+/* ---------- تقليب الصفحة: بالسحب الأفقي ---------- */
+/* اتجاه المصحف: السحب لليسار = الصفحة اللي بعدها، والسحب لليمين = اللي قبلها. */
+/* صفحات السورة بالترتيب من غير تكرار: data/pages.json فيه صفحة كل آية، مش قايمة صفحات */
+function surahPages(s){
+  const arr=(ST.pages&&ST.pages[String(s)])||[]; const out=[];
+  for(let i=0;i<arr.length;i++){ if(out[out.length-1]!==arr[i]) out.push(arr[i]); }
+  return out;
+}
+function turnPage(dir){
+  if(!(ST.read&&ST.pages)) return;
+  const s0=ST.read.surah, pages=surahPages(s0);
+  if(!pages.length) return;
+  const cur=ST.read.page||pages[0];
+  const i=Math.max(0,pages.indexOf(cur));
+  const j=i+dir;
+  if(j>=0 && j<pages.length){ ST.read.page=pages[j]; render(); return; }
+  // آخر/أول صفحة في السورة: نعدّي للسورة اللي بعدها أو اللي قبلها
+  const nextS=s0+dir;
+  if(nextS<1||nextS>114) return;
+  const np=surahPages(nextS);
+  if(!np.length) return;
+  ST.read={surah:nextS,page:dir>0?np[0]:np[np.length-1],topics:[]};
+  loadText(nextS).then(()=>render()).catch(()=>{ render(); });
+}
+let SW=null;
+const SW_MIN=54;              // عتبة التقليب بالبكسل
+const SW_FAST=30;             // سحبة قصيرة سريعة
+function swTarget(){ return document.getElementById('mpage'); }
+function swReset(el){
+  if(!el) return;
+  el.style.transition='transform .2s ease, opacity .2s ease';
+  el.style.transform='translateX(0)';
+  el.style.opacity='1';
+  setTimeout(()=>{ if(el&&el.style){ el.style.transition=''; el.style.transform=''; el.style.opacity=''; } },230);
+}
+document.addEventListener('pointerdown',e=>{
+  if(ST.route!=='read') return;
+  if(!(ST.read&&ST.read.src&&ST.read.src!=='ward')) return;
+  if(e.pointerType==='mouse'&&e.buttons!==1) return;
+  const sh=document.getElementById('sheet'); if(sh&&!sh.hidden) return;
+  const tg=e.target&&e.target.closest?e.target.closest('.fab,.ctrl-panel,.sheet-card,.tabbar,.appbar,.statusbar,.player,.nav'):null;
+  if(tg) return;
+  SW={x:e.clientX,y:e.clientY,t:Date.now(),axis:null,dx:0,id:e.pointerId};
+},true);
+document.addEventListener('pointermove',e=>{
+  if(!SW||e.pointerId!==SW.id) return;
+  const dx=e.clientX-SW.x, dy=e.clientY-SW.y;
+  if(!SW.axis){
+    if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.4) SW.axis='x';
+    else if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)*1.15) SW.axis='y';
+  }
+  if(SW.axis!=='x') return;
+  SW.dx=dx;
+  const el=swTarget();
+  if(el){ el.style.transition='none'; el.style.transform='translateX('+dx+'px)'; el.style.opacity=String(Math.max(.5,1-Math.abs(dx)/1100)); }
+  if(e.cancelable) e.preventDefault();
+},{capture:true,passive:false});
+function swEnd(e){
+  if(!SW||(e&&e.pointerId!==undefined&&e.pointerId!==SW.id)) return;
+  const s=SW; SW=null;
+  if(s.axis!=='x') return;
+  const el=swTarget();
+  const quick=(Date.now()-s.t)<260;
+  const far=Math.abs(s.dx)>=SW_MIN || (quick&&Math.abs(s.dx)>=SW_FAST);
+  const dir=s.dx<0?1:-1;        // لليسار = التالي
+  if(far){
+    if(el){
+      el.style.transition='transform .17s ease, opacity .17s ease';
+      el.style.transform='translateX('+(dir>0?-1:1)*Math.min(innerWidth*0.85,420)+'px)';
+      el.style.opacity='0';
+    }
+    setTimeout(()=>{ turnPage(dir); },110);
+  } else swReset(el);
+}
+document.addEventListener('pointerup',swEnd,true);
+document.addEventListener('pointercancel',swEnd,true);
+
 /* ---------- الضغط المطوّل على الآية ---------- */
 let LPT=null, LPFired=false, LPStart=null;
 document.addEventListener('pointerdown',e=>{
-  const el=e.target.closest('.w,.med2,.med,.ay,[data-lp]'); if(!el) return;
+  const el=(e.target&&e.target.closest)?e.target.closest('.w,.med2,.med,.ay,[data-lp]'):null; if(!el) return;
   const s=+(el.dataset.s|| (ST.read&&ST.read.surah)||1), a=+(el.dataset.a||0);
   if(!a) return;
   LPFired=false; LPStart={x:e.clientX,y:e.clientY};
@@ -2035,7 +2095,8 @@ document.addEventListener('pointerdown',e=>{ TAPStart={x:e.clientX,y:e.clientY,t
   if(ST.route!=='read') return;
   if(ST.read&&ST.read.src==='ward') return;
   const sh=document.getElementById('sheet'); if(sh&&!sh.hidden) return;
-  if(e.target.closest('.fab,.ctrl-panel,.sheet-card,.tabbar,.appbar,.statusbar')) return;
+  const tg2=e.target&&e.target.closest?e.target.closest('.fab,.ctrl-panel,.sheet-card,.tabbar,.appbar,.statusbar'):null;
+  if(tg2) return;
   ST.chrome=!ST.chrome;
   document.body.classList.toggle('nochrome', !ST.chrome);
   render();
