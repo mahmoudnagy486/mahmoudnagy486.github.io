@@ -123,8 +123,21 @@ function khatmaUnits(mode){
   });
   return units;
 }
+/* المواضيع المختارة بتتجمّع كوحدة واحدة: ختمة واحدة، مش مقطع لكل موضوع */
+function topicWard(){ const a=(state.settings&&state.settings.topicWard)||[]; return a.slice().sort((x,y)=>x-y); }
+function topicWardUnit(){
+  const s=(state.settings&&state.settings.topicWardSurah)||state.settings.startSurah;
+  const tw=topicWard();
+  const parts=unitsForSurah(s).filter(g=>tw.indexOf(g.from)>=0).map(g=>({surah:s,from:g.from,to:g.to,key:s+':'+g.from}));
+  if(!parts.length) return null;
+  const first=parts[0], last=parts[parts.length-1];
+  const ayat=parts.reduce((a,p)=>a+(p.to-p.from+1),0);
+  return {key:'tw'+s+':'+first.from+'-'+last.to, mode:'topics', surah:s, from:first.from, to:last.to,
+          parts:parts, ayat:ayat, title:'مواضيع مختارة ('+ar(parts.length)+')'};
+}
 function planSegments(){
   const mode=khatmaMode();
+  if(mode==='topics'){ const u=topicWardUnit(); if(u) return [u]; }
   if(mode!=='topics'){ if(!ST.juz) return []; return khatmaUnits(mode); }
   const st=state.settings, out=[];
   for(let s=st.startSurah;s<=st.endSurah;s++){
@@ -264,6 +277,7 @@ function viewToday(){
       ${segHtml}
       <button class="btn" style="background:#F4E7C2;color:#0E4A35;margin-top:10px" data-act="read-first" ${list.length?'':'disabled'}>اقرأ ورد اليوم واحفظه</button>
       <button class="btn ghost" style="margin-top:8px" data-act="start-new" ${list.length?'':'disabled'}>ابدأ الاختبار مباشرة</button>
+      <button class="btn ghost" style="margin-top:8px" data-act="go" data-to="#/topics">اختر مواضيع الورد</button>
     </div>
     <div class="card" style="padding:12px">
       <div class="spread"><div><b style="font-size:15px">سلسلة الأيام: ${ar(streakInfo().cur)} يوم ورا بعض</b>
@@ -567,8 +581,13 @@ function fitPage(){
   const pxv=v=>{ const n=parseFloat(v); return isFinite(n)?n:0; };
   const sat=pxv(cs.getPropertyValue('--sat')), sab=pxv(cs.getPropertyValue('--sab'));
   const sal=pxv(cs.getPropertyValue('--sal')), sar=pxv(cs.getPropertyValue('--sar'));
-  const availW=Math.max(200,window.innerWidth-sal-sar);
-  const availH=Math.max(240,window.innerHeight-sat-sab);
+  /* المقاس من الـviewport الحقيقي: في الويب فيو visualViewport بيدي المقاس الفعلي
+     بعد أي شرائح نظام، وأي تغيير في حجم النافذة بيتعاد الحساب عليه. */
+  const vv=window.visualViewport||null;
+  const vw=Math.max(1,Math.round((vv&&vv.width)||window.innerWidth));
+  const vh=Math.max(1,Math.round((vv&&vv.height)||window.innerHeight));
+  const availW=Math.max(200,vw-sal-sar);
+  const availH=Math.max(240,vh-sat-sab);
   const PW=412, PH=915;
   const s=Math.min(availW/PW, availH/PH);
   const w=Math.max(160,Math.floor(PW*s)), h=Math.max(240,Math.floor(PH*s));
@@ -673,6 +692,11 @@ function fitFlow(box,flow){
   centreBandNames(flow);
   const marks=[...flow.querySelectorAll('.fband,.fbasm')].reduce((a,e)=>a+e.getBoundingClientRect().height,0);
   let pitch=(H-marks)/Math.max(1,out.textLines);
+  /* سقف المسافة بين السطور = مسافة صفحة مليانة على نفس العرض (٠٫١٠ من عرض الورقة).
+     الصفحة القصيرة ممدّدش سطورها عشان تملأ الطول: بتاخد نفس المسافة، والفراغ بيبقى كريمي
+     فوق وتحت بلوك النص بالتساوي، والشريط الذهبي فوق والميدالية تحت زي الصفحة المليانة. */
+  const PITCH_MAX=0.10*W;
+  if(pitch>PITCH_MAX) pitch=PITCH_MAX;
   flow.style.fontSize=best.g.toFixed(2)+'px';
   flow.style.lineHeight=(pitch/best.g).toFixed(3);
   /* ما فيش سطر يتقصّ من تحت: لو المحتوى طلع أطول من الصندوق ولو بكام بكسل، نضغط المسافة بين السطور شويّة */
@@ -682,6 +706,18 @@ function fitFlow(box,flow){
     pitch-=Math.max(0.15, over/Math.max(1,out.textLines));
     flow.style.lineHeight=(pitch/best.g).toFixed(3);
   }
+  /* مفيش توسيط: الشريط فوق، البسملة تحته بمسافتها العادية، والسطور بالمسافة المحددة،
+     والفراغ كله تحت فوق الميدالية — زي الصفحة المطبوعة. */
+  const fLines=[...flow.querySelectorAll('.fline')];
+  if(fLines.length){ fLines[0].style.marginTop=''; fLines[fLines.length-1].style.marginBottom=''; }
+  const free=H-marks-out.textLines*pitch;
+  for(let k3=0;k3<14;k3++){
+    const over=flowHeight(flow)-H;
+    if(over<=0.5) break;
+    pitch-=Math.max(0.1, over/Math.max(1,out.textLines));
+    flow.style.lineHeight=(pitch/best.g).toFixed(3);
+  }
+  window.__hifzyPage={free:Math.round(H-marks-out.textLines*pitch),marks:Math.round(marks)};
   box.style.setProperty('--fs', best.g.toFixed(2)+'px');
   window.__hifzyFit={g:+best.g.toFixed(2),pitch:+pitch.toFixed(2),r:+(pitch/best.g).toFixed(3),
     lines:out.textLines,width:W,height:box.clientHeight,pitchOverWidth:+(pitch/W).toFixed(3),
@@ -904,7 +940,8 @@ function viewTopics(){
           <div><label>إلى آية</label><input type="number" id="rd-to" min="1" max="${surahAyat(s)}" value="${Math.min(surahAyat(s),7)}"></div>
         </div>
         <button class="btn lite sm" style="margin-top:8px" data-act="topics-range">اعرض النطاق</button>
-        <button class="btn" style="margin-top:10px" data-act="topics-open" ${topics.length?'':'disabled'}>اقرأ المواضيع المختارة متواصلة</button>
+        ${topics.length>1?`<div class="muted" style="margin-top:8px">المواضيع المختارة بتتجمّع في ختمة واحدة: ${ar(topics.length)} مواضيع · الآيات ${rng(ar(from),ar(to))}</div>`:''}
+        <button class="btn" style="margin-top:10px" data-act="topics-open" ${topics.length?'':'disabled'}>اقرأ المواضيع المختارة كختمة واحدة</button>
       </div>
     </div>`+nav('');
 }
@@ -1393,6 +1430,7 @@ function render(){
     case 'mutashabih': html=viewMutashabih(); break;
     case 'map': html=viewMap(); break;
     case 'plan': html=viewPlan(); break;
+    case 'topics': html=viewTopics(); break;
     case 'adhkar': html=viewAdhkar(); break;
     case 'progress': html=viewProgress(); break;
     case 'test': html=viewTest(); break;
@@ -1442,6 +1480,7 @@ document.addEventListener('click',e=>{
     startTestSegs([{surah:r.surah,from:from,to:to,key:r.surah+':'+from,title:null}]); return;
   }
   if(act==='page-prev'||act==='page-next'){ ST.panel=false;
+    closeSheet();
     turnPage(act==='page-next'?1:-1);
     return;
   }
@@ -1450,6 +1489,7 @@ document.addEventListener('click',e=>{
     const t=((ST.read&&ST.read.topics)||[]).slice().sort((a,b)=>a-b);
     if(!t.length){ toast('اختار موضوع الأول'); return; }
     const segs=unitsForSurah(s); const last=segs.find(x=>x.from===t[t.length-1]);
+    state.settings.topicWard=t.slice(); state.settings.topicWardSurah=s; save();
     ST.read={surah:s,from:t[0],to:last?last.to:t[0],page:null,topics:t,src:'ward'};
     location.hash='#/read'; render(); return;
   }
@@ -1461,7 +1501,8 @@ document.addEventListener('click',e=>{
     location.hash='#/read'; render(); return;
   }
   if(act==='topic'){ const f=+el.dataset.from; ST.read=ST.read||{surah:state.settings.startSurah}; const t=(ST.read.topics||[]); const i=t.indexOf(f); if(i>=0) t.splice(i,1); else t.push(f); ST.read.topics=t; render(); return; }
-  if(act==='topic-clear'){ if(ST.read) ST.read.topics=[]; render(); return; }
+  if(act==='topic-clear'){ if(ST.read) ST.read.topics=[];
+    if(state.settings){ state.settings.topicWard=[]; save(); } render(); return; }
   if(act==='open-page'){ ST.read={surah:+el.dataset.s,page:+el.dataset.p,topics:[],src:'mushaf'}; location.hash='#/read'; render(); return; }
   if(act==='play-ayah'){ const a=+el.dataset.a; const r=ST.read; const items=auItemsFor(AU.reciter,r.surah,a,Math.max(a,r.to)); auPlayList(items,0); setTimeout(refreshPlayer,60); return; }
   if(act==='audio-play-range'){
@@ -2036,6 +2077,7 @@ function openMainMenu(){
   const opts=(ST.meta?ST.meta.surahs:[]).map(x=>`<option value="${x.n}" ${x.n===s?'selected':''}>${esc(x.name)} · ${ar(x.n)}</option>`).join('');
   sheet(`<div class="sheet-h"><b>القائمة</b><button class="iconbtn" data-act="sheet-close" aria-label="قفل">✕</button></div>
     <div class="menu-row"><span>السورة</span><select data-act="read-surah">${opts}</select></div>
+    <button class="menu-item" data-act="go" data-to="#/topics"><span>${ico('list')} مواضيع الورد</span><span class="muted">اختيار موضوع أو أكتر</span></button>
     <button class="menu-item" data-act="open-audio"><span>${ico('audio')} الصوت</span><span class="muted">القرّاء والتحميل</span></button>
     <button class="menu-item" data-act="toggle-colors"><span>${ico('color')} تظليل المواضيع</span><span class="muted">${colorsOn()?'مفتوح':'مقفول'}</span></button>
     <button class="menu-item" data-act="open-marks"><span>${ico('mark')} العلامات</span><span class="muted">${markList().length?ar(markList().length):'مفيش'}</span></button>
@@ -2321,7 +2363,7 @@ function turnPage(dir){
   if(nextS<1||nextS>114) return;
   const np=surahPages(nextS);
   if(!np.length) return;
-  ST.read={surah:nextS,page:dir>0?np[0]:np[np.length-1],topics:[]};
+  ST.read={surah:nextS,page:dir>0?np[0]:np[np.length-1],topics:[],src:'mushaf'};
   loadText(nextS).then(()=>render()).catch(()=>{ render(); });
 }
 let SW=null;
@@ -2343,6 +2385,10 @@ document.addEventListener('pointerdown',e=>{
   const tg=e.target&&e.target.closest?e.target.closest('.fab,.ctrl-panel,.sheet-card,.tabbar,.appbar,.statusbar,.player,.nav'):null;
   if(tg) return;
   SW={x:e.clientX,y:e.clientY,t:Date.now(),axis:null,dx:0,id:e.pointerId};
+  /* نمسك المؤشر على الورقة: من غير كده المتصفح بيلغي الإشارة (pointercancel)
+     أول ما الحركة تعدّي حد السحب، فالسحبة بتضيع قبل عتبة التقليب. */
+  const elCap=swTarget();
+  if(elCap&&elCap.setPointerCapture&&e.pointerId!==undefined){ try{ elCap.setPointerCapture(e.pointerId); }catch(_){} }
 },true);
 document.addEventListener('pointermove',e=>{
   if(!SW||e.pointerId!==SW.id) return;
@@ -2379,7 +2425,10 @@ function swEnd(e){
   if(s.axis!=='x') return;
   const el=swTarget();
   const quick=(Date.now()-s.t)<260;
-  const far=Math.abs(s.dx)>=SW_MIN || (quick&&Math.abs(s.dx)>=SW_FAST);
+  /* العتبة نسبة من عرض الشاشة (١١٪ بين ٣٤ و٧٠ بكسل) مش رقم ثابت */
+  const SWMIN=Math.max(34,Math.min(70,innerWidth*0.11));
+  const SWFAST=Math.max(24,SWMIN*0.6);
+  const far=Math.abs(s.dx)>=SWMIN || (quick&&Math.abs(s.dx)>=SWFAST);
   const dir=s.dx<0?1:-1;        // لليسار = التالي
   if(far){
     if(el){
@@ -2481,7 +2530,9 @@ document.addEventListener('pointerdown',e=>{ TAPStart={x:e.clientX,y:e.clientY,t
   if(ST.route!=='read') return;
   if(ST.read&&ST.read.src==='ward') return;
   const sh=document.getElementById('sheet'); if(sh&&!sh.hidden) return;
-  const tg2=e.target&&e.target.closest?e.target.closest('.fab,.ctrl-panel,.sheet-card,.tabbar,.appbar,.statusbar'):null;
+  /* أي دوسة على عنصر تفاعلي متتحولش لتبديل كريمي: التبديل بيعيد رسم الشاشة،
+     فالـclick اللي بعدها بيروح على عنصر اتشال من الصفحة والزرار يبقى ميّت. */
+  const tg2=e.target&&e.target.closest?e.target.closest('[data-act],button,a,select,input,label,.fab,.ctrl-panel,.sheet-card,.tabbar,.appbar,.statusbar,.zoompill,.player-bar,.pnav'):null;
   if(tg2) return;
   ST.chrome=!ST.chrome;
   document.body.classList.toggle('nochrome', !ST.chrome);
