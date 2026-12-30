@@ -461,16 +461,73 @@ function downloads(){
  return `${hdr('التحميلات',`${S.dls.length} ملف محمّل`,null)}
  <div class="body"><div class="list">${rows||emptyBox('مفيش تحميلات','الحفلات هي اللي بتتحمّل كملفات كاملة. اضغط تحميل جوه أي حفلة.')}</div></div>${miniBar()}${tabbar()}`}
 function settings(){
- return `${hdr('الإعدادات','الموسيقار · إصدار 1.0.9',null)}
+ return `${hdr('الإعدادات','الموسيقار · إصدار 1.1.0',null)}
  <div class="body">
   <div class="srow" onclick="toggleTheme()"><div class="ic">${I.sun}</div><div class="t">الشكل</div>
     <div class="v">${S.theme==='dark'?'غامق':'فاتح'}</div><div class="sw ${S.theme==='light'?'on':''}"><i></i></div></div>
   <div class="srow" onclick="S.sleep=(S.sleep?0:30);render()"><div class="ic">${I.clock}</div><div class="t">مؤقت النوم</div>
     <div class="v">${S.sleep?S.sleep+' دقيقة':'مقفول'}</div></div>
+  <div class="srow" onclick="setAudioMode(AMODE==='normal'?'bass':(AMODE==='bass'?'clear':'normal'))"><div class="ic">${I.cloud}</div><div class="t">الصوت</div>
+    <div class="v">${AMODE==='bass'?'بيس':(AMODE==='clear'?'نقي':'عادي')}</div></div>
   <div class="srow"><div class="ic">${I.info}</div><div class="t">المكتبة</div>
     <div class="v">${C.artists.length} مطرب · ${totalItems().toLocaleString('en-US')} أغنية</div></div>
   <div class="hint">كل أغنية في التطبيق كاملة — مفيش مقاطع قصيرة. الأغاني والحفلات مسجلة كاملة من أرشيف.أورج، وبتشتغل جوه التطبيق وبتتحمّل.</div>
  </div>${miniBar()}${tabbar()}`}
+/* ---------- الصوت: معالجة + Media Session ---------- */
+let AC=null,SRC=null,LS=null,PK=null,CP=null;
+let AMODE=localStorage.getItem('amode')||'normal';
+function audioGraph(){
+ if(AC)return true;
+ try{
+  AC=new (window.AudioContext||window.webkitAudioContext)();
+  SRC=AC.createMediaElementSource(au);
+  LS=AC.createBiquadFilter();LS.type='lowshelf';LS.frequency.value=120;
+  PK=AC.createBiquadFilter();PK.type='peaking';PK.frequency.value=3000;PK.Q.value=1;
+  CP=AC.createDynamicsCompressor();
+  SRC.connect(LS);LS.connect(PK);PK.connect(CP);CP.connect(AC.destination);
+  return true
+ }catch(e){AC=null;SRC=null;return false}
+}
+function applyMode(){
+ if(AMODE==='normal'){if(AC){LS.gain.value=0;PK.gain.value=0;CP.threshold.value=-18}return true}
+ if(!audioGraph())return false;
+ try{if(AC.state==='suspended')AC.resume()}catch(e){}
+ if(AMODE==='bass'){LS.gain.value=6;PK.gain.value=1.5;CP.threshold.value=-16;CP.ratio.value=2.5}
+ else{LS.gain.value=1;PK.gain.value=4;CP.threshold.value=-20;CP.ratio.value=3}
+ return true}
+function setAudioMode(m){
+ const prev=AMODE;AMODE=m;
+ if(m!=='normal'&&!applyMode()){
+  AMODE=prev;toastMsg('معالجة الصوت مش متاحة على الجهاز ده');render();return}
+ applyMode();localStorage.setItem('amode',m);render()}
+function msSetup(){
+ if(!('mediaSession' in navigator))return;
+ const ms=navigator.mediaSession;
+ const h=(a,f)=>{try{ms.setActionHandler(a,f)}catch(e){}};
+ h('play',()=>{if(!S.playing)togglePlay()});
+ h('pause',()=>{if(S.playing)togglePlay()});
+ h('stop',()=>{closePlayer()});
+ h('previoustrack',()=>step(-1));
+ h('nexttrack',()=>step(1));
+ h('seekto',(d)=>{if(d&&d.seekTime!=null&&isFinite(au.duration))au.currentTime=d.seekTime});
+ h('seekbackward',(d)=>{au.currentTime=Math.max(0,au.currentTime-((d&&d.seekOffset)||10))});
+ h('seekforward',(d)=>{au.currentTime=Math.min(au.duration||1e9,au.currentTime+((d&&d.seekOffset)||10))});
+}
+function msUpdate(){
+ if(!('mediaSession' in navigator)||!S.track)return;
+ const t=S.track;
+ try{
+  navigator.mediaSession.metadata=new MediaMetadata({
+   title:t.title||'',artist:t.artist||'',album:'الموسيقار',
+   artwork:t.img?[{src:t.img,sizes:'512x512',type:'image/jpeg'}]:[]});
+  navigator.mediaSession.playbackState=S.playing?'playing':'paused';
+ }catch(e){}
+}
+function msPosition(){
+ if(!('mediaSession' in navigator)||!navigator.mediaSession.setPositionState)return;
+ if(!au.duration||!isFinite(au.duration))return;
+ try{navigator.mediaSession.setPositionState({duration:au.duration,playbackRate:1,position:Math.min(au.currentTime,au.duration)})}catch(e){}
+}
 /* ---------- player ---------- */
 function fmtTrack(){
  const t=S.track; if(!t)return;
@@ -524,7 +581,7 @@ function playSong(id,artistId){
  S.track=trackOf(s);S.bad=false;
  S.queue=(byArt[s.artist_id]||[]).map(x=>SIDX[x.id]);
  S.idx=(byArt[s.artist_id]||[]).findIndex(x=>x.id===id);
- S.screen='player';render();if(S.track.src==='audio')startAudio();else S.playing=false}
+ S.screen='player';render();msUpdate();if(S.track.src==='audio')startAudio();else S.playing=false}
 function playExt(id,name){
  const t=C.external_tracks.find(x=>x.id===id); if(!t)return;
  if(S.screen!=='player')S.back=S.screen;
@@ -584,24 +641,27 @@ function togglePlay(){
    return}
  if(!au.src)return startAudio();
  if(S.loading){S.loading=false;try{au.pause()}catch(e){}render();return}
- if(au.paused){au.play();S.playing=true}else{au.pause();S.playing=false}
+ if(au.paused){au.play();S.playing=true;S.userPause=false}else{S.userPause=true;au.pause();S.playing=false}
  markPlay()}
 function step(d){
  if(!S.queue.length){au.currentTime=0;return}
  S.idx=(S.idx+d+S.queue.length)%S.queue.length;
  const q=S.queue[S.idx]; if(q==null)return;
  const s=(typeof q==='object')?q:C.songs[q]; if(!s)return;
- S.track=(typeof q==='object')?q:trackOf(s);S.bad=false;S.err=null;S.loading=false;S.cands=null;S.candIdx=0; render();
+ S.track=(typeof q==='object')?q:trackOf(s);S.bad=false;S.err=null;S.loading=false;S.cands=null;S.candIdx=0; render();msUpdate();
  if(S.track.src==='audio')startAudio(); else S.playing=false}
 au.addEventListener('timeupdate',()=>{
  const p=au.duration?au.currentTime/au.duration*100:0;
  const bar=document.getElementById('pbar'),dot=document.getElementById('pdot'),cur=document.getElementById('tcur');
- if(bar){bar.style.width=p+'%';dot.style.insetInlineStart=p+'%';cur.textContent=dur(au.currentTime)}});
+ if(bar){bar.style.width=p+'%';dot.style.insetInlineStart=p+'%';cur.textContent=dur(au.currentTime)}
+ msPosition()});
 au.addEventListener('loadedmetadata',()=>{ if(au.duration && au.duration<60){badTrack()} });
-au.addEventListener('playing',()=>{ clearWatchdog();S.loading=false;S.playing=true;S.err=null;markPlay();refreshPlayer() });
+au.addEventListener('playing',()=>{ clearWatchdog();S.loading=false;S.playing=true;S.userPause=false;S.err=null;applyMode();msUpdate();markPlay();refreshPlayer() });
 au.addEventListener('waiting',()=>{ if(S.track&&!S.err&&!S.bad){S.loading=true;refreshPlayer()} });
 au.addEventListener('canplay',()=>{ clearWatchdog();if(S.loading&&S.track&&!S.err){S.loading=false;refreshPlayer()} });
 au.addEventListener('error',()=>{ clearWatchdog();if(S.track&&S.track.src==='audio') nextAttempt() });
+au.addEventListener('pause',()=>{ if(S.playing&&!S.userPause){setTimeout(()=>{if(S.playing&&!S.userPause&&au.paused){au.play().catch(()=>{})}},400)} });
+if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener){navigator.mediaDevices.addEventListener('devicechange',()=>{ if(S.playing&&au.paused){au.play().catch(()=>{})} });}
 au.addEventListener('ended',()=>{ if(S.rep){au.currentTime=0;au.play()} else step(1)});
 function dlConcert(cid){
  const c=C.concerts.find(x=>x.id===cid); if(!c)return;
@@ -634,6 +694,7 @@ function render(){
  document.getElementById('app').className='phone '+S.theme;
  const q=document.getElementById('q'); if(q&&S.screen==='search'){q.focus()}
 }
+msSetup();
 render();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/apps/musiqar/web/sw.js",{updateViaCache:"none"}).then(function(r){try{r.update()}catch(e){}}).catch(function(){})}</script></body>
