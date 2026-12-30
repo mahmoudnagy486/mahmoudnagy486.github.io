@@ -26,14 +26,14 @@ window.APPS = [
     "kind": "صحة",
     "icon": "assets/jimawy-icon-192.png",
     "description": "تمارين الحوض وتمارين البيت في جلسة واحدة: ١٥ دقيقة، من غير أي أدوات، وفي مساحة صغيرة. ٤ مدربين بأصواتهم، وانت تختار الصوت، والمدرب بيعد معاك خطوة بخطوة. خطة بتتظبط على البطن أو على الضهر، ومعاها التنفس والاسترخاء. بياناتك على موبايلك بس، والتطبيق بيشتغل من غير إنترنت. تمارين، مش بديل عن دكتور.",
-    "version": "1.2.0",
-    "versionCode": 3,
+    "version": "1.2.2",
+    "versionCode": 5,
     "updated": "2026-12-30",
     "sizeBytes": 14579736,
-    "sha256": "64dd504cc2e9e2149c6d1968b6175a8376fe47d5663beea3aeb33c47e6cd22bf",
+    "sha256": "2ddb1f8a7c8f1caf5b82e0f6eac3ccf3f0a1b4176208efdee989a31f25fe7edb",
     "downloadUrl": "https://mahmoudnagy486.github.io/apps/jimawy/jimawy-latest.apk",
     "downloadLabel": "تحميل",
-    "webUrl": "https://mahmoudnagy486.github.io/apps/jimawy/web/",
+    "webUrl": "https://mahmoudnagy486.github.io/apps/jimawy/web/?v=1.2.2",
     "webLabel": "ويب"
   },
   {

@@ -22,16 +22,16 @@
    "name": "جيماوى",
    "sub": "تمارين الحوض وتمارين البيت",
    "desc": "تمارين الحوض وتمارين البيت في جلسة واحدة: ١٥ دقيقة، من غير أي أدوات، وفي مساحة صغيرة. ٤ مدربين بأصواتهم، وانت تختار الصوت، والمدرب بيعد معاك خطوة بخطوة. خطة بتتظبط على البطن أو على الضهر، ومعاها التنفس والاسترخاء. بياناتك على موبايلك بس، والتطبيق بيشتغل من غير إنترنت. تمارين، مش بديل عن دكتور.",
-   "version": "1.2.1",
-   "versionCode": 4,
+   "version": "1.2.2",
+   "versionCode": 5,
    "size": 14579736,
    "apk": "https://mahmoudnagy486.github.io/apps/jimawy/jimawy-latest.apk",
    "icon": "center/assets/jimawy-icon-192.png",
    "kind": "صحة",
    "updated": "2026-12-30",
    "sizeBytes": 14579736,
-   "sha256": "018b21e3dfda56886f8969ec3f90ebfe970c9cd8a741de6a8c6f091f4695d910",
-   "web": "apps/jimawy/web/?v=1.2.1"
+   "sha256": "2ddb1f8a7c8f1caf5b82e0f6eac3ccf3f0a1b4176208efdee989a31f25fe7edb",
+   "web": "apps/jimawy/web/?v=1.2.2"
   },
   {
    "id": "mushafy",

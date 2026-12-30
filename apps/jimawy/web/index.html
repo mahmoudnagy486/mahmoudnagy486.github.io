@@ -438,8 +438,26 @@ function previewVoice(id){
   try{ const p=PV.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){}
 }
 const RUN={stop:false,timers:[]};
-function clr(){ RUN.timers.forEach(t=>clearTimeout(t)); RUN.timers=[]; }
-function wait(ms){ return new Promise(r=>{ const t=setTimeout(r,ms); RUN.timers.push(t); }); }
+function clr(){ RUN.timers.forEach(t=>clearTimeout(t)); RUN.timers=[]; flushResume(); }
+let RESQ=[];
+function waitResume(){ return new Promise(res=>{ RESQ.push(res); }); }
+function flushResume(){ const q=RESQ; RESQ=[]; q.forEach(f=>{ try{f();}catch(e){} }); }
+async function wait(ms){
+  while(R.paused&&!RUN.stop){ await waitResume(); }
+  if(RUN.stop) return;
+  return new Promise(r=>{ const t=setTimeout(r,ms); RUN.timers.push(t); });
+}
+function cap(ms,fin){
+  let left=ms;
+  const step=()=>{
+    if(RUN.stop){ fin(); return; }
+    if(R.paused){ RUN.timers.push(setTimeout(step,150)); return; }
+    left-=150;
+    if(left<=0){ fin(); return; }
+    RUN.timers.push(setTimeout(step,150));
+  };
+  RUN.timers.push(setTimeout(step,Math.min(150,ms)));
+}
 function stopAudio(){ if(cur){ try{cur.pause();}catch(e){} cur=null; } talking=false; }
 function waitCurEnd(maxMs){
   return new Promise(res=>{
@@ -464,10 +482,13 @@ async function playClip(name){
     let done=false; const fin=()=>{ if(done)return; done=true; res(); };
     a.onended=fin;
     try{ const p=a.play(); if(p&&p.catch) p.catch(fin); }catch(e){ fin(); }
-    const t=setTimeout(fin,((DUR[name]||3)+1.5)*1000); RUN.timers.push(t);
+    cap(((DUR[name]||3)+1.5)*1000,fin);
   });
 }
-function playNum(k){ const nm='n-'+String(k).padStart(2,'0'); if(!DUR[nm]) return;
+function numFile(k){ let nm='n-'+String(k).padStart(2,'0');
+  if(!DUR[nm]){ const l=legacyOf('n'); const t=(Array.isArray(l)&&l.length)?l[(k-1)%l.length]:''; nm=(t&&DUR[t])?t:''; }
+  return nm; }
+function playNum(k){ const nm=numFile(k); if(!nm||!DUR[nm]) return;
   if(cur&&!cur.paused) return;
   const a=getA(nm); if(cur&&cur!==a){ try{cur.pause();}catch(e){} } cur=a;
   try{a.currentTime=0;}catch(e){} a.volume=R.muted?0:1;
@@ -475,7 +496,8 @@ function playNum(k){ const nm='n-'+String(k).padStart(2,'0'); if(!DUR[nm]) retur
 function nextEnc(used){
   used=used||{};
   const arr=(G['e']&&G['e'].length)?G['e']:[];
-  if(!arr.length) return '';
+  if(!arr.length){ const l=legacyOf('e'); const lv=(Array.isArray(l)?l:[]).filter(n=>hasClip(n)&&DUR[n]);
+    if(!lv.length) return ''; const pick=lv[Math.floor(Math.random()*lv.length)]; S.encLast=pick; return pick; }
   const u=(S.used&&S.used['e'])||[];
   let left=arr.filter(n=>u.indexOf(n)<0&&!used[n]);
   if(!left.length){ S.used['e']=[]; left=arr.filter(n=>!used[n]); if(!left.length) left=arr.slice(); }
@@ -493,7 +515,8 @@ async function countUp(sec,label,talk){
     k++;
     if(k%4===0&&q.length&&!talking){
       const c=q.shift();
-      if(c&&DUR[c]){ talking=true; playClip(c).then(()=>{talking=false;}); }
+      const rc=c?resolveClip(c):'';
+      if(rc&&DUR[rc]){ talking=true; playClip(rc).then(()=>{talking=false;}); }
     }
     await wait(1000);
   }
@@ -727,7 +750,7 @@ function viewSettings(){
       r1('الصوت',voiceName()+' ›','voice')+
       r1('الكوتش بيتكلم',(R.muted?'مقفول':'شغال')+' ›','muteSet')+
       r1('جلسة الحوض والتأخير',pelvicMins()+' دقيقة · '+EX.length+' تمارين ›','pelvic')+
-      r1('عن التطبيق','نسخة 1.2.1 ›','about')+
+      r1('عن التطبيق','نسخة 1.2.2 ›','about')+
     '</div>'+
     '<div class="note2">بياناتك على موبايلك بس. دي تمارين، مش بديل عن دكتور.</div>'+
   '</div>';
@@ -896,7 +919,7 @@ document.addEventListener('click',ev=>{
   if(a==='about'){ return; }
   if(a==='muteSet'){ R.muted=!R.muted; render(); return; }
   if(a==='mute'){ R.muted=!R.muted; if(cur)cur.volume=R.muted?0:1; paintSession(); return; }
-  if(a==='pause'){ R.paused=!R.paused; if(cur){ if(R.paused){try{cur.pause();}catch(e){}} else {try{cur.play();}catch(e){}} } paintSession(); return; }
+  if(a==='pause'){ R.paused=!R.paused; if(cur){ if(R.paused){try{cur.pause();}catch(e){}} else {try{cur.play();}catch(e){}} } if(!R.paused) flushResume(); paintSession(); return; }
   if(a==='skip'){ R.skipNow=true; R.skipSeg=true; if(cur){ try{cur.pause();}catch(e){} if(cur.onended)cur.onended(); } setTimeout(function(){R.skipNow=false;},60); return; }
   if(a==='exit'){ R.skipNow=true; RUN.stop=true; clr(); stopAudio(); if(bandT){clearInterval(bandT);bandT=null;} R.on=false; go('home'); return; }
 });
