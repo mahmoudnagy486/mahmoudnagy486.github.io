@@ -215,10 +215,14 @@ body{font-family:Cairo,sans-serif;background:#000;overflow:hidden}
 .sw.on{background:linear-gradient(135deg,var(--goldl),var(--gold))}
 .sw.on i{inset-inline-start:calc(100% - 1.2rem);background:var(--ongold)}
 </style>
+<link rel="preconnect" href="https://mahmoudnagy486.github.io" crossorigin>
+<link rel="dns-prefetch" href="https://mahmoudnagy486.github.io">
+<link rel="preconnect" href="https://mahmoudnagy-audio.pages.dev" crossorigin>
+<link rel="dns-prefetch" href="https://mahmoudnagy-audio.pages.dev">
 </head>
 <body>
 <div class="phone dark" id="app"><div class="pattern"></div><div id="view"></div></div>
-<audio id="au" preload="none"></audio>
+<audio id="au" preload="metadata" crossorigin="anonymous"></audio>
 <script src="catalog.js"></script>
 <script>
 const I={
@@ -387,7 +391,7 @@ function playOrNotice(id,artistId){
    act:`forcePlay('${esc(id)}','${esc(artistId||'')}')`};render();return}
  playSong(id,artistId)}
 function forcePlay(id,artistId){S.ask=null;playSong(id,artistId)}
-function openConcert(cid){S.concert=cid;S.screen='concert';S.tab='home';S.nav='concerts';render()}
+function openConcert(cid){S.concert=cid;S.screen='concert';S.tab='home';S.nav='concerts';render();try{const c=C.concerts.find(x=>x.id===cid);const pt=(c.parts||[]).filter(p=>p.url)[0];if(pt)warmStream(pt.url)}catch(e){}}
 function concertOrNotice(cid){
  const c=C.concerts.find(x=>x.id===cid); if(!c)return;
  const p=(c.parts||[])[0];
@@ -421,7 +425,7 @@ function renderArtistList(){
    :emptyBox('مفيش أغنية بالاسم ده','جرّب حروف أقل.');
   return}
  render()}
-function openArtist(id){S.art=id;S.screen='artist';S.tab='home';S.nav='artists';S.afilter='all';render()}
+function openArtist(id){S.art=id;S.screen='artist';S.tab='home';S.nav='artists';S.afilter='all';render();try{warmTrack(trackOf((byArt[id]||[])[0]))}catch(e){}}
 function openExtArtist(name,sec){S.art='ext:'+name;S.extSec=sec;S.screen='artist';S.tab='home';S.afilter='all';render()}
 function artist(){
  if(String(S.art).startsWith('ext:'))return extArtist(String(S.art).slice(4));
@@ -505,7 +509,7 @@ function downloads(){
  return `${hdr('التحميلات',`${S.dls.length} ملف محمّل`,null)}
  <div class="body"><div class="list">${rows||emptyBox('مفيش تحميلات','الحفلات هي اللي بتتحمّل كملفات كاملة. اضغط تحميل جوه أي حفلة.')}</div></div>${miniBar()}${tabbar()}`}
 function settings(){
- return `${hdr('الإعدادات','الموسيقار · إصدار 1.1.6',null)}
+ return `${hdr('الإعدادات','الموسيقار · إصدار 1.1.7',null)}
  <div class="body">
   <div class="srow" onclick="toggleTheme()"><div class="ic">${I.sun}</div><div class="t">الشكل</div>
     <div class="v">${S.theme==='dark'?'غامق':'فاتح'}</div><div class="sw ${S.theme==='light'?'on':''}"><i></i></div></div>
@@ -702,6 +706,21 @@ function tryStream(){
  if(!u){S.loading=false;S.err=(S.track&&S.track.stream)||'';render();return}
  try{au.src=u;au.load();au.play().then(()=>{}).catch(()=>{})}catch(e){}
  armWatchdog()}
+const WARM={};
+function warmStream(u){
+ if(!u||WARM[u])return;WARM[u]=1;
+ try{
+  const c=new AbortController();
+  fetch(u,{headers:{Range:'bytes=0-262143'},mode:'cors',cache:'force-cache',signal:c.signal})
+   .then(r=>{setTimeout(()=>{try{c.abort()}catch(e){}},50)})
+   .catch(()=>{})}catch(e){}}
+function warmTrack(t){ if(t&&t.src==='audio'&&t.stream)warmStream(streamCandidates(t.stream)[0]) }
+function warmQueueNext(){
+ if(!S.queue||!S.queue.length)return;
+ const q=S.queue[(S.idx+1)%S.queue.length]; if(q==null)return;
+ const s=(typeof q==='object')?q:C.songs[q]; if(!s)return;
+ const t=(typeof q==='object')?q:trackOf(s);
+ warmTrack(t)}
 function startAudio(force){
  if(!S.track||!S.track.stream){S.playing=false;return}
  if(force||!S.cands||!S.cands.length){S.cands=streamCandidates(S.track.stream);S.candIdx=0}
@@ -795,7 +814,7 @@ au.addEventListener('timeupdate',()=>{
  if(bar){bar.style.width=p+'%';dot.style.insetInlineStart=p+'%';cur.textContent=dur(au.currentTime)}
  msPosition()});
 au.addEventListener('loadedmetadata',()=>{ if(au.duration && au.duration<60){badTrack()} });
-au.addEventListener('playing',()=>{ clearWatchdog();S.loading=false;S.playing=true;S.userPause=false;S.err=null;applyMode();msUpdate();markPlay();refreshPlayer() });
+au.addEventListener('playing',()=>{ clearWatchdog();try{warmQueueNext()}catch(e){};S.loading=false;S.playing=true;S.userPause=false;S.err=null;applyMode();msUpdate();markPlay();refreshPlayer() });
 au.addEventListener('waiting',()=>{ if(S.track&&!S.err&&!S.bad){S.loading=true;refreshPlayer()} });
 au.addEventListener('canplay',()=>{ clearWatchdog();if(S.loading&&S.track&&!S.err){S.loading=false;refreshPlayer()} });
 au.addEventListener('error',()=>{ clearWatchdog();if(S.track&&S.track.src==='audio') nextAttempt() });
