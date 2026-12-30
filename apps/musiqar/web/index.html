@@ -172,6 +172,9 @@ body{font-family:Cairo,sans-serif;background:#000;overflow:hidden}
 .tab{display:flex;flex-direction:column;align-items:center;gap:.18rem;font-size:.62rem;font-weight:800;color:var(--mut);background:none;border:0;font-family:Cairo}
 .tab svg{width:1.3rem;height:1.3rem;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tab.on{color:var(--gold)}
+.tabbar.nav5 .tab{font-size:.55rem;gap:.12rem;padding:0 .1rem;min-width:0}
+.tabbar.nav5 .tab svg{width:1.15rem;height:1.15rem}
+.tabbar.nav5 .tab span{white-space:nowrap;letter-spacing:-.2px}
 .empty{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;padding-bottom:1.2rem;text-align:center}
 .empty .eic{width:3.6rem;height:3.6rem;border-radius:1.1rem;background:var(--soft);display:flex;align-items:center;justify-content:center}
 .empty .eic svg{width:1.6rem;height:1.6rem;stroke:var(--gold);fill:none;stroke-width:2;stroke-linecap:round;opacity:.85}
@@ -314,8 +317,13 @@ function hdr(t,sub,back,cl){
  ${cl?`<button class="rbtn lf x" onclick="closePlayer()" aria-label="إغلاق المشغل">${I.close}</button>`
      :`<button class="rbtn lf" onclick="toggleTheme()">${I.sun}</button>`}</div>`}
 function tabbar(){
- const t=[['home','الرئيسية',I.home],['downloads','التحميلات',I.dls],['settings','الإعدادات',I.set]];
- return `<div class="tabbar">${t.map(([k,n,ic])=>`<button class="tab ${S.tab===k?'on':''}" onclick="go('${k}')">${ic}<span>${n}</span></button>`).join('')}</div>`}
+ const t=[['home','الرئيسية',I.home],['artists','المطربين',I.mic],['concerts','الحفلات',I.live],['new','أضيف حديثًا',I.fire],['search','بحث',I.search]];
+ const cur=S.nav||(S.screen==='section'?(S.sec==='حفلات'?'concerts':'home'):(S.screen==='search'?'search':(S.screen==='home'?'home':'')));
+ return `<div class="tabbar nav5">${t.map(([k,n,ic])=>`<button class="tab ${cur===k?'on':''}" onclick="navTo('${k}')">${ic}<span>${n}</span></button>`).join('')}</div>`}
+function navTo(k){
+ if(k==='concerts'){S.sec='حفلات';S.screen='section';S.nav='concerts';S.tab='home';render();window.scrollTo(0,0);return}
+ if(k==='home'&&S.screen==='home'){window.scrollTo(0,0);return}
+ S.screen=k;S.nav=k;S.tab='home';S.aq='';render();window.scrollTo(0,0)}
 function miniBar(){
  const t=S.track; if(!t)return '';
  return `<div class="mini" onclick="openPlayer()">
@@ -366,7 +374,7 @@ function playOrNotice(id,artistId){
    act:`forcePlay('${esc(id)}','${esc(artistId||'')}')`};render();return}
  playSong(id,artistId)}
 function forcePlay(id,artistId){S.ask=null;playSong(id,artistId)}
-function openConcert(cid){S.concert=cid;S.screen='concert';S.tab='home';render()}
+function openConcert(cid){S.concert=cid;S.screen='concert';S.tab='home';S.nav='concerts';render()}
 function concertOrNotice(cid){
  const c=C.concerts.find(x=>x.id===cid); if(!c)return;
  const p=(c.parts||[])[0];
@@ -400,7 +408,7 @@ function renderArtistList(){
    :emptyBox('مفيش أغنية بالاسم ده','جرّب حروف أقل.');
   return}
  render()}
-function openArtist(id){S.art=id;S.screen='artist';S.tab='home';S.afilter='all';render()}
+function openArtist(id){S.art=id;S.screen='artist';S.tab='home';S.nav='artists';S.afilter='all';render()}
 function openExtArtist(name,sec){S.art='ext:'+name;S.extSec=sec;S.screen='artist';S.tab='home';S.afilter='all';render()}
 function artist(){
  if(String(S.art).startsWith('ext:'))return extArtist(String(S.art).slice(4));
@@ -484,7 +492,7 @@ function downloads(){
  return `${hdr('التحميلات',`${S.dls.length} ملف محمّل`,null)}
  <div class="body"><div class="list">${rows||emptyBox('مفيش تحميلات','الحفلات هي اللي بتتحمّل كملفات كاملة. اضغط تحميل جوه أي حفلة.')}</div></div>${miniBar()}${tabbar()}`}
 function settings(){
- return `${hdr('الإعدادات','الموسيقار · إصدار 1.1.4',null)}
+ return `${hdr('الإعدادات','الموسيقار · إصدار 1.1.5',null)}
  <div class="body">
   <div class="srow" onclick="toggleTheme()"><div class="ic">${I.sun}</div><div class="t">الشكل</div>
     <div class="v">${S.theme==='dark'?'غامق':'فاتح'}</div><div class="sw ${S.theme==='light'?'on':''}"><i></i></div></div>
@@ -629,7 +637,7 @@ function closePlayer(){
  try{au.removeAttribute('src');au.load()}catch(e){}
  S.playing=false;S.bad=false;S.loading=false;S.err=null;S.cands=null;S.candIdx=0;S.track=null;
  const b=S.back||'home';
- S.screen=(b==='player'?'home':b);S.tab=(b==='downloads'||b==='settings')?b:'home';render();window.scrollTo(0,0)}
+ S.screen=(b==='player'?'home':b);S.tab=(b==='downloads'||b==='settings')?b:'home';S.nav=b==='home'?'home':(S.nav||'home');render();window.scrollTo(0,0)}
 function openPlayer(){if(S.screen!=='player')S.back=S.screen;go('player')}
 function player(){return S.track?fmtTrack():`${hdr('المشغل',null,'home')}<div class="body">${emptyBox('مفيش حاجة بتشتغل','اختار أغنية أو حفلة الأول.')}</div>${tabbar()}`}
 /* ---------- logic ---------- */
@@ -752,9 +760,20 @@ function addDl(o){
  render()}
 function toggleTheme(){S.theme=S.theme==='dark'?'light':'dark';localStorage.setItem('theme',S.theme);render()}
 function go(s){S.screen=s;S.tab=(s==='downloads'||s==='settings')?s:'home';if(s==='home')S.sec=null;render();window.scrollTo(0,0)}
+function artistsScreen(){
+ return `${hdr('المطربين',`${realArtists().length} مطرب`,'home')}
+ <div class="body"><div class="list">${homeArtists()}</div></div>${miniBar()}${tabbar()}`}
+function newScreen(){
+ const list=newestSongs(40);
+ const row=s=>`<div class="song"><div class="txt">
+   <div class="t">${esc(s.title)}</div>
+   <div class="m">${esc(s.artist)} <i></i> ${dur(s.duration)}${s.streamUrl?'':' <i></i> لسه بتتنقل'}</div></div>
+   <div class="acts"><button class="ib play" onclick="event.stopPropagation();playOrNotice('${esc(s.id)}','${esc(s.artist_id)}')">${I.play}</button></div></div>`;
+ return `${hdr('أضيف حديثًا',`آخر ${list.length} أغنية انضافت`,'home')}
+ <div class="body"><div class="list">${list.map(row).join('')||emptyBox('لسه مفيش جديد','المكتبة بتتحدّث مع كل دفعة.')}</div></div>${miniBar()}${tabbar()}`}
 function render(){
  const v=document.getElementById('view');
- const map={home,section,artist,album,player,concert,search,downloads,settings};
+ const map={home,section,artist,album,player,concert,search,downloads,settings,artists:artistsScreen,new:newScreen};
  v.innerHTML=(map[S.screen]||home)()+askModal();
  document.getElementById('app').className='phone '+S.theme;
  const q=document.getElementById('q'); if(q&&S.screen==='search'){q.focus()}
