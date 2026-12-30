@@ -97,10 +97,11 @@
   function isHttp(u){ return /^https?:\/\//i.test(u || ''); }
 
   function card(a){
-    var apk = a.downloadUrl || '';
-    var web = a.webUrl || '';
+    function abs(u){ if(!u) return ''; return /^https?:/i.test(u) ? u : 'https://mahmoudnagy486.github.io/' + String(u).replace(/^\//, ''); }
+    var apk = abs(a.apk || a.downloadUrl || '');
+    var web = abs(a.web || a.webUrl || '');
     if (/\.apk(\?|$)/i.test(web)) web = '';
-    var icon = a.icon ? '<img class="icon" src="' + esc(a.icon) + '" alt="" width="52" height="52" loading="lazy">' : '';
+    var icon = a.icon ? '<img class="icon" src="' + esc(abs(a.icon)) + '" alt="" width="52" height="52" loading="lazy">' : '';
     var facts = '';
     if (a.version) facts += '<p class="ver">' + esc(arNum(a.version)) + '</p>';
     if (a.versionCode) facts += '<p class="code">كود ' + esc(arNum(a.versionCode)) + '</p>';
