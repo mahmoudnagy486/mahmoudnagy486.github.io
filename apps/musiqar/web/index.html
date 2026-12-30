@@ -35,6 +35,8 @@ body{font-family:Cairo,sans-serif;background:#000;overflow:hidden}
 .rbtn{position:absolute;top:.85rem;width:2.45rem;height:2.45rem;border-radius:50%;border:1px solid var(--line);
  background:var(--card);display:flex;align-items:center;justify-content:center;color:var(--gold)}
 .rbtn.lf{left:1rem}.rbtn.rt{right:1rem}
+.rbtn.x{background:var(--card2);border-color:rgba(233,197,121,.5);color:var(--goldl);width:2.6rem;height:2.6rem}
+.rbtn.x svg{width:1.15rem;height:1.15rem;stroke-width:2.4}
 .rbtn svg{width:1.1rem;height:1.1rem;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:.5rem;padding:0 1rem;overflow:hidden}
 .search{flex:0 0 auto;display:flex;align-items:center;gap:.55rem;height:2.85rem;padding:0 .85rem;
@@ -191,6 +193,7 @@ body{font-family:Cairo,sans-serif;background:#000;overflow:hidden}
 <script>
 const I={
  back:'<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
+ close:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>',
  search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>',
  play:'<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',
  pause:'<svg viewBox="0 0 24 24"><path d="M8 4h3v16H8zM13 4h3v16h-3z"/></svg>',
@@ -270,16 +273,17 @@ function secArtists(n){
  const m={};C.songs.filter(s=>s.section===n).forEach(s=>{m[s.artist_id]=(m[s.artist_id]||0)+1});
  return Object.keys(m).map(id=>({id,cnt:m[id]})).sort((a,b)=>b.cnt-a.cnt)}
 /* ---------- screens ---------- */
-function hdr(t,sub,back){
+function hdr(t,sub,back,cl){
  return `<div class="hdr"><h1>${esc(t)}</h1>${sub?`<div class="sub">${esc(sub)}</div>`:''}
  ${back?`<button class="rbtn rt" onclick="go('${back}')">${I.back}</button>`:''}
- <button class="rbtn lf" onclick="toggleTheme()">${I.sun}</button></div>`}
+ ${cl?`<button class="rbtn lf x" onclick="closePlayer()" aria-label="إغلاق المشغل">${I.close}</button>`
+     :`<button class="rbtn lf" onclick="toggleTheme()">${I.sun}</button>`}</div>`}
 function tabbar(){
  const t=[['home','الرئيسية',I.home],['downloads','التحميلات',I.dls],['settings','الإعدادات',I.set]];
  return `<div class="tabbar">${t.map(([k,n,ic])=>`<button class="tab ${S.tab===k?'on':''}" onclick="go('${k}')">${ic}<span>${n}</span></button>`).join('')}</div>`}
 function miniBar(){
  const t=S.track; if(!t)return '';
- return `<div class="mini" onclick="go('player')">
+ return `<div class="mini" onclick="openPlayer()">
    <div class="cv">${t.img?`<img src="${esc(t.img)}">`:''}</div>
    <div class="go"><div class="t">${esc(t.title)}</div><div class="a">${esc(t.artist)}</div></div>
    <button class="ib play" onclick="event.stopPropagation();togglePlay()">${S.playing?I.pause:I.play}</button></div>`}
@@ -393,7 +397,7 @@ function downloads(){
  return `${hdr('التحميلات',`${S.dls.length} ملف محمّل`,null)}
  <div class="body"><div class="list">${rows||emptyBox('مفيش تحميلات','الحفلات هي اللي بتتحمّل كملفات كاملة. اضغط تحميل جوه أي حفلة.')}</div></div>${miniBar()}${tabbar()}`}
 function settings(){
- return `${hdr('الإعدادات','الموسيقار · إصدار 1.0.4',null)}
+ return `${hdr('الإعدادات','الموسيقار · إصدار 1.0.5',null)}
  <div class="body">
   <div class="srow" onclick="toggleTheme()"><div class="ic">${I.sun}</div><div class="t">الشكل</div>
     <div class="v">${S.theme==='dark'?'غامق':'فاتح'}</div><div class="sw ${S.theme==='light'?'on':''}"><i></i></div></div>
@@ -408,7 +412,7 @@ function settings(){
 function fmtTrack(){
  const t=S.track; if(!t)return;
  const prov=t.provider==='sc'?'ساوند كلاود':(t.provider==='deezer'?'دييزر':'');
- return `${hdr(t.src==='embed'?'بيتشغل من · '+prov:'بيتشغل الآن',null,'artist')}
+ return `${hdr(t.src==='embed'?'بيتشغل من · '+prov:'بيتشغل الآن',null,'artist',true)}
  <div class="body">
   <div class="pl-cover"><div class="cover">${t.img?`<img src="${esc(t.img)}">`:`<div class="mono">${esc((t.title||'؟').charAt(0))}</div>`}
     <div class="csh"></div><div class="cnm">${esc(t.title)}<span>${esc(t.artist)}</span></div></div></div>
@@ -431,6 +435,13 @@ function fmtTrack(){
    `<div class="hint">${S.bad?'الأغنية الكاملة مش متاحة.':'الأغنية كاملة من المكتبة.'}</div>`}
  </div>${tabbar()}`
 }
+function closePlayer(){
+ try{au.pause()}catch(e){}
+ try{au.removeAttribute('src');au.load()}catch(e){}
+ S.playing=false;S.bad=false;S.track=null;
+ const b=S.back||'home';
+ S.screen=(b==='player'?'home':b);S.tab=(b==='downloads'||b==='settings')?b:'home';render();window.scrollTo(0,0)}
+function openPlayer(){if(S.screen!=='player')S.back=S.screen;go('player')}
 function player(){return S.track?fmtTrack():`${hdr('المشغل',null,'home')}<div class="body">${emptyBox('مفيش حاجة بتشتغل','اختار أغنية أو حفلة الأول.')}</div>${tabbar()}`}
 /* ---------- logic ---------- */
 const au=document.getElementById('au');
@@ -441,18 +452,21 @@ function trackOf(s){
    stream:emb?null:s.stream,embed:emb?s.embed_url:null,provider:emb?'deezer':'',src:emb?'embed':'audio'}}
 function playSong(id,artistId){
  const s=C.songs.find(x=>x.id===id); if(!s)return;
+ if(S.screen!=='player')S.back=S.screen;
  S.track=trackOf(s);S.bad=false;
  S.queue=(byArt[s.artist_id]||[]).map(x=>SIDX[x.id]);
  S.idx=(byArt[s.artist_id]||[]).findIndex(x=>x.id===id);
  S.screen='player';render();if(S.track.src==='audio')startAudio();else S.playing=false}
 function playExt(id,name){
  const t=C.external_tracks.find(x=>x.id===id); if(!t)return;
+ if(S.screen!=='player')S.back=S.screen;
  S.track={id:t.id,title:t.title,artist:t.artist,img:t.artwork,duration:t.duration,embed:t.embed_url,provider:'sc',src:'embed'};
  S.queue=extByArt[t.artist]||[];S.idx=S.queue.findIndex(x=>x.id===id);
  S.screen='player';render();S.playing=false}
 function playConcert(cid){
  const c=C.concerts.find(x=>x.id===cid); if(!c)return;
  const p=(c.parts||[])[0]; if(!p)return;
+ if(S.screen!=='player')S.back=S.screen;
  S.track={id:c.id,title:c.title.slice(0,50),artist:c.artist,img:pic(c.artist_id),duration:p.duration,stream:p.url,src:'audio',concert:c};
  S.queue=[];S.screen='player';render();startAudio()}
 function badTrack(){S.playing=false;S.bad=true;au.pause();au.removeAttribute('src');render()}
@@ -491,7 +505,7 @@ function dlConcert(cid){
  toastMsg('بدأ تحميل '+(c.parts||[]).length+' جزء')}
 function toastMsg(m){try{window.Musiqar&&window.Musiqar.toastMsg(m)}catch(e){}}
 function androidBack(){
- if(S.screen==='player'){go('artist');return true}
+ if(S.screen==='player'){closePlayer();return true}
  if(S.screen==='album'){go('artist');return true}
  if(S.screen==='artist'){S.screen=S.sec?'section':'home';S.tab='home';render();return true}
  if(S.screen==='section'){go('home');return true}
