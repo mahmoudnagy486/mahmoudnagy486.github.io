@@ -247,7 +247,7 @@ C.concerts.forEach(c=>{
  if(!c.parts_count)c.parts_count=c.parts.length;
  if(!c.artist_id){const a0=C.artists.find(a=>a.name===c.artist);c.artist_id=a0?a0.id:(c.artist||'غير_معروف')}
  if(!C.artists.some(a=>a.id===c.artist_id))
-  C.artists.push({id:c.artist_id,name:c.artist||c.artist_id,role:'مطرب',cover:'',picture:null});
+  C.artists.push({id:c.artist_id,name:c.artist||c.artist_id,role:'مطرب',cover:'',picture:null,virtual:true});
 });
 /* ===== مفيش مقتطفات: بنعرض بس الأغاني اللي مسارها كامل ===== */
 const streamOf=x=>x&&(x.streamUrl||x.stream)||'';
@@ -266,6 +266,7 @@ C.songs=(C.songs||[]).filter(isFull);
 C.external_tracks=(C.external_tracks||[]).filter(t=>(t.duration||0)>=60 && t.embed_url);
 C.artists=(C.artists||[]).filter(a=>((C.songs||[]).some(s=>s.artist_id===a.id))||((C.external_tracks||[]).some(t=>t.artist===a.name))||((C.concerts||[]).some(c=>c.artist_id===a.id)));
 const A={},byArt={},extByArt={},extSecArt={},SIDX={};
+function realArtists(){return C.artists.filter(a=>!a.virtual)}
 C.artists.forEach(a=>A[a.id]=a);
 C.songs.forEach((s,i)=>{SIDX[s.id]=i;(byArt[s.artist_id]=byArt[s.artist_id]||[]).push(s)});
 C.external_tracks.forEach(t=>{const k=t.artist;(extByArt[k]=extByArt[k]||[]).push(t);((extSecArt[t.section]=extSecArt[t.section]||{})[k]=extSecArt[t.section][k]||[]).push(t)});
@@ -322,19 +323,19 @@ function home(){
    <div class="ic">${I[s.ic]}</div>
    <div class="nm">${s.n}<span class="dsc">${s.d}</span></div>
    <div class="ct">${secCount(s.n).toLocaleString('en-US')}</div>${I.back.replace('<svg','<svg class="chev"')}</div>`;
- return `${hdr('الموسيقار',`${C.artists.length} مطرب · ${totalItems().toLocaleString('en-US')} أغنية كاملة`,null)}
+ return `${hdr('الموسيقار',`${realArtists().length} مطرب · ${C.songs.length.toLocaleString('en-US')} أغنية كاملة`,null)}
  <div class="body">
   <div class="search" onclick="go('search')">${I.search}<span>دوّر على مطرب...</span></div>
   <div class="glab"><b>أقسام</b><span>كل الأغاني كاملة</span></div>
   <div class="sect">${rows.map(it).join('')}</div>
-  <div class="glab"><b>مطربين</b><span>${C.artists.length} مطرب</span></div>
+  <div class="glab"><b>مطربين</b><span>${realArtists().length} مطرب</span></div>
   <div class="list">${homeArtists()}</div>
  </div>${miniBar()}${tabbar()}`}
 function homeArtists(){
  const cnt={},ccnt={};
  C.songs.forEach(s=>{cnt[s.artist_id]=(cnt[s.artist_id]||0)+1});
  C.concerts.forEach(c=>{ccnt[c.artist_id]=(ccnt[c.artist_id]||0)+1});
- return C.artists.slice().sort((a,b)=>((cnt[b.id]||0)+(ccnt[b.id]||0))-((cnt[a.id]||0)+(ccnt[a.id]||0)))
+ return realArtists().slice().sort((a,b)=>((cnt[b.id]||0)+(ccnt[b.id]||0))-((cnt[a.id]||0)+(ccnt[a.id]||0)))
   .map(a=>{const n=cnt[a.id]||0,c=ccnt[a.id]||0;
    const bits=[n?n+' أغنية':'',c?c+' حفلة':''].filter(Boolean).join(' · ')||'مطرب';
    return `<div class="card" onclick="openArtist('${esc(a.id)}')">${av(a.id,'av')}
@@ -355,13 +356,11 @@ function playOrNotice(id,artistId){
    act:`forcePlay('${esc(id)}','${esc(artistId||'')}')`};render();return}
  playSong(id,artistId)}
 function forcePlay(id,artistId){S.ask=null;playSong(id,artistId)}
+function openConcert(cid){S.concert=cid;S.screen='concert';S.tab='home';render()}
 function concertOrNotice(cid){
  const c=C.concerts.find(x=>x.id===cid); if(!c)return;
  const p=(c.parts||[])[0];
- if(!p||isArchiveSrc(p.url)){
-  S.ask={t:'الحفلة دي لسه بتتنقل',s:'ملفات الحفلة لسه على السيرفر القديم وبتتنقل لمكان بيشتغل عندك. جرّب تاني بعد شوية.',
-   act:`forceConcert('${esc(cid)}')`};render();return}
- playConcert(cid)}
+ openConcert(cid)}
 function forceConcert(cid){S.ask=null;playConcert(cid)}
 function openSec(n){S.sec=n;S.screen='section';S.tab='home';render()}
 function section(){
@@ -461,7 +460,7 @@ function downloads(){
  return `${hdr('التحميلات',`${S.dls.length} ملف محمّل`,null)}
  <div class="body"><div class="list">${rows||emptyBox('مفيش تحميلات','الحفلات هي اللي بتتحمّل كملفات كاملة. اضغط تحميل جوه أي حفلة.')}</div></div>${miniBar()}${tabbar()}`}
 function settings(){
- return `${hdr('الإعدادات','الموسيقار · إصدار 1.1.0',null)}
+ return `${hdr('الإعدادات','الموسيقار · إصدار 1.1.1',null)}
  <div class="body">
   <div class="srow" onclick="toggleTheme()"><div class="ic">${I.sun}</div><div class="t">الشكل</div>
     <div class="v">${S.theme==='dark'?'غامق':'فاتح'}</div><div class="sw ${S.theme==='light'?'on':''}"><i></i></div></div>
@@ -470,9 +469,50 @@ function settings(){
   <div class="srow" onclick="setAudioMode(AMODE==='normal'?'bass':(AMODE==='bass'?'clear':'normal'))"><div class="ic">${I.cloud}</div><div class="t">الصوت</div>
     <div class="v">${AMODE==='bass'?'بيس':(AMODE==='clear'?'نقي':'عادي')}</div></div>
   <div class="srow"><div class="ic">${I.info}</div><div class="t">المكتبة</div>
-    <div class="v">${C.artists.length} مطرب · ${totalItems().toLocaleString('en-US')} أغنية</div></div>
-  <div class="hint">كل أغنية في التطبيق كاملة — مفيش مقاطع قصيرة. الأغاني والحفلات مسجلة كاملة من أرشيف.أورج، وبتشتغل جوه التطبيق وبتتحمّل.</div>
+    <div class="v">${realArtists().length} مطرب · ${C.songs.length.toLocaleString('en-US')} أغنية</div></div>
+  <div class="hint">كل أغنية كاملة — مفيش مقاطع قصيرة. الأغاني بتتنقل لسيرفر بيشتغل عندك، واللي لسه ماانتقلش هيقولك.</div>
  </div>${miniBar()}${tabbar()}`}
+/* ---------- شاشة الحفلة ---------- */
+function partTrack(c,p){
+ return {id:c.id+':'+(p.name||''),title:(p.name||c.title).replace(/\.mp3$/i,'').slice(0,70),
+  artist:c.artist,img:pic(c.artist_id),duration:p.duration,stream:p.streamUrl||p.url,src:'audio'}}
+function concert(){
+ const c=C.concerts.find(x=>x.id===S.concert);
+ if(!c)return home();
+ const parts=c.parts||[];
+ const total=parts.reduce((a,p)=>a+(p.duration||0),0);
+ const size=c.size_mb||parts.reduce((a,p)=>a+(p.size_mb||0),0);
+ const row=(p,i)=>{
+  const ready=!!(p.streamUrl)||!isArchiveSrc(p.url);
+  return `<div class="song"><div class="txt" onclick="playPart('${esc(c.id)}',${i})">
+    <div class="t">${esc((p.name||'').replace(/\.mp3$/i,'')||('جزء '+(i+1)))}</div>
+    <div class="m">${dur(p.duration)}${ready?'':' <i></i> لسه بتتنقل'}</div></div>
+    <div class="acts"><button class="ib play" onclick="event.stopPropagation();playPart('${esc(c.id)}',${i})">${I.play}</button></div></div>`};
+ return `${hdr(c.title?c.title.slice(0,40):'حفلة',null,'artist',true)}
+ <div class="body">
+  <div class="hero"><div class="cv av"><div class="ini">${esc((c.artist||'?').trim().charAt(0))}</div></div>
+   <div class="txt"><div class="t">${esc(c.artist||'')}</div>
+    <div class="s">${parts.length} أغنية · ${dur(total)} · ${Math.round(size)} ميجا</div></div>
+   <div class="acts"><button class="starb" onclick="dlConcert('${esc(c.id)}')">${I.dl}</button></div></div>
+  <div class="list">${parts.map(row).join('')||emptyBox('مفيش أغاني في الحفلة دي','')}</div>
+ </div>${miniBar()}${tabbar()}`}
+function playPart(cid,i){
+ const c=C.concerts.find(x=>x.id===cid); if(!c)return;
+ const parts=(c.parts||[]).filter(p=>p.url||p.streamUrl);
+ const p=parts[i]; if(!p)return;
+ if(!p.streamUrl&&isArchiveSrc(p.url)){
+  S.ask={t:'الجزء ده لسه بيتنقل',s:'الملف لسه على السيرفر القديم وبيتنقل لمكان بيشتغل عندك. جرّب تاني بعد شوية.',
+   act:`forcePart('${esc(cid)}',${i})`};render();return}
+ if(S.screen!=='player')S.back=S.screen;
+ S.queue=parts.map(pp=>partTrack(c,pp));S.idx=i;S.track=S.queue[i];
+ S.screen='player';render();msUpdate();startAudio()}
+function forcePart(cid,i){S.ask=null;S.concert=cid;
+ const c=C.concerts.find(x=>x.id===cid);if(!c)return;
+ const parts=(c.parts||[]).filter(p=>p.url||p.streamUrl);
+ const p=parts[i];if(!p)return;
+ if(S.screen!=='player')S.back=S.screen;
+ S.queue=parts.map(pp=>partTrack(c,pp));S.idx=i;S.track=S.queue[i];
+ S.screen='player';render();msUpdate();startAudio()}
 /* ---------- الصوت: معالجة + Media Session ---------- */
 let AC=null,SRC=null,LS=null,PK=null,CP=null;
 let AMODE=localStorage.getItem('amode')||'normal';
@@ -671,6 +711,7 @@ function dlConcert(cid){
 function toastMsg(m){try{window.Musiqar&&window.Musiqar.toastMsg(m)}catch(e){}}
 function androidBack(){
  if(S.screen==='player'){closePlayer();return true}
+ if(S.screen==='concert'){S.screen='artist';S.tab='home';render();return true}
  if(S.screen==='album'){go('artist');return true}
  if(S.screen==='artist'){S.screen=S.sec?'section':'home';S.tab='home';render();return true}
  if(S.screen==='section'){go('home');return true}
@@ -689,7 +730,7 @@ function toggleTheme(){S.theme=S.theme==='dark'?'light':'dark';localStorage.setI
 function go(s){S.screen=s;S.tab=(s==='downloads'||s==='settings')?s:'home';if(s==='home')S.sec=null;render();window.scrollTo(0,0)}
 function render(){
  const v=document.getElementById('view');
- const map={home,section,artist,album,player,search,downloads,settings};
+ const map={home,section,artist,album,player,concert,search,downloads,settings};
  v.innerHTML=(map[S.screen]||home)()+askModal();
  document.getElementById('app').className='phone '+S.theme;
  const q=document.getElementById('q'); if(q&&S.screen==='search'){q.focus()}
