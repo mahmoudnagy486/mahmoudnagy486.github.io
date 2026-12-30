@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<title>نشر على المركز</title>
+<style>
+  :root { --bg:#0f1115; --card:#171a21; --line:#262b36; --txt:#e7eaf0; --dim:#9aa3b2; --ok:#2ea36b; --err:#d1534b; --pri:#3b82f6; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:15px/1.6 system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif; padding:16px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  h2 { font-size:16px; margin:0 0 10px; }
+  .sub { color:var(--dim); font-size:13px; margin:0 0 16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin:0 0 14px; }
+  label { display:block; font-size:13px; color:var(--dim); margin:0 0 6px; }
+  input[type=password], input[type=text], textarea, select {
+    width:100%; background:#0d1015; color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font:inherit;
+  }
+  textarea { min-height:180px; direction:ltr; text-align:left; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; }
+  .row > * { flex:1 1 200px; }
+  button { background:#222836; color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:10px 14px; font:inherit; cursor:pointer; }
+  button.pri { background:var(--pri); border-color:var(--pri); color:#fff; }
+  button.danger { background:#3a1f1f; border-color:#5a2b2b; }
+  button:disabled { opacity:.5; cursor:default; }
+  .status { font-size:13px; margin-top:8px; min-height:20px; }
+  .status.ok { color:var(--ok); } .status.err { color:var(--err); }
+  .badge { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:2px 10px; font-size:12px; margin:0 0 0 6px; }
+  .badge.on { border-color:var(--ok); color:var(--ok); } .badge.off { color:var(--dim); }
+  .files { border:1px dashed var(--line); border-radius:10px; padding:10px; font-size:13px; color:var(--dim); }
+  .files div { color:var(--txt); }
+  .log { direction:ltr; text-align:left; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; background:#0d1015; border:1px solid var(--line); border-radius:10px; padding:10px; max-height:220px; overflow:auto; white-space:pre-wrap; }
+  .hint { font-size:12px; color:var(--dim); margin:6px 0 0; }
+  .hidden { display:none !important; }
+  a { color:#7aa7ff; }
+</style>
+</head>
+<body>
+<h1>نشر على المركز</h1>
+<p class="sub">صفحة النشر: ترفع ملفات على المستودع وتعدّل الملفات النصية، بالتوكن بس. مفيش أي حاجة بتتبعت لأي مكان غير api.github.com.</p>
+
+<div class="card">
+  <h2>١) التوكن</h2>
+  <label for="token">التوكن (fine-grained، صلاحية Contents: Read and write على مستودع المركز)</label>
+  <input class="input" id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
+  <div class="row" style="margin-top:8px">
+    <button class="pri" id="connect" style="flex:0 0 auto">اتصال</button>
+    <button id="signout" style="flex:0 0 auto">مسح</button>
+  </div>
+  <div class="status" id="token-status"></div>
+  <p class="hint">التوكن بيتخزن في المتصفح ده لوحده. لو مش عندك واحد: أنشئ توكن fine-grained واختار المستودع <bdi>mahmoudnagy486.github.io</bdi> وصلاحية <bdi>Contents</bdi> قراءة وكتابة.</p>
+</div>
+
+<div class="card hidden" id="repo-card">
+  <h2>٢) المستودع</h2>
+  <div id="repo-line"></div>
+  <div class="status" id="repo-status"></div>
+</div>
+
+<div class="card hidden" id="upload-card">
+  <h2>٣) رفع ملفات</h2>
+  <label for="folder">مجلد الهدف في المستودع (مثال: apps/jimawy)</label>
+  <input id="folder" type="text" value="apps/jimawy" dir="ltr">
+  <div style="height:10px"></div>
+  <label for="files">الملفات (تقدر تختار أكتر من ملف)</label>
+  <input id="files" type="file" multiple>
+  <div class="files" id="file-list" style="margin-top:8px">مفيش ملفات مختارة.</div>
+  <div style="height:10px"></div>
+  <div class="row">
+    <button class="pri" id="upload">ارفع الملفات</button>
+  </div>
+  <div class="status" id="upload-status"></div>
+  <p class="hint">كل ملف بيتحط في المجلد ده بنفس اسمه. لو الملف موجود قبل كده بيتحدّث (بنفس اسمه). مفيش حذف هنا.</p>
+</div>
+
+<div class="card hidden" id="text-card">
+  <h2>٤) تعديل ملف نصي</h2>
+  <label for="path">مسار الملف في المستودع</label>
+  <div class="row">
+    <input id="path" type="text" value="center/data/apps.js" dir="ltr" style="flex:2 1 260px">
+    <button id="load" style="flex:0 0 auto">تحميل</button>
+  </div>
+  <div style="height:10px"></div>
+  <label for="editor">المحتوى</label>
+  <textarea id="editor" spellcheck="false"></textarea>
+  <div style="height:10px"></div>
+  <div class="row">
+    <input id="message" type="text" placeholder="رسالة الكوميت" value="نشر: تحديث ملفات التطبيق">
+    <button class="pri" id="save" style="flex:0 0 auto">حفظ الملف</button>
+  </div>
+  <div class="status" id="text-status"></div>
+</div>
+
+<div class="card hidden" id="cache-card">
+  <h2>٥) الكاش-باست</h2>
+  <label for="bust">قيمة ?v= في <bdi>center/index.html</bdi> (بتتغيّر مع كل نشر لـapps.js)</label>
+  <div class="row">
+    <input id="bust" type="text" dir="ltr" style="flex:1 1 120px">
+    <button id="bust-read" style="flex:0 0 auto">اقرأ الحالية</button>
+    <button class="pri" id="bust-save" style="flex:0 0 auto">احفظ</button>
+  </div>
+  <div class="status" id="bust-status"></div>
+</div>
+
+<div class="card hidden" id="log-card">
+  <h2>السجل</h2>
+  <div class="log" id="log"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var OWNER = "mahmoudnagy486";
+  var REPO = "mahmoudnagy486.github.io";
+  var API = "https://api.github.com";
+  var TOKEN_KEY = "center-publish-token";
+  var state = { token: "", branch: "main", busy: false };
+
+  function $(id) { return document.getElementById(id); }
+  function say(el, text, kind) { el.textContent = text || ""; el.className = "status" + (kind ? " " + kind : ""); }
+  function log(text) {
+    var l = $("log");
+    $("log-card").classList.remove("hidden");
+    l.textContent += text + "\n";
+    l.scrollTop = l.scrollHeight;
+  }
+  function b64encodeText(text) {
+    var bytes = new TextEncoder().encode(text), bin = "", i, chunk = 0x8000;
+    for (i = 0; i < bytes.length; i += chunk) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    return btoa(bin);
+  }
+  function b64decodeText(b64) {
+    var bin = atob((b64 || "").replace(/\s/g, "")), bytes = new Uint8Array(bin.length), i;
+    for (i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function fileB64(file) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader();
+      fr.onerror = function () { rej(new Error("مش قادر أقرأ الملف " + file.name)); };
+      fr.onload = function () {
+        var s = String(fr.result || "");
+        var i = s.indexOf(",");
+        res(i >= 0 ? s.slice(i + 1) : "");
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+  function api(path, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({
+      "Accept": "application/vnd.github+json",
+      "Authorization": "Bearer " + state.token,
+      "X-GitHub-Api-Version": "2022-11-28"
+    }, opts.headers || {});
+    return fetch(API + path, opts).then(function (r) {
+      return r.text().then(function (t) {
+        var data = null;
+        try { data = t ? JSON.parse(t) : null; } catch (e) { data = { raw: t }; }
+        if (!r.ok) {
+          var msg = (data && data.message) ? data.message : ("HTTP " + r.status);
+          throw new Error(msg + (r.status === 404 ? " (مش موجود أو التوكن مش واخد صلاحية)" : ""));
+        }
+        return data;
+      });
+    });
+  }
+  function repoPath(p) { return p.split("/").filter(Boolean).map(encodeURIComponent).join("/"); }
+
+  function connect(token) {
+    state.token = token;
+    say($("token-status"), "بيتحقق من التوكن…");
+    return api("/repos/" + OWNER + "/" + REPO).then(function (repo) {
+      state.branch = repo.default_branch || "main";
+      try { localStorage.setItem(TOKEN_KEY, token); } catch (e) {}
+      var perms = repo.permissions || {};
+      $("repo-line").innerHTML =
+        '<bdi>' + (repo.full_name || (OWNER + "/" + REPO)) + '</bdi>' +
+        ' <span class="badge ' + (perms.push ? "on" : "off") + '">كتابة: ' + (perms.push ? "أيوه" : "لأ") + '</span>' +
+        ' <span class="badge ' + (perms.admin ? "on" : "off") + '">أدمن: ' + (perms.admin ? "أيوه" : "لأ") + '</span>' +
+        ' <span class="badge">الفرع: <bdi>' + state.branch + '</bdi></span>';
+      $("token").value = "";
+      $("repo-card").classList.remove("hidden");
+      $("upload-card").classList.remove("hidden");
+      $("text-card").classList.remove("hidden");
+      $("cache-card").classList.remove("hidden");
+      say($("token-status"), "التوكن مقبول.", "ok");
+      say($("repo-status"), perms.push ? "التوكن بيقرا وبيكتب على المستودع." : "التوكن بيقرا بس — مفيش صلاحية كتابة (Contents: Read and write مطلوبة).", perms.push ? "ok" : "err");
+      log("connected: " + (repo.full_name || "") + " | push=" + !!perms.push + " | admin=" + !!perms.admin);
+      return repo;
+    }).catch(function (err) {
+      state.token = "";
+      try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+      say($("token-status"), "التوكن مش مقبول: " + err.message, "err");
+      log("connect failed: " + err.message);
+    });
+  }
+
+  $("connect").addEventListener("click", function () {
+    var v = $("token").value.trim();
+    if (!v) { say($("token-status"), "الصق التوكن الأول.", "err"); return; }
+    connect(v);
+  });
+  $("token").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("connect").click(); } });
+  $("signout").addEventListener("click", function () {
+    state.token = "";
+    try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+    $("repo-card").classList.add("hidden");
+    $("upload-card").classList.add("hidden");
+    $("text-card").classList.add("hidden");
+    $("cache-card").classList.add("hidden");
+    say($("token-status"), "اتمسح من المتصفح.", "ok");
+  });
+
+  $("files").addEventListener("change", function () {
+    var fs = $("files").files, out = [], i;
+    if (!fs || !fs.length) { $("file-list").textContent = "مفيش ملفات مختارة."; return; }
+    for (i = 0; i < fs.length; i++) out.push('<div>' + fs[i].name + ' — ' + fs[i].size.toLocaleString("ar-EG") + ' بايت</div>');
+    $("file-list").innerHTML = out.join("");
+  });
+
+  $("upload").addEventListener("click", function () {
+    var fs = $("files").files, folder = $("folder").value.trim().replace(/^\/+|\/+$/g, "");
+    if (state.busy) return;
+    if (!state.token) { say($("upload-status"), "اتصل بالتوكن الأول.", "err"); return; }
+    if (!fs || !fs.length) { say($("upload-status"), "اختار ملف الأول.", "err"); return; }
+    var list = [], i;
+    for (i = 0; i < fs.length; i++) list.push((folder ? folder + "/" : "") + fs[i].name);
+    if (!window.confirm("هيترفع " + fs.length + " ملف على الفرع " + state.branch + ":\n\n" + list.join("\n"))) return;
+    state.busy = true; $("upload").disabled = true;
+    say($("upload-status"), "بيرفع…");
+    var chain = Promise.resolve();
+    Array.prototype.forEach.call(fs, function (f) {
+      chain = chain.then(function () {
+        var target = (folder ? folder + "/" : "") + f.name;
+        return fileB64(f).then(function (b64) {
+          return api("/repos/" + OWNER + "/" + REPO + "/contents/" + repoPath(target) + "?ref=" + encodeURIComponent(state.branch))
+            .then(function (cur) { return cur && cur.sha ? cur.sha : null; })
+            .catch(function () { return null; })
+            .then(function (sha) {
+              var body = { message: "نشر: " + f.name, content: b64, branch: state.branch };
+              if (sha) body.sha = sha;
+              return api("/repos/" + OWNER + "/" + REPO + "/contents/" + repoPath(target), { method: "PUT", body: JSON.stringify(body) })
+                .then(function (res) {
+                  var c = res && res.commit ? res.commit.sha : "";
+                  log("PUT " + target + " ok " + c.slice(0, 10) + (sha ? " (تحديث)" : " (جديد)"));
+                  say($("upload-status"), "اترفع: " + target, "ok");
+                });
+            });
+        });
+      });
+    });
+    chain.catch(function (err) {
+      log("PUT failed: " + err.message);
+      say($("upload-status"), "فشل: " + err.message, "err");
+    }).then(function () { state.busy = false; $("upload").disabled = false; });
+  });
+
+  function loadText(path) {
+    return api("/repos/" + OWNER + "/" + REPO + "/contents/" + repoPath(path) + "?ref=" + encodeURIComponent(state.branch))
+      .then(function (data) {
+        var text = b64decodeText(data.content);
+        return { text: text, sha: data.sha };
+      });
+  }
+  $("load").addEventListener("click", function () {
+    if (!state.token) { say($("text-status"), "اتصل بالتوكن الأول.", "err"); return; }
+    var p = $("path").value.trim();
+    say($("text-status"), "بيحمّل " + p + "…");
+    loadText(p).then(function (r) {
+      $("editor").value = r.text;
+      say($("text-status"), "اتحمّل (" + r.text.length.toLocaleString("ar-EG") + " حرف).", "ok");
+      log("GET " + p + " ok");
+    }).catch(function (err) { say($("text-status"), "فشل التحميل: " + err.message, "err"); });
+  });
+  $("save").addEventListener("click", function () {
+    if (state.busy) return;
+    if (!state.token) { say($("text-status"), "اتصل بالتوكن الأول.", "err"); return; }
+    var p = $("path").value.trim(), text = $("editor").value, msg = $("message").value.trim() || "نشر: تحديث ملف";
+    if (!window.confirm("هيتحفظ " + p + " على الفرع " + state.branch + " (" + text.length.toLocaleString("ar-EG") + " حرف).\n\n" + msg)) return;
+    state.busy = true; $("save").disabled = true;
+    say($("text-status"), "بيحفظ…");
+    loadText(p).then(function (cur) {
+      return api("/repos/" + OWNER + "/" + REPO + "/contents/" + repoPath(p), {
+        method: "PUT",
+        body: JSON.stringify({ message: msg, content: b64encodeText(text), sha: cur.sha, branch: state.branch })
+      });
+    }).then(function (res) {
+      var c = res && res.commit ? res.commit.sha : "";
+      say($("text-status"), "اتحفظ. الكوميت: " + c.slice(0, 10), "ok");
+      log("PUT " + p + " ok " + c.slice(0, 10));
+    }).catch(function (err) {
+      say($("text-status"), "فشل الحفظ: " + err.message, "err");
+      log("PUT " + p + " failed: " + err.message);
+    }).then(function () { state.busy = false; $("save").disabled = false; });
+  });
+
+  var INDEX = "center/index.html";
+  function bump(v) {
+    if (/^\d+$/.test(v)) return String(parseInt(v, 10) + 1);
+    return v;
+  }
+  $("bust-read").addEventListener("click", function () {
+    if (!state.token) { say($("bust-status"), "اتصل بالتوكن الأول.", "err"); return; }
+    say($("bust-status"), "بيقرا " + INDEX + "…");
+    loadText(INDEX).then(function (r) {
+      var m = r.text.match(/apps\.js\?v=([A-Za-z0-9._-]+)/);
+      var cur = m ? m[1] : "";
+      $("bust").value = cur;
+      say($("bust-status"), cur ? ("الحالية: " + cur + " — الجديدة المقترحة: " + bump(cur)) : "مفيش ?v= في الملف.", cur ? "ok" : "err");
+      if (cur) $("bust").value = bump(cur);
+    }).catch(function (err) { say($("bust-status"), "فشل: " + err.message, "err"); });
+  });
+  $("bust-save").addEventListener("click", function () {
+    if (state.busy) return;
+    if (!state.token) { say($("bust-status"), "اتصل بالتوكن الأول.", "err"); return; }
+    var nv = $("bust").value.trim();
+    if (!nv) { say($("bust-status"), "اكتب القيمة الأول.", "err"); return; }
+    if (!window.confirm("هتتغيّر قيمة ?v= في " + INDEX + " لـ" + nv + " على الفرع " + state.branch + ".")) return;
+    state.busy = true; $("bust-save").disabled = true;
+    loadText(INDEX).then(function (r) {
+      if (!/apps\.js\?v=([A-Za-z0-9._-]+)/.test(r.text)) throw new Error("مفيش ?v= في الملف");
+      var out = r.text.replace(/(apps\.js\?v=)[A-Za-z0-9._-]+/, "$1" + nv);
+      return api("/repos/" + OWNER + "/" + REPO + "/contents/" + repoPath(INDEX), {
+        method: "PUT",
+        body: JSON.stringify({ message: "نشر: كاش-باست apps.js?v=" + nv, content: b64encodeText(out), sha: r.sha, branch: state.branch })
+      });
+    }).then(function (res) {
+      var c = res && res.commit ? res.commit.sha : "";
+      say($("bust-status"), "اتحفظ: ?v=" + nv + " — كوميت " + c.slice(0, 10), "ok");
+      log("PUT " + INDEX + " ok " + c.slice(0, 10));
+    }).catch(function (err) {
+      say($("bust-status"), "فشل: " + err.message, "err");
+      log("PUT " + INDEX + " failed: " + err.message);
+    }).then(function () { state.busy = false; $("bust-save").disabled = false; });
+  });
+
+  try {
+    var saved = localStorage.getItem(TOKEN_KEY);
+    if (saved) { connect(saved); }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
