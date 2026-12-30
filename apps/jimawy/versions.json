@@ -1,0 +1,15 @@
+{
+ "app": "جيماوى",
+ "current": "1.2.0",
+ "updated": "2026-12-30",
+ "versions": [
+  {
+   "v": "1.2.0",
+   "code": 3,
+   "size": 14579736,
+   "sha256": "64dd504cc2e9e2149c6d1968b6175a8376fe47d5663beea3aeb33c47e6cd22bf",
+   "url": "https://mahmoudnagy486.github.io/apps/jimawy/jimawy-latest.apk",
+   "date": "2026-12-30"
+  }
+ ]
+}

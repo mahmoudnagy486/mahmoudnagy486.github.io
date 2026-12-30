@@ -6,6 +6,21 @@
    icon (اختياري: مسار أيقونة مربعة تتحط بدل أول حرف من الاسم) */
 
 window.APPS = [{
+{
+  "name": "جيماوى",
+  "kind": "صحة",
+  "icon": "assets/jimawy-icon-192.png",
+  "description": "تمارين الحوض وتمارين البيت في جلسة واحدة: ١٥ دقيقة، من غير أي أدوات، وفي مساحة صغيرة. ٤ مدربين بأصواتهم، وانت تختار الصوت، والمدرب بيعد معاك خطوة بخطوة. خطة بتتظبط على البطن أو على الضهر، ومعاها التنفس والاسترخاء. بياناتك على موبايلك بس، والتطبيق بيشتغل من غير إنترنت. تمارين، مش بديل عن دكتور.",
+  "version": "1.2.0",
+  "versionCode": 3,
+  "updated": "2026-12-30",
+  "sizeBytes": 14579736,
+  "sha256": "64dd504cc2e9e2149c6d1968b6175a8376fe47d5663beea3aeb33c47e6cd22bf",
+  "downloadUrl": "https://mahmoudnagy486.github.io/apps/jimawy/jimawy-latest.apk",
+  "downloadLabel": "تحميل"
+},
+
+
   "name": "مصحفى",
   "kind": "دين",
   "icon": "assets/mushafy-icon-192.png",
