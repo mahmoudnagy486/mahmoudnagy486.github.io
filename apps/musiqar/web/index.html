@@ -227,7 +227,7 @@ function isFull(x){
  if((x.duration||0)<60) return false;
  const pb=x.playback||(x.stream?'audio':'');
  if(pb==='audio') return !!x.stream && !isPreview(x.stream);
- if(pb==='widget') return !!(x.embed_url) && (x.duration||0)>=60;  /* دييزر widget = الأغنية كاملة */
+ if(pb==='widget') return false;            /* مشغل دييزر بيرجّع بريفيو */
  if(pb==='full'||pb==='hosted'||pb==='file') return !!(x.stream||x.embed_url);
  return !!x.stream && !isPreview(x.stream);
 }
