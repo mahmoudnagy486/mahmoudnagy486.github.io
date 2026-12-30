@@ -10,13 +10,13 @@ window.APPS = [
     "name": "الموسيقار",
     "kind": "موسيقى",
     "icon": "assets/musiqar-icon-192.png",
-    "description": "كل الأغاني المصرية في مكان واحد: ٦١٤ مطرب و٢٨٩٩٥ أغنية في ستة أقسام — حفلات، ألبومات، سنجل، شعبي وحظوظ، راب، مهرجانات. تدوّر باسم المطرب وتلاقي صفحته فيها أغانيه وألبوماته وحفلاته، ومشغل كامل بالمدة والحجم، وتحميل لتسجيلات الحفلات الكاملة. كل أغنية بتشتغل جوه التطبيق: دييزر من مشغل دييزر المدمج، وساوند كلاود من مشغل ساوند كلاود المدمج، وتسجيلات الحفلات كاملة. أسود ودهبي، وعربي من اليمين للشمال.",
+    "description": "كل الأغاني المصرية في مكان واحد: ٦١٢ مطرب و٢٨٢٣٢ أغنية في ستة أقسام — حفلات، ألبومات، سنجل، شعبي وحظوظ، راب، مهرجانات. تدوّر باسم المطرب وتلاقي صفحته فيها أغانيه وألبوماته وحفلاته، ومشغل كامل بالمدة والحجم، وتحميل لتسجيلات الحفلات الكاملة. كل أغنية بتشتغل جوه التطبيق: دييزر من مشغل دييزر المدمج، وساوند كلاود من مشغل ساوند كلاود المدمج، وتسجيلات الحفلات كاملة. أسود ودهبي، وعربي من اليمين للشمال.",
     "version": "1.0.2",
     "versionCode": 3,
     "updated": "2026-12-30",
-    "sizeBytes": 4138269,
-    "sha256": "819a46e7d38206fad5e50fb9ccbd44726c4b5348de3ef92d2d1f4d02d57394a3",
-    "downloadUrl": "https://mahmoudnagy486.github.io/apps/musiqar/musiqar-1.0.2.apk",
+    "sizeBytes": 4056349,
+    "sha256": "ae62a630a69993b8015320d806eb42fc87c34190b40bd7eca377e65415b23aab",
+    "downloadUrl": "https://mahmoudnagy486.github.io/apps/musiqar/musiqar-1.0.2-final.apk",
     "downloadLabel": "نزّل النسخة",
     "webUrl": "https://mahmoudnagy486.github.io/musiqar/",
     "webLabel": "ويب"
@@ -32,8 +32,7 @@ window.APPS = [
     "sizeBytes": 14579736,
     "sha256": "64dd504cc2e9e2149c6d1968b6175a8376fe47d5663beea3aeb33c47e6cd22bf",
     "downloadUrl": "https://mahmoudnagy486.github.io/apps/jimawy/jimawy-latest.apk",
-    "downloadLabel": "تحميل",
-  "webUrl": "https://mahmoudnagy486.github.io/apps/jimawy/web/"
+    "downloadLabel": "تحميل"
   },
   {
     "name": "مصحفى",
