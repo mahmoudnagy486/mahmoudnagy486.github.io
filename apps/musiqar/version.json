@@ -1,15 +1,14 @@
 {
- "version": "1.0.2",
- "versionCode": 3,
+ "version": "1.0.3",
+ "versionCode": 4,
  "name": "الموسيقار",
  "size": 4056349,
- "sha256": "ae62a630a69993b8015320d806eb42fc87c34190b40bd7eca377e65415b23aab",
- "apk": "https://mahmoudnagy486.github.io/apps/musiqar/musiqar-1.0.2-final.apk",
+ "sha256": "a9bb570a7d2d7a36b3d202db17f2dc95c8c221e1e905879c08884824d397a0ac",
+ "apk": "https://mahmoudnagy486.github.io/apps/musiqar/musiqar-1.0.3.apk",
  "updated": "2026-12-30",
  "notesList": [
+  "كل أغنية كاملة — مفيش بريفيو ٣٠ ثانية",
   "٢٧٥ مطرب و١٧٧٥٧ أغنية في ستة أقسام",
-  "صفحة لكل مطرب: أغانيه وألبوماته وحفلاته",
-  "مشغل مدمج لدييزر وساوند كلاود",
-  "تحميل تسجيلات الحفلات الكاملة"
+  "مشغل مدمج لدييزر وساوند كلاود"
  ]
 }
