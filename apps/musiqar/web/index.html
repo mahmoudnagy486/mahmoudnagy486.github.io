@@ -415,7 +415,7 @@ function fmtTrack(){
  return `${hdr(t.src==='embed'?'بيتشغل من · '+prov:'بيتشغل الآن',null,'artist',true)}
  <div class="body">
   <div class="pl-cover"><div class="cover">${t.img?`<img src="${esc(t.img)}">`:`<div class="mono">${esc((t.title||'؟').charAt(0))}</div>`}
-    <div class="csh"></div><div class="cnm">${esc(t.title)}<span>${esc(t.artist)}</span></div></div></div>
+    <div class="csh"></div></div></div>
   <div class="pl-info"><div class="t">${esc(t.title)}</div><div class="a">${esc(t.artist)}</div></div>
   <div><div class="bar"><i id="pbar"></i><b id="pdot"></b></div>
    <div class="times"><span id="tcur">0:00</span><span id="tdur">${dur(t.duration)}</span></div></div>
