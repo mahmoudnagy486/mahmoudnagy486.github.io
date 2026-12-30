@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>جيماوى</title>
+<meta name="theme-color" content="#0B0E10">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<style>
+@font-face{font-family:'Cairo';src:url('fonts/Cairo-400.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:'Cairo';src:url('fonts/Cairo-700.ttf') format('truetype');font-weight:700;font-style:normal;font-display:block}
+@font-face{font-family:'Cairo';src:url('fonts/Cairo-800.ttf') format('truetype');font-weight:800;font-style:normal;font-display:block}
+@font-face{font-family:'Tajawal';src:url('fonts/Tajawal-400.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:'Tajawal';src:url('fonts/Tajawal-700.ttf') format('truetype');font-weight:700;font-style:normal;font-display:block}
+@font-face{font-family:'Tajawal';src:url('fonts/Tajawal-800.ttf') format('truetype');font-weight:800;font-style:normal;font-display:block}
+@font-face{font-family:'Almarai';src:url('fonts/Almarai-400.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:'Almarai';src:url('fonts/Almarai-700.ttf') format('truetype');font-weight:700;font-style:normal;font-display:block}
+@font-face{font-family:'Almarai';src:url('fonts/Almarai-800.ttf') format('truetype');font-weight:800;font-style:normal;font-display:block}
+@font-face{font-family:'Changa';src:url('fonts/Changa-400.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:'Changa';src:url('fonts/Changa-700.ttf') format('truetype');font-weight:700;font-style:normal;font-display:block}
+@font-face{font-family:'Changa';src:url('fonts/Changa-800.ttf') format('truetype');font-weight:800;font-style:normal;font-display:block}
+@font-face{font-family:'NotoKufiArabic';src:url('fonts/NotoKufiArabic-400.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:'NotoKufiArabic';src:url('fonts/NotoKufiArabic-700.ttf') format('truetype');font-weight:700;font-style:normal;font-display:block}
+@font-face{font-family:'NotoKufiArabic';src:url('fonts/NotoKufiArabic-800.ttf') format('truetype');font-weight:800;font-style:normal;font-display:block}
+@font-face{font-family:'ReadexPro';src:url('fonts/ReadexPro-400.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:'ReadexPro';src:url('fonts/ReadexPro-700.ttf') format('truetype');font-weight:700;font-style:normal;font-display:block}
+@font-face{font-family:'IBMPlexSansArabic';src:url('fonts/IBMPlexSansArabic-400.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:'IBMPlexSansArabic';src:url('fonts/IBMPlexSansArabic-700.ttf') format('truetype');font-weight:700;font-style:normal;font-display:block}
+@font-face{font-family:'BalooBhaijaan2';src:url('fonts/BalooBhaijaan2-400.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:'BalooBhaijaan2';src:url('fonts/BalooBhaijaan2-700.ttf') format('truetype');font-weight:700;font-style:normal;font-display:block}
+@font-face{font-family:'BalooBhaijaan2';src:url('fonts/BalooBhaijaan2-800.ttf') format('truetype');font-weight:800;font-style:normal;font-display:block}
+html{font-size:clamp(11px,calc(min(100vw / 411, 100vh / 873) * 16),24px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+#app{height:100%;display:flex;flex-direction:column;font-family:'Noto Sans Arabic',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg);color:var(--fg);transition:background .2s,color .2s}
+#app.t-dark{--bg:#0B0E10;--card:#14191C;--card2:#0F1416;--line:#2C3538;--fg:#F2F5F3;--mut:#8A968F;--acc:#C6FF3D;--onfg:#0B0E10;--knob:#8A968F;--soft:#1B2226}
+#app.t-light{--bg:#EFF4F2;--card:#FFFFFF;--card2:#F6F9F8;--line:#DCE6E2;--fg:#0E1520;--mut:#6D8088;--acc:#1557FF;--onfg:#FFFFFF;--knob:#FFFFFF;--soft:#E7EEF7}
+
+.sb{height:1.625rem;display:flex;align-items:center;justify-content:space-between;padding:0 1.25rem;font-size:0.6875rem;color:var(--mut);flex:0 0 auto}
+.hd{padding:0 1.125rem 0.625rem;display:flex;align-items:flex-start;justify-content:space-between;gap:0.625rem;flex:0 0 auto}
+.hd h1{font-size:1.3125rem;font-weight:900;letter-spacing:-.0.25rem}
+.hd .sub{font-size:0.7188rem;font-weight:800;color:var(--mut);margin-top:0.1875rem}
+.bk{width:2.125rem;height:2.125rem;border-radius:0.6875rem;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1.0625rem;font-weight:900;color:var(--fg);flex:0 0 auto;font-family:inherit}
+.body{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:0 1rem 0.75rem;display:flex;flex-direction:column;gap:0.625rem;min-height:0;-webkit-overflow-scrolling:touch}
+.foot{flex:0 0 auto;padding:0.625rem 1rem 0.875rem;display:flex;flex-direction:column;gap:0.5rem}
+.btn{width:100%;border:0;border-radius:0.875rem;padding:0.875rem;font-family:inherit;font-size:1rem;font-weight:900;background:var(--acc);color:var(--onfg)}
+.btn.gh{background:var(--card);border:1px solid var(--line);color:var(--fg)}
+.btn.dim{opacity:.45}
+.btnrow{display:flex;gap:0.5rem}
+.btnrow .btn{flex:1 1 0}
+.hint{font-size:0.6875rem;color:var(--mut);font-weight:800;text-align:center}
+.cd2{background:var(--card);border:1px solid var(--line);border-radius:1.125rem;padding:0.375rem 0.875rem 0.625rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:1.125rem;padding:0.875rem}
+.k{font-size:0.875rem;font-weight:800}
+.ks{font-size:0.6875rem;color:var(--mut);font-weight:700;margin-top:2px;line-height:1.6}
+.v{font-size:0.8125rem;font-weight:900;color:var(--acc);white-space:nowrap}
+.rw{display:flex;align-items:center;justify-content:space-between;gap:0.625rem;padding:0.6875rem 0}
+.rw+.rw{border-top:1px solid var(--line)}
+.rw1{display:flex;align-items:center;justify-content:space-between;gap:0.625rem;padding:0.8125rem 0}
+.rw1+.rw1{border-top:1px solid var(--line)}
+.note2{font-size:0.6875rem;color:var(--mut);font-weight:700;line-height:1.65;text-align:center;padding:2px 0.375rem}
+.seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:0.75rem;padding:0.1875rem;gap:0.1875rem}
+.seg b{flex:1 1 0;text-align:center;font-size:0.8125rem;font-weight:900;padding:0.5625rem 0;border-radius:0.5625rem;color:var(--mut)}
+.seg b.on{background:var(--acc);color:var(--onfg)}
+.dots{display:flex;gap:0.3125rem;padding:0 1rem 0.5rem;flex:0 0 auto}
+.dots i{height:0.25rem;flex:1 1 0;border-radius:6.1875rem;background:var(--line);display:block}
+.dots i.on{background:var(--acc)}
+.stp{display:flex;align-items:center;justify-content:space-between;gap:0.625rem;padding:0.625rem 0}
+.stp .lbl{font-size:0.8125rem;font-weight:800;color:var(--mut)}
+.stp .box{display:flex;align-items:center;gap:0.5625rem}
+.stp i{width:2.25rem;height:2.25rem;border-radius:0.6875rem;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:1.125rem;font-weight:900;color:var(--fg)}
+.stp b{font-size:1.625rem;font-weight:900;letter-spacing:-1px;min-width:4.125rem;text-align:center;font-variant-numeric:tabular-nums}
+.stp b s{font-size:0.6875rem;font-weight:800;color:var(--mut);text-decoration:none;margin-right:0.1875rem}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;padding:0.25rem 0 0.5rem}
+.pick div{border:1px solid var(--line);background:var(--card2);border-radius:0.875rem;padding:0.8125rem 0.5rem;font-size:0.875rem;font-weight:900;text-align:center}
+.pick div.on{background:var(--acc);color:var(--onfg);border-color:var(--acc)}
+.chips2{display:flex;flex-wrap:wrap;gap:0.4375rem;padding:0.375rem 0 0.5rem}
+.chips2 span{border:1px solid var(--line);background:var(--card2);border-radius:0.625rem;padding:0.5rem 0.75rem;font-size:0.8125rem;font-weight:800}
+.chips2 span.on{background:var(--acc);color:var(--onfg);border-color:var(--acc)}
+.chips2.g2{display:grid;grid-template-columns:1fr 1fr;gap:0.5rem}
+.chips2.g2 span{text-align:center;padding:0.6875rem 0.375rem}
+.chips2.d7{display:grid;grid-template-columns:repeat(4,1fr);gap:0.4375rem}
+.chips2.d7 span{text-align:center;padding:0.5625rem 2px}
+.lvlrow{display:flex;align-items:center;gap:0.6875rem;background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:0.75rem 0.8125rem}
+.lvlrow.on{border-color:var(--acc)}
+.lvlrow .num{width:2.125rem;height:2.125rem;border-radius:0.6875rem;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:0.875rem;flex:0 0 auto}
+.lvlrow.on .num{background:var(--acc);color:var(--onfg);border-color:var(--acc)}
+.sw{width:2.75rem;height:1.625rem;border-radius:6.1875rem;background:var(--line);position:relative;flex:0 0 auto}
+.sw.on{background:var(--acc)}
+.sw:after{content:"";position:absolute;top:0.1875rem;right:0.1875rem;width:1.25rem;height:1.25rem;border-radius:50%;background:var(--knob);transition:right .18s}
+.sw.on:after{right:1.3125rem;background:#fff}
+.planli{display:flex;align-items:center;justify-content:space-between;padding:0.375rem 0;font-size:0.8438rem;font-weight:800}
+.planli+.planli{border-top:1px solid var(--line)}
+.planli s{font-size:0.7188rem;color:var(--mut);font-weight:800;text-decoration:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0.625rem}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:0.875rem;padding:0.5625rem 0.6875rem}
+.pc .k{font-size:0.7188rem;color:var(--mut)}
+.pc .v2{font-size:0.9375rem;font-weight:900;margin-top:0.1875rem}
+
+/* ====== الشاشة الرئيسية ====== */
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:1.25rem;padding:0.9375rem;display:block;width:100%;text-align:right;font-family:inherit;color:var(--fg)}
+.pcard.acc{border-color:var(--acc)}
+.pcard .tt{font-size:1.0625rem;font-weight:900}
+.pcard .mm{font-size:0.7188rem;color:var(--mut);font-weight:800;margin-top:0.25rem;line-height:1.6}
+.pill2{font-size:0.6875rem;font-weight:900;border-radius:62.4375rem;padding:0.3125rem 0.6875rem;background:var(--card2);color:var(--mut);white-space:nowrap}
+.pill2.on{background:var(--acc);color:var(--onfg)}
+
+/* ====== شاشة التمرين ====== */
+.stage{flex:1 1 auto;overflow-y:auto;padding:0 1rem 0.5rem;display:flex;flex-direction:column;gap:0.625rem;min-height:0}
+.band{position:relative;border-radius:1.25rem;overflow:hidden;background:#000;aspect-ratio:4/3;flex:0 0 auto}
+.band img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .12s linear}
+.band img.on{opacity:1}
+.band .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 32%,rgba(0,0,0,.72) 100%)}
+.band .top{position:absolute;top:0;left:0;right:0;padding:0.6875rem 0.8125rem;display:flex;align-items:center;justify-content:space-between;gap:0.625rem}
+.setline{font-size:0.7188rem;font-weight:900;color:#fff;text-shadow:0 1px 0.25rem rgba(0,0,0,.6)}
+.segs{display:flex;gap:0.25rem}
+.segs i{width:1rem;height:0.25rem;border-radius:6.1875rem;background:rgba(255,255,255,.35);display:block}
+.segs i.on{background:var(--acc)}
+.band .cap{position:absolute;bottom:0;left:0;right:0;padding:0.6875rem 0.8125rem;display:flex;align-items:flex-end;justify-content:space-between;gap:0.625rem}
+.exn{font-size:0.6875rem;font-weight:900;color:rgba(255,255,255,.8)}
+.ex{font-size:1.375rem;font-weight:900;color:#fff;letter-spacing:-.0.25rem;margin-top:2px}
+.cd2b{font-size:1.625rem;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;text-align:left}
+.cd2b span{display:block;font-size:0.625rem;font-weight:800;color:rgba(255,255,255,.75);margin-top:1px}
+.cue{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:0.6875rem 0.8125rem;display:flex;align-items:center;gap:0.625rem;flex:0 0 auto}
+.cue .dot{width:0.5rem;height:0.5rem;border-radius:50%;background:var(--acc);flex:0 0 auto}
+.cue .w{font-size:0.8438rem;font-weight:900;line-height:1.5}
+.cue .s{font-size:0.6562rem;font-weight:800;color:var(--mut);margin-top:2px}
+.steps{background:var(--card2);border:1px solid var(--line);border-radius:1rem;padding:0.6875rem 0.8125rem;flex:0 0 auto}
+.steps .t{font-size:0.6875rem;font-weight:900;color:var(--mut);margin-bottom:0.3125rem}
+.steps .l{font-size:0.7812rem;font-weight:700;line-height:1.65;padding:2px 0}
+.next{font-size:0.7188rem;font-weight:800;color:var(--mut);text-align:center}
+.next b{color:var(--fg)}
+.reps{display:flex;gap:0.3125rem;justify-content:center;flex-wrap:wrap;flex:0 0 auto;padding:2px 0 0.25rem}
+.reps i{width:0.5625rem;height:0.5625rem;border-radius:50%;background:var(--line);display:block}
+.reps i.on{background:var(--acc)}
+.reps i.now{background:var(--acc);transform:scale(1.5)}
+.big{font-size:3.5rem;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-2px;line-height:1}
+.bigtxt{font-size:1.375rem;font-weight:900;text-align:center;line-height:1.4}
+.bigsub{font-size:0.75rem;font-weight:800;color:var(--mut);text-align:center;margin-top:0.375rem}
+.ringwrap{position:relative;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.ringnum{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.75rem;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-1.5px}
+.spk{width:2.375rem;height:2.375rem;border-radius:50%;border:1px solid var(--line);background:var(--card2);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.spk svg{width:1.25rem;height:1.25rem}
+.spk.off{opacity:.5}
+.stbar{display:flex;align-items:center;gap:0.5rem;padding:0 1rem 0.5rem;flex:0 0 auto}
+.stbar .bar{flex:1 1 auto;height:0.3125rem;border-radius:6.1875rem;background:var(--line);overflow:hidden}
+.stbar .bar i{display:block;height:100%;background:var(--acc);border-radius:6.1875rem}
+.stbar .st{font-size:0.6875rem;color:var(--mut);font-weight:900;white-space:nowrap}
+.restcard{background:var(--card);border:1px solid var(--line);border-radius:1.125rem;padding:0.8125rem;flex:0 0 auto}
+.restcard .t{font-size:0.6875rem;font-weight:900;color:var(--mut);margin-bottom:0.3125rem}
+.restcard .l{font-size:0.8125rem;font-weight:800;line-height:1.7}
+.ti{width:2.125rem;height:2.125rem;border-radius:0.625rem;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:1.0625rem;font-weight:900;color:var(--fg)}
+
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:0.625rem}
+.ccard{background:var(--card);border:1px solid var(--line);border-radius:1rem;overflow:hidden;padding:0;display:flex;flex-direction:column;font-family:inherit;text-align:right}
+.ccard.on{border-color:var(--acc)}
+.ccard img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:var(--card2)}
+.ccard .cn{padding:0.5625rem 0.6875rem;font-size:0.8438rem;font-weight:900;color:var(--fg);display:flex;align-items:center;justify-content:space-between;gap:0.375rem}
+.ccard.on .cn{color:var(--acc)}
+.ccard .ck{color:var(--acc);font-size:0.9375rem}
+.vplay{width:2.25rem;height:2.25rem;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--acc);font-size:0.8125rem;display:flex;align-items:center;justify-content:center;padding:0;font-family:inherit;flex:0 0 auto}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>const FONTS=[{"id": "Cairo", "name": "Cairo", "weights": [400, 700, 800]}, {"id": "Tajawal", "name": "Tajawal", "weights": [400, 700, 800]}, {"id": "Almarai", "name": "Almarai", "weights": [400, 700, 800]}, {"id": "Changa", "name": "Changa", "weights": [400, 700, 800]}, {"id": "NotoKufiArabic", "name": "Noto Kufi Arabic", "weights": [400, 700, 800]}, {"id": "ReadexPro", "name": "Readex Pro", "weights": [400, 700]}, {"id": "IBMPlexSansArabic", "name": "IBM Plex Sans Arabic", "weights": [400, 700]}, {"id": "BalooBhaijaan2", "name": "Baloo Bhaijaan 2", "weights": [400, 700, 800]}];</script>
+<script>const COACHES=[{"id": "c1", "n": "كريم"}, {"id": "c2", "n": "يوسف"}, {"id": "c3", "n": "طارق"}, {"id": "c4", "n": "حسن"}];const VOICES=[{"id": "v1", "n": "Algieba"}, {"id": "v2", "n": "Charon"}, {"id": "v3", "n": "Puck"}, {"id": "v4", "n": "Fenrir"}];</script>
+<script>const TXT2={"cue-bravo": "برافو عليك", "cue-bravo-b": "برافو، كمّل", "cue-break": "خد راحة دقيقة", "cue-break-b": "خد بريك قصير", "cue-breathe": "خُد نفس من بطنك", "cue-breathe-b": "نفس عميق من بطنك", "cue-continue": "كمّل", "cue-continue-b": "كمّل من حيث ما وقفت", "cue-focus": "ركّز في العضلة", "cue-focus-b": "ركّز على الحركة بس", "cue-form": "خلي ضهرك مستقيم.", "cue-form-b": "الشكل أهم من العدد", "cue-h01a": "ركبتك على نفس خط قدمك", "cue-h01b": "انزل على قد ما تقدر، وضهرك مستقيم", "cue-h01c": "الفخد والمقعدة هما اللي شايلين، مش ركبتك", "cue-h01d": "خُد نفس وانت نازل، وطلّعه وانت طالع", "cue-h01e": "خلي وزنك على وسط قدمك، مش على صوابعك", "cue-h01f": "اطلع بضهرك لفوق، ومتلفش وسطك", "cue-h01g": "ركبتك رايحة في نفس خط صوابع رجلك", "cue-h01h": "لو ركبتك بتوجعك، انزل أقل شوية", "cue-h01i": "خد نفس وانت نازل، وزفّر وانت طالع", "cue-h01j": "ثبّت ثانية تحت، وبعدين اطلع", "cue-h02a": "جسمك خط واحد، من كتفك لكعبك", "cue-h02b": "متخليش وسطك ينزل", "cue-h02c": "مرفقك جنب جسمك، مش مفرود للبرة", "cue-h02d": "نفس مع كل عدة", "cue-h02e": "ايديك أوسع من كتفك شوية", "cue-h02f": "انزل لغاية ما صدرك يقرب من الأرض", "cue-h02g": "جسمك لوح واحد، مش مقسوم", "cue-h02h": "لو مش قادر، ارتكز على ركبك وكمّل", "cue-h02i": "زفّر وانت طالع، ده بيساعدك", "cue-h02j": "متقفلش كوعك للآخر، خليه سايب شوية", "cue-h03a": "خطوة واسعة، والركبة اللي ورا نازلة", "cue-h03b": "متخليش ركبتك اللي قدام تعدي صوابع رجلك", "cue-h03c": "ضهرك مستقيم، ومتبصش لتحت", "cue-h03d": "بدّل الرجل كل عدة", "cue-h03e": "خطوتك تكون طويلة كفاية عشان ركبتك متعديش صوابعك", "cue-h03f": "خلي وزنك في النص، مش على الرجل اللي قدام", "cue-h03g": "ارجع بنفس الطريق اللي نزلت بيه", "cue-h03h": "لو حسيت عدم توازن، وسّع خطوتك", "cue-h03i": "وسطك مستقيم، متعوّجش", "cue-h03j": "نفس واحد مع كل طلعة", "cue-h04a": "ارفع وسطك، وامسك ثانية فوق", "cue-h04b": "رقبتك على الأرض، متشدّهاش", "cue-h04c": "حسّ بفلقتك وهي شايلة", "cue-h04d": "انزل بهدوء، متسيبش نفسك تقع", "cue-h04e": "ابدأ من تحت، وارفع فقرة فقرة", "cue-h04f": "رجلك في عرض وسطك، مش مفتوحة", "cue-h04g": "ادفع بكعبك في الأرض", "cue-h04h": "متطلعش بضهرك، اطلع بمقعدتك", "cue-h04i": "خلي ثانية فوق، وبعدين انزل بالراحة", "cue-h04j": "لو حسيت ضهرك بيوجعك، ارفع أقل", "cue-h05a": "اشفط بطنك لجوّه", "cue-h05b": "وسطك مرفوع، مش مايل لتحت", "cue-h05c": "خُد نفس هادي، متحبسش", "cue-h05d": "كتفك فوق مرفقك بالظبط", "cue-h05e": "جسمك مستقيم، من راسك لكعبك", "cue-h05f": "متخليش وسطك ينزل ولا يطلع", "cue-h05g": "اقبض بطنك ومقعدتك مع بعض", "cue-h05h": "لو تعبان، نزّل على ركبك وكمّل", "cue-h05i": "نفس عادي، متحبسش نفسك", "cue-h05j": "خلي نظرك على الأرض، مش لقدام", "cue-h06a": "ارفع صدرك شوية، مش كتير", "cue-h06b": "نظرك لتحت، متلويش رقبتك", "cue-h06c": "كتفك لورا، مش لفوق", "cue-h06d": "امسك، ونفس هادي", "cue-h06e": "ارفع صدرك عن الأرض بالراحة", "cue-h06f": "إيديك جنبك، وسيب كتفك", "cue-h06g": "حسّ بالعضلة اللي بين الكتفين", "cue-h06h": "متزودش الارتفاع، الجودة أهم من الكمية", "cue-h06i": "امسك ثانيتين، وانزل بالراحة", "cue-h06j": "رقبتك امتداد لضهرك، متلويش", "cue-h07a": "اطلع بوسطك، مش برقبتك", "cue-h07b": "إيديك جنب دماغك، متشدّش", "cue-h07c": "انزل ببطء، ومسيبش نفسك", "cue-h07d": "نفس مع كل عدة", "cue-h07e": "اطلع بضهرك، مش برقبتك", "cue-h07f": "إيديك سايبين جنب دماغك، متشدش", "cue-h07g": "زفّر وانت طالع", "cue-h07h": "انزل بالراحة، متسيبش نفسك", "cue-h07i": "خلي وسطك ملزوق في الأرض", "cue-h07j": "لو رقبتك تعبت، حط إيدك تحت راسك", "cue-h08a": "امسك كل وضعية، ومتتنططش", "cue-h08b": "خُد نفس عميق، واطلع مع النفس", "cue-h08c": "حس بالشد، بس مفيش وجع", "cue-h08d": "استرخي كتفك", "cue-h08e": "خد نفس عميق، وسيب العضلة تطول", "cue-h08f": "اتنفس بالراحة، متحبسش", "cue-h08g": "امسك من عشرين لـ تلاتين ثانية", "cue-h08h": "متخشش في إحساس ألم، الشد كفاية", "cue-h08i": "كل نفس تطلعه، تروح أعمق شوية", "cue-h08j": "اطلع من الوضع بالراحة، متقومش فجأة", "cue-last": "آخر مرة", "cue-last-b": "دي آخر مجموعة", "cue-lift": "اقبض وارفع", "cue-lift-b": "ارفع، واحدة كمان", "cue-next": "التمرين اللي بعده.", "cue-next-b": "اللي بعده", "cue-nohurry": "متستعجلش، خد وقتك", "cue-nohurry-b": "متستعجلش، خد وقتك", "cue-ok": "تمام", "cue-ok-b": "تمام كده", "cue-ready": "جاهز؟ يلا بينا", "cue-ready-b": "جاهز؟ يلا", "cue-relax": "استرخي", "cue-relax-b": "سيب جسمك", "cue-release": "سيب خالص", "cue-release-b": "سيب، وارتاح", "cue-rest": "خد راحتك، واشرب شوية مية.", "cue-rest-b": "راحة، وخد نفس", "enc-01": "تمام كده، كمّل بنفس الشكل.", "enc-02": "برافو، ده أحسن من امبارح.", "enc-03": "شكلك ثابت، متسيبهاش دلوقتي.", "enc-04": "لسه فاضل شوية، انت قريب.", "enc-05": "ده اللي بيفرق، واللي بيعمله قليل.", "enc-06": "خُد نفس، وارجع بنفس القوة.", "enc-07": "خلصنا النص، فاضل النص التاني.", "enc-08": "قوي كده، متبصش للساعة.", "enc-09": "دي آخر مجموعة، دوس فيها.", "enc-10": "خلّصت التمرين ده. شوف بقى اللي بعده.", "enc-11": "عاش، كمل كده.", "enc-12": "انت اقوى من امبارح.", "enc-13": "ما تبصش على العدد، بص على الشكل.", "enc-14": "ثابت وده اللي بيفرق.", "enc-15": "خمسة كمان وتخلص.", "enc-16": "قسمك بقى دافي، كمل.", "enc-17": "خذ نفس وارجع أقوى.", "enc-18": "ده مش تعب، ده شغل.", "enc-19": "كل عدة بتقربك.", "enc-20": "تمام، ما تسيبهاش دلوقتي.", "enc-21": "انت عملت اكتر من اللي كنت متوقعه.", "enc-22": "خليك مركز، انت كويس.", "enc-23": "واحدة كمان بنفس القوة.", "enc-24": "حلو، كمل على نفس الريتم.", "enc-25": "انت في نص الطريق، كمل.", "enc-26": "شيد وميتسبش.", "enc-27": "برافو، الجسم بيستجيب.", "enc-28": "خلصنا نص التمرين، فاضل شويه.", "enc-29": "ده احسن شكل شوفته منك.", "enc-30": "كمل، أنا معاك.", "enc-31": "أنت أقوى مما فاكر", "enc-32": "شكلك بقى أحسن، كمّل", "enc-33": "ما توقفش دلوقتي، إنت قريب", "enc-34": "واحدة كمان وخلاص", "enc-35": "الجسم بيشكرك على ده", "enc-36": "إنت مش بتتعب، إنت بتقوى", "enc-37": "كل نفس بيرجّعك أقوى", "enc-38": "خليك على نفس الرتم، مش مستعجل", "enc-39": "ده اللي بيفرق، الاستمرار", "enc-40": "ممتاز، فاضل حاجات قليلة", "enc-41": "أنت عملت اللي وعدت بيه", "enc-42": "ركّز على الشكل، مش السرعة", "enc-43": "لو حسيت إنك تعبان، خد نفس وكمّل", "enc-44": "ثابت، وده أهم من أي حاجة", "enc-45": "إنت في الطريق الصح", "enc-46": "كمّل، أنا شايفك", "enc-47": "واحدة صغيرة كمان", "enc-48": "ده أحسن من امبارح", "enc-49": "خلي جسمك هو اللي يحدد، مش دماغك", "enc-50": "خلاص قربنا، متسيبهاش", "enc-51": "شغل حلو، بجد", "enc-52": "إنت بتبني حاجة، مش بتعمل تمرين بس", "enc-53": "كمّل، وبعدها هتحس بفرق", "enc-54": "خد راحتك ثانية، وارجع", "enc-55": "الجسم بيستجيب، كمّل", "enc-56": "أنت مش محتاج تبقى سريع، محتاج تبقى ثابت", "enc-57": "كل ثانية بتعدي في صالحك", "enc-58": "خلّي نفسك مظبوط، والباقي هيجي", "enc-59": "تمام كده، متغيرش حاجة", "enc-60": "فاضل القليل، خلّيها قوية", "enc-61": "إنت أقوى من أول تمرين", "enc-62": "بجد شغل نضيف", "enc-63": "كمّل بنفس الهدوء", "enc-64": "متبصش للساعة، بص لجسمك", "enc-65": "إنت بتعمل حاجة كتير ناس مبتعملهاش", "enc-66": "ثانية كمان، وخلصنا", "enc-67": "خليها آخر عدة، واعملها صح", "enc-68": "أنت في أحسن حالاتك دلوقتي", "enc-69": "كمّل، وأنا هعد معاك", "enc-70": "جسمك بقى أسخن، ده معناه إنه شغال", "enc-71": "مفيش حاجة مستعجلة، خد وقتك", "enc-72": "إنت مش لوحدك، أنا معاك", "enc-73": "ده مش مجهود ضايع، ده استثمار", "enc-74": "كمّل، وفاضل حاجة بسيطة", "enc-75": "كل حاجة ماشية صح", "enc-76": "خد نفس، وابدأ من جديد", "enc-77": "إنت أحسن من اللي إنت فاكره", "enc-78": "شغل ثابت، وده اللي بيدوم", "enc-79": "كمّل، إحنا قربنا خلاص", "enc-80": "تمام كده، أنت خلّصت", "end-home": "خلصنا. الجلسة كلها كانت خمساشر دقيقة، وانت عملتها كلها. اشرب مية، وارتاح.", "end-home-b": "خلصنا. اشرب مية، وارتاح شوية.", "end-pelvic": "خلصنا جلسة الحوض. نفس واحد عميق، وسيب جسمك يسترخي.", "end-pelvic-b": "خلصنا الجلسة. خد نفس، وارتاح.", "focus-abs": "خطتك بتركيز على البطن، وفيها تمارين بتشغّل وسطك أكتر.", "focus-back": "خطتك بتركيز على الضهر، والتمارين اللي بتسند ضهرك بقت الأول.", "focus-h01": "ركز على المقعدة والفخذ. خلي وزنك على وسط قدمك وما تخليش ركبتك تدخل لجوا.", "focus-h01-b": "ركّز على المقعدة وهي نازلة", "focus-h01-c": "خلي صدرك مرفوع، ومتبصش للأرض", "focus-h02": "شد بطنك وقعدتك وجسمك خط واحد، ما تخليش وسطك ينزل.", "focus-h02-b": "ركّز على صدرك، مش على إيديك", "focus-h02-c": "كتفك ثابت، مش طالع لفوق", "focus-h03": "ركز على الرجل اللي ورا وخلي ركبتك تنزل لتحت مش لقدام.", "focus-h03-b": "ركّز على الرجل اللي قدام، هي اللي شايلة", "focus-h03-c": "خلي ركبتك اللي ورا نازلة لتحت، مش لقدام", "focus-h04": "ركز على المقعدة وارفع بوسطك مش بظهرك. امسك ثانية فوق.", "focus-h04-b": "ركّز على المقعدة وهي بتقبض في الآخر", "focus-h04-c": "خلي بطنك مشدود، ومتسيبهوش ينزل", "focus-h05": "شد بطنك وموقعتك مع بعض، ظهرك مستقيم وما تخليش وسطك ينزل.", "focus-h05-b": "ركّز على بطنك، مش على كتفك", "focus-h05-c": "خلي مقعدتك مشدودة، ده بيحمي ضهرك", "focus-h06": "ركز على ظهرك العلوي بين الكتفين. ما تلويش رقبتك. خلي نظرك لتحت.", "focus-h06-b": "ركّز على العضلة اللي جانب العمود الفقري", "focus-h06-c": "خلي كتفك بعيد عن ودنك", "focus-h07": "ركز على بطنك مش رقبتك، اطلع بضهرك وما تشدش راسك بإيدك.", "focus-h07-b": "ركّز على بطنك وهي بتقبض، مش على رقبتك", "focus-h07-c": "خلي وسطك ملزوق، مش سايب", "focus-h08": "خد نفس بطيء وسيب العضلة تطول. ما تشدش أكتر من إحساس الشد.", "focus-h08-b": "ركّز على العضلة اللي بتشد، وسيب الباقي", "focus-h08-c": "خلي كتفك سايب، مش مرفوع", "focus-legs": "خطتك بتركيز على الرجل، وفيها قرفصاء وطعن أكتر.", "h00-intro": "يلا نبدأ تمارين البيت. خمستاشر دقيقة، من غير أي أدوات، وفي مساحة صغيرة. متستعجلش، وخلي نفسك ماشي.", "h00-warmup": "قبل ما نبدأ، دقيقتين تسخين. امشي في مكانك، ولف كتفك لورا وبعدين لقدام. خلي جسمك يسخن شوية قبل أي تمرين.", "h01-squat": "القرفصاء. قف وقدامك مساحة صغيرة، ورجلك في عرض كتفك. نزّل وراك كأنك بتقعد على كرسي، والركبة على نفس خط القدم. انزل على قد ما تقدر وضهرك مستقيم، واطلع.", "h02-pushup": "الضغط. إيدك في عرض كتفك، وجسمك خط واحد من كتفك لرجلك. نزّل صدرك لتحت واطلع. لو تقيل عليك، حط ركبك على الأرض — نفس الحركة بالظبط.", "h03-lunge": "الطعن. خطوة لقدام برجل واحدة، وانزل بركبتك اللي ورا لغاية ما تقرب من الأرض، وارجع. وبعدين بالرجل التانية.", "h04-bridge": "رفع الحوض. استلقي على ضهرك، رجلك مثنية وقدمك على الأرض. ارفع وسطك لفوق وامسك، وانزل بهدوء.", "h05-plank": "البلانك. ارتكز على كوعك وأطراف رجلك، وجسمك خط واحد. اشفط بطنك لجوّه، ومتخليش وسطك ينزل. خُد نفس عادي وانت ماسك عشرين ثانية.", "h06-back": "تمرين الظهر. استلقي على بطنك، وارفع صدرك وإيديك شوية عن الأرض، وامسك. متلويش رقبتك، خلي نظرك لتحت.", "h07-abs": "البطن. استلقي على ضهرك، رجلك مثنية، وارفع كتفك شوية عن الأرض — مش رقبتك. اطلع بهدوء وانزل.", "h08-stretch": "آخر حاجة، الإطالة. مد إيدك لفوق وخُد نفس عميق، وبعدها نزّل بهدوء. سيب جسمك، ومتشدش حاجة.", "lvl-1": "المستوى الأول. بنبني الأساس، والحركة الصح أهم من العدد.", "lvl-1-b": "مستوى سهل. الحركة أبطأ، والراحة أطول.", "lvl-2": "المستوى التاني. زوّدنا شوية، خليك على نفس الحركة الصح.", "lvl-2-b": "مستوى متوسط. بين السهل والصعب.", "lvl-3": "المستوى التالت. بقى فيه شغل جد، وخد وقتك في الراحة.", "lvl-3-b": "مستوى صعب. عدات أكتر، وراحة أقل.", "n01-intro": "أهلاً. الجلسة كلها بتاخد تمانطاشر دقيقة، فمتستعجلش. اقعد مرتاح وخلي ضهرك مستقيم. هنبدأ بالحوض البطيء، وبعدها السريع، وبعدها التنفس. أنا هعد معاك واحدة واحدة.", "n02-slow": "اقعد على الكرسي، ضهرك مستقيم وإيدك على بطنك. خُد نفس من بطنك، وارفع العضلة لفوق، كأنك بتحبس بول وغاز. واحد، اتنين، تلاتة، سيب خالص وارتاح. واحد، اتنين، تلاتة، تاني أشد وارفع. واحد، اتنين، تلاتة، سيب واسترخي. تمام، كمّل بنفس النفس لحد عشر مرات، وبعدها راحة دقيقة.", "n03-fast": "خُد نفس عادي من بطنك. شد العضلة بقوة وسيب على طول، من غير ما تحبس نفسك. واحد، اتنين، تلاتة. كمّل كده عشر مرات ورا بعض. المهم تسيب خالص بين كل واحدة، مش نص شد. ولو حسيت إنك بتشد بطنك أو فخدك، ارتاح لحظة وابدأ تاني.", "n04-breath": "اقعد مرتاح وإيدك على بطنك. خُد نفس من بطنك في أربع ثواني، احبسه اتنين، وطلّعه في ستة. كررها عشر مرات. خليها سهلة، من غير عافية. التمرين ده بيهدي جسمك.", "n05-relax": "دلوقتي عكس اللي عملناه. بدل ما تشد وتشد لفوق، سيب العضلة تفتح وتنزل لوحدها. كأنك بتزق لتحت بهدوء، من غير أي شد. خمس ثواني، سيب. خمس ثواني، كررها عشر مرات. ده أهم تمرين في الجلسة، وهو اللي بيعلمك تتحكم.", "n06-control": "آخر جزء. اقبض العضلة تلات ثواني، وسيب تلات ثواني، عشر مرات. الهدف إن العضلة تسمع كلامك على طول، من غير ما تفكر. خلصت الجلسة. شغل عظيم، اشرب مية وارتاح شوية.", "num-01": "واحد", "num-02": "اتنين", "num-03": "تلاتة", "num-04": "أربعة", "num-05": "خمسة", "num-06": "ستة", "num-07": "سبعة", "num-08": "تمانية", "num-09": "تسعة", "num-10": "عشرة", "num-11": "حداشر", "num-12": "اتناشر", "num-13": "تلاتاشر", "num-14": "أربعتاشر", "num-15": "خمستاشر", "num-16": "ستاشر", "num-17": "سبعتاشر", "num-18": "تمنتاشر", "num-19": "تسعتاشر", "num-20": "عشرين", "num-21": "واحد وعشرين", "num-22": "اتنين وعشرين", "num-23": "تلاتة وعشرين", "num-24": "أربعة وعشرين", "num-25": "خمسة وعشرين", "num-26": "ستة وعشرين", "num-27": "سبعة وعشرين", "num-28": "تمانية وعشرين", "num-29": "تسعة وعشرين", "num-30": "تلاتين", "p-cue-n02a": "اقبض، وامسك، ومتشدّش بطنك", "p-cue-n02b": "الفخد والمقعدة سايبين، الشغل جوّه بس", "p-cue-n02c": "خُد نفس عادي وانت ماسك، متحبسش", "p-cue-n02d": "سيب ببطء، على مرتين، مش مرة واحدة", "p-cue-n02e": "خلي تنفسك عادي وانت ماسك", "p-cue-n02f": "متشدش رجلك ولا سمانتك", "p-cue-n03a": "اقبض وسيب بسرعة، زي ما بتقطع البول", "p-cue-n03b": "خلي الراحة بينهم واحدة، متستعجلش", "p-cue-n03c": "متشدّش سمانتك ولا رجلك، الشغل جوّه", "p-cue-n03d": "خلّي كل قبضة قصيرة وحادة", "p-cue-n03e": "كل قبضة قصيرة، وبينهم راحة واحدة", "p-cue-n03f": "متزودش القوة، السرعة هي المطلوبة", "p-cue-n04a": "شهيق من مناخيرك، وبطيء", "p-cue-n04b": "وسطك بيسيب مع الزفير", "p-cue-n04c": "كتفك سايب، متشدّهوش", "p-cue-n04d": "خُد نفس أطول شوية، واطلع على راحتك", "p-cue-n04e": "نفس من تحت، مش من صدرك", "p-cue-n04f": "مع كل زفير، سيب أكتر", "p-cue-n05a": "دلوقتي عكس اللي عملته: سيب، ووسّع", "p-cue-n05b": "زي ما بتسيب نفسك في الحمام، بس من غير دفع", "p-cue-n05c": "خلي المقعدة سايبة خالص", "p-cue-n05d": "حس بالفرق بين القبض والسيب", "p-cue-n05e": "متدفعش، سيب بس", "p-cue-n05f": "خلي المقعدة تفتح لوحدها", "p-cue-n06a": "اقبض على النص، وامسك", "p-cue-n06b": "اطلع للقبض الكامل، وامسك ثانيتين", "p-cue-n06c": "انزل للنص تاني، ومتسيبهوش خالص", "p-cue-n06d": "سيب على الآخر، وخُد نفس", "p-cue-n06e": "اقبض على النص، وبعدين كمّل", "p-cue-n06f": "آخر قبضة، خليها قوية", "p-trans-n02": "خلصنا البطيء. اللي بعده السريع — نفس القبض، بس أسرع.", "p-trans-n02-b": "البطيء خلص. السريع، نفس الفكرة بس أسرع.", "p-trans-n03": "تمام. اللي بعده التنفس — سيب كل حاجة وخُد نفس.", "p-trans-n03-b": "السريع خلص. التنفس، سيب كل حاجة.", "p-trans-n04": "التنفس خلص. اللي بعده الاسترخاء — عكس القبض بالظبط.", "p-trans-n04-b": "التنفس خلص. الاسترخاء، عكس اللي عملته.", "p-trans-n05": "الاسترخاء خلص. اللي بعده القبض والتحكم — آخر تمرين.", "p-trans-n05-b": "الاسترخاء خلص. القبض والتحكم، آخر مرحلة.", "p-trans-n06": "خلصنا الجلسة كلها. خُد نفس عميق، وسيب جسمك.", "plan-built": "خطتك جاهزة. بنيتها على وزنك وطولك وعلى اللي انت عايزه.", "plan-built-b": "الخطة جاهزة. ابدأ لما تحب.", "plan-change": "غيّرنا الخطة. مفيش حاجة ضاعت، بنبدأ من هنا.", "plan-change-b": "غيّرت الخطة. شوف الجديدة.", "rest-half": "فاضل عشر ثواني، وجهّز نفسك للمجموعة اللي جاية.", "rest-half-b": "نص الطريق. خد نفسين، وارجع.", "rest-last": "خمسة، أربعة، تلاتة، اتنين، واحد. يلا.", "rest-last-b": "دي آخر راحة، وبعدها نخلّص.", "rest-open": "خُد نفسك. راحة عشرين ثانية، ومفيش حاجة تتعمل غير إنك تتنفس.", "rest-open-b": "خد راحتك، وابدأ لما تكون جاهز.", "rest-skip": "خلاص، كمّل من غير راحة.", "rest-skip-b": "تمام، عدّي الراحة وكمّل.", "tip-h01": "لو ركبتك بتوجعك، اعمل السكوات على الكرسي.", "tip-h02": "لو الضغط صعب عليك، ابدأ على ركبك.", "tip-h03": "خد خطوة واسعة، والطعن هيبقى أسهل.", "tip-h04": "لو ضهرك بيوجعك، خلي رجلك قريبة من مقعدتك.", "tip-h05": "عشرين ثانية صح أحسن من ستين غلط.", "tip-h06": "ارفع بالعضلة، مش بالزخم.", "tip-h07": "لو رقبتك تعبت، حط إيديك تحت راسك.", "tip-h08": "متخشش في ألم، الشد بس.", "trans-h01": "خلصنا القرفصاء. اللي بعده الضغط — تنزل على الأرض.", "trans-h01-b": "خلصنا السكوات. اللي بعده الضغط.", "trans-h02": "خلّصنا الضغط. اللي بعده الطعن — تقف تاني وتمد خطوة.", "trans-h02-b": "الضغط خلص. اللي بعده الطعن.", "trans-h03": "تمام، الطعن خلص. اللي بعده رفع الحوض — تنام على ضهرك.", "trans-h03-b": "الطعن خلص. اللي بعده الجسر.", "trans-h04": "الحوض خلص. اللي بعده البلانك — ترجع على كوعك.", "trans-h04-b": "الجسر خلص. اللي بعده البلانك.", "trans-h05": "البلانك خلص. اللي بعده تمرين الظهر — تنام على بطنك.", "trans-h05-b": "البلانك خلص. اللي بعده تمارين الضهر.", "trans-h06": "الظهر خلص. اللي بعده البطن — تلف على ضهرك تاني.", "trans-h06-b": "الضهر خلص. اللي بعده البطن.", "trans-h07": "البطن خلص. فاضل الإطالة بس، وهنبقى خلصنا.", "trans-h07-b": "البطن خلص. وآخر حاجة الإطالة.", "trans-h08": "دي آخر حاجة. خُد نفس كبير، واقفل عينك ثانية.", "trans-h08-b": "خلصنا التمرين كله. خد نفس، واشرب مية.", "warm-01": "نبدأ بالتسخين. دقيقتين بس، ونلين الجسم قبل الشغل.", "warm-02": "لف كتفك لورا، ببطء، وخُد نفس.", "warm-03": "لف وسطك يمين وشمال، على قد ما يريحك.", "warm-04": "ارفع رجلك وانت واقف، واحدة واحدة، من غير ما تتلخبط.", "warm-05": "خطوة صغيرة لقدام وارجع، وبعدين بالرجل التانية.", "warm-06": "الجسم بقى دافي. يلا ندخل في التمارين.", "warm-07": "لف كتفك لورا خمس مرات، وبعدين لقدام خمس مرات", "warm-08": "لف راسك بالراحة، يمين وشمال، متستعجلش", "warm-09": "حط إيدك على وسطك، ولف بوسطك يمين وشمال", "warm-10": "ارفع رجل وقف على التانية شوية، وبعدين بدّل", "warm-11": "امشي في مكانك دقيقة، وارفع ركبك شوية", "warm-12": "افتح صدرك لورا، وسيب كتفك", "warm-13": "اعمل دايرة بإيديك، كبيرة وبطيئة", "warm-14": "خد نفس عميق من مناخيرك، وطلّعه من بقك", "why-01": "خُد راحة وأنا أقولك احنا بنعمل ده ليه. العضلة اللي انت بتشدها دي زي أي عضلة في جسمك، لما تشغلها وتسيبها بتقوى، وكل ما تقوى بتمسك أكتر. وهي المسؤولة عن التحكم في البول والغاز. يعني عضلة واحدة بتفرق في حاجات كتير.", "why-02": "التمرين السريع بيفرق في اللحظة الحرجة. لما تكون قريب، مش عندك وقت تشد تلات ثواني. محتاج قبضة سريعة في نص ثانية توقف بيها. عشان كده بنمرّن العضلة على القبضة السريعة، لحد ما تجاوب من غير ما تفكر.", "why-03": "التنفس البطيء بيهدي الجهاز العصبي. لما تتوتر أو تستعجل، جسمك بيشد وبيستعجل معاك. النفس البطيء بيرجّع الجسم لحاله. وده اللي بيخليك تتحكم وقت الجد. متستصغرش التنفس، التنفس نص الشغل.", "why-04": "التمرين اللي فات ده أهم واحد في الجلسة كلها. عضلة مشدودة على طول مش بتشتغل صح، بتبقى تعبانة ومتوترة. الاسترخاء بيعلمك تسيب العضلة خالص، والتسريب هو النص التاني من التحكم. ناس كتير بتتعلم تشد بس، وده غلط.", "why-05": "آخر حاجة. العضلة اللي بتقوى لازم تسمع كلامك. التمرين ده بيربط كل حاجة. تقبض لما انت عايز، وتسيب لما انت عايز. الفرق الحقيقي مش في القوة، الفرق في التحكم.", "why-h00": "التسخين بيرفع حرارة العضلة وبيقلل فرصة الشد. دقيقتين بس، ومتتخطاهاش.", "why-h00-b": "التسخين بيرفع حرارة الجسم وبيرجّع المفاصل جاهزة.", "why-h01": "القرفصاء بتشغّل أكبر عضلات جسمك، الفخد والمقعدة. وبتقوّي رجلك ومفصلك، وده اللي بيخليك تقعد وتقوم وتطلع سلم من غير وجع.", "why-h01-b": "السكوات بيقوّي رجلك ومقعدتك، وده اللي بيخليك تقدر تقوم وتقعد من غير وجع.", "why-h02": "الضغط بيبني صدرك وكتفك وضهرك العلوي، وأهم حاجة بيقوّي العضلات اللي بتسند جسمك طول اليوم.", "why-h02-b": "الضغط بيقوّي صدرك وكتفك، وبيسند ضهرك العلوي.", "why-h03": "البلانك مش بيعمل عضلات كبيرة، هو بيعلّم جسمك يمسك نفسه. وسطك بيبقى ثابت، وضهرك بيبقى محمي.", "why-h03-b": "الطعن بيقوّي توازنك، وده بيقلل خطر الوقوع.", "why-h04": "الطعن بيقوّي كل رجل لوحدها، وده بيظبط توازنك وبيقلل الفرق بين رجلك.", "why-h04-b": "الجسر بيقوّي ضهرك من تحت، وده بيقلل وجع الظهر.", "why-h05": "رفع الحوض بيقوّي فلقتك وضهرك السفلي، وبيخفف الضغط على ضهرك لو بتقعد كتير.", "why-h05-b": "البلانك بيقوّي وسطك، ووسطك هو اللي بيحمي ضهرك في كل حركة.", "why-h06": "ضهرك العلوي بيتقفل لما تقعد كتير. التمرين ده بيرجّع كتفك لورا وبيعدّل وقفتك.", "why-h06-b": "تمارين الضهر بتعدّل وقفتك، وده بيريّح رقبتك.", "why-h07": "البطن اللي متشدودة بتحمي ضهرك، وبتخليك تشيل وتنزل من غير ما تحس بشد في وسطك.", "why-h07-b": "البطن القوية بتسند ضهرك، مش بس شكل.", "why-h08": "الإطالة بترجّع العضلة لطولها وبتقلل الشد. الدقيقتين دول هما اللي بيخلوا جسمك مرتاح بعد التمرين.", "why-h08-b": "الإطالة بترجّع مرونة العضلة، وده بيقلل الشد بعد التمرين."};</script>
+<script>const HAVE={"v1": ["cue-bravo", "cue-bravo-b", "cue-break", "cue-break-b", "cue-breathe", "cue-breathe-b", "cue-continue", "cue-continue-b", "cue-focus", "cue-focus-b", "cue-form", "cue-h01a", "cue-h01b", "cue-h01c", "cue-h01d", "cue-h01g", "cue-h01h", "cue-h02a", "cue-h02b", "cue-h02c", "cue-h02d", "cue-h02g", "cue-h02j", "cue-h03a", "cue-h03b", "cue-h03c", "cue-h03d", "cue-h03j", "cue-h04a", "cue-h04b", "cue-h04c", "cue-h04d", "cue-h04f", "cue-h05a", "cue-h05b", "cue-h05c", "cue-h05d", "cue-h05f", "cue-h05g", "cue-h06a", "cue-h06b", "cue-h06c", "cue-h06d", "cue-h06h", "cue-h07a", "cue-h07b", "cue-h07c", "cue-h07d", "cue-h07g", "cue-h07h", "cue-h08a", "cue-h08b", "cue-h08c", "cue-h08d", "cue-h08g", "cue-last", "cue-last-b", "cue-lift", "cue-next", "cue-nohurry", "cue-ok", "cue-ready", "cue-relax", "cue-relax-b", "cue-release", "cue-release-b", "cue-rest", "enc-01", "enc-02", "enc-03", "enc-04", "enc-05", "enc-06", "enc-07", "enc-08", "enc-09", "enc-10", "enc-11", "enc-12", "enc-13", "enc-14", "enc-15", "enc-16", "enc-17", "enc-18", "enc-19", "enc-20", "enc-21", "enc-22", "enc-23", "enc-24", "enc-25", "enc-26", "enc-27", "enc-28", "enc-29", "enc-30", "enc-33", "enc-38", "enc-44", "enc-46", "enc-51", "enc-53", "enc-56", "enc-58", "enc-65", "enc-69", "enc-72", "enc-75", "end-home", "end-home-b", "end-pelvic", "focus-abs", "focus-back", "focus-h01", "focus-h01-b", "focus-h02", "focus-h03", "focus-h04", "focus-h04-b", "focus-h05", "focus-h05-b", "focus-h06", "focus-h07", "focus-h08", "focus-h08-b", "focus-legs", "h00-intro", "h00-warmup", "h01-squat", "h02-pushup", "h03-lunge", "h04-bridge", "h05-plank", "h06-back", "h07-abs", "h08-stretch", "lvl-1", "lvl-1-b", "lvl-2", "lvl-3", "n01-intro", "n02-slow", "n03-fast", "n04-breath", "n05-relax", "n06-control", "num-01", "num-02", "num-03", "num-04", "num-05", "num-06", "num-07", "num-08", "num-09", "num-10", "num-11", "num-12", "num-13", "num-14", "num-15", "num-16", "num-17", "num-18", "num-19", "num-20", "num-22", "num-25", "num-29", "p-cue-n02a", "p-cue-n02b", "p-cue-n02c", "p-cue-n02d", "p-cue-n03a", "p-cue-n03b", "p-cue-n03c", "p-cue-n03d", "p-cue-n03f", "p-cue-n04a", "p-cue-n04b", "p-cue-n04c", "p-cue-n04d", "p-cue-n05a", "p-cue-n05b", "p-cue-n05c", "p-cue-n05d", "p-cue-n06a", "p-cue-n06b", "p-cue-n06c", "p-cue-n06d", "p-cue-n06e", "p-trans-n02", "p-trans-n03", "p-trans-n04", "p-trans-n04-b", "p-trans-n05", "p-trans-n06", "plan-built", "plan-change", "plan-change-b", "rest-half", "rest-last", "rest-open", "rest-skip", "tip-h01", "tip-h06", "tip-h08", "trans-h01", "trans-h02", "trans-h03", "trans-h04", "trans-h05", "trans-h05-b", "trans-h06", "trans-h07", "trans-h08", "warm-01", "warm-02", "warm-03", "warm-04", "warm-05", "warm-06", "warm-08", "warm-11", "warm-13", "why-01", "why-02", "why-03", "why-04", "why-05", "why-h00", "why-h01", "why-h02", "why-h02-b", "why-h03", "why-h03-b", "why-h04", "why-h04-b", "why-h05", "why-h05-b", "why-h06", "why-h07", "why-h07-b", "why-h08"], "v2": ["cue-bravo", "cue-continue", "cue-form", "cue-form-b", "cue-h01a", "cue-h01b", "cue-h01c", "cue-h01d", "cue-h01g", "cue-h01i", "cue-h02a", "cue-h02b", "cue-h02j", "cue-h03f", "cue-h03j", "cue-h04a", "cue-h04c", "cue-h04h", "cue-h05c", "cue-h05e", "cue-h06c", "cue-h06d", "cue-h06e", "cue-h06h", "cue-h06i", "cue-h06j", "cue-h07e", "cue-h07f", "cue-h07g", "cue-h07i", "cue-h08i", "cue-last-b", "cue-ok", "cue-ok-b", "cue-rest-b", "enc-02", "enc-05", "enc-08", "enc-14", "enc-16", "enc-21", "enc-24", "enc-28", "enc-32", "enc-35", "enc-37", "enc-44", "enc-47", "enc-50", "enc-54", "enc-59", "enc-61", "enc-66", "enc-69", "enc-76", "enc-78", "end-pelvic", "focus-h01-b", "focus-h04", "focus-h04-b", "focus-h05-c", "focus-h07", "focus-h07-c", "focus-legs", "h01-squat", "h08-stretch", "lvl-3", "lvl-3-b", "n05-relax", "num-03", "num-05", "num-12", "num-15", "num-16", "num-20", "num-22", "num-28", "num-29", "p-cue-n02a", "p-cue-n03b", "p-cue-n04a", "p-cue-n05d", "p-cue-n05e", "p-cue-n06d", "p-trans-n02", "p-trans-n02-b", "plan-built-b", "plan-change", "plan-change-b", "tip-h04", "trans-h01", "trans-h02-b", "trans-h04-b", "trans-h05", "trans-h05-b", "trans-h06-b", "trans-h07-b", "trans-h08", "warm-07", "warm-11", "warm-14", "why-h01-b", "why-h03", "why-h05-b", "why-h06"], "v3": ["cue-break-b", "cue-continue-b", "cue-focus", "cue-h01c", "cue-h01f", "cue-h01h", "cue-h02b", "cue-h02i", "cue-h03b", "cue-h03g", "cue-h04d", "cue-h04e", "cue-h04i", "cue-h05b", "cue-h05e", "cue-h06d", "cue-h06e", "cue-h06g", "cue-h07b", "cue-h07e", "cue-h07h", "cue-h07i", "cue-h07j", "cue-h08c", "cue-h08e", "cue-h08f", "cue-h08h", "cue-next", "cue-nohurry-b", "cue-ok", "cue-relax-b", "cue-rest", "enc-03", "enc-06", "enc-08", "enc-14", "enc-16", "enc-22", "enc-24", "enc-29", "enc-31", "enc-37", "enc-41", "enc-46", "enc-49", "enc-51", "enc-55", "enc-59", "enc-63", "enc-68", "enc-74", "enc-78", "end-pelvic-b", "focus-abs", "focus-h01-b", "focus-h02-c", "focus-h04-c", "focus-h06-b", "focus-h07", "focus-legs", "h01-squat", "h05-plank", "lvl-1", "lvl-1-b", "n02-slow", "n05-relax", "num-03", "num-04", "num-10", "num-14", "num-16", "num-20", "num-23", "num-25", "p-cue-n02f", "p-cue-n03a", "p-cue-n04a", "p-cue-n04c", "p-cue-n04d", "p-cue-n04e", "p-cue-n05a", "p-cue-n05c", "p-cue-n05d", "p-cue-n06a", "p-cue-n06f", "p-trans-n03", "p-trans-n06", "plan-built-b", "rest-last", "rest-open-b", "tip-h02", "tip-h05", "trans-h01-b", "trans-h02", "trans-h02-b", "trans-h03-b", "trans-h06", "trans-h08-b", "warm-08", "warm-13", "why-h00-b", "why-h01", "why-h04-b", "why-h05", "why-h06-b", "why-h07-b", "why-h08-b"], "v4": ["cue-form", "cue-form-b", "cue-h01c", "cue-h01e", "cue-h01j", "cue-h02c", "cue-h02e", "cue-h02i", "cue-h03c", "cue-h03g", "cue-h04b", "cue-h04g", "cue-h05d", "cue-h05e", "cue-h05h", "cue-h05j", "cue-h06d", "cue-h06e", "cue-h06f", "cue-h06g", "cue-h06h", "cue-h07b", "cue-h07d", "cue-h07g", "cue-h07h", "cue-h08a", "cue-h08b", "cue-h08c", "cue-h08d", "cue-h08e", "cue-last", "cue-lift-b", "cue-nohurry", "cue-ready-b", "cue-relax", "enc-05", "enc-09", "enc-12", "enc-14", "enc-18", "enc-23", "enc-29", "enc-34", "enc-37", "enc-41", "enc-48", "enc-50", "enc-53", "enc-57", "enc-64", "enc-65", "enc-72", "enc-75", "enc-79", "end-home-b", "end-pelvic", "focus-h01-c", "focus-h02", "focus-h03-b", "focus-h05-b", "focus-h06", "focus-h07", "focus-h07-b", "focus-h07-c", "focus-h08-b", "focus-h08-c", "h01-squat", "h06-back", "lvl-1", "n02-slow", "num-02", "num-05", "num-07", "num-13", "num-14", "num-15", "num-16", "num-17", "num-18", "num-21", "num-25", "num-27", "num-30", "p-cue-n02a", "p-cue-n03b", "p-cue-n03c", "p-cue-n03e", "p-cue-n04f", "p-cue-n05a", "p-cue-n06b", "p-trans-n03", "p-trans-n03-b", "p-trans-n06", "plan-built-b", "rest-half", "rest-half-b", "tip-h02", "tip-h06", "tip-h08", "trans-h03", "trans-h04-b", "trans-h06", "trans-h07-b", "trans-h08", "warm-07", "warm-13", "why-h00-b", "why-h01-b", "why-h02-b", "why-h06", "why-h06-b"]};</script>
+<script>/* بيانات التطبيق — الحوض زي ما هو، وتمارين المنزل جديدة */
+const EX = [
+  { sum:'تلات مجموعات · تمانية مرات', id:'slow', name:'الحوض — البطيء', short:'البطيء', pose:'sit',
+    opener:'n02-slow', why:'why-01', startCue:'cue-lift', endCue:'cue-release', relaxCue:'cue-relax',
+    hold:3, rest:3, reps:8, sets:3, setRest:25,
+    chips:[['شد','3','ثواني'],['راحة','3','ثواني'],['','8','مرات'],['','3','مجموعات']],
+    whyTxt:'العضلة زي أي عضلة: لما تشتغل عليها بتقوى. وهي المسؤولة عن حبس البول والغاز، وعن الانتصاب والقذف كمان.',
+    steps:['اقعد وضهرك مستقيم، أو استلقي. رجلك متفرقة شوية وإيدك على بطنك.',
+           'خُد نفس عادي من بطنك. متحبسش نفسك وانت شاد.',
+           'اشد العضلة كأنك بتحبس بول وغاز، واسحب لفوق لجوّه — {hold} ثواني.',
+           'سيبها خالص {rest} ثواني. لو سبتها نص شد، مش هتستفيد.',
+           'كرر {reps} مرات، وبعدها ارتاح شوية وابدأ المجموعة اللي بعدها.'],
+    ok:['سحب لفوق لجوّه، وبطنك وفخدك وفلقتك سايبين، وتقدر تتنفس وتتكلم.',
+        'بتحبس نفسك، أو بتزق لتحت، أو بتشد الفلقة — كده بتمرّن عضلة تانية.'] },
+  { sum:'تلات مجموعات · تمانية مرات', id:'fast', name:'الحوض — السريع', short:'السريع', pose:'sit',
+    opener:'n03-fast', why:'why-02', startCue:'cue-lift', endCue:'cue-release', relaxCue:'cue-relax',
+    hold:1, rest:2, reps:8, sets:3, setRest:20,
+    chips:[['شد','1','ثانية'],['راحة','2','ثانية'],['','8','مرات'],['','3','مجموعات']],
+    whyTxt:'في اللحظة الحرجة مفيش وقت لشدّة 3 ثواني. لازم شدّة سريعة، فبتدرّب العضلة إنها ترد من غير ما تفكر.',
+    steps:['نفس القعدة، نفس النفس.',
+           'اشد بسرعة وقوية، وسيب على طول — الشد ثانية واحدة بس.',
+           'بين كل شدّة سيب العضلة خالص ثانيتين.',
+           'كرر {reps} مرات، وبعدها راحة، ومجموعة تانية.'],
+    ok:['إحساس رفع سريع وبعدها ارتخاء كامل.','شدّة طويلة أو نص شدّة — دي مش سريعة.'] },
+  { sum:'مجموعتين · تمانية مرات', id:'breath', name:'التنفس', short:'التنفس', pose:'sit',
+    opener:'n04-breath', why:'why-03', startCue:'cue-breathe', endCue:'cue-relax', relaxCue:null,
+    hold:4, rest:6, reps:8, sets:2, setRest:20,
+    chips:[['شهيق','4','ثواني'],['زفير','6','ثواني'],['','8','مرات'],['','2','مجموعتين']],
+    whyTxt:'النفس الهادي بيبطّأ الجهاز العصبي، وده اللي بيخليك ماسك نفسك وقت اللزوم.',
+    steps:['اقعد مرتاح وإيدك على بطنك.',
+           'شهيق من بطنك {hold} ثواني — البطن بتطلع، مش الكتفين.',
+           'زفير طويل {rest} ثواني من بقك.',
+           'كرر {reps} مرات. بيهدي الجسم وبيبطّأ رد الفعل.'],
+    ok:['البطن بطلع وبتنزل، والكتفين سايبين.','بتشفط بطنك لجوّه — ده نفس صدري مش بطني.'] },
+  { sum:'مجموعتين · تمانية مرات', id:'relax', name:'الاسترخاء (عكس القبض)', short:'الاسترخاء', pose:'relaxed',
+    opener:'n05-relax', why:'why-04', startCue:'cue-relax', endCue:'cue-ok', relaxCue:null,
+    hold:5, rest:5, reps:8, sets:2, setRest:20,
+    chips:[['سيب','5','ثواني'],['راحة','5','ثواني'],['','8','مرات'],['','2','مجموعتين']],
+    whyTxt:'العضلة اللي ماسكة نفسها على طول مش بتشتغل صح. إنك تسيب هو النص التاني من التحكم.',
+    steps:['اقعد مرتاح، وإيدك على بطنك.',
+           'سيب العضلة تنزل لتحت بهدوء — من غير ما تزق.',
+           'استنى {rest} ثواني، وكرر {reps} مرات.',
+           'ده أهم تمرين فيهم: العضلة محتاجة تتعلم ترتخي، مش بس تقبض.'],
+    ok:['إحساس فتح ونزول هادي.','بتزق لتحت بقوة — خليها نزول هادي مش دفع.'] },
+  { sum:'تلات مجموعات · تمانية مرات', id:'control', name:'القبض والتحكم', short:'التحكم', pose:'sit',
+    opener:'n06-control', why:'why-05', startCue:'cue-lift', endCue:'cue-release', relaxCue:'cue-relax',
+    hold:3, rest:3, reps:8, sets:3, setRest:20,
+    chips:[['شد','3','ثواني'],['سيب','3','ثواني'],['','8','مرات'],['','3','مجموعات']],
+    whyTxt:'الفرق الحقيقي مش في القوة، هو في التحكم.',
+    steps:['اشد {hold} ثواني، وسيب {rest} ثواني.',
+           'كرر {reps} مرات — العضلة تسمع كلامك.',
+           'نفس القبضة اللي هتستخدمها وقت اللزوم، بتتمرن هنا من غير ضغط.',
+           'مع الشريك (لو موجود): وقّف، خُد نفس، وكمّل — مرة أو مرتين بس.'],
+    ok:['قبضة واضحة تقدر تمسكها وتسيبتها وقت ما تحب.','بتشد وبتسيبه بسرعة من غير تحكم.'] }
+];
+const DUR={"cue-bravo": 1.41, "cue-bravo-b": 2.09, "cue-break": 1.61, "cue-break-b": 1.49, "cue-breathe": 2.05, "cue-breathe-b": 2.45, "cue-continue": 1.05, "cue-continue-b": 2.33, "cue-focus": 1.77, "cue-focus-b": 1.93, "cue-form": 1.77, "cue-form-b": 2.37, "cue-h01a": 2.69, "cue-h01b": 3.21, "cue-h01c": 4.13, "cue-h01d": 3.41, "cue-h01e": 3.21, "cue-h01f": 3.05, "cue-h01g": 3.33, "cue-h01h": 3.29, "cue-h01i": 3.29, "cue-h01j": 2.69, "cue-h02a": 3.69, "cue-h02b": 1.85, "cue-h02c": 3.17, "cue-h02d": 1.89, "cue-h02e": 2.69, "cue-h02g": 2.85, "cue-h02i": 3.09, "cue-h02j": 3.37, "cue-h03a": 3.21, "cue-h03b": 3.69, "cue-h03c": 2.85, "cue-h03d": 3.25, "cue-h03f": 3.25, "cue-h03g": 2.45, "cue-h03j": 2.49, "cue-h04a": 2.85, "cue-h04b": 2.81, "cue-h04c": 2.49, "cue-h04d": 3.21, "cue-h04e": 2.97, "cue-h04f": 3.05, "cue-h04g": 1.93, "cue-h04h": 3.09, "cue-h04i": 3.41, "cue-h05a": 1.73, "cue-h05b": 2.53, "cue-h05c": 2.65, "cue-h05d": 2.53, "cue-h05e": 3.41, "cue-h05f": 2.65, "cue-h05g": 2.85, "cue-h05h": 3.09, "cue-h05j": 2.77, "cue-h06a": 2.57, "cue-h06b": 2.61, "cue-h06c": 2.45, "cue-h06d": 2.25, "cue-h06e": 2.21, "cue-h06f": 2.45, "cue-h06g": 2.41, "cue-h06h": 3.89, "cue-h06i": 2.97, "cue-h06j": 3.29, "cue-h07a": 2.45, "cue-h07b": 2.65, "cue-h07c": 2.85, "cue-h07d": 2.53, "cue-h07e": 2.65, "cue-h07f": 3.25, "cue-h07g": 2.17, "cue-h07h": 2.37, "cue-h07i": 2.33, "cue-h07j": 3.17, "cue-h08a": 3.01, "cue-h08b": 3.29, "cue-h08c": 2.73, "cue-h08d": 1.65, "cue-h08e": 3.29, "cue-h08f": 2.61, "cue-h08g": 2.73, "cue-h08h": 3.25, "cue-h08i": 3.69, "cue-last": 1.33, "cue-last-b": 1.49, "cue-lift": 1.65, "cue-lift-b": 2.17, "cue-next": 1.57, "cue-nohurry": 2.49, "cue-nohurry-b": 2.53, "cue-ok": 0.97, "cue-ok-b": 1.37, "cue-ready": 2.41, "cue-ready-b": 2.05, "cue-relax": 1.33, "cue-relax-b": 1.25, "cue-release": 1.57, "cue-release-b": 1.93, "cue-rest": 2.57, "cue-rest-b": 2.21, "enc-01": 2.53, "enc-02": 2.81, "enc-03": 2.49, "enc-04": 2.53, "enc-05": 3.05, "enc-06": 2.73, "enc-07": 2.89, "enc-08": 2.25, "enc-09": 2.65, "enc-10": 2.57, "enc-11": 2.17, "enc-12": 1.93, "enc-13": 2.37, "enc-14": 2.57, "enc-15": 1.89, "enc-16": 2.17, "enc-17": 2.53, "enc-18": 2.21, "enc-19": 2.01, "enc-20": 2.17, "enc-21": 2.85, "enc-22": 2.29, "enc-23": 2.45, "enc-24": 2.13, "enc-25": 2.21, "enc-26": 1.89, "enc-27": 2.61, "enc-28": 2.81, "enc-29": 2.09, "enc-30": 1.97, "enc-31": 2.17, "enc-32": 2.37, "enc-33": 2.65, "enc-34": 1.69, "enc-35": 2.05, "enc-37": 2.73, "enc-38": 2.65, "enc-41": 1.97, "enc-44": 2.89, "enc-46": 2.37, "enc-47": 1.61, "enc-48": 1.81, "enc-49": 2.89, "enc-50": 1.89, "enc-51": 2.29, "enc-53": 2.85, "enc-54": 2.25, "enc-55": 2.33, "enc-56": 3.37, "enc-57": 2.05, "enc-58": 2.97, "enc-59": 2.53, "enc-61": 2.53, "enc-63": 2.09, "enc-64": 2.77, "enc-65": 2.85, "enc-66": 2.21, "enc-68": 2.41, "enc-69": 2.21, "enc-72": 2.17, "enc-74": 2.49, "enc-75": 2.05, "enc-76": 2.41, "enc-78": 2.57, "enc-79": 2.25, "end-home": 6.81, "end-home-b": 3.89, "end-pelvic": 5.73, "end-pelvic-b": 3.69, "focus-abs": 4.65, "focus-back": 5.09, "focus-h01": 6.37, "focus-h01-b": 2.53, "focus-h01-c": 3.21, "focus-h02": 5.49, "focus-h02-c": 2.25, "focus-h03": 4.97, "focus-h03-b": 3.33, "focus-h04": 5.73, "focus-h04-b": 3.17, "focus-h04-c": 2.81, "focus-h05": 4.73, "focus-h05-b": 2.89, "focus-h05-c": 3.17, "focus-h06": 5.93, "focus-h06-b": 3.01, "focus-h07": 4.65, "focus-h07-b": 3.61, "focus-h07-c": 2.89, "focus-h08": 5.65, "focus-h08-b": 3.49, "focus-h08-c": 2.61, "focus-legs": 4.45, "h00-intro": 9.13, "h00-warmup": 9.53, "h01-squat": 15.25, "h02-pushup": 14.61, "h03-lunge": 10.53, "h04-bridge": 11.09, "h05-plank": 13.93, "h06-back": 10.09, "h07-abs": 11.21, "h08-stretch": 12.33, "lvl-1": 6.41, "lvl-1-b": 5.41, "lvl-2": 5.17, "lvl-3": 4.37, "lvl-3-b": 4.53, "n01-intro": 18.77, "n02-slow": 32.49, "n03-fast": 22.97, "n04-breath": 18.97, "n05-relax": 22.97, "n06-control": 17.05, "num-01": 1.21, "num-02": 1.29, "num-03": 1.05, "num-04": 1.05, "num-05": 1.21, "num-06": 1.01, "num-07": 1.21, "num-08": 0.97, "num-09": 1.17, "num-10": 1.21, "num-11": 1.25, "num-12": 1.25, "num-13": 1.41, "num-14": 1.37, "num-15": 1.33, "num-16": 1.49, "num-17": 1.45, "num-18": 1.49, "num-19": 1.29, "num-20": 1.49, "num-21": 1.37, "num-22": 1.65, "num-23": 1.57, "num-25": 1.85, "num-27": 1.41, "num-28": 1.81, "num-29": 1.45, "num-30": 1.17, "p-cue-n02a": 3.85, "p-cue-n02b": 3.93, "p-cue-n02c": 3.37, "p-cue-n02d": 4.01, "p-cue-n02f": 2.85, "p-cue-n03a": 3.65, "p-cue-n03b": 3.37, "p-cue-n03c": 3.73, "p-cue-n03d": 3.77, "p-cue-n03e": 3.93, "p-cue-n03f": 4.13, "p-cue-n04a": 4.09, "p-cue-n04b": 3.21, "p-cue-n04c": 2.73, "p-cue-n04d": 4.13, "p-cue-n04e": 3.17, "p-cue-n04f": 3.05, "p-cue-n05a": 4.85, "p-cue-n05b": 4.29, "p-cue-n05c": 2.65, "p-cue-n05d": 3.57, "p-cue-n05e": 2.13, "p-cue-n06a": 2.73, "p-cue-n06b": 4.13, "p-cue-n06c": 3.41, "p-cue-n06d": 2.41, "p-cue-n06e": 3.45, "p-cue-n06f": 3.17, "p-trans-n02": 5.33, "p-trans-n02-b": 4.85, "p-trans-n03": 7.01, "p-trans-n03-b": 4.61, "p-trans-n04": 5.97, "p-trans-n04-b": 5.41, "p-trans-n05": 6.01, "p-trans-n06": 5.61, "plan-built": 4.57, "plan-built-b": 3.57, "plan-change": 4.25, "plan-change-b": 2.73, "rest-half": 4.17, "rest-half-b": 3.93, "rest-last": 5.57, "rest-open": 6.61, "rest-open-b": 2.85, "rest-skip": 2.57, "tip-h01": 4.09, "tip-h02": 3.61, "tip-h04": 4.57, "tip-h05": 3.65, "tip-h06": 3.17, "tip-h08": 2.89, "trans-h01": 4.69, "trans-h01-b": 3.13, "trans-h02": 4.85, "trans-h02-b": 2.97, "trans-h03": 4.73, "trans-h03-b": 3.05, "trans-h04": 3.37, "trans-h04-b": 3.05, "trans-h05": 4.49, "trans-h05-b": 3.41, "trans-h06": 4.25, "trans-h06-b": 2.81, "trans-h07": 3.61, "trans-h07-b": 3.13, "trans-h08": 4.29, "trans-h08-b": 3.73, "warm-01": 5.41, "warm-02": 4.29, "warm-03": 3.65, "warm-04": 5.05, "warm-05": 4.65, "warm-06": 3.41, "warm-07": 5.05, "warm-08": 5.57, "warm-11": 3.73, "warm-13": 4.21, "warm-14": 4.17, "why-01": 20.21, "why-02": 15.21, "why-03": 18.01, "why-04": 18.81, "why-05": 16.45, "why-h00": 7.77, "why-h00-b": 5.49, "why-h01": 12.33, "why-h01-b": 6.85, "why-h02": 9.17, "why-h02-b": 5.53, "why-h03": 8.89, "why-h03-b": 5.81, "why-h04": 7.37, "why-h04-b": 5.37, "why-h05": 7.21, "why-h05-b": 5.69, "why-h06": 8.73, "why-h06-b": 4.49, "why-h07": 6.61, "why-h07-b": 4.01, "why-h08": 9.37, "why-h08-b": 5.57};
+const ENC=["enc-01", "enc-02", "enc-03", "enc-04", "enc-05", "enc-06", "enc-07", "enc-08", "enc-09", "enc-10", "enc-11", "enc-12", "enc-13", "enc-14", "enc-15", "enc-16", "enc-17", "enc-18", "enc-19", "enc-20", "enc-21", "enc-22", "enc-23", "enc-24", "enc-25", "enc-26", "enc-27", "enc-28", "enc-29", "enc-30"];
+
+const WORDS={1:'واحد',2:'اتنين',3:'تلاتة',4:'أربعة',5:'خمسة',6:'ستة',7:'سبعة',8:'تمانية',9:'تسعة',10:'عشرة'};
+const TXT={'cue-lift':'اقبض وارفع','cue-release':'سيب خالص','cue-relax':'استرخي','cue-breathe':'خُد نفس من بطنك',
+ 'cue-ok':'تمام','cue-continue':'كمّل','cue-last':'آخر مرة','cue-bravo':'برافو عليك','cue-focus':'ركّز في العضلة',
+ 'cue-nohurry':'متستعجلش، خد وقتك','cue-ready':'جاهز؟ يلا بينا','cue-break':'خد راحة دقيقة'};
+
+/* ===== تمارين المنزل ===== */
+const MOVE={
+ squat:{n:'القرفصاء', k:'h01', clip:'h01-squat', why:'why-h01', f:'focus-h01', t:'rep', frames:['m-squat'],
+   cue:['ركبتك على نفس خط قدمك','انزل على قد ما تقدر وضهرك مستقيم','الفخد والمقعدة شايلين، مش ركبتك','خُد نفس وانت نازل'],
+   steps:['قدماك بعرض كتفك، وضهرك مستقيم','انزل كأنك بتقعد على كرسي، لحد ما فخدك يبقى موازي للأرض','الركبة على نفس خط صوابع رجلك، مش جوّه','اطلع وانت بتزفر']},
+ push:{n:'الضغط', k:'h02', clip:'h02-pushup', why:'why-h02', f:'focus-h02', t:'rep', frames:['m-push1','m-push2','m-push3'],
+   cue:['جسمك خط واحد من كتفك لكعبك','متخليش وسطك ينزل','مرفقك جنب جسمك مش مفرود','نفس مع كل عدة'],
+   steps:['إيديك بعرض كتفك، وجسمك خط واحد','انزل بصدرك لحد ما يقرب من الأرض','لو صعب: نزّل ركبك على الأرض','اطلع وانت بتزفر']},
+ lunge:{n:'الطعن', k:'h03', clip:'h03-lunge', why:'why-h03', f:'focus-h03', t:'rep', frames:['m-lunge'],
+   cue:['خطوة واسعة والركبة اللي ورا نازلة','متخليش ركبتك اللي قدام تعدي صوابع رجلك','ضهرك مستقيم ومتبصش لتحت','بدّل الرجل كل عدة'],
+   steps:['خطوة واسعة لقدام','انزل بالركبة اللي ورا لحد ما تقرب من الأرض','الركبة اللي قدام فوق صوابع رجلك','اطلع وارجع، وبدّل الرجل']},
+ bridge:{n:'رفع الحوض', k:'h04', clip:'h04-bridge', why:'why-h04', f:'focus-h04', t:'rep', frames:['m-bridge'],
+   cue:['ارفع وسطك وامسك ثانية فوق','رقبتك على الأرض متشدّهاش','حسّ بفلقتك وهي شايلة','انزل بهدوء متسيبش نفسك تقع'],
+   steps:['نام على ضهرك، رجلك مثنية وإيدك جنبك','ارفع وسطك لفوق وامسك ثانية','الفخد والمقعدة هما اللي شايلين','انزل بهدوء']},
+ plank:{n:'البلانك', k:'h05', clip:'h05-plank', why:'why-h05', f:'focus-h05', t:'hold', frames:['m-plank1','m-plank2','m-plank3'],
+   cue:['اشفط بطنك لجوّه','وسطك مرفوع مش مايل لتحت','خُد نفس هادي متحبسش','كتفك فوق مرفقك بالظبط'],
+   steps:['ارتكز على كوعك وصوابع رجلك','جسمك خط واحد، ووسطك مرفوع','اشفط بطنك وخُد نفس هادي','متسيبش وسطك ينزل']},
+ back:{n:'تمرين الظهر', k:'h06', clip:'h06-back', why:'why-h06', f:'focus-h06', t:'hold', frames:['m-back'],
+   cue:['ارفع صدرك شوية مش كتير','نظرك لتحت متلويش رقبتك','كتفك لورا مش لفوق','امسك ونفس هادي'],
+   steps:['نام على بطنك وإيديك جنبك','ارفع صدرك شوية عن الأرض','كتفك لورا ونظرك لتحت','امسك ونفس هادي']},
+ abs:{n:'البطن', k:'h07', clip:'h07-abs', why:'why-h07', f:'focus-h07', t:'rep', frames:['m-abs1','m-abs2','m-abs3'],
+   cue:['اطلع بوسطك مش برقبتك','إيديك جنب دماغك متشدّش','انزل ببطء ومسيبش نفسك','نفس مع كل عدة'],
+   steps:['نام على ضهرك ورجلك مثنية','اطلع بوسطك لفوق شوية','إيديك جنب دماغك ومتشدّش رقبتك','انزل ببطء']},
+ stretch:{n:'الإطالة', k:'h08', clip:'h08-stretch', why:'why-h08', f:'focus-h08', t:'hold', frames:['m-stretch'],
+   cue:['امسك كل وضعية ومتتنططش','خُد نفس عميق واطلع مع النفس','حس بالشد بس مفيش وجع','استرخي كتفك'],
+   steps:['اقف ومد إيديك لفوق','خُد نفس عميق واطلع مع النفس','امسك كل وضعية من غير تنطيط','حس بالشد بس مفيش وجع']}
+};
+const BASE=['squat','push','lunge','bridge','plank','back','abs'];
+const GOAL={
+ all:{n:'الجسم كله', list:BASE.slice(), boost:[]},
+ abs:{n:'البطن', list:['plank','abs','squat','push','bridge','back'], boost:['plank','abs']},
+ back:{n:'الضهر', list:['back','bridge','push','plank','squat','abs'], boost:['back','bridge']},
+ legs:{n:'الرجل', list:['squat','lunge','bridge','plank','push','back'], boost:['squat','lunge','bridge']}
+};
+const FOCUSCLIP={all:null, abs:'focus-abs', back:'focus-back', legs:'focus-legs'};
+const DAYS=['السبت','الأحد','الاتنين','التلات','الأربعاء','الخميس','الجمعة'];
+const DOW=[7,1,2,3,4,5,6]; /* JS index -> Android Calendar day */
+
+/* ===== مولّد الخطة: كل رقم من مدة الكليب الحقيقي ===== */
+function buildPlan(st){
+  const lvl=st.level||1;
+  const sets=lvl===1?2:3;
+  const work=lvl===1?20:(lvl===2?25:30);
+  const rest=lvl===1?25:(lvl===2?25:20);
+  const holdPlank=lvl===1?15:(lvl===2?20:25);
+  const holdOther=lvl===1?20:(lvl===2?25:30);
+  const g=GOAL[st.focus||'all'];
+  const why=[];
+  const order=g.list.slice().sort((a,b)=>BASE.indexOf(a)-BASE.indexOf(b));
+  const mk=id=>{const m=MOVE[id];const t=m.t;
+    const hold=t==='hold'?(id==='plank'?holdPlank:holdOther):work;
+    return {id:id,n:m.n,sets:Math.min(3,sets+(g.boost.indexOf(id)>=0?1:0)),work:hold,t:t};};
+  const cost=m=>DUR['trans-'+m.id? '' : '']||0;
+  const costOf=m=>{
+    const trans=DUR['trans-'+MOVE[m.id].k]||4.5;
+    const focus=(m.sets>=3&&FOCUSCLIP[st.focus])?(DUR[FOCUSCLIP[st.focus]]||4.5):0;
+    const whyCost=(m.sets-1)*(Math.max(rest,(DUR[MOVE[m.id].why]||8)+1));
+    return trans+focus+m.sets*(m.work+rest)+whyCost;
+  };
+  const stretchWork=lvl===1?40:(lvl===2?45:50);
+  const stretchCost=(DUR['trans-h08']||4.7)+stretchWork+(DUR['end-home']||6.8);
+  const WARM=105;
+  let moves=[];
+  const prio=order.slice().sort((a,b)=>{
+    const ba=g.boost.indexOf(a)>=0?0:1, bb=g.boost.indexOf(b)>=0?0:1;
+    if(ba!==bb) return ba-bb;
+    return BASE.indexOf(a)-BASE.indexOf(b);
+  });
+  for(const id of prio){
+    const cand=mk(id);
+    const tot=moves.concat([cand]).reduce((s,m)=>s+costOf(m),0)+WARM+stretchCost;
+    if(tot<=900||moves.length<4) moves.push(cand);
+  }
+  moves.sort((a,b)=>BASE.indexOf(a.id)-BASE.indexOf(b.id));
+  let guard=0;
+  while(moves.reduce((s,m)=>s+costOf(m),0)+WARM+stretchCost>900 && guard++<30){
+    const c=moves.filter(m=>m.sets>2).sort((a,b)=>costOf(b)-costOf(a));
+    if(c.length){ c[c.length-1].sets--; continue; }
+    if(moves.length>4){ moves.pop(); continue; }
+    break;
+  }
+  moves.forEach(m=>{m.sec=Math.round(costOf(m)); m.mins=Math.max(1,Math.round((m.work+rest)*m.sets/60));});
+  const sec=Math.round(moves.reduce((s,m)=>s+costOf(m),0)+WARM+stretchCost);
+  if(moves.length<order.length) why.push('عشان الجلسة تفضل في حدود 15 دقيقة، دخلت '+moves.length+' تمارين من '+order.length+' — والباقي بيتنقل بين الجلسات.');
+  if(g.boost.length) why.push('اخترت تركيز على «'+g.n+'»، فتمارين المنطقة دي مجموعتها زيادة.');
+  why.push(lvl===1?'المستوى 1: مجموعتين لكل تمرين، والحركة الصح قبل العدد.':(lvl===2?'المستوى 2: تلات مجموعات، ووقت تمرين أطول.':'المستوى 3: تلات مجموعات، وشد أطول، وراحة أقصر.'));
+  return {moves:moves, stretch:{work:stretchWork}, rest:rest, work:work, sec:sec, mins:Math.max(1,Math.round(sec/60)), why:why, goal:g, level:lvl};
+}
+
+/* مدة جلسة الحوض محسوبة من مدد الكليبات الحقيقية */
+function pelvicSec(){
+  let t=0;
+  EX.forEach((e,i)=>{
+    if(i>0) t+=DUR['p-trans-'+e.id]||0;
+    for(let st=0;st<e.sets;st++){
+      for(let r=0;r<e.reps;r++){
+        if(e.startCue&&r===0) t+=DUR[e.startCue]||0;
+        t+=e.hold;
+        if(e.endCue) t+=DUR[e.endCue]||0;
+        t+=e.rest;
+        if(r===e.reps-1) t+=DUR[(st===e.sets-1)?'cue-bravo':'cue-last']||0;
+      }
+      if(st<e.sets-1){ const w=DUR[e.why]||0; t+=w; const left=Math.max(0,e.setRest-w); if(left>1) t+=Math.round(left); }
+    }
+  });
+  return Math.round(t+(DUR['end-pelvic']||6));
+}
+function pelvicMins(){ return Math.ceil(pelvicSec()/60); }
+</script>
+<script>"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='routine.v2';
+function todayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function loadS(){
+  try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.v===2)return r;}catch(e){}
+  return {v:2,theme:'dark',font:'Cairo',kg:72,cm:175,level:1,focus:'all',mins:15,
+          days:[1,3,5],time:'19:00',plan:null,taught:{},done:{},encI:0,encLast:null,built:false,
+          coach:'c1',voice:'v1',used:{}};
+}
+let S=loadS();
+S.coach=S.coach||'c1'; S.voice=S.voice||'v1';
+function coachId(){ return (typeof COACHES!=='undefined'&&COACHES.some(c=>c.id===S.coach))?S.coach:'c1'; }
+function voiceId(){ return (typeof VOICES!=='undefined'&&VOICES.some(v=>v.id===S.voice))?S.voice:'v1'; }
+function coachName(id){ const a=(typeof COACHES!=='undefined')?COACHES:[]; const c=a.filter(x=>x.id===(id||coachId()))[0]; return c?c.n:(id||'c1'); }
+function voiceName(id){ const a=(typeof VOICES!=='undefined')?VOICES:[]; const v=a.filter(x=>x.id===(id||voiceId()))[0]; return v?v.n:(id||'v1'); }
+function imgPath(f){ return 'img/'+coachId()+'/'+f+'.jpg'; }
+function audPath(n){ return 'audio/'+voiceId()+'/'+n+'.ogg'; }
+function saveS(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function doneToday(){return S.done[todayKey()]||[];}
+function markDone(id){const k=todayKey();S.done[k]=S.done[k]||[];if(S.done[k].indexOf(id)<0)S.done[k].push(id);saveS();}
+function streak(){let n=0;const d=new Date();for(let i=0;i<400;i++){const k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+  if((S.done[k]||[]).length)n++;else if(i>0)break;d.setDate(d.getDate()-1);}return n;}
+function fmtStep(t,e){return String(t).replace(/\{reps\}/g,e.reps).replace(/\{hold\}/g,e.hold).replace(/\{rest\}/g,e.rest);}
+function plan(){ if(!S.plan) S.plan=buildPlan(S); return S.plan; }
+function fontFamily(id){ return FONTS.some(f=>f.id===id)?id:'Cairo'; }
+
+const P={screen:'home',b:1,rep:0};
+const R={on:false,prog:'home',idx:0,set:1,sets:2,left:0,total:0,mode:'count',cue:'',phase:'',next:'',exn:'',title:'',
+  steps:[],frames:[],muted:false,paused:false,step:0};
+
+/* ===== مجموعات الكلام: اختيار عشوائي من غير تكرار ===== */
+function groupOf(n){
+  let m=n.match(/^(cue-h\d\d)[a-j]$/); if(m) return m[1];
+  m=n.match(/^(p-cue-n\d\d)[a-f]$/); if(m) return m[1];
+  if(/^enc-\d+$/.test(n)) return 'enc';
+  if(/^warm-\d+$/.test(n)) return 'warm';
+  m=n.match(/^(lvl-\d)(-[bc])?$/); if(m) return m[1];
+  m=n.match(/^(.*)-[bc]$/); if(m) return m[1];
+  return n;
+}
+const G={};
+function buildG(){ for(const k in G) delete G[k];
+  Object.keys(DUR).forEach(n=>{ if(/^num-\d+$/.test(n)) return; const g=groupOf(n); (G[g]=G[g]||[]).push(n); }); }
+buildG();
+const HS={};
+function buildHave(){ for(const k in HS) delete HS[k];
+  const h=(typeof HAVE!=='undefined')?HAVE:{};
+  Object.keys(h).forEach(v=>{ HS[v]=new Set(h[v]); }); }
+buildHave();
+function hasClip(n){ const s=HS[voiceId()]; if(!s) return !!DUR[n]; return s.has(n); }
+function pickG(g){
+  let arr=(G[g]||[g]).filter(n=>DUR[n]);
+  if(!arr.length) return '';
+  const av=arr.filter(hasClip);
+  if(av.length) arr=av;
+  if(arr.length===1) return arr[0];
+  S.used=S.used||{};
+  const u=S.used[g]||[];
+  let left=arr.filter(n=>u.indexOf(n)<0);
+  if(!left.length){ S.used[g]=[]; left=arr.slice(); }
+  const n=left[Math.floor(Math.random()*left.length)];
+  S.used[g]=(S.used[g]||[]).concat([n]); saveS(); return n;
+}
+function cueLine(n,fb){ return (typeof TXT2!=='undefined'&&TXT2&&TXT2[n])?TXT2[n]:fb; }
+
+/* ===== الصوت ===== */
+const A={}; let cur=null, bandT=null, talking=false;
+function getA(n){ if(!A[n]){ const a=new Audio(audPath(n)); a.preload='auto'; A[n]=a; } return A[n]; }
+function clearA(){ Object.keys(A).forEach(k=>{ try{A[k].pause();}catch(e){} delete A[k]; }); }
+let PV=null;
+function previewVoice(id){
+  try{ if(PV){ PV.pause(); PV=null; } }catch(e){}
+  if(id===voiceId()) return;
+  const list=(typeof HAVE!=='undefined'&&HAVE[id])?HAVE[id]:[];
+  let nm=list.indexOf('h00-intro')>=0?'h00-intro':(list.indexOf('cue-ready')>=0?'cue-ready':list[0]);
+  if(!nm) return;
+  PV=new Audio('audio/'+id+'/'+nm+'.ogg'); PV.volume=1;
+  try{ const p=PV.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){}
+}
+const RUN={stop:false,timers:[]};
+function clr(){ RUN.timers.forEach(t=>clearTimeout(t)); RUN.timers=[]; }
+function wait(ms){ return new Promise(r=>{ const t=setTimeout(r,ms); RUN.timers.push(t); }); }
+function stopAudio(){ if(cur){ try{cur.pause();}catch(e){} cur=null; } talking=false; }
+function playClip(name){
+  return new Promise(res=>{
+    if(RUN.stop||!name||!DUR[name]) return res();
+    if(!hasClip(name)) return res();
+    const a=getA(name);
+    if(cur&&cur!==a){ try{cur.pause();}catch(e){} }
+    cur=a; try{a.currentTime=0;}catch(e){}
+    if(R.muted) a.volume=0; else a.volume=1;
+    let done=false; const fin=()=>{ if(done)return; done=true; res(); };
+    a.onended=fin;
+    try{ const p=a.play(); if(p&&p.catch) p.catch(fin); }catch(e){ fin(); }
+    const t=setTimeout(fin,((DUR[name]||3)+1.5)*1000); RUN.timers.push(t);
+  });
+}
+function playNum(k){ const nm='num-'+String(k).padStart(2,'0'); if(!DUR[nm]) return;
+  const a=getA(nm); if(cur&&cur!==a){ try{cur.pause();}catch(e){} } cur=a;
+  try{a.currentTime=0;}catch(e){} a.volume=R.muted?0:1;
+  try{ const p=a.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }
+function nextEnc(used){
+  used=used||{};
+  const arr=(G['enc']&&G['enc'].length)?G['enc']:ENC.filter(n=>DUR[n]);
+  if(!arr.length) return 'enc-01';
+  const u=(S.used&&S.used['enc'])||[];
+  let left=arr.filter(n=>u.indexOf(n)<0&&!used[n]);
+  if(!left.length){ S.used['enc']=[]; left=arr.filter(n=>!used[n]); if(!left.length) left=arr.slice(); }
+  const n=left[Math.floor(Math.random()*left.length)];
+  S.used=S.used||{}; S.used['enc']=(S.used['enc']||[]).concat([n]); S.encLast=n; saveS(); return n;
+}
+/* عدّ تصاعدي بكلام متواصل بين الأرقام */
+async function countUp(sec,label,talk){
+  R.mode='count'; R.phase=label; R.total=sec; R.left=1; paintSession();
+  let k=1; const q=(talk||[]).slice();
+  while(k<=sec&&!RUN.stop){
+    R.left=k; paintNum();
+    if(!talking&&k<=20) playNum(k);
+    k++;
+    if(k%4===0&&q.length&&!talking){
+      const c=q.shift();
+      if(c&&DUR[c]){ talking=true; playClip(c).then(()=>{talking=false;}); }
+    }
+    await wait(1000);
+  }
+}
+async function say(clip,line){
+  if(line){ R.mode='talk'; R.cue=line; paintSession(); }
+  await playClip(clip);
+}
+</script>
+<script>/* ===== شاشة التمرين ===== */
+function pck(g,fb){ const n=pickG(g); return [n,cueLine(n,fb)]; }
+async function sayG(g,fb){ const a=pck(g,fb); await say(a[0],a[1]); }
+function segs(n,total){ let s=''; for(let i=1;i<=total;i++) s+='<i class="'+(i<=n?'on':'')+'"></i>'; return s; }
+function bandHTML(){
+  const fr=R.frames.length?R.frames:['coach-in'];
+  const imgs=fr.map((f,i)=>'<img src="'+imgPath(f)+'" onerror="this.onerror=null;this.src=\'img/c1/'+f+'.jpg\'" class="'+(i===0?'on':'')+'" alt="">').join('');
+  return '<div class="band" id="band">'+imgs+'<div class="sh"></div>'+
+    '<div class="top"><div class="setline">'+(R.sets>1?('المجموعة '+R.set+' من '+R.sets):'مجموعة واحدة')+'</div>'+
+    '</div>'+
+    '<div class="cap"><div><div class="exn">'+esc(R.exn||'')+'</div><div class="ex">'+esc(R.title||'')+'</div></div>'+
+    '<div class="cd2b" id="cdb">'+(R.mode==='count'?R.left:'')+'<span>'+(R.mode==='count'?esc(R.phase):'بيتكلم')+'</span></div></div></div>';
+}
+function viewSession(){
+  return statusBar()+
+  '<div class="hd"><div class="grow"><h1>'+esc(R.prog==='home'?'تمارين المنزل':'الحوض والتأخير')+'</h1>'+
+    '<div class="sub">'+esc(R.prog==='home'?('التمرين '+(R.idx+1)):'برنامج الحوض')+'</div></div>'+
+    '<button class="bk" data-a="exit">✕</button></div>'+
+  '<div class="stage">'+bandHTML()+
+    '<div class="cue"><div class="dot"></div><div class="grow"><div class="w" id="cuetxt">'+esc(R.cue||'')+'</div>'+
+      '<div class="s">'+(R.muted?'الصوت مقفول':'المدرب بيتكلم')+'</div></div>'+
+      '<button class="spk'+(R.muted?' off':'')+'" data-a="mute">'+(R.muted?'🔇':'🔊')+'</button></div>'+
+    '<div class="steps"><div class="t">الخطوات</div>'+R.steps.map(s=>'<div class="l">'+esc(s)+'</div>').join('')+'</div>'+
+    '<div class="next">'+esc(R.next||'')+'</div>'+
+  '</div>'+
+  '<div class="foot"><div class="btnrow"><button class="btn gh" data-a="pause">'+(R.paused?'كمّل':'وقّف')+'</button>'+
+    '<button class="btn" data-a="skip">تخطّى</button></div>'+
+    '<div class="hint">'+esc(footHint())+'</div></div>';
+}
+function footHint(){
+  if(R.prog==='pelvic'){ const left=EX.length-1-R.idx; return left>0?('فاضل '+left+' تمارين'):'آخر تمرين'; }
+  const pl=S.plan||{moves:[]}; const left=pl.moves.length-1-R.idx;
+  return left>0?('فاضل '+left+' تمارين'):'آخر تمرين';
+}
+function paintSession(){ const app=$('#app'); app.innerHTML=viewSession(); startBand(); }
+function paintNum(){
+  const c=document.getElementById('cdb');
+  if(c){ c.innerHTML=R.left+'<span>'+esc(R.phase)+'</span>'; }
+  const t=document.getElementById('cuetxt'); if(t&&R.cue) t.textContent=R.cue;
+}
+function startBand(){
+  if(bandT){ clearInterval(bandT); bandT=null; }
+  if(!R.frames||R.frames.length<2) return;
+  let i=0;
+  bandT=setInterval(()=>{
+    const b=document.getElementById('band'); if(!b) return;
+    const imgs=b.querySelectorAll('img'); if(imgs.length<2) return;
+    i=(i+1)%imgs.length;
+    imgs.forEach((x,k)=>x.classList.toggle('on',k===i));
+  },R.frames.length===2?1400:620);
+}
+
+/* ===== برنامج تمارين المنزل ===== */
+async function runHome(){
+  const pl=plan();
+  R.on=true; R.prog='home'; RUN.stop=false; R.muted=R.muted||false; R.idx=0;
+  R.title='التسخين'; R.exn='قبل ما نبدأ'; R.frames=['coach-in','coach-out']; R.sets=1; R.set=1;
+  R.steps=['مشي في مكانك دقيقة','لف كتفك لورا ببطء','لف وسطك يمين وشمال','ارفع رجلك وانت واقف'];
+  R.next='اللي بعده: '+MOVE[pl.moves[0].id].n; R.cue='نبدأ بالتسخين'; R.mode='talk';
+  go('session');
+  await say('warm-01','نبدأ بالتسخين. دقيقتين بس.');
+  await countUp(100,'ثانية تسخين',[0,1,2,3,4].map(()=>pickG('warm')));
+  if(RUN.stop) return;
+  for(let i=0;i<pl.moves.length;i++){
+    const m=pl.moves[i], mv=MOVE[m.id];
+    R.idx=i; R.title=mv.n; R.exn='التمرين '+(i+1)+' من '+pl.moves.length;
+    R.frames=mv.frames; R.steps=mv.steps; R.sets=m.sets; R.set=1;
+    R.next='اللي بعده: '+((i+1<pl.moves.length)?MOVE[pl.moves[i+1].id].n:'الإطالة');
+    R.cue=mv.cue[0]; R.mode='talk'; paintSession();
+    await sayG('trans-'+mv.k,mv.cue[0]);
+    if(RUN.stop) return;
+    const used={};
+    for(let s=1;s<=m.sets;s++){
+      R.set=s; paintSession();
+      const e1=nextEnc(used); used[e1]=1;
+      await say(e1,'كمّل بنفس الشكل');
+      if(RUN.stop) return;
+      await sayG('cue-'+mv.k,mv.cue[0]);
+      if(RUN.stop) return;
+      if(s===m.sets&&m.sets>=3&&FOCUSCLIP[S.focus]){ await say(FOCUSCLIP[S.focus],'خطتك بتركيز على '+GOAL[S.focus].n); if(RUN.stop)return; }
+      const cues=[0,1,2].map(()=>pickG('cue-'+mv.k));
+      const talk=[];
+      cues.forEach((c,ci)=>{ talk.push(c); if(ci<cues.length-1){ const e4=nextEnc(used); used[e4]=1; talk.push(e4); } });
+      await countUp(m.work,(mv.t==='hold'?'ثانية شد':'عدة'),talk);
+      if(RUN.stop) return;
+      if(s<m.sets){
+        R.mode='talk'; R.cue='خُد نفسك، راحة'; paintSession();
+        await playClip(pickG(mv.why));
+        if(RUN.stop) return;
+        const e2=nextEnc(used); used[e2]=1;
+        await say(e2,'فاضل شوية');
+        if(RUN.stop) return;
+        await countUp(Math.max(10,pl.rest-6),'ثانية راحة',[pickG('rest-half')]);
+        if(RUN.stop) return;
+      }
+    }
+    const e3=nextEnc(used); await say(e3,'خلصنا '+mv.n);
+    if(RUN.stop) return;
+  }
+  /* الإطالة */
+  R.title='الإطالة'; R.exn='آخر حاجة'; R.frames=['m-stretch']; R.sets=1; R.set=1;
+  R.steps=MOVE.stretch.steps; R.next='خلصنا بعدها'; R.cue=MOVE.stretch.cue[0]; R.mode='talk'; paintSession();
+  await sayG('trans-h08',MOVE.stretch.cue[0]);
+  if(RUN.stop) return;
+  await sayG('cue-h08',MOVE.stretch.cue[0]);
+  await countUp(pl.stretch.work,'ثانية شد',[0,1,2].map(()=>pickG('cue-h08')));
+  if(RUN.stop) return;
+  await sayG('end-home','خلصنا. اشرب مية وارتاح.');
+  markDone('home'); R.on=false; RUN.stop=true; clr(); stopAudio(); go('home');
+}
+
+/* ===== برنامج الحوض (زي ما هو + كلام متواصل) ===== */
+async function runPelvic(){
+  R.on=true; R.prog='pelvic'; RUN.stop=false; R.muted=R.muted||false;
+  R.frames=['coach-in','coach-out']; R.sets=1; R.set=1;
+  for(let i=0;i<EX.length;i++){
+    const e=EX[i];
+    R.idx=i; R.title=e.name; R.exn='التمرين '+(i+1)+' من '+EX.length;
+    R.steps=e.steps.map(s=>fmtStep(s,e)); R.sets=e.sets; R.set=1;
+    R.next='اللي بعده: '+((i+1<EX.length)?EX[i+1].short:'خلصنا');
+    R.cue=e.sum; R.mode='talk'; go('session');
+    if(!S.taught[e.id]){ await playClip(e.opener); if(RUN.stop)return; S.taught[e.id]=1; saveS(); }
+    if(i>0){ await sayG('p-trans-'+e.id,e.sum); if(RUN.stop)return; }
+    const q=[]; const pc=[0,1,2,3].map(()=>pickG('p-cue-'+e.id)).filter(n=>DUR[n]);
+    pc.forEach((c,ci)=>{ q.push(c); if(ci<pc.length-1){ const e5=nextEnc({}); q.push(e5); } });
+    for(let st=0;st<e.sets;st++){
+      R.set=st+1; paintSession();
+      for(let r=0;r<e.reps;r++){
+        P.rep=r;
+        if(e.startCue&&r===0){ R.cue=TXT[e.startCue]||''; R.mode='talk'; paintSession(); await playClip(e.startCue); if(RUN.stop)return; }
+        await countUp(e.hold,'ثانية شد',(r%3===2&&q.length)?[q.shift()]:null);
+        if(RUN.stop) return;
+        if(e.endCue){ R.cue=TXT[e.endCue]||''; R.mode='talk'; paintSession(); await playClip(e.endCue); if(RUN.stop)return; }
+        await countUp(e.rest,'ثانية راحة',null);
+        if(RUN.stop) return;
+        if(r===e.reps-1){ const c=pickG((st===e.sets-1)?'cue-bravo':'cue-last'); R.cue=cueLine(c,TXT[groupOf(c)]||''); R.mode='talk'; paintSession(); await playClip(c); if(RUN.stop)return; }
+      }
+      if(st<e.sets-1){
+        R.mode='talk'; R.cue='الفايدة'; paintSession();
+        const t0=performance.now(); await playClip(pickG(e.why)); if(RUN.stop)return;
+        const spent=(performance.now()-t0)/1000;
+        const leftRest=Math.max(0,e.setRest-spent);
+        if(leftRest>1){ await countUp(Math.round(leftRest),'ثانية راحة',[pickG('cue-break')]); if(RUN.stop)return; }
+      }
+    }
+    markDone(e.id);
+  }
+  await sayG('end-pelvic','خلصنا جلسة الحوض.');
+  R.on=false; RUN.stop=true; clr(); stopAudio(); go('home');
+}
+</script>
+<script>/* ===== الشاشات ===== */
+function statusBar(){const d=new Date();return '<div class="sb"><span>'+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')+'</span><span>جيماوى</span></div>';}
+function hd(t,sub,back){ return '<div class="hd"><div class="grow"><h1>'+esc(t)+'</h1>'+(sub?'<div class="sub">'+esc(sub)+'</div>':'')+'</div>'+
+  '<button class="bk" data-a="'+(back||'home')+'">'+((back==='settings')?'⚙':'‹')+'</button></div>'; }
+function timeRow(){
+  return '<div class="rw"><div><div class="k">ميعاد التمرين</div><div class="ks">لكل يوم من الأيام اللي اخترتها</div></div>'+
+    '<div class="box" style="display:flex;align-items:center;gap:0.5rem">'+
+    '<i class="ti" data-a="t-">−</i><b style="font-size:1.1875rem;font-weight:900;color:var(--acc);font-variant-numeric:tabular-nums">'+S.time+'</b><i class="ti" data-a="t+">+</i></div></div>';
+}
+function dots(n){ let s=''; for(let i=1;i<=4;i++) s+='<i class="'+(i<=n?'on':'')+'"></i>'; return '<div class="dots">'+s+'</div>'; }
+function root(inner){ return '<div style="display:flex;flex-direction:column;height:100%">'+inner+'</div>'; }
+
+function viewHome(){
+  const pl=S.plan; const st=streak();
+  return statusBar()+
+  hd('جيماوى',(pl?('خطتك: '+pl.mins+' دقيقة · '+pl.moves.length+' تمارين'):'برنامجين — اختار اللي تحبه'),'settings')+
+  '<div class="body">'+
+   '<button class="pcard" data-a="pelvic"><div class="rw" style="padding:0;border:0"><div><div class="tt">الحوض والتأخير</div>'+
+     '<div class="mm">'+pelvicMins()+' دقيقة · '+EX.length+' تمارين · من غير أدوات</div></div><div class="pill2">زي ما هو</div></div>'+
+     '<div class="mm" style="margin-top:0.5rem">تمارين العضلة اللي بتتحكم في حبس البول والغاز. البرنامج اللي بدأت بيه.</div></button>'+
+   '<button class="pcard acc" data-a="'+(pl?'plan':'b1')+'"><div class="rw" style="padding:0;border:0"><div><div class="tt">تمارين المنزل</div>'+
+     '<div class="mm">'+(pl?('خطتك: '+pl.mins+' دقيقة · '+pl.moves.length+' تمارين'):'خطة على مقاسك · 15 دقيقة')+'</div></div>'+
+     '<div class="pill2 '+(pl?'on':'')+'">'+(pl?'جاهزة':'جديد')+'</div></div>'+
+     '<div class="mm" style="margin-top:0.5rem">'+(pl?'خطتك اتبنت على وزنك وطولك ومستواك. تقدر تعدّلها في أي وقت.':'قرفصاء وضغط وبلانك وطعن ورفع حوض. الجسم كله في ربع ساعة.')+'</div></button>'+
+   '<div class="cd2"><div class="rw" style="padding:0.75rem 0"><div><div class="k">'+(st?st+' أيام ورا بعض':'لسه أول يوم')+'</div>'+
+     '<div class="ks">'+(st?'كمّل كده، عشر دقايق كل يوم':'الانتظام بيبدأ من أول جلسة')+'</div></div><div class="v">'+(st?'منتظم':'بداية')+'</div></div></div>'+
+   '<div class="cd2" style="padding:0.625rem 0.875rem 0.75rem"><div class="k" style="margin-bottom:0.25rem">'+(pl?'خطتك':'تمارين المنزل فيها')+'</div>'+
+     (function(){
+        const all=(pl?pl.moves.map((m,i)=>[(i+1)+'. '+MOVE[m.id].n, m.sets+' مجموعات'])
+                   :BASE.map((id,i)=>[(i+1)+'. '+MOVE[id].n, (MOVE[id].t==='hold'?'ثبات':'عدّات')]));
+        const head=all.slice(0,5).map(it=>'<div class="planli"><span>'+it[0]+'</span><s>'+it[1]+'</s></div>').join('');
+        const rest=all.length>5?('<div class="planli"><span>وفاضل '+(all.length-5)+' كمان في الجلسة</span><s></s></div>'):'';
+        return head+rest;
+      })()+'</div>'+
+   '<div class="note2">دي تمارين، مش بديل عن دكتور. لو في وجع — اسأل دكتور الأول.</div>'+
+  '</div>'+
+  '<div class="foot"><button class="btn" data-a="'+(pl?'startHome':'b1')+'">'+(pl?'ابدأ تمارين المنزل':'اعمل خطتي')+'</button>'+
+   '<div class="hint">'+(pl?'خطتك جاهزة — تقدر تعدّلها من الإعدادات':'هنسألك 4 أسئلة الأول')+'</div></div>';
+}
+
+function viewSettings(){
+  const r1=(k,v,a)=>'<div class="rw1" data-a="'+(a||'')+'"><div class="k">'+esc(k)+'</div><div class="v">'+esc(v)+'</div></div>';
+  const pl=S.plan;
+  return statusBar()+hd('الإعدادات','','home')+
+  '<div class="body">'+
+    '<div class="cd2"><div class="rw"><div><div class="k">الثيم</div></div></div>'+
+      '<div class="seg" style="margin:0 0 0.625rem"><b class="'+(S.theme==='dark'?'on':'')+'" data-a="th" data-v="dark">غامق</b><b class="'+(S.theme==='light'?'on':'')+'" data-a="th" data-v="light">فاتح</b></div>'+
+      r1('خطتي',(pl?pl.moves.length+' تمارين · '+pl.mins+' دقيقة':'لسه ما اتبنتش')+' ›','plan')+
+      r1('المستوى','المستوى '+S.level+' من 3 ›','lvl')+
+      r1('الإشعارات',S.days.length+' أيام · '+S.time+' ›','notif')+
+      r1('الوزن والطول',(S.kg?S.kg+' كجم · '+S.cm+' سم':'مش متسجلين')+' ›','b1')+
+    '</div>'+
+    '<div class="cd2">'+
+      r1('الخط',S.font+' ›','fonts')+
+      r1('المدرب',coachName()+' ›','coach')+
+      r1('الصوت',voiceName()+' ›','voice')+
+      r1('الكوتش بيتكلم',(R.muted?'مقفول':'شغال')+' ›','muteSet')+
+      r1('جلسة الحوض والتأخير',pelvicMins()+' دقيقة · '+EX.length+' تمارين ›','pelvic')+
+      r1('عن التطبيق','نسخة 1.2 ›','about')+
+    '</div>'+
+    '<div class="note2">بياناتك على موبايلك بس. دي تمارين، مش بديل عن دكتور.</div>'+
+  '</div>';
+}
+
+function viewB1(){
+  const ok=(S.kg>=30&&S.kg<=250&&S.cm>=120&&S.cm<=220);
+  return statusBar()+hd('خطتك','1 من 4 · الوزن والطول','b1back')+dots(1)+
+  '<div class="body">'+
+    '<div class="cd2">'+
+      '<div class="stp"><div class="lbl">الوزن</div><div class="box"><i data-a="w-" >−</i><b>'+(S.kg||'—')+'<s>كجم</s></b><i data-a="w+">+</i></div></div>'+
+      '<div class="stp"><div class="lbl">الطول</div><div class="box"><i data-a="h-">−</i><b>'+(S.cm||'—')+'<s>سم</s></b><i data-a="h+">+</i></div></div>'+
+    '</div>'+
+    '<div class="cd2"><div class="rw"><div><div class="k">شدة التمرين</div><div class="ks">على أساس وزنك وطولك</div></div><div class="v">'+(S.level>=2?'عالية':'متوسطة')+'</div></div>'+
+      '<div class="rw"><div><div class="k">المجموعات</div><div class="ks">لكل تمرين في خطتك</div></div><div class="v">'+(S.level===1?2:3)+'</div></div></div>'+
+    '<div class="note2">بنستخدمهم عشان نظبّط شدة التمرين، وبس. الأرقام دي مش بتظهر في أي مكان تاني.</div>'+
+  '</div>'+
+  '<div class="foot"><button class="btn '+(ok?'':'dim')+'" data-a="b2">التالي</button></div>';
+}
+function viewB2(){
+  const p=v=>'<div class="pick"><div class="'+(S.level<=1?'on':'')+'" data-a="lvlSet" data-v="1">مبتدئ</div><div class="'+(S.level>=2?'on':'')+'" data-a="lvlSet" data-v="2">متدرّب</div></div>';
+  return statusBar()+hd('خطتك','2 من 4 · مستواك','b1')+dots(2)+
+  '<div class="body"><div class="cd2">'+p()+
+    '<div class="ks" style="padding:0 2px 0.5rem">المبتدئ بيبدأ بمجموعتين ووقت أقصر. المتدرّب بيبدأ بتلات مجموعات.</div></div></div>'+
+  '<div class="foot"><button class="btn" data-a="b3">التالي</button></div>';
+}
+function viewB3(){
+  const F=[['all','الجسم كله'],['abs','البطن'],['back','الضهر'],['legs','الرجل']];
+  return statusBar()+hd('خطتك','3 من 4 · تركيزك','b2')+dots(3)+
+  '<div class="body"><div class="cd2"><div class="pick">'+F.map(f=>'<div class="'+(S.focus===f[0]?'on':'')+'" data-a="focus" data-v="'+f[0]+'">'+f[1]+'</div>').join('')+'</div>'+
+    '<div class="ks" style="padding:0 2px 0.5rem">لو اخترت منطقة، تمارينها مجموعتها بتزيد، والترتيب بيفضل الحركات الكبيرة الأول.</div></div></div>'+
+  '<div class="foot"><button class="btn" data-a="b4">التالي</button></div>';
+}
+function viewB4(){
+  const MINS=[10,15,20,25];
+  return statusBar()+hd('خطتك','4 من 4 · وقتك','b3')+dots(4)+
+  '<div class="body">'+
+    '<div class="cd2"><div class="k" style="padding:0.25rem 0 2px">فاضي كام دقيقة في اليوم؟</div>'+
+      '<div class="chips2 g2">'+MINS.map(m=>'<span class="'+(S.mins===m?'on':'')+'" data-a="mins" data-v="'+m+'">'+m+' دقيقة</span>').join('')+'</div></div>'+
+    '<div class="cd2"><div class="k" style="padding:0.25rem 0 2px">كام يوم في الأسبوع؟</div>'+
+      '<div class="chips2 d7">'+DAYS.map((d,i)=>'<span class="'+(S.days.indexOf(i)>=0?'on':'')+'" data-a="day" data-v="'+i+'">'+d+'</span>').join('')+'</div>'+
+      '<div class="ks" style="padding:2px 0 0.375rem">اخترت '+S.days.length+' أيام</div></div>'+
+    '<div class="cd2">'+timeRow()+'</div>'+
+    '<div class="cd2"><div class="rw"><div><div class="k">المجموع في الأسبوع</div><div class="ks">'+S.mins+' دقيقة × '+S.days.length+' أيام</div></div><div class="v">'+(S.mins*S.days.length)+' دقيقة</div></div>'+
+      '<div class="rw"><div><div class="k">هنفكّرك قبل الميعاد</div><div class="ks">إشعار على الموبايل، مش من النت</div></div><div class="v">10 دقايق</div></div></div>'+
+  '</div>'+
+  '<div class="foot"><button class="btn" data-a="build">ابنِ خطتي</button></div>';
+}
+function viewPlan(){
+  const pl=plan();
+  const rows=pl.moves.map((m,i)=>'<div class="planli"><span>'+(i+1)+'. '+MOVE[m.id].n+'</span><s>'+m.sets+' مجموعات · '+m.work+(MOVE[m.id].t==='hold'?' ث':' عدة')+'</s></div>').join('');
+  return statusBar()+hd('خطتك جاهزة',pl.mins+' دقيقة · '+pl.moves.length+' تمارين · '+GOAL[S.focus].n,'home')+
+  '<div class="body">'+
+    '<div class="cd2"><div class="rw"><div><div class="k">المجموعات</div><div class="ks">'+(function(){const a=pl.moves.map(m=>m.sets);const lo=Math.min.apply(null,a),hi=Math.max.apply(null,a);return lo===hi?'لكل تمرين':'حسب التمرين';})()+'</div></div><div class="v">'+(function(){const a=pl.moves.map(m=>m.sets);const lo=Math.min.apply(null,a),hi=Math.max.apply(null,a);return lo===hi?(''+lo):(lo+'–'+hi);})()+'</div></div>'+
+      '<div class="rw"><div><div class="k">البلانك</div><div class="ks">مش بيقل عن 15 ثانية</div></div><div class="v">'+(pl.level===1?15:(pl.level===2?20:25))+' ثانية</div></div>'+
+      '<div class="rw"><div><div class="k">الأيام</div><div class="ks">'+S.time+' كل يوم</div></div><div class="v">'+S.days.length+' أيام</div></div></div>'+
+    '<div class="cd2" style="padding:0.5rem 0.875rem 0.625rem">'+rows+'</div>'+
+    '<div class="note2">'+pl.why.join(' ')+'</div>'+
+  '</div>'+
+  '<div class="foot"><button class="btn" data-a="startHome">ابدأ الجلسة</button><button class="btn gh" data-a="b1">غيّر الخطة</button></div>';
+}
+function viewLvl(){
+  const rows=[['1','الأساس','الحركة الصح، مجموعتين، عدّ أقل'],['2','البناء','تلات مجموعات، وشد أطول'],['3','الجد','أصعب نسخة، وراحة أقصر']];
+  return statusBar()+hd('المستويات','من السهل للصعب','settings')+
+  '<div class="body">'+
+    '<div class="cd2"><div class="rw"><div><div class="k">انت في المستوى '+S.level+'</div><div class="ks">الخطة بتتغيّر على حسب المستوى</div></div><div class="v">'+S.level+' من 3</div></div></div>'+
+    rows.map(r=>'<div class="lvlrow '+(String(S.level)===r[0]?'on':'')+'" data-a="lvlSet" data-v="'+r[0]+'"><div class="num">'+r[0]+'</div><div><div class="k">'+r[1]+'</div><div class="ks">'+r[2]+'</div></div></div>').join('')+
+    '<div class="note2">المستوى بيغيّر عدد المجموعات ووقت الشد والراحة، والخطة بتتبني من جديد على طول.</div>'+
+  '</div>';
+}
+function viewNotif(){
+  return statusBar()+hd('الإشعارات','لكل يوم بميعاده','settings')+
+  '<div class="body">'+
+    '<div class="cd2">'+DAYS.map((d,i)=>{
+      const on=S.days.indexOf(i)>=0;
+      return '<div class="rw"><div><div class="k">'+d+'</div><div class="ks">'+(on?S.time:'مقفول')+'</div></div>'+
+        '<div class="sw '+(on?'on':'')+'" data-a="day" data-v="'+i+'"></div></div>';
+    }).join('')+'</div>'+
+    '<div class="cd2">'+timeRow()+'</div>'+
+    '<div class="note2">الإشعار بيتبعت من الموبايل نفسه. التطبيق مش بيتصل بالنت.</div>'+
+  '</div>';
+}
+function viewFonts(){
+  return statusBar()+hd('الخط','الخط بيتغيّر في التطبيق كله','settings')+
+  '<div class="body">'+
+    FONTS.map(f=>'<div class="lvlrow '+(S.font===f.id?'on':'')+'" data-a="font" data-v="'+f.id+'" style="font-family:\''+f.id+'\',sans-serif">'+
+      '<div style="flex:1 1 auto"><div class="k" style="font-size:0.9375rem">'+f.name+'</div>'+
+      '<div class="ks" style="font-size:0.7812rem;margin-top:0.25rem">خطتك جاهزة — 15 دقيقة وخلصنا</div></div>'+
+      (S.font===f.id?'<div class="num">✓</div>':'')+'</div>').join('')+
+    '<div class="note2">كل الخطوط مجانية للاستخدام (OFL) وجوه التطبيق نفسه، مش من النت.</div>'+
+  '</div>';
+}
+
+function viewCoach(){
+  return statusBar()+hd('المدرب','اللي هيظهر في كل التمارين','settings')+
+  '<div class="body">'+
+    '<div class="cgrid">'+COACHES.map(c=>'<button class="ccard '+(coachId()===c.id?'on':'')+'" data-a="coach" data-v="'+c.id+'">'+
+      '<img src="img/'+c.id+'/m-stand.jpg" alt="">'+
+      '<div class="cn"><span>'+esc(c.n)+'</span>'+(coachId()===c.id?'<span class="ck">✓</span>':'')+'</div></button>').join('')+'</div>'+
+    '<div class="note2">شكل المدرب بيتغيّر في الجلسة على طول. نفس التمارين ونفس الكلام.</div>'+
+  '</div>';
+}
+function viewVoice(){
+  return statusBar()+hd('الصوت','اختار الصوت واسمع معاينة الأول','settings')+
+  '<div class="body">'+
+    '<div class="cd2" style="padding:0.25rem 0.875rem">'+VOICES.map(v=>'<div class="rw" data-a="voice" data-v="'+v.id+'">'+
+      '<div><div class="k"'+(voiceId()===v.id?' style="color:var(--acc)"':'')+'>'+esc(v.n)+'</div>'+
+      '<div class="ks">'+(voiceId()===v.id?'مختار':((typeof HAVE!=='undefined'&&HAVE[v.id])?HAVE[v.id].length+' جملة جاهزة':'لسه'))+'</div></div>'+
+      '<div style="display:flex;align-items:center;gap:0.5rem">'+
+        '<button class="vplay" data-a="prev" data-v="'+v.id+'">▶</button>'+
+        (voiceId()===v.id?'<div class="v">✓</div>':'')+
+      '</div></div>').join('')+'</div>'+
+    '<div class="cd2"><div class="rw"><div><div class="k">الجملة اللي بتتسمع في المعاينة</div><div class="ks">'+
+      esc((typeof TXT2!=='undefined'&&TXT2['h00-intro'])||'يلا نبدأ تمارين البيت.')+'</div></div></div></div>'+
+    '<div class="note2">كل الأصوات بتقول نفس الكلام بالظبط — اللي بيتغيّر نبرة الصوت. اختيارك بيتحفظ وبيتغيّر في الجلسة على طول.</div>'+
+  '</div>';
+}
+function render(){
+  const app=$('#app');
+  app.className=(S.theme==='dark'?'t-dark':'t-light');
+  app.style.fontFamily="'"+fontFamily(S.font)+"',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
+  const v={home:viewHome,settings:viewSettings,b1:viewB1,b2:viewB2,b3:viewB3,b4:viewB4,plan:viewPlan,
+           lvl:viewLvl,notif:viewNotif,fonts:viewFonts,session:viewSession,coach:viewCoach,voice:viewVoice};
+  app.innerHTML=(v[P.screen]||viewHome)();
+  if(P.screen==='session') startBand();
+  bridgeTheme();
+}
+function go(s){ P.screen=s; render(); }
+function bridgeTheme(){ try{ if(window.Routine) window.Routine.theme(S.theme==='dark'?1:0); }catch(e){} }
+function bridgeSchedule(){ try{ if(window.Routine) window.Routine.schedule(JSON.stringify({days:S.days.map(d=>DOW[d]),time:S.time})); }catch(e){} }
+
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-a]'); if(!b) return;
+  const a=b.dataset.a, v=b.dataset.v;
+  if(a==='') return;
+  if(a==='home'){ go('home'); return; }
+  if(a==='settings'){ go('settings'); return; }
+  if(a==='th'){ S.theme=v; saveS(); render(); return; }
+  if(a==='fonts'){ go('fonts'); return; }
+  if(a==='coach'){ if(v){ S.coach=v; saveS(); render(); return; } go('coach'); return; }
+  if(a==='voice'){ if(v){ S.voice=v; clearA(); saveS(); render(); return; } go('voice'); return; }
+  if(a==='prev'){ previewVoice(v); return; }
+  if(a==='coachSet'){ return; }
+  if(a==='font'){ S.font=v; saveS(); render(); return; }
+  if(a==='lvl'){ go('lvl'); return; }
+  if(a==='lvlSet'){ S.level=+v; S.plan=buildPlan(S); saveS(); go('lvl'); return; }
+  if(a==='notif'){ go('notif'); return; }
+  if(a==='t+'||a==='t-'){ const [h,m]=S.time.split(':').map(Number); let t=h*60+m+(a==='t+'?30:-30); if(t<0)t=23*60+30; if(t>=24*60)t=0; S.time=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'); saveS(); bridgeSchedule(); render(); return; }
+  if(a==='day'){ const i=+v; const k=S.days.indexOf(i); if(k>=0)S.days.splice(k,1); else S.days.push(i); S.days.sort(); saveS(); bridgeSchedule(); render(); return; }
+  if(a==='b1'){ P.b=1; go('b1'); return; }
+  if(a==='b1back'){ go('home'); return; }
+  if(a==='b2'){ if(!(S.kg>=30&&S.kg<=250&&S.cm>=120&&S.cm<=220)){ S.kg=S.kg||72; S.cm=S.cm||175; saveS(); } go('b2'); return; }
+  if(a==='b3'){ go('b3'); return; }
+  if(a==='b4'){ go('b4'); return; }
+  if(a==='w+'){ S.kg=Math.min(250,(S.kg||72)+1); saveS(); render(); return; }
+  if(a==='w-'){ S.kg=Math.max(30,(S.kg||72)-1); saveS(); render(); return; }
+  if(a==='h+'){ S.cm=Math.min(220,(S.cm||175)+1); saveS(); render(); return; }
+  if(a==='h-'){ S.cm=Math.max(120,(S.cm||175)-1); saveS(); render(); return; }
+  if(a==='focus'){ S.focus=v; saveS(); render(); return; }
+  if(a==='mins'){ S.mins=+v; saveS(); render(); return; }
+  if(a==='build'){ S.plan=buildPlan(S); S.built=true; saveS(); bridgeSchedule(); go('plan'); playClip(pickG('plan-built')); return; }
+  if(a==='plan'){ go('plan'); return; }
+  if(a==='startHome'){ if(!S.plan)S.plan=buildPlan(S); saveS(); runHome(); return; }
+  if(a==='pelvic'){ runPelvic(); return; }
+  if(a==='about'){ return; }
+  if(a==='muteSet'){ R.muted=!R.muted; render(); return; }
+  if(a==='mute'){ R.muted=!R.muted; if(cur)cur.volume=R.muted?0:1; paintSession(); return; }
+  if(a==='pause'){ R.paused=!R.paused; if(cur){ if(R.paused){try{cur.pause();}catch(e){}} else {try{cur.play();}catch(e){}} } paintSession(); return; }
+  if(a==='skip'){ if(cur){ try{cur.pause();}catch(e){} if(cur.onended)cur.onended(); } return; }
+  if(a==='exit'){ RUN.stop=true; clr(); stopAudio(); if(bandT){clearInterval(bandT);bandT=null;} R.on=false; go('home'); return; }
+});
+
+
+window.__go=function(s){ P.screen=s; render(); };
+window.__state=function(){ return {screen:P.screen,S:S,plan:S.plan}; };
+window.__reset=function(){ try{localStorage.removeItem(KEY);}catch(e){} S=loadS(); render(); };
+window.__stats=function(){ return {screen:P.screen,plan:S.plan}; };
+window.__back=function(){ if(P.screen==='session'){ RUN.stop=true; clr(); stopAudio(); R.on=false; go('home'); } else go('home'); };
+</script>
+<script>render();</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+</body>
+</html>
