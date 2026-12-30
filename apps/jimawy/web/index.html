@@ -45,7 +45,8 @@ html,body{height:100%;overflow:hidden}
 .hd h1{font-size:1.3125rem;font-weight:900;letter-spacing:-.0.25rem}
 .hd .sub{font-size:0.7188rem;font-weight:800;color:var(--mut);margin-top:0.1875rem}
 .bk{width:2.125rem;height:2.125rem;border-radius:0.6875rem;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1.0625rem;font-weight:900;color:var(--fg);flex:0 0 auto;font-family:inherit}
-.body{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:0 1rem 0.75rem;display:flex;flex-direction:column;gap:0.625rem;min-height:0;-webkit-overflow-scrolling:touch}
+.body{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:0 1rem 1.25rem;display:flex;flex-direction:column;gap:0.625rem;min-height:0;-webkit-overflow-scrolling:touch}
+.body>*{flex:0 0 auto}
 .foot{flex:0 0 auto;padding:0.625rem 1rem 0.875rem;display:flex;flex-direction:column;gap:0.5rem}
 .btn{width:100%;border:0;border-radius:0.875rem;padding:0.875rem;font-family:inherit;font-size:1rem;font-weight:900;background:var(--acc);color:var(--onfg)}
 .btn.gh{background:var(--card);border:1px solid var(--line);color:var(--fg)}
@@ -646,10 +647,12 @@ async function runHome(){
 
 async function runPelvic(){
   R.on=true; R.prog='pelvic'; RUN.stop=false; R.muted=R.muted||false;
-  R.frames=['coach-in','coach-out']; R.sets=1; R.set=1;
+  const PELV_FRAME={sl:'pelv-slow',fa:'pelv-fast',br:'pelv-breath',rl:'pelv-relax',ct:'pelv-control'};
+  R.frames=['pelv-slow']; R.sets=1; R.set=1;
   for(let i=0;i<EX.length;i++){
     const e=EX[i], code=e.code;
     R.idx=i; R.title=e.name; R.exn='التمرين '+(i+1)+' من '+EX.length;
+    R.frames=[PELV_FRAME[code]||'pelv-slow'];
     R.steps=e.steps.map(s=>fmtStep(s,e)); R.sets=e.sets; R.set=1;
     R.next='اللي بعده: '+((i+1<EX.length)?EX[i+1].short:'خلصنا');
     R.cue=cueLine('p-'+code+'-d1',e.sum); R.mode='talk'; go('session');
@@ -724,7 +727,8 @@ function viewHome(){
                    :BASE.map((id,i)=>[(i+1)+'. '+MOVE[id].n, (MOVE[id].t==='hold'?'ثبات':'عدّات')]));
         const head=all.slice(0,5).map(it=>'<div class="planli"><span>'+it[0]+'</span><s>'+it[1]+'</s></div>').join('');
         const rest=all.length>5?('<div class="planli"><span>وفاضل '+(all.length-5)+' كمان في الجلسة</span><s></s></div>'):'';
-        return head+rest;
+        const stretchRow='<div class="planli"><span>+ الإطالة في آخر الجلسة</span><s>دقيقة</s></div>';
+        return head+rest+stretchRow;
       })()+'</div>'+
    '<div class="note2">دي تمارين، مش بديل عن دكتور. لو في وجع — اسأل دكتور الأول.</div>'+
   '</div>'+
@@ -750,7 +754,7 @@ function viewSettings(){
       r1('الصوت',voiceName()+' ›','voice')+
       r1('الكوتش بيتكلم',(R.muted?'مقفول':'شغال')+' ›','muteSet')+
       r1('جلسة الحوض والتأخير',pelvicMins()+' دقيقة · '+EX.length+' تمارين ›','pelvic')+
-      r1('عن التطبيق','نسخة 1.3.0 ›','about')+
+      r1('عن التطبيق','نسخة 1.3.1 ›','about')+
     '</div>'+
     '<div class="note2">بياناتك على موبايلك بس. دي تمارين، مش بديل عن دكتور.</div>'+
   '</div>';
@@ -801,7 +805,7 @@ function viewB4(){
 }
 function viewPlan(){
   const pl=plan();
-  const rows=pl.moves.map((m,i)=>'<div class="planli"><span>'+(i+1)+'. '+MOVE[m.id].n+'</span><s>'+m.sets+' مجموعات · '+m.work+(MOVE[m.id].t==='hold'?' ث':' عدة')+'</s></div>').join('');
+  const rows=pl.moves.map((m,i)=>{const w=Math.round(m.work||(MOVE[m.id].t==='hold'?15:10));return '<div class="planli"><span>'+(i+1)+'. '+MOVE[m.id].n+'</span><s>'+m.sets+' مجموعات · '+w+(MOVE[m.id].t==='hold'?' ث':' عدة')+'</s></div>';}).join('');
   return statusBar()+hd('خطتك جاهزة',pl.mins+' دقيقة · '+pl.moves.length+' تمارين · '+GOAL[S.focus].n,'home')+
   '<div class="body">'+
     '<div class="cd2"><div class="rw"><div><div class="k">المجموعات</div><div class="ks">'+(function(){const a=pl.moves.map(m=>m.sets);const lo=Math.min.apply(null,a),hi=Math.max.apply(null,a);return lo===hi?'لكل تمرين':'حسب التمرين';})()+'</div></div><div class="v">'+(function(){const a=pl.moves.map(m=>m.sets);const lo=Math.min.apply(null,a),hi=Math.max.apply(null,a);return lo===hi?(''+lo):(lo+'–'+hi);})()+'</div></div>'+

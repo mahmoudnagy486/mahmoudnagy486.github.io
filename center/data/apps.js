@@ -33,7 +33,7 @@ window.APPS = [
     "sha256": "320f5063f8ad991d9c182b1df43af66003f91249e8380018373779347431bf4e",
     "downloadUrl": "https://mahmoudnagy486.github.io/apps/jimawy/jimawy-latest.apk",
     "downloadLabel": "تحميل",
-    "webUrl": "https://mahmoudnagy486.github.io/apps/jimawy/web/?v=1.3.0",
+    "webUrl": "https://mahmoudnagy486.github.io/apps/jimawy/web/?v=1.3.1",
     "webLabel": "ويب"
   },
   {
