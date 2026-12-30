@@ -178,6 +178,7 @@ body{font-family:Cairo,sans-serif;background:#000;overflow:hidden}
 .empty .s{font-size:.72rem;font-weight:700;color:var(--mut);line-height:1.7;padding:0 2rem}
 .hint{font-size:.74rem;font-weight:700;color:var(--mut);line-height:1.8;padding:.2rem .35rem}
 .hint.ld{color:var(--gold);font-weight:800;text-align:center}
+.news{flex:0 0 auto;max-height:12.6rem}
 .modal{position:absolute;inset:0;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:1.1rem;z-index:40}
 .mbox{width:100%;border:1px solid rgba(233,197,121,.4);background:var(--card2);border-radius:1.05rem;padding:.85rem .8rem;text-align:center}
 .mbox .mt{font-size:.95rem;font-weight:900;color:var(--goldl)}
@@ -267,6 +268,8 @@ C.external_tracks=(C.external_tracks||[]).filter(t=>(t.duration||0)>=60 && t.emb
 C.artists=(C.artists||[]).filter(a=>((C.songs||[]).some(s=>s.artist_id===a.id))||((C.external_tracks||[]).some(t=>t.artist===a.name))||((C.concerts||[]).some(c=>c.artist_id===a.id)));
 const A={},byArt={},extByArt={},extSecArt={},SIDX={};
 function realArtists(){return C.artists.filter(a=>!a.virtual)}
+/* الكتالوج مرتّب بترتيب الإضافة (الأقدم الأول)، فالجديد = آخر العناصر */
+function newestSongs(n){return C.songs.slice(Math.max(0,C.songs.length-n)).reverse()}
 C.artists.forEach(a=>A[a.id]=a);
 C.songs.forEach((s,i)=>{SIDX[s.id]=i;(byArt[s.artist_id]=byArt[s.artist_id]||[]).push(s)});
 C.external_tracks.forEach(t=>{const k=t.artist;(extByArt[k]=extByArt[k]||[]).push(t);((extSecArt[t.section]=extSecArt[t.section]||{})[k]=extSecArt[t.section][k]||[]).push(t)});
@@ -328,6 +331,11 @@ function home(){
   <div class="search" onclick="go('search')">${I.search}<span>دوّر على مطرب...</span></div>
   <div class="glab"><b>أقسام</b><span>كل الأغاني كاملة</span></div>
   <div class="sect">${rows.map(it).join('')}</div>
+  <div class="glab"><b>أضيف حديثًا</b><span>آخر اللي انضاف</span></div>
+  <div class="list news">${newestSongs(6).map(s=>`<div class="song"><div class="txt">
+     <div class="t">${esc(s.title)}</div>
+     <div class="m">${esc(s.artist)} <i></i> ${dur(s.duration)}${s.streamUrl?'':' <i></i> لسه بتتنقل'}</div></div>
+     <div class="acts"><button class="ib play" onclick="event.stopPropagation();playOrNotice('${esc(s.id)}','${esc(s.artist_id)}')">${I.play}</button></div></div>`).join('')}</div>
   <div class="glab"><b>مطربين</b><span>${realArtists().length} مطرب</span></div>
   <div class="list">${homeArtists()}</div>
  </div>${miniBar()}${tabbar()}`}
@@ -460,7 +468,7 @@ function downloads(){
  return `${hdr('التحميلات',`${S.dls.length} ملف محمّل`,null)}
  <div class="body"><div class="list">${rows||emptyBox('مفيش تحميلات','الحفلات هي اللي بتتحمّل كملفات كاملة. اضغط تحميل جوه أي حفلة.')}</div></div>${miniBar()}${tabbar()}`}
 function settings(){
- return `${hdr('الإعدادات','الموسيقار · إصدار 1.1.1',null)}
+ return `${hdr('الإعدادات','الموسيقار · إصدار 1.1.2',null)}
  <div class="body">
   <div class="srow" onclick="toggleTheme()"><div class="ic">${I.sun}</div><div class="t">الشكل</div>
     <div class="v">${S.theme==='dark'?'غامق':'فاتح'}</div><div class="sw ${S.theme==='light'?'on':''}"><i></i></div></div>
