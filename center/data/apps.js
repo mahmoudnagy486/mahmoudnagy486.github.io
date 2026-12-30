@@ -6,7 +6,6 @@
    icon (اختياري: مسار أيقونة مربعة تتحط بدل أول حرف من الاسم) */
 
 window.APPS = [{
-{
   "name": "جيماوى",
   "kind": "صحة",
   "icon": "assets/jimawy-icon-192.png",
@@ -19,8 +18,7 @@ window.APPS = [{
   "downloadUrl": "https://mahmoudnagy486.github.io/apps/jimawy/jimawy-latest.apk",
   "downloadLabel": "تحميل"
 },
-
-
+{
   "name": "مصحفى",
   "kind": "دين",
   "icon": "assets/mushafy-icon-192.png",
