@@ -910,5 +910,6 @@ window.__back=function(){ if(P.screen==='session'){ RUN.stop=true; clr(); stopAu
 </script>
 <script>render();</script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+<script id="jim-sw-guard">(function(){try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{r.update();}catch(e){}});});}}catch(e){}})();</script>
 </body>
 </html>
