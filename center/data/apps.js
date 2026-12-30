@@ -17,7 +17,9 @@ window.APPS = [
     "sizeBytes": 3208477,
     "sha256": "f4923409e1336393ce99e66f92fbc479d5d232621b2db6a4a02534cfc58be2a4",
     "downloadUrl": "https://mahmoudnagy486.github.io/apps/musiqar/musiqar-latest.apk",
-    "downloadLabel": "نزّل النسخة"
+    "downloadLabel": "نزّل النسخة",
+    "webUrl": "https://mahmoudnagy486.github.io/musiqar/",
+    "webLabel": "ويب"
   },
   {
     "name": "جيماوى",
