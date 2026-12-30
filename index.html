@@ -46,11 +46,14 @@
   .icon{width:52px;height:52px;border-radius:14px;background:var(--chip);object-fit:cover;flex:0 0 auto}
   .titles{min-width:0;flex:1}
   .name{margin:0;font-size:1.06rem;font-weight:700;line-height:1.3}
-  .sub{margin:2px 0 0;font-size:.78rem;color:var(--muted)}
-  .kind{font-size:.7rem;background:var(--chip);color:var(--muted);border-radius:999px;padding:2px 9px;white-space:nowrap}
-  .desc{margin:0;font-size:.88rem;color:var(--muted);min-height:2.6em}
-  .facts{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.78rem;color:var(--muted)}
-  .facts b{color:var(--ink);font-weight:600}
+  .ver{margin:3px 0 0;font-size:.82rem;color:var(--muted)}
+  .code{margin:1px 0 0;font-size:.76rem;color:var(--muted)}
+  .size{margin:1px 0 0;font-size:.82rem;color:var(--ink);font-weight:600}
+  .admin{display:flex;align-items:center;gap:10px;margin-top:2px;padding-top:11px;border-top:1px solid var(--line)}
+  .switch{position:relative;display:inline-flex;align-items:center;gap:8px;font-size:.78rem;color:var(--muted);cursor:default}
+  .switch input{position:absolute;opacity:0;width:1px;height:1px}
+  .track{width:40px;height:24px;border-radius:999px;background:var(--accent);position:relative;flex:0 0 auto}
+  .track::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transform:translateX(-16px)}
   .actions{display:flex;gap:8px;margin-top:auto}
   .btn{
     flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;
@@ -70,11 +73,11 @@
   <header>
     <div class="brand"><span class="dot">ت</span> <span>تطبيقاتنا</span></div>
     <h1>كل تطبيقاتنا في مكان واحد</h1>
-    <p class="lead">نزّل نسخة الأندرويد، أو افتح النسخة اللي بتشتغل من المتصفح على طول.</p>
+    <p class="lead">التطبيقات ونسخها.</p>
     <p class="meta" id="meta"></p>
   </header>
   <main class="grid" id="grid" aria-live="polite"></main>
-  <p class="foot">الأحجام والنسخ بتتحدّث مع كل نشر.</p>
+  
 </div>
 
 <script>
@@ -94,25 +97,27 @@
   function isHttp(u){ return /^https?:\/\//i.test(u || ''); }
 
   function card(a){
-    var apk = a.apk || '';
-    var web = a.web || '';
+    var apk = a.downloadUrl || '';
+    var web = a.webUrl || '';
+    if (/\.apk(\?|$)/i.test(web)) web = '';
     var icon = a.icon ? '<img class="icon" src="' + esc(a.icon) + '" alt="" width="52" height="52" loading="lazy">' : '';
+    var facts = '';
+    if (a.version) facts += '<p class="ver">' + esc(arNum(a.version)) + '</p>';
+    if (a.versionCode) facts += '<p class="code">كود ' + esc(arNum(a.versionCode)) + '</p>';
+    if (a.sizeBytes) facts += '<p class="size">' + fmtSize(a.sizeBytes) + '</p>';
     var actions = '';
-    if (apk) actions += '<a class="btn primary" href="' + esc(apk) + '" download>نزّل الأندرويد</a>';
-    if (web) actions += '<a class="btn ghost" href="' + esc(web) + '">افتح على الويب</a>';
+    if (apk) actions += '<a class="btn primary" href="' + esc(apk) + '">تحميل للموبايل</a>';
+    if (web) actions += '<a class="btn ghost" href="' + esc(web) + '" target="_blank" rel="noopener">ويب</a>';
+    var shown = !a.hidden;
+    var admin = '<div class="admin"><label class="switch">' +
+      '<input type="checkbox" role="switch" aria-label="' + (shown ? 'إخفاء ' : 'إظهار ') + esc(a.name || '') + '"' + (shown ? ' checked' : '') + '>' +
+      '<span class="track"></span><span>' + (shown ? 'ظاهر' : 'مخفي') + '</span></label></div>';
     return '<article class="card">' +
       '<div class="head">' + icon +
-        '<div class="titles"><h2 class="name">' + esc(a.name) + '</h2>' +
-          (a.sub ? '<p class="sub">' + esc(a.sub) + '</p>' : '') +
-        '</div>' +
-        (a.kind ? '<span class="kind">' + esc(a.kind) + '</span>' : '') +
-      '</div>' +
-      '<p class="desc">' + esc(a.desc || '') + '</p>' +
-      '<div class="facts">' +
-        (a.version ? '<span>النسخة <b>' + esc(arVer(a.version)) + '</b></span>' : '') +
-        (a.size ? '<span>الحجم <b>' + fmtSize(a.size) + '</b></span>' : '') +
+        '<div class="titles"><h2 class="name">' + esc(a.name || '') + '</h2>' + facts + '</div>' +
       '</div>' +
       (actions ? '<div class="actions">' + actions + '</div>' : '') +
+      admin +
     '</article>';
   }
 
