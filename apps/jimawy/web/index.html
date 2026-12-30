@@ -767,6 +767,7 @@ function viewNotif(){
     }).join('')+'</div>'+
     '<div class="cd2">'+timeRow()+'</div>'+
     '<div class="note2">الإشعار بيتبعت من الموبايل نفسه. التطبيق مش بيتصل بالنت.</div>'+
+    (function(){ try{ if(!window.Routine) return '<div class="note2" style="color:var(--acc)">انت فاتح النسخة اللي في المتصفح — الإشعارات بتشتغل في نسخة الموبايل بس. باقي التطبيق شغال عادي.</div>'; }catch(e){} return ''; })()+
   '</div>';
 }
 function viewFonts(){
