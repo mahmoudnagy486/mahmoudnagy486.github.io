@@ -165,6 +165,16 @@ html,body{height:100%;overflow:hidden}
 .ccard .ck{color:var(--acc);font-size:0.9375rem}
 .vplay{width:2.25rem;height:2.25rem;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--acc);font-size:0.8125rem;display:flex;align-items:center;justify-content:center;padding:0;font-family:inherit;flex:0 0 auto}
 
+/* ===== كروت الأيام ===== */
+.daycard{display:block;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:0.75rem 0.875rem;font-family:inherit;color:inherit}
+.daycard.is-done{opacity:.62}
+.daycard.is-today{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.daychk{display:inline-flex;align-items:center;justify-content:center;width:1.75rem;height:1.75rem;border-radius:50%;background:#1fbf6b;color:#04160c;font-weight:800;font-size:1rem}
+.daynow{color:var(--acc);font-weight:700}
+.daynext{color:var(--mut)}
+.pbar{height:0.375rem;border-radius:1rem;background:var(--line);overflow:hidden;margin-top:0.5rem}
+.pbar>i{display:block;height:100%;background:var(--acc)}
+
 </style>
 </head>
 <body>
@@ -318,7 +328,8 @@ const DAYS=['السبت','الأحد','الاتنين','التلات','الأر�
 const DOW=[7,1,2,3,4,5,6]; /* JS index -> Android Calendar day */
 
 /* ===== مولّد الخطة: كل رقم من مدة الكليب الحقيقي ===== */
-function buildPlan(st){
+function buildPlan(st, sessIdx){
+  const __sess=(typeof sessIdx==='number')?sessIdx:((typeof S!=='undefined'&&S&&typeof S.sess==='number')?S.sess:0);
   const lvl=st.level||1;
   const sets=lvl===1?2:3;
   const work=lvl===1?20:(lvl===2?25:30);
@@ -336,7 +347,7 @@ function buildPlan(st){
   const ORDER=['squat','sumo','singleSquat','wallPush','kneePush','push','lunge','altLunge','kneeLunge',
                'bridge','singleBridge','bridgeHold','abs','legRaise','bicycle','back','superman','backHold','kneePlank','plank','sidePlank'];
   const rot=(typeof S!=='undefined'&&S)?S:{};
-  const sess=Math.max(0,rot.sess||0);
+  const sess=Math.max(0,__sess);
   const step=Math.max(1,Math.min(6,rot.step||1));
   const baseTier=step<=2?0:(step<=4?1:2);
   const tierFor=pi=>{ const off=(step<=1)?0:(((sess+pi)%3===0)?0:1); return Math.min(2,baseTier+off); };
@@ -420,7 +431,7 @@ function loadS(){
   try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.v===2)return r;}catch(e){}
   return {v:2,theme:'dark',font:'Cairo',kg:72,cm:175,level:1,focus:'all',mins:15,
           days:[1,3,5],time:'19:00',plan:null,taught:{},done:{},encI:0,encLast:null,built:false,
-          coach:'c1',voice:'v1',used:{},sess:0,step:1};
+          coach:'c1',voice:'v1',used:{},sess:0,step:1,planDay:null,lastDone:null};
 }
 let S=loadS();
 S.coach=S.coach||'c1'; S.voice=S.voice||'v1';
@@ -433,10 +444,17 @@ function audPath(n){ return 'audio/'+voiceId()+'/'+n+'.ogg'; }
 function saveS(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function doneToday(){return S.done[todayKey()]||[];}
 function markDone(id){const k=todayKey();S.done[k]=S.done[k]||[];if(S.done[k].indexOf(id)<0)S.done[k].push(id);saveS();}
+/* ===== أيام التدريب ===== */
+function dayIdx(d){ return (d.getDay()+1)%7; }            /* 0 = السبت */
+function isTrainDay(d){ return (S.days||[]).indexOf(dayIdx(d))>=0; }
+function dayName(d){ return DAYS[dayIdx(d)]; }
+function nextTrainDate(from){ const d=new Date(from.getTime()); for(let i=1;i<=8;i++){ d.setDate(d.getDate()+1); if(isTrainDay(d)) return d; } return null; }
+function daysAhead(from,to){ if(!to) return 0; const a=new Date(from.getFullYear(),from.getMonth(),from.getDate()); const b=new Date(to.getFullYear(),to.getMonth(),to.getDate()); return Math.round((b-a)/86400000); }
+function nextTrainText(){ const nx=nextTrainDate(new Date()); if(!nx) return ''; const k=daysAhead(new Date(),nx); const when=(k===1?'بكرة':(k===0?'النهاردة':'بعد '+k+' أيام')); return dayName(nx)+' ('+when+') الساعة '+S.time; }
 function streak(){let n=0;const d=new Date();for(let i=0;i<400;i++){const k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
   if((S.done[k]||[]).length)n++;else if(i>0)break;d.setDate(d.getDate()-1);}return n;}
 function fmtStep(t,e){return String(t).replace(/\{reps\}/g,e.reps).replace(/\{hold\}/g,e.hold).replace(/\{rest\}/g,e.rest);}
-function plan(){ if(!S.plan) S.plan=buildPlan(S); return S.plan; }
+function plan(){ const tk=todayKey(); if(!S.plan||S.planDay!==tk){ S.plan=buildPlan(S); S.planDay=tk; saveS(); } return S.plan; }
 function fontFamily(id){ return FONTS.some(f=>f.id===id)?id:'Cairo'; }
 
 const P={screen:'home',b:1,rep:0};
@@ -716,9 +734,13 @@ async function runHome(){
   await sayG('h-st-n1','خلصنا الإطالة.');
   if(RUN.stop) return;
   await sayG('h-prog-e1','خلصنا. اشرب مية وارتاح.');
+  const doneN=pl.moves.length, doneMins=pl.mins;
   markDone('home');
-  S.sess=(S.sess||0)+1; S.step=Math.min(6,1+Math.floor(S.sess/3)); saveS();
-  R.on=false; RUN.stop=true; clr(); stopAudio(); go('home');
+  if(!S.repeat){ S.sess=(S.sess||0)+1; S.step=Math.min(6,1+Math.floor(S.sess/3)); }
+  S.repeat=false;
+  S.lastDone={n:doneN, mins:doneMins, at:Date.now()};
+  S.plan=null; S.planDay=null; saveS();
+  R.on=false; RUN.stop=true; clr(); stopAudio(); go('done');
 }
 
 async function runPelvic(){
@@ -795,9 +817,13 @@ function viewHome(){
      '<div class="mm">'+(pl?('خطتك: '+pl.mins+' دقيقة · '+pl.moves.length+' تمارين'):'خطة على مقاسك · 15 دقيقة')+'</div></div>'+
      '<div class="pill2 '+(pl?'on':'')+'">'+(pl?'جاهزة':'جديد')+'</div></div>'+
      '<div class="mm" style="margin-top:0.5rem">'+(pl?'خطتك اتبنت على وزنك وطولك ومستواك. تقدر تعدّلها في أي وقت.':'قرفصاء وضغط وبلانك وطعن ورفع حوض. الجسم كله في ربع ساعة.')+'</div></button>'+
+   ((function(){ const rest=!isTrainDay(new Date()); const done=doneToday().length>0; if(!rest&&!done) return '';
+      const t=rest?'النهاردة يوم راحة — الجلسة الجاية '+nextTrainText():'خلصت جلسة النهاردة ✓ — الجلسة الجاية '+nextTrainText();
+      return '<div class="cd2" style="padding:0.625rem 0.875rem"><div class="k">'+(rest?'يوم راحة':'خلصت النهاردة')+'</div><div class="ks">'+t+'</div></div>'; })())+
    '<div class="cd2"><div class="rw" style="padding:0.75rem 0"><div><div class="k">'+(st?st+' أيام ورا بعض':'لسه أول يوم')+'</div>'+
      '<div class="ks">'+(st?'كمّل كده، عشر دقايق كل يوم':'الانتظام بيبدأ من أول جلسة')+'</div></div><div class="v">'+(st?'منتظم':'بداية')+'</div></div></div>'+
-   '<div class="cd2" style="padding:0.625rem 0.875rem 0.75rem"><div class="k" style="margin-bottom:0.25rem">'+(pl?'خطتك':'تمارين المنزل فيها')+'</div>'+
+   '<button class="cd2" data-a="days" style="padding:0.75rem 0.875rem;display:block;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:1rem"><div class="rw" style="border:0;padding:0"><div><div class="k">أيامك</div><div class="ks">'+(function(){const n=dayCount();return n+' يوم · يومك الحالي '+(Math.min(S.sess,n-1)+1)+' · '+S.days.length+' أيام في الأسبوع';})()+'</div></div><div class="v">افتح ›</div></div></button>'+
+   '<div class="cd2" style="padding:0.625rem 0.875rem 0.75rem"><div class="k" style="margin-bottom:0.25rem">'+(pl?'تمارين يومك':'تمارين المنزل فيها')+'</div>'+
      (function(){
         const all=(pl?pl.moves.map((m,i)=>[(i+1)+'. '+MOVE[m.id].n, m.sets+' مجموعات'])
                    :BASE.map((id,i)=>[(i+1)+'. '+MOVE[id].n, (MOVE[id].t==='hold'?'ثبات':'عدّات')]));
@@ -809,9 +835,59 @@ function viewHome(){
    '<div class="note2">دي تمارين، مش بديل عن دكتور. لو في وجع — اسأل دكتور الأول.</div>'+
   '</div>'+
   '<div class="foot"><button class="btn" data-a="'+(pl?'startHome':'b1')+'">'+(pl?'ابدأ تمارين المنزل':'اعمل خطتي')+'</button>'+
-   '<div class="hint">'+(pl?'خطتك جاهزة — تقدر تعدّلها من الإعدادات':'هنسألك 4 أسئلة الأول')+'</div></div>';
+   '<div class="hint">'+(pl?(doneToday().length?'خلصت النهاردة ✓ — تقدر تعيدها لو حابب':'خطتك جاهزة — تقدر تعدّلها من الإعدادات'):'هنسألك 4 أسئلة الأول')+'</div></div>';
 }
 
+function viewDone(){
+  const d=S.lastDone||{n:0,mins:0};
+  const nxTxt=nextTrainText();
+  const doneTodayFlag=doneToday().length>0;
+  return statusBar()+hd('خلصت جلسة النهاردة ✓','كده تمام','home')+
+  '<div class="body">'+
+    '<div class="cd2"><div class="rw"><div><div class="k">تمارين النهاردة</div><div class="ks">'+d.n+' تمرين + الإطالة</div></div><div class="v">'+d.mins+' دقيقة</div></div></div>'+
+    '<div class="cd2"><div class="rw"><div><div class="k">الجلسة الجاية</div><div class="ks">'+(nxTxt||'حدّد أيام التدريب من الإعدادات')+'</div></div><div class="v">'+(nxTxt?'جاهزة':'—')+'</div></div></div>'+
+    '<div class="note2">الجلسة الجاية تمارينها مختلفة عن النهاردة — بالتدرّج اللي انت فيه.</div>'+
+    '<div class="note2">سجّلت النهاردة في سجلك'+(doneTodayFlag?'':'')+'. اشرب مية وارتاح.</div>'+
+  '</div>'+
+  '<div class="foot"><button class="btn" data-a="startNext">ابدأ الجلسة الجاية</button>'+
+   '<div class="hint">أو ارجع للرئيسية — الجلسة محفوظة</div></div>';
+}
+
+function dayCount(){ return Math.max(7,(S.days||[]).length*4); }
+function dayStatus(i){ if(i<S.sess) return 'done'; if(i===S.sess) return 'today'; return 'next'; }
+function dayLabel(i){ const st=dayStatus(i); return st==='done'?'✓ مكتمل':(st==='today'?'النهاردة':'جاي'); }
+function viewDays(){
+  const N=dayCount(); const cards=[];
+  for(let i=0;i<N;i++){
+    const p=buildPlan(S,i);
+    const st=dayStatus(i);
+    const badge = st==='done' ? '<span class="daychk">✓</span>' : (st==='today' ? '<span class="daynow">النهاردة</span>' : '<span class="daynext">جاي</span>');
+    cards.push('<button class="daycard '+(st==='done'?'is-done':(st==='today'?'is-today':''))+'" data-a="day" data-v="'+i+'">'+
+      '<div class="rw" style="border:0;padding:0"><div><div class="k">يوم '+(i+1)+'</div><div class="ks">'+p.moves.length+' تمارين · '+p.mins+' دقيقة</div></div>'+
+      '<div class="v">'+badge+'</div></div></button>');
+  }
+  return statusBar()+hd('أيامك','كل يوم بتمارينه — بالتناوب والتدرّج','home')+
+  '<div class="body">'+
+    '<div class="cd2"><div class="rw"><div><div class="k">خلصت '+Math.min(S.sess,N)+' من '+N+'</div><div class="ks">'+S.days.length+' أيام في الأسبوع · '+S.time+'</div></div><div class="v">'+Math.round(Math.min(S.sess,N)/N*100)+'%</div></div>'+
+      '<div class="pbar"><i style="width:'+Math.round(Math.min(S.sess,N)/N*100)+'%"></i></div></div>'+
+    cards.join('')+
+  '</div>';
+}
+function viewDay(){
+  const i=Math.max(0,Math.min(dayCount()-1, P.dayIdx||0));
+  const p=buildPlan(S,i); const st=dayStatus(i);
+  const rows=p.moves.map((m,k)=>'<div class="planli"><span>'+(k+1)+'. '+MOVE[m.id].n+'</span><s>'+m.sets+' مجموعات · '+m.work+(MOVE[m.id].t==='hold'?' ث':' عدة')+'</s></div>').join('');
+  const btn=st==='done'?'أعدها':'ابدأ اليوم ده';
+  return statusBar()+hd('يوم '+(i+1),dayLabel(i)+' · '+p.mins+' دقيقة · '+p.moves.length+' تمارين','days')+
+  '<div class="body">'+
+    '<div class="cd2"><div class="rw"><div><div class="k">المجموعات</div><div class="ks">لكل تمرين</div></div><div class="v">'+p.moves[0].sets+'</div></div>'+
+    '<div class="rw"><div><div class="k">الوقت</div><div class="ks">تقديري</div></div><div class="v">'+p.mins+' دقيقة</div></div></div>'+
+    '<div class="cd2" style="padding:0.625rem 0.875rem 0.75rem"><div class="k" style="margin-bottom:0.25rem">تمارين اليوم</div>'+rows+
+    '<div class="planli"><span>+ الإطالة في آخر الجلسة</span><s>دقيقة</s></div></div>'+
+  '</div>'+
+  '<div class="foot"><button class="btn" data-a="startDay" data-v="'+i+'">'+btn+'</button>'+
+   '<div class="hint">'+(st==='done'?'اليوم ده خلص قبل كده — تقدر تعيده':(st==='today'?'جلسة النهاردة':'لسه جاي'))+'</div></div>';
+}
 function viewSettings(){
   const r1=(k,v,a)=>'<div class="rw1" data-a="'+(a||'')+'"><div class="k">'+esc(k)+'</div><div class="v">'+esc(v)+'</div></div>';
   const pl=S.plan;
@@ -830,7 +906,7 @@ function viewSettings(){
       r1('الصوت',voiceName()+' ›','voice')+
       r1('الكوتش بيتكلم',(R.muted?'مقفول':'شغال')+' ›','muteSet')+
       r1('جلسة الحوض والتأخير',pelvicMins()+' دقيقة · '+EX.length+' تمارين ›','pelvic')+
-      r1('عن التطبيق','نسخة 1.4.0 ›','about')+
+      r1('عن التطبيق','نسخة 1.4.1 ›','about')+
     '</div>'+
     '<div class="note2">بياناتك على موبايلك بس. دي تمارين، مش بديل عن دكتور.</div>'+
   '</div>';
@@ -954,7 +1030,7 @@ function render(){
   app.className=(S.theme==='dark'?'t-dark':'t-light');
   app.style.fontFamily="'"+fontFamily(S.font)+"',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
   const v={home:viewHome,settings:viewSettings,b1:viewB1,b2:viewB2,b3:viewB3,b4:viewB4,plan:viewPlan,
-           lvl:viewLvl,notif:viewNotif,fonts:viewFonts,session:viewSession,coach:viewCoach,voice:viewVoice};
+           lvl:viewLvl,notif:viewNotif,fonts:viewFonts,session:viewSession,coach:viewCoach,voice:viewVoice,done:viewDone,days:viewDays,day:viewDay};
   app.innerHTML=(v[P.screen]||viewHome)();
   if(P.screen==='session') startBand();
   bridgeTheme();
@@ -995,6 +1071,10 @@ document.addEventListener('click',ev=>{
   if(a==='build'){ S.plan=buildPlan(S); S.built=true; saveS(); bridgeSchedule(); go('plan'); playClip(pickG('h-prog-p1')); return; }
   if(a==='plan'){ go('plan'); return; }
   if(a==='startHome'){ if(!S.plan)S.plan=buildPlan(S); saveS(); runHome(); return; }
+  if(a==='startNext'){ S.plan=null; S.planDay=null; S.plan=buildPlan(S); saveS(); runHome(); return; }
+  if(a==='days'){ go('days'); return; }
+  if(a==='day'){ P.dayIdx=+v; go('day'); return; }
+  if(a==='startDay'){ const i=+v; S.repeat=(i<S.sess); S.plan=buildPlan(S,i); S.planDay=todayKey(); saveS(); runHome(); return; }
   if(a==='pelvic'){ runPelvic(); return; }
   if(a==='about'){ return; }
   if(a==='muteSet'){ R.muted=!R.muted; render(); return; }
