@@ -32,7 +32,9 @@ window.APPS = [
     "sizeBytes": 14579736,
     "sha256": "64dd504cc2e9e2149c6d1968b6175a8376fe47d5663beea3aeb33c47e6cd22bf",
     "downloadUrl": "https://mahmoudnagy486.github.io/apps/jimawy/jimawy-latest.apk",
-    "downloadLabel": "تحميل"
+    "downloadLabel": "تحميل",
+    "webUrl": "https://mahmoudnagy486.github.io/apps/jimawy/web/",
+    "webLabel": "ويب"
   },
   {
     "name": "مصحفى",
