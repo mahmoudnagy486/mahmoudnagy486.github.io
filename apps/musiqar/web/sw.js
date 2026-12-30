@@ -1,4 +1,4 @@
-const C='musiqar-v7';
+const C='musiqar-v8';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 /* network-first: الصفحة بتجيب آخر نسخة دايماً، والكاش للطوارئ بس */
