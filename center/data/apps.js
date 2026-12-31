@@ -27,14 +27,14 @@ window.APPS = [
   "version": "1.4.5",
   "versionCode": 13,
   "size": 31990844,
-  "apk": "https://mahmoudnagy486.github.io/apps/jimawy/jimawy-1.4.5.apk",
+  "apk": "https://mahmoudnagy486.github.io/apps/jimawy/jimawy-latest.apk",
   "icon": "/center/assets/jimawy-icon-192.png",
   "kind": "صحة",
   "updated": "2026-12-30",
   "sizeBytes": 31990844,
   "sha256": "9e29194fa855afaa8a22596fe7598a09ad86907ebd25c3b306082d446e8bd341",
   "web": "apps/jimawy/web/",
-  "downloadUrl": "https://mahmoudnagy486.github.io/apps/jimawy/jimawy-1.4.5.apk",
+  "downloadUrl": "https://mahmoudnagy486.github.io/apps/jimawy/jimawy-latest.apk",
   "webUrl": "/apps/jimawy/web/"
  },
  {
@@ -352,14 +352,14 @@ window.APPS_DATA = {
    "version": "1.4.5",
    "versionCode": 13,
    "size": 31990844,
-   "apk": "https://mahmoudnagy486.github.io/apps/jimawy/jimawy-1.4.5.apk",
+   "apk": "https://mahmoudnagy486.github.io/apps/jimawy/jimawy-latest.apk",
    "icon": "/center/assets/jimawy-icon-192.png",
    "kind": "صحة",
    "updated": "2026-12-30",
    "sizeBytes": 31990844,
    "sha256": "9e29194fa855afaa8a22596fe7598a09ad86907ebd25c3b306082d446e8bd341",
    "web": "apps/jimawy/web/",
-   "downloadUrl": "https://mahmoudnagy486.github.io/apps/jimawy/jimawy-1.4.5.apk",
+   "downloadUrl": "https://mahmoudnagy486.github.io/apps/jimawy/jimawy-latest.apk",
    "webUrl": "/apps/jimawy/web/"
   },
   {
