@@ -1,14 +1,14 @@
 {
  "app": "الموسيقار",
- "current": "1.1.7",
+ "current": "1.2.7",
  "updated": "2026-12-30",
  "versions": [
   {
-   "v": "1.1.7",
-   "code": 18,
-   "size": 537945,
-   "sha256": "048ea7f3a6dc168a8a4ee4175e09decc2b1f549ded99c90b97e015243248f24c",
-   "url": "https://mahmoudnagy486.github.io/apps/musiqar/musiqar-1.1.7.apk",
+   "v": "1.2.7",
+   "code": 28,
+   "size": 492829,
+   "sha256": "49caf7ef94519725549a6b1045eb6f76104e797b4c600bb77099e45a5677b70a",
+   "url": "https://mahmoudnagy-center.pages.dev/apps/musiqar/musiqar-1.2.7.apk",
    "date": "2026-12-30"
   }
  ]
