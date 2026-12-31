@@ -1,46 +1,14 @@
 {
  "app": "جيماوى",
- "current": "1.4.1",
+ "current": "1.4.3",
  "updated": "2026-12-30",
  "versions": [
   {
-   "v": "1.4.1",
-   "code": 9,
+   "v": "1.4.3",
+   "code": 11,
    "size": 30528124,
-   "sha256": "a52d4371ede5687a8e0ec6e6e641c3c27a2c5e8eb13aae12d372293e1bfc2a76",
-   "url": "https://mahmoudnagy486.github.io/apps/jimawy/jimawy-latest.apk",
-   "date": "2026-12-30"
-  },
-  {
-   "v": "1.4.0",
-   "code": 8,
-   "size": 30524028,
-   "sha256": "82350ddcb46d40fab682003b2f2361ed68e68bd4e3536af189ff885e2a96deec",
-   "url": "https://mahmoudnagy486.github.io/apps/jimawy/jimawy-latest.apk",
-   "date": "2026-12-30"
-  },
-  {
-   "v": "1.3.1",
-   "code": 7,
-   "size": 23278077,
-   "sha256": "4b58d4f910e77668507f46cc54c0f20a55e7442462c3c5e3fffd7d99bd2bee68",
-   "url": "https://mahmoudnagy486.github.io/apps/jimawy/jimawy-latest.apk",
-   "date": "2026-12-30"
-  },
-  {
-   "v": "1.3.0",
-   "code": 6,
-   "size": 22925776,
-   "sha256": "320f5063f8ad991d9c182b1df43af66003f91249e8380018373779347431bf4e",
-   "url": "https://mahmoudnagy486.github.io/apps/jimawy/jimawy-latest.apk",
-   "date": "2026-12-30"
-  },
-  {
-   "v": "1.2.0",
-   "code": 3,
-   "size": 14579736,
-   "sha256": "64dd504cc2e9e2149c6d1968b6175a8376fe47d5663beea3aeb33c47e6cd22bf",
-   "url": "https://mahmoudnagy486.github.io/apps/jimawy/jimawy-latest.apk",
+   "sha256": "6691a5a74bd02e76b54ae122a79b615dbfb3ff6c920c974631788877475918e7",
+   "url": "https://mahmoudnagy-center.pages.dev/apps/jimawy/jimawy-latest.apk",
    "date": "2026-12-30"
   }
  ]
