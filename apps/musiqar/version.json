@@ -1,9 +1,16 @@
 {
- "version": "1.1.7",
- "versionCode": 18,
+ "version": "1.2.7",
+ "versionCode": 28,
  "name": "الموسيقار",
- "size": 537945,
- "sha256": "048ea7f3a6dc168a8a4ee4175e09decc2b1f549ded99c90b97e015243248f24c",
- "apk": "https://mahmoudnagy486.github.io/apps/musiqar/musiqar-1.1.7.apk",
- "updated": "2026-12-30"
+ "size": 492829,
+ "sha256": "49caf7ef94519725549a6b1045eb6f76104e797b4c600bb77099e45a5677b70a",
+ "apk": "https://mahmoudnagy-center.pages.dev/apps/musiqar/musiqar-1.2.7.apk",
+ "updated": "2026-12-30",
+ "notesList": [
+  "٢,٣٤٦ مطرب و٥٦ ألف أغنية",
+  "بحث فوري في المطربين",
+  "شريط تنقّل ثابت",
+  "تقديم وتأخير ١٥ ثانية وسحب الشريط",
+  "إعدادات صوت: بيس وتريبل"
+ ]
 }
